@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "sexmod:entity/kobold/egg"
+    "layer0": "sexmod:item/tribe_egg"
   }
 }

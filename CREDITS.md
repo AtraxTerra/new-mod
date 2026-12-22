@@ -11,12 +11,17 @@ Nous ne sommes pas les auteurs de l'œuvre originale.
 
 ## Modifications par rapport à l'original
 
-- 2026-12-22 : ajout de ce fichier et d'un avis d'attribution en tête du `README.md`. Aucun autre fichier modifié.
+- 2026-12-22 : ajout de ce fichier et d'un avis d'attribution en tête du `README.md`. Aucun autre fichier d'origine modifié.
+- 2026-12-22 : ajout du dossier `neoforge-26.2/`, portage partiel vers NeoForge 26.2 (code réécrit, ressources converties, scènes sexuelles et modèles nus exclus).
 
 ## Auteurs
 
 - **Trolmastercard** et **Anonymous dev team** : mod original Jenny Mod / Fapcraft
 - **ReverseEngineeringEnthusiasts** / **RealCrystalNight** : désobfuscation, remapping, corrections, documentation
+
+## Bibliothèque incluse dans le port
+
+- [GeckoLib](https://github.com/bernie-g/geckolib) 5.5.8, licence MIT
 
 ## Projets cités comme références par les auteurs
 

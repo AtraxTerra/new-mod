@@ -1,0 +1,80 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.geckolib",
+    "module": "geckolib-neoforge-26.2",
+    "version": "5.5.8",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.1.0"
+    }
+  },
+  "variants": [
+    {
+      "name": "apiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api"
+      },
+      "files": [
+        {
+          "name": "geckolib-neoforge-26.2-5.5.8.jar",
+          "url": "geckolib-neoforge-26.2-5.5.8.jar",
+          "size": 1152703,
+          "sha512": "110d991df3656f1c270638d18edd4bcbf0a4f87118063faa50d45b04b14f49df93eedb804cd8a6fd0007b70861e580c191a8384381c1bacefa5870896b102ff8",
+          "sha256": "3fc74c024f29415d6480050b13a81f9cf87fc60806a765d96ed7048305062a3e",
+          "sha1": "455fcc2390869a8533eee8a9f72df9e3a9655e99",
+          "md5": "789e205c38728abf0c886db8ef02e1e0"
+        }
+      ]
+    },
+    {
+      "name": "runtimeElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.jvm.version": 25,
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "geckolib-neoforge-26.2-5.5.8.jar",
+          "url": "geckolib-neoforge-26.2-5.5.8.jar",
+          "size": 1152703,
+          "sha512": "110d991df3656f1c270638d18edd4bcbf0a4f87118063faa50d45b04b14f49df93eedb804cd8a6fd0007b70861e580c191a8384381c1bacefa5870896b102ff8",
+          "sha256": "3fc74c024f29415d6480050b13a81f9cf87fc60806a765d96ed7048305062a3e",
+          "sha1": "455fcc2390869a8533eee8a9f72df9e3a9655e99",
+          "md5": "789e205c38728abf0c886db8ef02e1e0"
+        }
+      ]
+    },
+    {
+      "name": "sourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "geckolib-neoforge-26.2-5.5.8-sources.jar",
+          "url": "geckolib-neoforge-26.2-5.5.8-sources.jar",
+          "size": 867500,
+          "sha512": "8d73cb6509cffad06902e9910c344193635f7b844163ae3e15f137976ad99ad4389bf99e89d82397130c5e1da2c4114ceb6e85c2f613802147947cb010a1769e",
+          "sha256": "48b0c339b0c0d94923bef266c2f6424f6b57db3863c47c5d7396e3a879a4adda",
+          "sha1": "278e5bfdd525b86b736efea583efb9f154f5ca39",
+          "md5": "bc8a6e1b0d79cc390add469ee836d706"
+        }
+      ]
+    }
+  ]
+}

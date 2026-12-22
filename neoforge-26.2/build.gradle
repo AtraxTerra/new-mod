@@ -8,6 +8,19 @@ group = 'com.trolmastercard.sexmod'
 base { archivesName = "fapcraft-neoforge-${minecraft_version}" }
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
+repositories {
+    // GeckoLib 5.5.8 (MIT) built from github.com/bernie-g/geckolib, branch 26.2.
+    maven {
+        url = uri('libs-repo')
+        content { includeGroup 'com.geckolib' }
+    }
+}
+
+dependencies {
+    implementation "com.geckolib:geckolib-neoforge-26.2:${geckolib_version}"
+    jarJar "com.geckolib:geckolib-neoforge-26.2:[${geckolib_version},6)"
+}
+
 neoForge {
     version = neo_version
     runs {
@@ -23,7 +36,10 @@ processResources {
     filesMatching('META-INF/neoforge.mods.toml') { expand props }
     // Unchanged binary assets are shared with the 1.12.2 tree instead of duplicated.
     from('../src/main/resources') {
-        include 'banner.txt', 'logo.png', 'assets/sexmod/sounds/**/*.ogg'
+        include 'banner.txt', 'logo.png'
+        // Only the sounds listed in the converted sounds.json.
+        new groovy.json.JsonSlurper().parse(file('src/main/resources/assets/sexmod/sounds.json')).values()
+            .collectMany { it.sounds }.each { include "assets/sexmod/sounds/${it.name.substring(7)}.ogg" }
     }
     from('..') { include 'LICENSE', 'CREDITS.md' }
 }
