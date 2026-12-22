@@ -1,0 +1,31 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+version = mod_version
+group = 'com.trolmastercard.sexmod'
+base { archivesName = "fapcraft-neoforge-${minecraft_version}" }
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = neo_version
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+    }
+    mods { "${mod_id}" { sourceSet sourceSets.main } }
+}
+
+processResources {
+    def props = [mod_version: mod_version, neo_version: neo_version, minecraft_version: minecraft_version]
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') { expand props }
+    // Unchanged binary assets are shared with the 1.12.2 tree instead of duplicated.
+    from('../src/main/resources') {
+        include 'banner.txt', 'logo.png', 'assets/sexmod/sounds/**/*.ogg'
+    }
+    from('..') { include 'LICENSE', 'CREDITS.md' }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

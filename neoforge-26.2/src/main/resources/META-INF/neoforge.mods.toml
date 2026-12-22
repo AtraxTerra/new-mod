@@ -1,0 +1,25 @@
+license = "GPL-3.0-only"
+issueTrackerURL = "https://github.com/AtraxTerra/new-mod/issues"
+
+[[mods]]
+modId = "sexmod"
+version = "${mod_version}"
+displayName = "Fapcraft"
+logoFile = "logo.png"
+authors = "Trolmastercard, Anonymous dev team, RealCrystalNight (ReverseEngineeringEnthusiasts)"
+credits = "NeoForge port of https://github.com/ReverseEngineeringEnthusiasts/Jenny-Mod-Fapcraft - full credits in CREDITS.md"
+description = "Adults only (18+). NeoForge port of Fapcraft 1.12.2."
+
+[[dependencies.sexmod]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neo_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.sexmod]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version},26.3)"
+ordering = "NONE"
+side = "BOTH"
