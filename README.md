@@ -1,3 +1,5 @@
+> **Attribution :** ce dépôt est une copie de [Jenny-Mod-Fapcraft](https://github.com/ReverseEngineeringEnthusiasts/Jenny-Mod-Fapcraft) par **ReverseEngineeringEnthusiasts**, sous licence [GPL-3.0](LICENSE). Importé le 2026-12-22 ; voir [CREDITS.md](CREDITS.md) pour les auteurs, les crédits complets et les modifications. Le texte ci-dessous est celui des auteurs originaux.
+
 # Jenny Mod / Fapcraft 1.12.2 Remapped + Deobfuscated
 
 <p align="center">
