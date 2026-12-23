@@ -1,9 +1,9 @@
 package dev.simulated_team.simulated.content.display_sources;
 
+import java.util.List;
 import com.zurrtum.create.content.redstone.displayLink.DisplayLinkContext;
 import com.zurrtum.create.content.redstone.displayLink.source.SingleLineDisplaySource;
 import com.zurrtum.create.content.redstone.displayLink.target.DisplayTargetStats;
-import com.zurrtum.create.client.foundation.gui.ModularGuiLineBuilder;
 import dev.simulated_team.simulated.content.blocks.nav_table.NavTableBlockEntity;
 import dev.simulated_team.simulated.content.blocks.nav_table.navigation_target.NavigationTarget;
 import dev.simulated_team.simulated.data.SimLang;
@@ -12,14 +12,14 @@ import net.minecraft.network.chat.MutableComponent;
 
 import java.time.Duration;
 
-public class NavigationTableDisplaySource extends SingleLineDisplaySource {
+public class NavigationTableDisplaySource extends SingleLineDisplaySource implements SelectableDisplaySource {
 	@Override
 	protected MutableComponent provideLine(final DisplayLinkContext context, final DisplayTargetStats stats) {
 		if (!(context.getSourceBlockEntity() instanceof final NavTableBlockEntity be)) {
 			return EMPTY_LINE.copy();
 		}
 
-		switch (context.sourceConfig().getInt("NavTableSelection")) {
+		switch (context.sourceConfig().getIntOr("NavTableSelection", 0)) {
 			case 0 -> {
 				final NavigationTarget navigationTarget = be.getNavTableItem();
 				if(navigationTarget == null) return EMPTY_LINE.copy();
@@ -52,18 +52,20 @@ public class NavigationTableDisplaySource extends SingleLineDisplaySource {
 		return EMPTY_LINE.copy();
 	}
 
-	@Override
-	public void initConfigurationWidgets(final DisplayLinkContext context, final ModularGuiLineBuilder builder, final boolean isFirstLine) {
-		super.initConfigurationWidgets(context, builder, isFirstLine);
-		if (isFirstLine) {
-			return;
-		}
+    @Override
+    public int getWidth() {
+        return 95;
+    }
 
-		builder.addSelectionScrollInput(0, 95, (selectionScrollInput, label) -> {
-			selectionScrollInput.forOptions(SimLang.translatedOptions("display_source.navigation_table",
-					"distance", "eta_real"));
-		}, "NavTableSelection");
-	}
+    @Override
+    public List<Component> getOptions() {
+        return SimLang.translatedOptions("display_source.navigation_table", "distance", "eta_real");
+    }
+
+    @Override
+    public String getSelectionKey() {
+        return "NavTableSelection";
+    }
 
 	@Override
 	protected String getTranslationKey() {

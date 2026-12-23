@@ -1,20 +1,20 @@
 package dev.simulated_team.simulated.index;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.item.DyeColor;
+import dev.simulated_team.simulated.registrate.core.RegistryEntry;
 import com.zurrtum.create.AllBlocks;
 import dev.simulated_team.simulated.registrate.core.ItemProviderEntry;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.ponder.new_ponder_tooltip.NewPonderTooltipManager;
 import dev.simulated_team.simulated.ponder.scenes.*;
 import com.zurrtum.create.client.ponder.api.registration.PonderSceneRegistrationHelper;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class SimPonderScenes {
     public static void register(final PonderSceneRegistrationHelper<Identifier> registry) {
-        final PonderSceneRegistrationHelper<ItemProviderEntry<?, ?>> helper = registry.withKeyFunction(DeferredHolder::getId);
+        final PonderSceneRegistrationHelper<ItemProviderEntry<?, ?>> helper = registry.withKeyFunction(RegistryEntry::getId);
 
         //PHYSICS
         helper.forComponents(SimBlocks.PHYSICS_ASSEMBLER)
@@ -23,7 +23,7 @@ public class SimPonderScenes {
                 .addStoryBoard("physics_assembler/block_properties", PhysicsAssemblerScenes::physicsAssemblerBlockProperties)
                 .addStoryBoard("physics_assembler/sub_level_splitting", PhysicsAssemblerScenes::physicsAssemblerSubLevelSplitting);
 
-        helper.forComponents(vanillaItemProvider("slime_ball"))
+        registry.forComponents(Identifier.withDefaultNamespace("slime_ball"))
                 .addStoryBoard("physics_assembler/sub_level_splitting", PhysicsAssemblerScenes::physicsAssemblerSubLevelSplitting);
 
         helper.forComponents(SimBlocks.SWIVEL_BEARING)
@@ -31,19 +31,19 @@ public class SimPonderScenes {
                 .addStoryBoard("swivel_bearing/unlocking", SwivelBearingScenes::swivelBearingUnlocking)
                 .addStoryBoard("swivel_bearing/passthrough", SwivelBearingScenes::swivelBearingPassthrough);
 
-        helper.forComponents(AllBlocks.SAIL)
+        registry.forComponents(id(AllBlocks.SAIL.pick(DyeColor.WHITE)))
                         .addStoryBoard("symmetric_sail/main", SymmetricSailScenes::symmetricSailMain);
         helper.forComponents(SimBlocks.WHITE_SYMMETRIC_SAIL)
                 .addStoryBoard("symmetric_sail/main", SymmetricSailScenes::symmetricSailMain)
                 .addStoryBoard("symmetric_sail/windmill", SymmetricSailScenes::symmetricSailWindmill);
-        NewPonderTooltipManager.forItems(AllBlocks.SAIL.asItem())
+        NewPonderTooltipManager.forItems(AllBlocks.SAIL.pick(DyeColor.WHITE).asItem())
                 .addScenes(Simulated.path("symmetric_sail"));
 
         helper.forComponents(SimBlocks.ROPE_CONNECTOR, SimBlocks.ROPE_WINCH, SimItems.ROPE_COUPLING)
                 .addStoryBoard("rope", RopeScenes::ropeIntro)
                 .addStoryBoard("rope", RopeScenes::ropeConnections);
 
-        helper.forComponents(AllBlocks.NOZZLE, AllBlocks.ENCASED_FAN)
+        registry.forComponents(id(AllBlocks.NOZZLE), id(AllBlocks.ENCASED_FAN))
                         .addStoryBoard("nozzle", KineticScenes::nozzle);
         NewPonderTooltipManager.forItems(AllBlocks.NOZZLE.asItem(), AllBlocks.ENCASED_FAN.asItem())
                 .addScenes(Simulated.path("nozzle"));
@@ -101,10 +101,7 @@ public class SimPonderScenes {
 
     }
 
-    private static ItemProviderEntry<Item, Item> vanillaItemProvider(final String id) {
-        return new ItemProviderEntry<>(
-                Simulated.getRegistrate(),
-                DeferredHolder.create(ResourceKey.create(Registries.ITEM, Identifier.withDefaultNamespace(id)))
-        );
+    private static Identifier id(final ItemLike item) {
+        return BuiltInRegistries.ITEM.getKey(item.asItem());
     }
 }

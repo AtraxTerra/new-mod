@@ -1,6 +1,7 @@
 package dev.simulated_team.simulated.content.end_sea;
 
-import com.google.gson.Gson;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
@@ -60,16 +61,14 @@ public class EndSeaPhysicsData {
         }
     }
 
-    public static class ReloadListener extends SimpleJsonResourceReloadListener {
-
-        private static final Gson GSON = new Gson();
+    public static class ReloadListener extends SimpleJsonResourceReloadListener<JsonElement> {
         public static final ReloadListener INSTANCE = new ReloadListener();
 
         public static final String NAME = "end_sea";
         public static final Identifier ID = Simulated.path(NAME);
 
         public ReloadListener() {
-            super(GSON, NAME);
+            super(ExtraCodecs.JSON, FileToIdConverter.json(NAME));
         }
 
         @Override

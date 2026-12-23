@@ -11,7 +11,7 @@ import java.util.List;
 
 public class GimbalSensorDisplaySource extends AbstractNumericDisplaysource {
     @Override
-    List<Component> getOptions() {
+    public List<Component> getOptions() {
         return SimLang.translatedOptions("display_source.gimbal_sensor", "x_angle", "z_angle");
     }
 
@@ -21,7 +21,7 @@ public class GimbalSensorDisplaySource extends AbstractNumericDisplaysource {
     }
 
     @Override
-    String getSelectionKey() {
+    public String getSelectionKey() {
         return "GimbalSensorSelection";
     }
 
@@ -36,7 +36,7 @@ public class GimbalSensorDisplaySource extends AbstractNumericDisplaysource {
             return ZERO.copy();
         }
 
-        switch (displayLinkContext.sourceConfig().getInt(this.getSelectionKey())) {
+        switch (displayLinkContext.sourceConfig().getIntOr(this.getSelectionKey(), 0)) {
             case (0) -> {
                 return SimLang.number(Math.toDegrees(be.getXAngle())).component();
             }

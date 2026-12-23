@@ -11,7 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -43,15 +42,24 @@ public class SimArmInteractions {
         }
 
         @Override
-        public ItemStack insert(final ArmBlockEntity armBlockEntity, final ItemStack stack, final boolean simulate) {
-            if (this.cachedState.hasBlockEntity()) {
-                final BlockEntity be = this.level.getBlockEntity(this.pos);
-                if (be instanceof final PortableEngineBlockEntity sbe) {
-                    return sbe.inventory.insertSlot(stack, 0, simulate);
-                }
-            }
+        public int countSpace(final ArmBlockEntity armBlockEntity, final ItemStack stack, final int limit) {
+            final PortableEngineBlockEntity engine = this.getEngine();
+            return engine != null ? insert(engine, stack, limit, true) : super.countSpace(armBlockEntity, stack, limit);
+        }
 
-            return super.insert(armBlockEntity, stack, simulate);
+        @Override
+        public int insert(final ArmBlockEntity armBlockEntity, final ItemStack stack, final int limit) {
+            final PortableEngineBlockEntity engine = this.getEngine();
+            return engine != null ? insert(engine, stack, limit, false) : super.insert(armBlockEntity, stack, limit);
+        }
+
+        private static int insert(final PortableEngineBlockEntity engine, final ItemStack stack, final int limit, final boolean simulate) {
+            final int count = Math.min(stack.getCount(), limit);
+            return count - engine.inventory.insertSlot(stack.copyWithCount(count), 0, simulate).getCount();
+        }
+
+        private @Nullable PortableEngineBlockEntity getEngine() {
+            return this.cachedState.hasBlockEntity() && this.level.getBlockEntity(this.pos) instanceof final PortableEngineBlockEntity engine ? engine : null;
         }
     }
 

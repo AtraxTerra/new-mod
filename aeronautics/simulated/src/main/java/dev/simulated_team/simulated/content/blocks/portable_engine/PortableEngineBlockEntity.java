@@ -1,19 +1,17 @@
 package dev.simulated_team.simulated.content.blocks.portable_engine;
 
 
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.Containers;
 import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollOptionBehaviour;
 import dev.simulated_team.simulated.api.tooltip.GoggleInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.Create;
 import com.zurrtum.create.content.contraptions.IControlContraption;
 import com.zurrtum.create.content.contraptions.bearing.WindmillBearingBlockEntity;
 import com.zurrtum.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.simulated_team.simulated.data.SimLang;
@@ -24,7 +22,6 @@ import dev.simulated_team.simulated.multiloader.inventory.ItemInfoWrapper;
 import dev.simulated_team.simulated.service.SimItemService;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
 import com.zurrtum.create.client.catnip.lang.LangBuilder;
-import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -45,7 +42,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CakeBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -213,8 +209,9 @@ public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity impl
             this.burnTime = SimItemService.INSTANCE.getBurnTime(stack);
             this.superHeated = this.getNextSuperHeated();
             if (this.burnTime > 0) {
-                if (stack.getCount() == 1 && stack.getItem().hasCraftingRemainingItem()) {
-                    slot.setStack(slot.getType().getCraftingRemainingItem().getDefaultInstance());
+                final ItemStackTemplate remainder = stack.getCraftingRemainder();
+                if (stack.getCount() == 1 && remainder != null) {
+                    slot.setStack(remainder.create());
                 } else {
                     slot.shrink(1);
                 }
@@ -302,7 +299,7 @@ public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity impl
                     }
                 }
                 this.burnTime += 20 * 5;
-                this.level.playSound(null, this.getBlockPos(), SoundEvents.GENERIC_EAT, SoundSource.BLOCKS, 1.0f, 1.0f);
+                this.level.playSound(null, this.getBlockPos(), SoundEvents.GENERIC_EAT.value(), SoundSource.BLOCKS, 1.0f, 1.0f);
             }
         }
     }

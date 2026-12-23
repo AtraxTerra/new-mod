@@ -2,14 +2,11 @@ package dev.simulated_team.simulated.index;
 
 import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
 import net.minecraft.data.recipes.RecipeCategory;
-import net.minecraft.data.recipes.ShapelessRecipeBuilder;
-import com.zurrtum.create.AllItems;
 import com.zurrtum.create.api.stress.BlockStressValues;
 import dev.simulated_team.simulated.registrate.core.DyedBlockList;
 import dev.simulated_team.simulated.content.ItemUseOverrides;
 import dev.simulated_team.simulated.registrate.core.Registrate;
 import dev.simulated_team.simulated.registrate.core.SharedProperties;
-import com.zurrtum.create.client.foundation.item.ItemDescription;
 import dev.simulated_team.simulated.registrate.core.BlockBuilder;
 import dev.simulated_team.simulated.registrate.core.ItemBuilder;
 import dev.simulated_team.simulated.registrate.core.BlockEntry;
@@ -55,7 +52,6 @@ import dev.simulated_team.simulated.content.blocks.velocity_sensor.VelocitySenso
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
 import dev.simulated_team.simulated.registrate.simulated_tab.CreativeTabItemTransforms;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Items;
@@ -398,26 +394,6 @@ public class SimBlocks {
                 .initialProperties(SharedProperties::wooden)
                 .properties(p -> p.forceSolidOn())
                 .transform(Registrate.displayTarget(NameplateBlockTarget.NAMEPLATE))
-                .transform(x -> {
-                    // Only a recipe for the white one
-                    return x.recipe((c, p) -> {
-                        if (color == DyeColor.WHITE) {
-                            ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, c.get(), 4)
-                                    .requires(Items.PAPER)
-                                    .requires(Items.STICK)
-                                    .requires(AllItems.ANDESITE_ALLOY)
-                                    .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(AllItems.ANDESITE_ALLOY))
-                                    .save(p);
-                        }
-                        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, c.get())
-                                .requires(SimTags.DYE_MAP.get(colorName))
-                                .requires(SimTags.Items.NAMEPLATE_ITEMS)
-                                .group("simualted:nameplate_dyeing")
-                                .unlockedBy("has_nameplate", RegistrateRecipeProvider.has(SimTags.Items.NAMEPLATE_ITEMS))
-                                .save(p, Simulated.path("crafting/" + c.getName() + "_from_other_nameplate"));
-                    });
-                })
-                .onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "block.simulated.nameplate"))
                 .item()
                 .transform(b -> b.build())
                 .transform(CreativeTabItemTransforms.VisibilityType.SEARCH_ONLY.conditionalApplyBlock(() -> !colorName.equals(DyeColor.WHITE.getSerializedName())))
@@ -446,18 +422,7 @@ public class SimBlocks {
                 .onRegister(ItemUseOverrides::addBlock);
 
 
-        builder.onRegisterAfter(Registries.ITEM, v -> ItemDescription.useKey(v, "block.simulated.handle"));
-
         final ItemBuilder<BlockItem, BlockBuilder<HandleBlock, Registrate>> itemBuilder = builder.item();
-        itemBuilder.model((ctx, prov) -> {
-                    prov.withExistingParent(ctx.getName(), prov.modLoc("block/handle/item"))
-                            .texture("0", prov.modLoc("block/handle/" + name));
-                });
-
-        if(variant != HandleBlock.Variant.IRON) {
-            itemBuilder.tag(SimTags.Items.HANDLE_VARIANTS);
-        }
-
         itemBuilder.build();
 
         return builder;

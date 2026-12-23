@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.neoforge.service;
 
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import com.zurrtum.create.AllItemTags;
 import dev.simulated_team.simulated.service.SimItemService;
 import net.minecraft.world.item.ItemStack;

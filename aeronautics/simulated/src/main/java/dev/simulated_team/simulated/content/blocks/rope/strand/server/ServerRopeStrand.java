@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.blocks.rope.strand.server;
 
+import dev.simulated_team.simulated.util.SimCodecUtil;
 import net.minecraft.world.phys.Vec3;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -19,7 +20,6 @@ import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import dev.ryanhcode.sable.sublevel.system.ticket.PhysicsChunkTicketManager;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.simulated_team.simulated.content.blocks.rope.RopeStrandHolderBehavior;
-import foundry.veil.api.util.CodecUtil;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
@@ -43,7 +43,7 @@ public class ServerRopeStrand extends RopePhysicsObject {
 
     public static final Codec<ServerRopeStrand> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.STRING.xmap(UUID::fromString, UUID::toString).fieldOf("uuid").forGetter(ServerRopeStrand::getUUID),
-            CodecUtil.VECTOR3D_CODEC.listOf().fieldOf("points").forGetter(strand -> List.copyOf(strand.getPoints())),
+            SimCodecUtil.VECTOR3D.listOf().fieldOf("points").forGetter(strand -> List.copyOf(strand.getPoints())),
             RopeAttachment.CODEC.listOf().fieldOf("attachments").forGetter(strand -> List.copyOf(strand.attachments.values())),
             Codec.DOUBLE.fieldOf("extension_goal").forGetter(strand -> strand.extensionGoal)
     ).apply(instance, (uuid, points, attachments, extensionGoal) -> {

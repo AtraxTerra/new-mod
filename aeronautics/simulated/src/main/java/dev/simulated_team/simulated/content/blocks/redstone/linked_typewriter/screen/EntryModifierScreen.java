@@ -1,6 +1,6 @@
 package dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.screen;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix3x2fStack;
 import com.zurrtum.create.content.redstone.link.RedstoneLinkNetworkHandler;
 import com.zurrtum.create.client.foundation.gui.AllIcons;
 import com.zurrtum.create.client.foundation.gui.widget.IconButton;
@@ -100,28 +100,27 @@ public class EntryModifierScreen {
         return psuedoEntry;
     }
 
-    public void render(final GuiGraphicsExtractor guiGraphics, final int mouseX, final int mouseY, final float pt, final PoseStack ps) {
+    public void render(final GuiGraphicsExtractor guiGraphics, final int mouseX, final int mouseY, final float pt, final Matrix3x2fStack ps) {
         if (this.modifying) {
-            ps.pushPose();
+            ps.pushMatrix();
 
-            this.confirmationWidget.render(guiGraphics, mouseX, mouseY, pt);
-            this.promptWidget.render(guiGraphics, mouseX, mouseY, pt);
-            this.cancelEntryWidget.render(guiGraphics, mouseX, mouseY, pt);
+            this.confirmationWidget.extractRenderState(guiGraphics, mouseX, mouseY, pt);
+            this.promptWidget.extractRenderState(guiGraphics, mouseX, mouseY, pt);
+            this.cancelEntryWidget.extractRenderState(guiGraphics, mouseX, mouseY, pt);
 
-            ps.popPose();
+            ps.popMatrix();
         }
     }
 
     public void renderBG(final GuiGraphicsExtractor guiGraphics) {
-        final PoseStack ps = guiGraphics.pose();
+        final Matrix3x2fStack ps = guiGraphics.pose();
 
-        ps.pushPose();
-        guiGraphics.fillGradient(0, 0, this.parentScreen.width, this.parentScreen.height, 1, -1072689136, -804253680);
+        ps.pushMatrix();
+        guiGraphics.fillGradient(0, 0, this.parentScreen.width, this.parentScreen.height, -1072689136, -804253680);
 
-        ps.translate(0, 0, 2);
         MODIFICATION_MENU.render(guiGraphics, this.getCenterWidth(), this.getCenterHeight());
         this.parentScreen.renderPlayerInventory(guiGraphics, this.getCenterWidth() + 19, this.getCenterHeight() + (18 * 4));
-        ps.popPose();
+        ps.popMatrix();
     }
 
     public int getCenterWidth() {

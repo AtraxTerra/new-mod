@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter;
 
+import net.minecraft.client.input.KeyEvent;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.zurrtum.create.AllDataComponents;
 import com.zurrtum.create.content.redstone.link.RedstoneLinkNetworkHandler;
 import com.zurrtum.create.client.foundation.utility.ControlsUtil;
@@ -142,7 +144,7 @@ public class LinkedTypewriterInteractionHandler {
                 }
 
                 for (final KeyMapping control : ControlsUtil.getControls()) {
-                    if (control.matches(key, scanCode)) {
+                    if (control.matches(InputConstants.getKey(new KeyEvent(key, scanCode, 0)))) {
                         control.consumeClick();
                         control.setDown(false);
                         break;
@@ -158,7 +160,7 @@ public class LinkedTypewriterInteractionHandler {
 
     public static void preventPress(final int key, final int scanCode) {
         for (final KeyMapping mapping : Minecraft.getInstance().options.keyMappings) {
-            if (mapping.matches(key, scanCode)) {
+            if (mapping.matches(InputConstants.getKey(new KeyEvent(key, scanCode, 0)))) {
                 // TODO: there might be a better, more robust way to prevent keystrokes from propagating
                 mapping.consumeClick();
                 mapping.setDown(false);
@@ -225,7 +227,7 @@ public class LinkedTypewriterInteractionHandler {
 
             linkedControllerItems = emptyData;
         } else {
-            linkedControllerItems = new ObjectArrayList<>(linkedControllerData.stream().toList());
+            linkedControllerItems = new ObjectArrayList<>(linkedControllerData.allItemsCopyStream().toList());
 
             while (linkedControllerItems.size() < 12) {
                 linkedControllerItems.add(ItemStack.EMPTY);

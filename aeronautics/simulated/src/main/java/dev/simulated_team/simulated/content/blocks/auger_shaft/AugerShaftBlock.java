@@ -268,8 +268,6 @@ public class AugerShaftBlock extends RotatedPillarKineticBlock implements IBE<Au
             return this.toString().toLowerCase(Locale.ROOT);
         }
     }
-
-    @MethodsReturnNonnullByDefault
     private static class PlacementHelper extends PoleHelper<Direction.Axis> {
         private PlacementHelper() {
             super(state -> state.getBlock() instanceof AugerShaftBlock, state -> state.getValue(AXIS), AXIS);

@@ -11,17 +11,7 @@ public class SimEntityDataSerializers {
     public static final EntityDataSerializer<Vec3> VEC3 = new EntityDataSerializer<>() {
         @Override
         public StreamCodec<? super RegistryFriendlyByteBuf, Vec3> codec() {
-            return new StreamCodec<>() {
-                @Override
-                public Vec3 decode(final RegistryFriendlyByteBuf object) {
-                    return object.readVec3();
-                }
-
-                @Override
-                public void encode(final RegistryFriendlyByteBuf object, final Vec3 object2) {
-                    object.writeVec3(object2);
-                }
-            };
+            return Vec3.STREAM_CODEC;
         }
 
         @Override

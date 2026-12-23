@@ -1,15 +1,15 @@
 package dev.simulated_team.simulated.content.display_sources;
 
+import java.util.List;
 import com.zurrtum.create.content.redstone.displayLink.DisplayLinkContext;
 import com.zurrtum.create.content.redstone.displayLink.source.NumericSingleLineDisplaySource;
 import com.zurrtum.create.content.redstone.displayLink.target.DisplayTargetStats;
-import com.zurrtum.create.client.foundation.gui.ModularGuiLineBuilder;
 import dev.simulated_team.simulated.content.blocks.altitude_sensor.AltitudeSensorBlockEntity;
 import dev.simulated_team.simulated.data.SimLang;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-public class AltitudeSensorDisplaySource extends NumericSingleLineDisplaySource {
+public class AltitudeSensorDisplaySource extends NumericSingleLineDisplaySource implements SelectableDisplaySource {
 
     @Override
     protected MutableComponent provideLine(final DisplayLinkContext context, final DisplayTargetStats stats) {
@@ -17,7 +17,7 @@ public class AltitudeSensorDisplaySource extends NumericSingleLineDisplaySource 
             return ZERO.copy();
         }
 
-        switch (context.sourceConfig().getInt("AltitudeSensorSelection")) {
+        switch (context.sourceConfig().getIntOr("AltitudeSensorSelection", 0)) {
             case 0 -> {
                 assert be.hasLevel();
                 final float airPressure = (float) be.getAirPressure() * 100.0f;
@@ -31,15 +31,18 @@ public class AltitudeSensorDisplaySource extends NumericSingleLineDisplaySource 
     }
 
     @Override
-    public void initConfigurationWidgets(final DisplayLinkContext context, final ModularGuiLineBuilder builder, final boolean isFirstLine) {
-        super.initConfigurationWidgets(context, builder, isFirstLine);
-        if (isFirstLine) {
-            return;
-        }
+    public int getWidth() {
+        return 95;
+    }
 
-        builder.addSelectionScrollInput(0, 95, (selectionScrollInput, label) -> {
-            selectionScrollInput.forOptions(SimLang.translatedOptions("display_source.altitude_sensor", "air_pressure", "height"));
-        }, "AltitudeSensorSelection");
+    @Override
+    public List<Component> getOptions() {
+        return SimLang.translatedOptions("display_source.altitude_sensor", "air_pressure", "height");
+    }
+
+    @Override
+    public String getSelectionKey() {
+        return "AltitudeSensorSelection";
     }
 
     @Override

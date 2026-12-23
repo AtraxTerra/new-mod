@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.events;
 
+import net.minecraft.core.component.DataComponentMap;
 import com.zurrtum.create.AllItems;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
@@ -26,7 +27,6 @@ import dev.simulated_team.simulated.index.SimWorldPresets;
 import dev.simulated_team.simulated.mixin_interface.PrimaryLevelDataExtension;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -147,7 +147,7 @@ public class SimulatedCommonEvents {
         SableEventPlatform.INSTANCE.onSubLevelContainerReady(SimulatedCommonEvents::onContainerReady);
     }
 
-    public static void modifyDefaultComponents(final BiConsumer<ItemLike, Consumer<DataComponentPatch.Builder>> modify) {
+    public static void modifyDefaultComponents(final BiConsumer<ItemLike, Consumer<DataComponentMap.Builder>> modify) {
         final Identifier basePunchStrengthId = Simulated.path("base_punch_strength");
         final Identifier basePunchCooldownId = Simulated.path("base_punch_cooldown");
 

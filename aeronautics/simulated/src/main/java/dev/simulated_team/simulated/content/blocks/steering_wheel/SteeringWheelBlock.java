@@ -5,7 +5,6 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import com.mojang.serialization.MapCodec;
 import com.zurrtum.create.content.kinetics.base.IRotate;
 import com.zurrtum.create.foundation.block.IBE;
-import com.simibubi.create.foundation.block.IHaveBigOutline;
 import com.zurrtum.create.foundation.block.ProperWaterloggedBlock;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
@@ -46,7 +45,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Arrays;
 
 public class SteeringWheelBlock extends HorizontalDirectionalBlock
-        implements IBE<SteeringWheelBlockEntity>, ProperWaterloggedBlock, IRotate, IHaveBigOutline, QuietUse, IDirectionalAnalogOutput {
+        implements IBE<SteeringWheelBlockEntity>, ProperWaterloggedBlock, IRotate, QuietUse, IDirectionalAnalogOutput {
 
     public static final BooleanProperty ON_FLOOR = BooleanProperty.create("on_floor");
     public static final MapCodec<SteeringWheelBlock> CODEC = simpleCodec(SteeringWheelBlock::new);

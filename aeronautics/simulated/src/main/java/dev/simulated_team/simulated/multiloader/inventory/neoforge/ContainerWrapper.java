@@ -1,50 +1,74 @@
 package dev.simulated_team.simulated.multiloader.inventory.neoforge;
 
 import dev.simulated_team.simulated.multiloader.inventory.AbstractContainer;
+import dev.simulated_team.simulated.multiloader.inventory.ContainerSlot;
+import dev.simulated_team.simulated.multiloader.inventory.InventoryLoaderWrapper;
+import dev.simulated_team.simulated.multiloader.inventory.ItemInfoWrapper;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
-import org.jetbrains.annotations.NotNull;
+import net.neoforged.neoforge.transfer.CombinedResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStackResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
-public class ContainerWrapper<T extends AbstractContainer> implements IItemHandlerModifiable {
+import java.util.ArrayList;
+import java.util.List;
 
-    private final  T container;
+/**
+ * Gives other mods access to the inventories of this mod
+ */
+public class ContainerWrapper {
 
-    public ContainerWrapper(final T container) {
-        this.container = container;
+    public static ResourceHandler<ItemResource> of(final AbstractContainer container) {
+        if (container instanceof final InventoryLoaderWrapper wrapper) {
+            return ((InventoryLoaderWrapperImpl) wrapper).asHandler();
+        }
+
+        final List<ResourceHandler<ItemResource>> slots = new ArrayList<>(container.getContainerSize());
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            slots.add(new SlotHandler(container, i));
+        }
+
+        return new CombinedResourceHandler<>(slots);
     }
 
-    @Override
-    public @NotNull ItemStack insertItem(final int slot, @NotNull final ItemStack stack, final boolean simulate) {
-        return this.container.insertSlot(stack, slot, simulate);
-    }
+    private static class SlotHandler extends ItemStackResourceHandler {
+        private final AbstractContainer container;
+        private final int index;
 
-    @Override
-    public @NotNull ItemStack extractItem(final int slot, final int maxSize, final boolean simulate) {
-        return this.container.extractSlot(slot, maxSize, simulate);
-    }
+        private SlotHandler(final AbstractContainer container, final int index) {
+            this.container = container;
+            this.index = index;
+        }
 
-    @Override
-    public void setStackInSlot(final int i, @NotNull final ItemStack arg) {
-        this.container.setItem(i, arg);
-    }
+        private ContainerSlot slot() {
+            return this.container.getInventoryAsList().get(this.index);
+        }
 
-    @Override
-    public int getSlots() {
-        return this.container.getContainerSize();
-    }
+        @Override
+        protected ItemStack getStack() {
+            return this.slot().getStack();
+        }
 
-    @Override
-    public @NotNull ItemStack getStackInSlot(final int i) {
-        return this.container.getItem(i);
-    }
+        @Override
+        protected void setStack(final ItemStack stack) {
+            this.slot().setStack(stack);
+        }
 
-    @Override
-    public int getSlotLimit(final int i) {
-        return this.container.getMaxStackSize();
-    }
+        @Override
+        protected boolean isValid(final ItemResource resource) {
+            return this.slot().canInsert(ItemInfoWrapper.generateFromStack(resource.toStack()));
+        }
 
-    @Override
-    public boolean isItemValid(final int i, @NotNull final ItemStack arg) {
-        return true;
+        @Override
+        protected int getCapacity(final ItemResource resource) {
+            final int max = this.container.getMaxStackSize();
+            return resource.isEmpty() ? max : Math.min(max, resource.getMaxStackSize());
+        }
+
+        @Override
+        public int extract(final int index, final ItemResource resource, final int amount, final TransactionContext transaction) {
+            return this.slot().canExtract() ? super.extract(index, resource, amount, transaction) : 0;
+        }
     }
 }

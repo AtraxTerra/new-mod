@@ -1,14 +1,15 @@
 package dev.simulated_team.simulated.content.display_sources;
 
+import net.minecraft.network.chat.Component;
+import java.util.List;
 import com.zurrtum.create.content.redstone.displayLink.DisplayLinkContext;
 import com.zurrtum.create.content.redstone.displayLink.source.NumericSingleLineDisplaySource;
 import com.zurrtum.create.content.redstone.displayLink.target.DisplayTargetStats;
-import com.zurrtum.create.client.foundation.gui.ModularGuiLineBuilder;
 import dev.simulated_team.simulated.content.blocks.lasers.laser_sensor.LaserSensorBlockEntity;
 import dev.simulated_team.simulated.data.SimLang;
 import net.minecraft.network.chat.MutableComponent;
 
-public class LaserSensorDisplaySource extends NumericSingleLineDisplaySource {
+public class LaserSensorDisplaySource extends NumericSingleLineDisplaySource implements SelectableDisplaySource {
     @Override
     protected MutableComponent provideLine(final DisplayLinkContext context, final DisplayTargetStats displayTargetStats) {
         if (!(context.getSourceBlockEntity() instanceof final LaserSensorBlockEntity be)) {
@@ -24,16 +25,18 @@ public class LaserSensorDisplaySource extends NumericSingleLineDisplaySource {
     }
 
     @Override
-    public void initConfigurationWidgets(final DisplayLinkContext context, final ModularGuiLineBuilder builder, final boolean isFirstLine) {
-        super.initConfigurationWidgets(context, builder, isFirstLine);
-        if (isFirstLine) {
-            return;
-        }
+    public int getWidth() {
+        return 88;
+    }
 
-        builder.addSelectionScrollInput(0, 88, (selectionScrollInput, label) -> {
-            selectionScrollInput
-                    .forOptions(SimLang.translatedOptions("display_source.laser_sensor", "laser_distance"));
-        }, "LaserSensorSelection");
+    @Override
+    public List<Component> getOptions() {
+        return SimLang.translatedOptions("display_source.laser_sensor", "laser_distance");
+    }
+
+    @Override
+    public String getSelectionKey() {
+        return "LaserSensorSelection";
     }
 
     @Override

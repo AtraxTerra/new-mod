@@ -1,6 +1,6 @@
 package dev.simulated_team.simulated.registrate;
 
-import java.util.function.Function;
+import net.minecraft.core.component.DataComponentMap;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import dev.simulated_team.simulated.registrate.core.Registrate;
@@ -10,7 +10,6 @@ import dev.simulated_team.simulated.content.blocks.nav_table.navigation_target.N
 import dev.simulated_team.simulated.index.SimDataComponents;
 import dev.simulated_team.simulated.index.SimRegistries;
 import net.minecraft.core.Registry;
-import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -111,7 +110,7 @@ public class SimulatedRegistrate extends Registrate {
         return this.simple(name, SimRegistries.Keys.PROPERTY_TOOLTIP, tooltipFunction);
     }
 
-    public static void onAddDefaultComponents(BiConsumer<ItemLike, Consumer<DataComponentPatch.Builder>> modify) {
+    public static void onAddDefaultComponents(BiConsumer<ItemLike, Consumer<DataComponentMap.Builder>> modify) {
         for (Map.Entry<Identifier, Supplier<ItemLike>> entry : NAVIGATION_TARGET_ITEMS.entrySet()) {
             NavigationTarget target = SimRegistries.NAVIGATION_TARGET.getValue(entry.getKey());
             ItemLike item = entry.getValue().get();

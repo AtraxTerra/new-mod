@@ -1,8 +1,10 @@
 package dev.simulated_team.simulated.content.navigation_targets.lodestone_compass_compatability;
 
+import dev.simulated_team.simulated.Simulated;
+import dev.ryanhcode.sable.compat.TagSavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import com.zurrtum.create.client.flywheel.lib.util.LevelAttached;
 import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.api.SubLevelHelper;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -17,7 +19,6 @@ import foundry.veil.api.network.VeilPacketManager;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -39,15 +40,11 @@ public class LodestoneTrackingMap extends SavedData {
 
 	//Static members begin//
 	public static final String FILE_ID = "simulated_lodestone_tracker";
+	public static final SavedDataType<LodestoneTrackingMap> TYPE = TagSavedData.type(Simulated.path(FILE_ID), LodestoneTrackingMap::new, LodestoneTrackingMap::load, LodestoneTrackingMap::save);
 
 	private static final LevelAttached<LodestoneTrackingMap> LODESTONE_MAP = new LevelAttached<>(level -> {
 		if (level instanceof ServerLevel sl) {
-			return sl.getDataStorage().computeIfAbsent(
-					new Factory<>(
-							() -> new LodestoneTrackingMap(sl),
-							(tag, prov) -> LodestoneTrackingMap.load(sl, tag),
-							null
-					), FILE_ID);
+			return sl.getDataStorage().computeIfAbsent(TYPE);
 		}
 
 		return null;
@@ -84,9 +81,8 @@ public class LodestoneTrackingMap extends SavedData {
 		this.associatedLevel = new WeakReference<>(level);
 	}
 
-	@Override
-	@NotNull
-	public CompoundTag save(final @NotNull CompoundTag compoundTag, final HolderLookup.@NotNull Provider provider) {
+	private CompoundTag save() {
+		final CompoundTag compoundTag = new CompoundTag();
 		final ListTag lodestoneInformationList = new ListTag();
 
 		for (final LodestoneInformation info : this.lodestoneInformationSet) {

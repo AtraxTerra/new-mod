@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter;
 
+import net.minecraft.client.input.KeyEvent;
+import dev.simulated_team.simulated.client.render.SimGui;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.zurrtum.create.content.redstone.link.RedstoneLinkBlockEntity;
 import com.zurrtum.create.content.redstone.link.RedstoneLinkNetworkHandler;
@@ -19,7 +21,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.LayeredDraw;
+import net.neoforged.neoforge.client.gui.GuiLayer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -43,7 +45,7 @@ import java.util.List;
  */
 public class LinkedTypewriterItemBindHandler {
 
-    public static final LayeredDraw.Layer OVERLAY = LinkedTypewriterItemBindHandler::renderOverlay;
+    public static final GuiLayer OVERLAY = LinkedTypewriterItemBindHandler::renderOverlay;
 
     private static BlockPos clickedPos;
     private static final List<AABB> outlines = new ArrayList<>();
@@ -110,7 +112,7 @@ public class LinkedTypewriterItemBindHandler {
                 LinkedTypewriterInteractionHandler.preventPress(key, scanCode);
 
                 SimLang.builder()
-                        .translate("linked_typewriter.bind_success", InputConstants.getKey(key, scanCode).getDisplayName().getString())
+                        .translate("linked_typewriter.bind_success", InputConstants.getKey(new KeyEvent(key, scanCode, 0)).getDisplayName().getString())
                         .sendStatus(Minecraft.getInstance().player);
             }
         }
@@ -124,11 +126,11 @@ public class LinkedTypewriterItemBindHandler {
         }
 
         final Minecraft mc = Minecraft.getInstance();
-        if (mc.options.hideGui) {
+        if (mc.gui.hud.isHidden()) {
             return;
         }
 
-        guiGraphics.pose().pushPose();
+        guiGraphics.pose().pushMatrix();
         final List<Component> list = new ArrayList<>();
         list.add(CreateLang.translateDirect("linked_controller.bind_mode")
                 .withStyle(ChatFormatting.GOLD));
@@ -144,9 +146,9 @@ public class LinkedTypewriterItemBindHandler {
 
         final int x = (guiGraphics.guiWidth() / 3) - width / 2;
         final int y = guiGraphics.guiHeight() - height - 24;
-        guiGraphics.renderComponentTooltip(Minecraft.getInstance().font, list, x, y);
+        SimGui.tooltip(guiGraphics, Minecraft.getInstance().font, list, x, y);
 
-        guiGraphics.pose().popPose();
+        guiGraphics.pose().popMatrix();
     }
 
     private static Couple<RedstoneLinkNetworkHandler.Frequency> isPosValid(final Level level) {

@@ -1,6 +1,7 @@
 package dev.simulated_team.simulated.client.sections;
 
-import com.google.gson.Gson;
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
 import com.google.gson.JsonElement;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
@@ -31,11 +32,9 @@ public class SimulatedSectionManager {
 		return sortedSections;
 	}
 
-	public static class ReloadListener extends SimpleJsonResourceReloadListener {
-
-		private static final Gson GSON = new Gson();
+	public static class ReloadListener extends SimpleJsonResourceReloadListener<JsonElement> {
 		public ReloadListener() {
-			super(GSON, "simulated_sections");
+			super(ExtraCodecs.JSON, FileToIdConverter.json("simulated_sections"));
 		}
 
 		@Override

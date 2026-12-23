@@ -1,9 +1,8 @@
 package dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.screen;
 
+import org.joml.Matrix3x2fStack;
+import dev.simulated_team.simulated.client.render.SimGui;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.client.AllKeys;
 import com.zurrtum.create.client.foundation.gui.AllGuiTextures;
 import com.zurrtum.create.client.foundation.gui.AllIcons;
 import com.zurrtum.create.client.foundation.gui.widget.IconButton;
@@ -223,7 +222,7 @@ public class KeyEditorScreen {
         this.deactivateAllWidgets();
     }
 
-    public void render(final GuiGraphicsExtractor guiGraphics, final int mouseX, final int mouseY, final float pt, final PoseStack ps) {
+    public void render(final GuiGraphicsExtractor guiGraphics, final int mouseX, final int mouseY, final float pt, final Matrix3x2fStack ps) {
         guiGraphics.enableScissor(0, this.topPos() + 20, this.parentScreen.width, this.topPos() + KEY_MENU.height - 35);
 
         for (final KeyEntryWidget wrapper : this.keyboardEntryWrappers) {
@@ -232,9 +231,9 @@ public class KeyEditorScreen {
 
         guiGraphics.disableScissor();
 
-        this.addWidget.render(guiGraphics, mouseX, mouseY, pt);
-        this.confirmWidget.render(guiGraphics, mouseX, mouseY, pt);
-        this.removeAllWidget.render(guiGraphics, mouseX, mouseY, pt);
+        this.addWidget.extractRenderState(guiGraphics, mouseX, mouseY, pt);
+        this.confirmWidget.extractRenderState(guiGraphics, mouseX, mouseY, pt);
+        this.removeAllWidget.extractRenderState(guiGraphics, mouseX, mouseY, pt);
 
         final int fadeOffColor = 0x00000000;
         final int fadeFromColor = 0x77000000;
@@ -308,11 +307,11 @@ public class KeyEditorScreen {
                     + (index * (SimGUITextures.LINKED_TYPEWRITER_KEY_ENTRY.height + ENTRY_HEIGHT_PADDING_PIXELS));
         }
 
-        public void render(final GuiGraphicsExtractor guiGraphics, final int mouseX, final int mouseY, final float pt, final PoseStack ps) {
-            ps.pushPose();
+        public void render(final GuiGraphicsExtractor guiGraphics, final int mouseX, final int mouseY, final float pt, final Matrix3x2fStack ps) {
+            ps.pushMatrix();
             final int x = KeyEditorScreen.this.leftPos() + 12;
             final float y = this.getCurrentHeight(pt);
-            ps.translate(x, y, 0);
+            ps.translate((float) (x), (float) (y));
 
             final int editIconOffset = 167;
             final float iconY = (float) KEY_ENTRY.height / 2;
@@ -320,25 +319,25 @@ public class KeyEditorScreen {
 
             this.renderItems(guiGraphics, ps);
 
-            ps.popPose();
+            ps.popMatrix();
         }
 
         public void renderBackground(final GuiGraphicsExtractor guiGraphics, final float pt, final int mouseX, final int mouseY) {
-            final PoseStack ps = guiGraphics.pose();
+            final Matrix3x2fStack ps = guiGraphics.pose();
 
             final int editIconOffset = 167;
             final float iconY = (float) KEY_ENTRY.height / 2;
 
-            ps.pushPose();
+            ps.pushMatrix();
             final int x = KeyEditorScreen.this.leftPos() + 12;
             final float y = this.getCurrentHeight(pt);
-            ps.translate(x, y, 0);
+            ps.translate((float) (x), (float) (y));
 
             KEY_ENTRY.render(guiGraphics, 0, 0);
             this.renderText(guiGraphics, ps);
             this.renderWidgets(guiGraphics, mouseX, mouseY, pt, ps, editIconOffset, iconY);
 
-            ps.popPose();
+            ps.popMatrix();
         }
 
         private void updateWidgetPositions(final int x, final int editIconOffset, final float y, final float iconY) {
@@ -348,34 +347,34 @@ public class KeyEditorScreen {
             this.deleteWidget.setY((int) (y + iconY - 9));
         }
 
-        private void renderItems(final GuiGraphicsExtractor guiGraphics, final PoseStack ps) {
+        private void renderItems(final GuiGraphicsExtractor guiGraphics, final Matrix3x2fStack ps) {
             if (!KeyEditorScreen.this.parentScreen.modifier.modifying) {
-                ps.pushPose();
-                ps.translate(0, ((float) KEY_ENTRY.height / 2) - 8, 0);
+                ps.pushMatrix();
+                ps.translate(0, (float) (((float) KEY_ENTRY.height / 2) - 8));
 
-                ps.translate(82, 0, 0);
+                ps.translate(82, 0);
                 GuiGameElement.of(this.entry.getFirstAsItemStack()).render(guiGraphics);
-                ps.translate(18, 0, 0);
+                ps.translate(18, 0);
                 GuiGameElement.of(this.entry.getSecondAsItemStack()).render(guiGraphics);
-                ps.popPose();
+                ps.popMatrix();
             }
         }
 
-        private void renderText(final GuiGraphicsExtractor guiGraphics, final PoseStack ps) {
-            ps.pushPose();
-            ps.translate((float) 9, 11, 0);
-            guiGraphics.drawString(Minecraft.getInstance().font, InputConstants.getKey(this.entry.glfwKeyCode, -1).getDisplayName(), 0, 0, 0xFFFFFF, true);
-            ps.popPose();
+        private void renderText(final GuiGraphicsExtractor guiGraphics, final Matrix3x2fStack ps) {
+            ps.pushMatrix();
+            ps.translate((float) ((float) 9), 11);
+            SimGui.text(guiGraphics, Minecraft.getInstance().font, InputConstants.Type.KEYSYM.getOrCreate(this.entry.glfwKeyCode).getDisplayName(), 0, 0, 0xFFFFFF, true);
+            ps.popMatrix();
         }
 
-        private void renderWidgets(final GuiGraphicsExtractor guiGraphics, final int mouseX, final int mouseY, final float pt, final PoseStack ps, final int editIconOffset, final float iconY) {
-            ps.pushPose();
-            ps.translate(editIconOffset, iconY - 9, 0);
-            this.editWidget.render(guiGraphics, mouseX, mouseY, pt);
+        private void renderWidgets(final GuiGraphicsExtractor guiGraphics, final int mouseX, final int mouseY, final float pt, final Matrix3x2fStack ps, final int editIconOffset, final float iconY) {
+            ps.pushMatrix();
+            ps.translate((float) (editIconOffset), (float) (iconY - 9));
+            this.editWidget.extractRenderState(guiGraphics, mouseX, mouseY, pt);
 
-            ps.translate(23, 0, 0);
-            this.deleteWidget.render(guiGraphics, mouseX, mouseY, pt);
-            ps.popPose();
+            ps.translate(23, 0);
+            this.deleteWidget.extractRenderState(guiGraphics, mouseX, mouseY, pt);
+            ps.popMatrix();
         }
     }
 
@@ -390,14 +389,12 @@ public class KeyEditorScreen {
                 this.isHovered = mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getX() + this.width && mouseY < this.getY() + this.height;
 
                 final AllGuiTextures button = !this.active ? AllGuiTextures.BUTTON_DISABLED
-                        : this.isHovered && AllKeys.isMouseButtonDown(0) ? AllGuiTextures.BUTTON_DOWN
+                        : this.isHovered && Minecraft.getInstance().mouseHandler.isLeftPressed() ? AllGuiTextures.BUTTON_DOWN
                         : this.isHovered ? AllGuiTextures.BUTTON_HOVER
                         : this.green ? AllGuiTextures.BUTTON_GREEN : AllGuiTextures.BUTTON;
 
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-                graphics.blit(button.location, 0, 0, button.getStartX(), button.getStartY(), button.getWidth(),
-                        button.getHeight());
+                SimGui.blit(graphics, button.location, 0, 0, button.getStartX(), button.getStartY(), button.getWidth(), button.getHeight());
                 this.icon.render(graphics, 1, 1);
             }
         }

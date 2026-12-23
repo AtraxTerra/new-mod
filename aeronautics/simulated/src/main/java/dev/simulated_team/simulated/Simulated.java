@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated;
 
+import com.google.common.base.Suppliers;
 import java.util.function.Supplier;
 import com.mojang.logging.LogUtils;
 import com.zurrtum.create.client.foundation.item.ItemDescription;
@@ -7,7 +8,6 @@ import com.zurrtum.create.client.foundation.item.KineticStats;
 import com.zurrtum.create.client.foundation.item.TooltipHelper;
 import com.zurrtum.create.client.foundation.item.TooltipModifier;
 import dev.ryanhcode.sable.platform.SableEventPlatform;
-import dev.simulated_team.simulated.data.SimLang;
 import dev.simulated_team.simulated.events.SimulatedCommonEvents;
 import dev.simulated_team.simulated.index.*;
 import dev.simulated_team.simulated.network.SimPacketManager;
@@ -16,7 +16,6 @@ import dev.simulated_team.simulated.service.SimModCompatibilityService;
 import dev.simulated_team.simulated.util.SimAssemblyHelper;
 import dev.simulated_team.simulated.util.SimColors;
 import com.zurrtum.create.client.catnip.lang.FontHelper;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Rarity;
 import org.slf4j.Logger;

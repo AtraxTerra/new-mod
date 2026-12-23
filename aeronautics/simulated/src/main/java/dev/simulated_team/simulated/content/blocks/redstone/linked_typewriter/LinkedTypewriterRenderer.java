@@ -61,9 +61,12 @@ public class LinkedTypewriterRenderer extends SmartBlockEntityRenderer<LinkedTyp
 
     @Override
     protected void renderSafe(final LinkedTypewriterBlockEntity be, final float partialTicks, final PoseStack ms, final MultiBufferSource buffer,
-                              int light, final int overlay) {
+                              final int light, final int overlay) {
         super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
+        renderKeys(be, partialTicks, ms, buffer, light);
+    }
 
+    public static void renderKeys(final LinkedTypewriterBlockEntity be, final float partialTicks, final PoseStack ms, final MultiBufferSource buffer, int light) {
         final VertexConsumer vb = buffer.getBuffer(SimSheets.cutout());
         final BlockState blockState = be.getBlockState();
         final Direction facing = blockState.getValue(BlockStateProperties.HORIZONTAL_FACING);

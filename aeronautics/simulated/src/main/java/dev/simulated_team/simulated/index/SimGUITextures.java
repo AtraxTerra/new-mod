@@ -1,8 +1,7 @@
 package dev.simulated_team.simulated.index;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import dev.simulated_team.simulated.client.render.SimGui;
 import dev.simulated_team.simulated.Simulated;
-import com.zurrtum.create.client.catnip.gui.UIRenderHelper;
 import com.zurrtum.create.client.catnip.gui.element.ScreenElement;
 import com.zurrtum.create.catnip.theme.Color;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -121,20 +120,15 @@ public enum SimGUITextures implements ScreenElement {
         this.texHeight = texHeight;
     }
 
-    public void bind() {
-        RenderSystem.setShaderTexture(0, this.location);
-    }
-
     public void render(final GuiGraphicsExtractor graphics, final int x, final int y) {
-        graphics.blit(this.location, x, y, this.startX, this.startY, this.width, this.height, this.texWidth, this.texHeight);
+        SimGui.blit(graphics, this.location, x, y, this.startX, this.startY, this.width, this.height, this.texWidth, this.texHeight);
     }
 
     public void render (final GuiGraphicsExtractor graphics, final int x, final int y, final int width, final int height) {
-        graphics.blit(this.location, x, y, this.startX, this.startY, width, height, this.texWidth, this.texHeight);
+        SimGui.blit(graphics, this.location, x, y, this.startX, this.startY, width, height, this.texWidth, this.texHeight);
     }
 
     public void render(final GuiGraphicsExtractor graphics, final int x, final int y, final Color c) {
-        this.bind();
-        UIRenderHelper.drawColoredTexture(graphics, c, x, y, 0, this.startX, this.startY, this.width, this.height, this.texWidth, this.texHeight);
+        SimGui.blit(graphics, this.location, x, y, this.startX, this.startY, this.width, this.height, this.texWidth, this.texHeight, c.getRGB());
     }
 }

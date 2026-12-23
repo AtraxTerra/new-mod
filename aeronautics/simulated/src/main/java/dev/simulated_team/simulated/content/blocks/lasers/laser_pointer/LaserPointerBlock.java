@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.blocks.lasers.laser_pointer;
 
+import dev.simulated_team.simulated.service.SimItemService;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.redstone.Orientation;
 import com.mojang.serialization.MapCodec;
@@ -128,7 +129,7 @@ public class LaserPointerBlock extends DirectionalBlock implements IBE<LaserPoin
         int newColor = -1;
         boolean newRainbow = be.isRainbow();
         if (itemStack.getItem() instanceof final DyeItem dyeItem) {
-            final DyeColor gatheredColor = dyeItem.getDyeColor();
+            final DyeColor gatheredColor = SimItemService.getDyeColor(itemStack);
             newColor = gatheredColor.getTextColor();
         } else if (itemStack.is(SimTags.Items.LASER_POINTER_LENS)) {
             newColor = SimColors.MEDIA_OURPLE;

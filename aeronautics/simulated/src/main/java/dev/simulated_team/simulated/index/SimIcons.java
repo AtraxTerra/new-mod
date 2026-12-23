@@ -1,17 +1,16 @@
 package dev.simulated_team.simulated.index;
 
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import dev.simulated_team.simulated.client.render.SimGui;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.client.foundation.gui.AllIcons;
 import dev.simulated_team.simulated.Simulated;
-import com.zurrtum.create.client.catnip.gui.element.DelegatedStencilElement;
 import com.zurrtum.create.catnip.theme.Color;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.LightCoordsUtil;
 import dev.simulated_team.simulated.client.render.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -55,17 +54,18 @@ public class SimIcons extends AllIcons {
         return new SimIcons(x = 0, ++y);
     }
 
-    public void bind() {
-        RenderSystem.setShaderTexture(0, ICON_ATLAS);
+    @Override
+    public void render(final GuiGraphicsExtractor graphics, final int x, final int y) {
+        SimGui.blit(graphics, ICON_ATLAS, x, y, this.iconX, this.iconY, 16, 16, ICON_ATLAS_SIZE, ICON_ATLAS_SIZE);
     }
 
     @Override
-    public void render(final GuiGraphicsExtractor graphics, final int x, final int y) {
-        graphics.blit(ICON_ATLAS, x, y, 0, this.iconX, this.iconY, 16, 16, 64, 64);
+    public void render(final GuiGraphicsExtractor graphics, final int x, final int y, final int color) {
+        SimGui.blit(graphics, ICON_ATLAS, x, y, this.iconX, this.iconY, 16, 16, ICON_ATLAS_SIZE, ICON_ATLAS_SIZE, color);
     }
 
     public void render(final PoseStack ms, final MultiBufferSource buffer, final int color) {
-        final VertexConsumer builder = buffer.getBuffer(RenderType.text(ICON_ATLAS));
+        final VertexConsumer builder = buffer.getBuffer(RenderTypes.text(ICON_ATLAS));
         final Matrix4f matrix = ms.last().pose();
         final Color rgb = new Color(color);
         final int light = LightCoordsUtil.FULL_BRIGHT;
@@ -93,8 +93,5 @@ public class SimIcons extends AllIcons {
                 .setLight(light);
     }
 
-    public DelegatedStencilElement asStencil() {
-        return new DelegatedStencilElement().withStencilRenderer((ms, w, h, alpha) -> this.render(ms, 0, 0)).withBounds(16, 16);
-    }
 
 }

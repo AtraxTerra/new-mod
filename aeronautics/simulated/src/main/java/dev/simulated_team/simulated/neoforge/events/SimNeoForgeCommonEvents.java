@@ -1,18 +1,15 @@
 package dev.simulated_team.simulated.neoforge.events;
 
 
-import net.neoforged.neoforge.energy.EnergyStorage;
+import dev.simulated_team.simulated.content.ItemUseOverrides;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.command.SimCommand;
 import dev.simulated_team.simulated.content.end_sea.EndSeaPhysicsData;
 import dev.simulated_team.simulated.data.advancements.SimAdvancementTriggers;
 import dev.simulated_team.simulated.data.advancements.SimAdvancements;
-import dev.simulated_team.simulated.data.neoforge.SimProcessingRecipeGen;
 import dev.simulated_team.simulated.events.SimulatedCommonClientEvents;
 import dev.simulated_team.simulated.events.SimulatedCommonEvents;
 import dev.simulated_team.simulated.index.SimArmInteractions;
-import dev.simulated_team.simulated.index.SimSoundEvents;
-import dev.simulated_team.simulated.index.SimTags;
 import dev.simulated_team.simulated.index.neoforge.NeoForgeSimStats;
 import dev.simulated_team.simulated.multiloader.energy.SingleBattery;
 import dev.simulated_team.simulated.multiloader.energy.SingleBatteryWrapper;
@@ -24,17 +21,13 @@ import dev.simulated_team.simulated.neoforge.service.NeoForgeSimConfigService;
 import dev.simulated_team.simulated.neoforge.service.NeoForgeSimInventoryService;
 import dev.simulated_team.simulated.util.hold_interaction.HoldInteractionManager;
 import dev.simulated_team.simulated.api.config.ConfigBase;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.data.DataGenerator;
-import net.minecraft.data.PackOutput;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
@@ -42,7 +35,6 @@ import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
@@ -55,7 +47,6 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
-import java.util.concurrent.CompletableFuture;
 
 @EventBusSubscriber(modid = Simulated.MOD_ID)
 public class SimNeoForgeCommonEvents {
@@ -96,7 +87,7 @@ public class SimNeoForgeCommonEvents {
 
 	@SubscribeEvent
 	public static void addReloadListeners(final AddServerReloadListenersEvent event) {
-		event.addListener(EndSeaPhysicsData.ReloadListener.INSTANCE);
+		event.addListener(EndSeaPhysicsData.ReloadListener.ID, EndSeaPhysicsData.ReloadListener.INSTANCE);
 	}
 
 	@SubscribeEvent
@@ -124,6 +115,11 @@ public class SimNeoForgeCommonEvents {
 
 	@SubscribeEvent
 	public static void rightClickBlock(final PlayerInteractEvent.RightClickBlock event) {
+		ItemUseOverrides.onBlockActivated(event);
+		if (event.isCanceled()) {
+			return;
+		}
+
 		final InteractionResult result = SimulatedCommonEvents.rightClickBlock(event.getLevel(), event.getPos(), event.getEntity(), event.getItemStack());
 		if (result != null) {
 			event.setCancellationResult(result);
@@ -151,7 +147,7 @@ public class SimNeoForgeCommonEvents {
 
 		@SubscribeEvent
 		public static void modifyDefaultComponents(final ModifyDefaultComponentsEvent event) {
-			SimulatedCommonEvents.modifyDefaultComponents(event::modify);
+			SimulatedCommonEvents.modifyDefaultComponents((item, patch) -> event.modify(item, patch));
 		}
 
 		@SubscribeEvent
@@ -169,18 +165,18 @@ public class SimNeoForgeCommonEvents {
 		@SubscribeEvent
 		public static void registerCapabilities(final RegisterCapabilitiesEvent event) {
 			for (final NeoForgeSimInventoryService.InventoryGetterHolder<? extends BlockEntity> getter : NeoForgeSimInventoryService.inventoryGetters) {
-				event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, getter.type(), (be, dir) -> {
+				event.registerBlockEntity(Capabilities.Item.BLOCK, getter.type(), (be, dir) -> {
 					final AbstractContainer container = getter.castBlockEntityAndGetInv(be, dir);
 					if (container == null) {
 						return null;
 					}
 
-					return new ContainerWrapper<>(container);
+					return ContainerWrapper.of(container);
 				});
 			}
 
 			for (final NeoForgeSimInventoryService.TankGetterHolder<? extends BlockEntity> getter : NeoForgeSimInventoryService.fluidTankGetters) {
-				event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, getter.type(), (be, dir) -> {
+				event.registerBlockEntity(Capabilities.Fluid.BLOCK, getter.type(), (be, dir) -> {
 					final SingleTank container = getter.castBlockEntityAndGetInv(be, dir);
 					if (container == null) {
 						return null;
@@ -191,7 +187,7 @@ public class SimNeoForgeCommonEvents {
 			}
 
 			for (final NeoForgeSimInventoryService.EnergyGetterHolder<? extends BlockEntity> getter : NeoForgeSimInventoryService.energyGetters) {
-				event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, getter.type(), (be, dir) -> {
+				event.registerBlockEntity(Capabilities.Energy.BLOCK, getter.type(), (be, dir) -> {
 					final SingleBattery battery = getter.castBlockEntityAndGetInv(be, dir);
 					if (battery == null) {
 						return null;

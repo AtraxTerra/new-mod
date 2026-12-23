@@ -1,11 +1,11 @@
 package dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.screen;
 
+import dev.ryanhcode.sable.compat.TagIO;
+import net.minecraft.world.level.Level;
 import com.zurrtum.create.foundation.gui.menu.GhostItemMenu;
 import dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.LinkedTypewriterBlockEntity;
 import dev.simulated_team.simulated.index.SimMenuTypes;
 import dev.simulated_team.simulated.service.SimMenuService;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -16,26 +16,35 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 public abstract class LinkedTypewriterMenuCommon extends GhostItemMenu<LinkedTypewriterBlockEntity> {
 
     public boolean slotsActive = false;
+    private final MenuType<?> type;
 
     public LinkedTypewriterMenuCommon(final MenuType<?> type, final int id, final Inventory inv, final RegistryFriendlyByteBuf extraData) {
-        super(type, id, inv, extraData);
+        this(type, id, inv, createOnClient(inv, extraData));
     }
 
     public LinkedTypewriterMenuCommon(final MenuType<?> type, final int id, final Inventory inv, final LinkedTypewriterBlockEntity be) {
-        super(type, id, inv, be);
+        super(null, id, inv, be);
+        this.type = type;
+    }
+
+    /**
+     * Create Fly gives its menus a type of its own, and none to the vanilla menu
+     */
+    @Override
+    public MenuType<?> getType() {
+        return this.type;
     }
 
     public static LinkedTypewriterMenuCommon create(final int id, final Inventory inv, final LinkedTypewriterBlockEntity be) {
         return SimMenuService.INSTANCE.getLoaderLinkedTypewriter(SimMenuTypes.LINKED_TYPEWRITER.get(), id, inv, be);
     }
 
-    @Override
-    protected LinkedTypewriterBlockEntity createOnClient(final RegistryFriendlyByteBuf extraData) {
-        final ClientLevel world = Minecraft.getInstance().level;
+    private static LinkedTypewriterBlockEntity createOnClient(final Inventory inv, final RegistryFriendlyByteBuf extraData) {
+        final Level world = inv.player.level();
 
         final BlockEntity blockEntity = world.getBlockEntity(extraData.readBlockPos());
         if (blockEntity instanceof final LinkedTypewriterBlockEntity linkedTypewriter) {
-            linkedTypewriter.readClient(extraData.readNbt(), extraData.registryAccess());
+            linkedTypewriter.readClient(TagIO.input(extraData.registryAccess(), extraData.readNbt()));
             return linkedTypewriter;
         }
 

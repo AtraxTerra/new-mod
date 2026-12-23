@@ -1,6 +1,7 @@
 package dev.simulated_team.simulated.content.blocks.altitude_sensor;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.input.MouseButtonEvent;
+import dev.simulated_team.simulated.client.render.SimGui;
 import com.mojang.blaze3d.vertex.*;
 import dev.simulated_team.simulated.data.SimLang;
 import dev.simulated_team.simulated.index.SimGUITextures;
@@ -13,7 +14,6 @@ import com.zurrtum.create.client.catnip.gui.AbstractSimiScreen;
 import com.zurrtum.create.client.catnip.gui.ScreenOpener;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 
@@ -65,7 +65,7 @@ public class AltitudeSensorScreen extends AbstractSimiScreen {
     }
 
     @Override
-    public void renderBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTick) {
+    protected void renderWindowBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTick) {
         final int a = ((int) (0x50 * Math.min(1, (this.ticksOpen + AnimationTickHolder.getPartialTicks()) / 20f))) << 24;
         graphics.fillGradient(0, 0, this.width, this.height, 0x101010 | a, 0x101010 | a);
 
@@ -87,20 +87,11 @@ public class AltitudeSensorScreen extends AbstractSimiScreen {
         final int lowMax = (int) (visualLowPT * this.barHeight);
 
         if (this.lowSignal > this.highSignal) {
-            graphics.blit(BAR.location, x, y + BAR.height - highMax, BAR.startX, BAR.height - highMax - BAR.startY, BAR.width, BAR.height - (BAR.height - highMax));
+            SimGui.blit(graphics, BAR.location, x, y + BAR.height - highMax, BAR.startX, BAR.height - highMax - BAR.startY, BAR.width, BAR.height - (BAR.height - highMax));
         } else {
-            graphics.blit(BAR.location, x, y, BAR.startX, BAR.startY, BAR.width, BAR.height - highMax);
+            SimGui.blit(graphics, BAR.location, x, y, BAR.startX, BAR.startY, BAR.width, BAR.height - highMax);
         }
 
-        final PoseStack ps = graphics.pose();
-
-        BAR.bind();
-        RenderSystem.disableCull();
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        final Tesselator tesselator = Tesselator.getInstance();
-        final BufferBuilder bufferbuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
 
         final float imageSize = 256f;
         final float uvx1 = BAR.startX / imageSize;
@@ -108,19 +99,8 @@ public class AltitudeSensorScreen extends AbstractSimiScreen {
         final float uvy1 = (BAR.startY + highMax) / imageSize;
         final float uvy2 = (BAR.startY + lowMax) / imageSize;
 
-        final float px1 = (float) x;
-        final float px2 = (float) x + BAR.width;
-        final float py1 = (y - highMax) + BAR.height;
-        final float py2 = (y - lowMax) + BAR.height;
+        SimGui.quad(graphics, BAR.location, x, y - highMax + BAR.height, x + BAR.width, y - lowMax + BAR.height, uvx1, uvy1, uvx2, uvy2, 0xFFFFFFFF, 0x00FFFFFF, 0x00FFFFFF, 0xFFFFFFFF);
 
-        bufferbuilder.addVertex(ps.last().pose(), px2, py1, 0.0f).setUv(uvx2, uvy1).setColor(1.0f, 1.0f, 1.0f, 1.0f);
-        bufferbuilder.addVertex(ps.last().pose(), px1, py1, 0.0f).setUv(uvx1, uvy1).setColor(1.0f, 1.0f, 1.0f, 1.0f);
-        bufferbuilder.addVertex(ps.last().pose(), px1, py2, 0.0f).setUv(uvx1, uvy2).setColor(1.0f, 1.0f, 1.0f, 0.0f);
-        bufferbuilder.addVertex(ps.last().pose(), px2, py2, 0.0f).setUv(uvx2, uvy2).setColor(1.0f, 1.0f, 1.0f, 0.0f);
-        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
-
-        RenderSystem.enableCull();
-        RenderSystem.disableBlend();
 
         final int invHighMax = (int) (invHighSignal * this.barHeight);
         final int invLowMax = (int) (invLowSignal * this.barHeight);
@@ -132,12 +112,12 @@ public class AltitudeSensorScreen extends AbstractSimiScreen {
         final int worldLow = (int) this.blockEntity.toWorldHeight(this.lowSignal);
         final String lowText = String.valueOf(worldLow);
         final String highText = String.valueOf(worldHigh);
-        graphics.drawCenteredString(this.font, lowText, this.barLeft + this.barCenterWidth / 2, (this.barTop - this.font.lineHeight / 2) + invLowMax, this.draggingLeft || this.overGrabby(mouseX, mouseY, true) ? SimColors.OFF_WHITE : SimColors.WOODEN_BROWN);
-        graphics.drawCenteredString(this.font, highText, this.rightBarLeft + this.barWidth / 2 + 1, (this.barTop - this.font.lineHeight / 2) + invHighMax, this.draggingRight || this.overGrabby(mouseX, mouseY, false) ? SimColors.OFF_WHITE : SimColors.WOODEN_BROWN);
+        SimGui.centeredText(graphics, this.font, lowText, this.barLeft + this.barCenterWidth / 2, (this.barTop - this.font.lineHeight / 2) + invLowMax, this.draggingLeft || this.overGrabby(mouseX, mouseY, true) ? SimColors.OFF_WHITE : SimColors.WOODEN_BROWN);
+        SimGui.centeredText(graphics, this.font, highText, this.rightBarLeft + this.barWidth / 2 + 1, (this.barTop - this.font.lineHeight / 2) + invHighMax, this.draggingRight || this.overGrabby(mouseX, mouseY, false) ? SimColors.OFF_WHITE : SimColors.WOODEN_BROWN);
 
         final int textWidth = this.font.width(this.title);
         final int textX = this.guiLeft - textWidth / 2 - 10;
-        graphics.drawCenteredString(this.font, this.title, textX, this.height / 2 - this.font.lineHeight, SimColors.OFF_WHITE);
+        SimGui.centeredText(graphics, this.font, this.title, textX, this.height / 2 - this.font.lineHeight, SimColors.OFF_WHITE);
     }
 
     private boolean overBar(final double mouseX, final double mouseY, final boolean left) {
@@ -165,11 +145,13 @@ public class AltitudeSensorScreen extends AbstractSimiScreen {
     }
 
     @Override
-    public boolean mouseClicked(final double mouseX, final double mouseY, final int button) {
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubled) {
+        final double mouseX = event.x();
+        final double mouseY = event.y();
         this.draggingLeft = this.overGrabby(mouseX, mouseY, true);
         this.draggingRight = this.overGrabby(mouseX, mouseY, false);
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubled);
     }
 
     @Override
@@ -187,7 +169,7 @@ public class AltitudeSensorScreen extends AbstractSimiScreen {
         final float mouseProgress = (float) Mth.clamp(1.0 - (mouseY - barTop) / barHeight, 0.0f, 1.0f);
 
         final float change;
-        if (hasControlDown()) {
+        if (this.minecraft.hasControlDown()) {
             change = this.draggingLeft ? mouseProgress - this.lowSignal : mouseProgress - this.highSignal;
         } else {
             change = 0;
@@ -222,10 +204,12 @@ public class AltitudeSensorScreen extends AbstractSimiScreen {
     }
 
     @Override
-    public boolean mouseReleased(final double mouseX, final double mouseY, final int button) {
+    public boolean mouseReleased(final MouseButtonEvent event) {
+        final double mouseX = event.x();
+        final double mouseY = event.y();
         this.draggingLeft = false;
         this.draggingRight = false;
-        return super.mouseReleased(mouseX, mouseY, button);
+        return super.mouseReleased(event);
     }
 
     @Override

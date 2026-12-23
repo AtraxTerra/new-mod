@@ -1,14 +1,15 @@
 package dev.simulated_team.simulated.content.display_sources;
 
+import net.minecraft.network.chat.Component;
+import java.util.List;
 import com.zurrtum.create.content.redstone.displayLink.DisplayLinkContext;
 import com.zurrtum.create.content.redstone.displayLink.source.NumericSingleLineDisplaySource;
 import com.zurrtum.create.content.redstone.displayLink.target.DisplayTargetStats;
-import com.zurrtum.create.client.foundation.gui.ModularGuiLineBuilder;
 import dev.simulated_team.simulated.content.blocks.lasers.optical_sensor.OpticalSensorBlockEntity;
 import dev.simulated_team.simulated.data.SimLang;
 import net.minecraft.network.chat.MutableComponent;
 
-public class OpticalSensorDisplaySource extends NumericSingleLineDisplaySource {
+public class OpticalSensorDisplaySource extends NumericSingleLineDisplaySource implements SelectableDisplaySource {
 
     @Override
     protected MutableComponent provideLine(final DisplayLinkContext context, final DisplayTargetStats stats) {
@@ -16,7 +17,7 @@ public class OpticalSensorDisplaySource extends NumericSingleLineDisplaySource {
             return ZERO.copy();
         }
 
-        switch (context.sourceConfig().getInt("OpticalSensorSelection")) {
+        switch (context.sourceConfig().getIntOr("OpticalSensorSelection", 0)) {
             case 0 -> {
                 return be.hasHit() ? be.getHitBlock().getName() : SimLang.text("No Block Detected").component();
             }
@@ -36,16 +37,18 @@ public class OpticalSensorDisplaySource extends NumericSingleLineDisplaySource {
     }
 
     @Override
-    public void initConfigurationWidgets(final DisplayLinkContext context, final ModularGuiLineBuilder builder, final boolean isFirstLine) {
-        super.initConfigurationWidgets(context, builder, isFirstLine);
-        if (isFirstLine) {
-            return;
-        }
+    public int getWidth() {
+        return 85;
+    }
 
-        builder.addSelectionScrollInput(0, 85, (selectionScrollInput, label) -> {
-            selectionScrollInput
-                    .forOptions(SimLang.translatedOptions("display_source.optical_sensor", "detected_block", "block_distance"));
-        }, "OpticalSensorSelection");
+    @Override
+    public List<Component> getOptions() {
+        return SimLang.translatedOptions("display_source.optical_sensor", "detected_block", "block_distance");
+    }
+
+    @Override
+    public String getSelectionKey() {
+        return "OpticalSensorSelection";
     }
 
     @Override

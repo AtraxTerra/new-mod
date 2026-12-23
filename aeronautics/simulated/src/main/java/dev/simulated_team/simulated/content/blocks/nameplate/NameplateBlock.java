@@ -126,7 +126,7 @@ public class NameplateBlock extends HorizontalDirectionalBlock implements IBE<Na
         return SimBlockShapes.NAMEPLATE.get(pState.getValue(FACING));
     }
 
-    public Position getPositionState(final LevelAccessor level, final BlockPos pos, final Direction facing) {
+    public Position getPositionState(final LevelReader level, final BlockPos pos, final Direction facing) {
         Position outPos = Position.SINGLE;
 
         final BlockState leftState = level.getBlockState(pos.offset(facing.getClockWise(Direction.Axis.Y).getUnitVec3i()));
@@ -157,7 +157,7 @@ public class NameplateBlock extends HorizontalDirectionalBlock implements IBE<Na
             final IPlacementHelper placementHelper = PlacementHelpers.get(placementHelperId);
             if (itemStack.getItem() instanceof final BlockItem bi && blockState.is(bi.getBlock()) && placementHelper.matchesItem(itemStack)) {
                 final InteractionResult result = placementHelper.getOffset(player, level, blockState, blockPos, blockHitResult)
-                        .placeInWorld(level, (BlockItem) itemStack.getItem(), player, interactionHand, blockHitResult);
+                        .placeInWorld(level, (BlockItem) itemStack.getItem(), player, interactionHand);
                 if (result == InteractionResult.SUCCESS) {
                     return InteractionResult.SUCCESS;
                 }
@@ -185,7 +185,7 @@ public class NameplateBlock extends HorizontalDirectionalBlock implements IBE<Na
                     dummySign.setText(text, true);
                     dummySign.setWaxed(controller.waxed);
 
-                    if (signApplicator.canApplyToSign(text, player) && signApplicator.tryApplyToSign(controller.getLevel(), dummySign, true, player)) {
+                    if (signApplicator.canApplyToSign(text, heldItem, player) && signApplicator.tryApplyToSign(controller.getLevel(), dummySign, true, heldItem, player)) {
                         text = dummySign.getFrontText();
                         controller.setTextColor(text.getColor(), true);
                         controller.glowing = text.hasGlowingText();

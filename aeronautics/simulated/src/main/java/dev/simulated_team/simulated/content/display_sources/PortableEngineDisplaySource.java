@@ -12,7 +12,7 @@ import java.util.List;
 public class PortableEngineDisplaySource extends AbstractNumericDisplaysource {
 
     @Override
-    List<Component> getOptions() {
+    public List<Component> getOptions() {
         return SimLang.translatedOptions("display_source.portable_engine", "current_burn", "total_burn");
     }
 
@@ -22,7 +22,7 @@ public class PortableEngineDisplaySource extends AbstractNumericDisplaysource {
     }
 
     @Override
-    String getSelectionKey() {
+    public String getSelectionKey() {
         return "PortableEngineSelection";
     }
 
@@ -32,7 +32,7 @@ public class PortableEngineDisplaySource extends AbstractNumericDisplaysource {
             return ZERO.copy();
         }
 
-        switch (displayLinkContext.sourceConfig().getInt(this.getSelectionKey())) {
+        switch (displayLinkContext.sourceConfig().getIntOr(this.getSelectionKey(), 0)) {
             case 0 -> {
                 if (be.isCurrentFuelInfinite()) {
                     return SimLang.translate("portable_engine.infinite").component();

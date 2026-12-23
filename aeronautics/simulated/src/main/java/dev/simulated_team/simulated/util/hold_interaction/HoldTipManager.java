@@ -40,7 +40,7 @@ public class HoldTipManager {
                 final List<MutableComponent> tip = new ArrayList<>();
                 tip.add(Component.literal(""));
                 tip.add(hoverTip);
-                Create.VALUE_SETTINGS_HANDLER.showHoverTip(tip);
+                Create.VALUE_SETTINGS_HANDLER.showHoverTip(Minecraft.getInstance(), tip);
             }
         }
     }

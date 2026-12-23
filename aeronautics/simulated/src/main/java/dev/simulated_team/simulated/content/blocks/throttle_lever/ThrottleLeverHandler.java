@@ -1,8 +1,8 @@
 package dev.simulated_team.simulated.content.blocks.throttle_lever;
 
+import org.joml.Matrix3x2fStack;
+import dev.simulated_team.simulated.client.render.SimGui;
 import net.minecraft.world.phys.Vec3;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import com.zurrtum.create.client.foundation.gui.AllGuiTextures;
 import dev.simulated_team.simulated.network.packets.ThrottleLeverSignalPacket;
 import dev.simulated_team.simulated.util.SimColors;
@@ -60,24 +60,23 @@ public class ThrottleLeverHandler extends BlockHoldInteraction {
         final int y;
         x = width / 2 - w / 2 + 16;
         y = height / 2 - h / 2;
-        final PoseStack ps = graphics.pose();
+        final Matrix3x2fStack ps = graphics.pose();
 
-        ps.pushPose();
+        ps.pushMatrix();
 
-        ps.translate(x + w / 2, y + h / 2, 0);
-        ps.mulPose(Axis.ZP.rotationDegrees(90.0f));
-        ps.translate(-x - w / 2, -y - h / 2, 0);
+        ps.translate((float) (x + w / 2), (float) (y + h / 2));
+        ps.rotate((float) Math.toRadians(90.0f));
+        ps.translate((float) (-x - w / 2), (float) (-y - h / 2));
 
         AllGuiTextures.BRASS_FRAME_TL.render(graphics, x, y);
         AllGuiTextures.BRASS_FRAME_TR.render(graphics, x + w - 4, y);
         AllGuiTextures.BRASS_FRAME_BL.render(graphics, x, y + h - 4);
         AllGuiTextures.BRASS_FRAME_BR.render(graphics, x + w - 4, y + h - 4);
-        final int zLevel = 2;
 
-        UIRenderHelper.drawStretched(graphics, x, y + 4, 3, h - 8, zLevel, AllGuiTextures.BRASS_FRAME_LEFT);
-        UIRenderHelper.drawStretched(graphics, x + w - 3, y + 4, 3, h - 8, zLevel, AllGuiTextures.BRASS_FRAME_RIGHT);
-        UIRenderHelper.drawCropped(graphics, x + 4, y, w - 8, 3, zLevel, AllGuiTextures.BRASS_FRAME_TOP);
-        UIRenderHelper.drawCropped(graphics, x + 4, y + h - 3, w - 8, 3, zLevel, AllGuiTextures.BRASS_FRAME_BOTTOM);
+        UIRenderHelper.drawStretched(graphics, x, y + 4, 3, h - 8, AllGuiTextures.BRASS_FRAME_LEFT);
+        UIRenderHelper.drawStretched(graphics, x + w - 3, y + 4, 3, h - 8, AllGuiTextures.BRASS_FRAME_RIGHT);
+        UIRenderHelper.drawCropped(graphics, x + 4, y, w - 8, 3, AllGuiTextures.BRASS_FRAME_TOP);
+        UIRenderHelper.drawCropped(graphics, x + 4, y + h - 3, w - 8, 3, AllGuiTextures.BRASS_FRAME_BOTTOM);
 
         final int valueBarX = x + 3;
         final int valueBarWidth = w - 6;
@@ -85,13 +84,12 @@ public class ThrottleLeverHandler extends BlockHoldInteraction {
         for (int w1 = 0; w1 < valueBarWidth; w1 += AllGuiTextures.VALUE_SETTINGS_BAR.getWidth() - 1)
             UIRenderHelper.drawCropped(graphics, valueBarX + w1, y + 3,
                     Math.min(AllGuiTextures.VALUE_SETTINGS_BAR.getWidth() - 1, valueBarWidth - w1), 8,
-                    zLevel, AllGuiTextures.VALUE_SETTINGS_BAR);
+                    AllGuiTextures.VALUE_SETTINGS_BAR);
 
-        ps.popPose();
+        ps.popMatrix();
 
 
-        ps.pushPose();
-        ps.translate(0.0, 0.0, 4.0);
+        ps.pushMatrix();
         final float partialTick = AnimationTickHolder.getPartialTicks();
         final float currentValue = this.lastAnimatedValue * (1 - partialTick) + this.animatedValue * partialTick;
 
@@ -99,20 +97,19 @@ public class ThrottleLeverHandler extends BlockHoldInteraction {
         final int cx = x + w / 2 - 7;
         final float cy = y + h / 2 - 9 + cursorY;
         final int cursorWidth = 14;
-        ps.pushPose();
-        ps.translate(0, cy, 0);
+        ps.pushMatrix();
+        ps.translate(0, (float) (cy));
 
         AllGuiTextures.VALUE_SETTINGS_CURSOR_LEFT.render(graphics, cx - 3, 0);
-        UIRenderHelper.drawCropped(graphics, cx, 0, cursorWidth, 14, zLevel, AllGuiTextures.VALUE_SETTINGS_CURSOR);
+        UIRenderHelper.drawCropped(graphics, cx, 0, cursorWidth, 14, AllGuiTextures.VALUE_SETTINGS_CURSOR);
         AllGuiTextures.VALUE_SETTINGS_CURSOR_RIGHT.render(graphics, cx + cursorWidth, 0);
 
-        ps.translate(0.0, 0.0, 4.0);
 
-        graphics.drawString(Minecraft.getInstance().font, String.valueOf(this.inverted ? 15 - this.signal : this.signal), cx + 1, 3, SimColors.THROTTLE_VALUE_BROWN, false);
+        SimGui.text(graphics, Minecraft.getInstance().font, String.valueOf(this.inverted ? 15 - this.signal : this.signal), cx + 1, 3, SimColors.THROTTLE_VALUE_BROWN, false);
 
-        ps.popPose();
+        ps.popMatrix();
 
-        ps.popPose();
+        ps.popMatrix();
     }
 
     @Override

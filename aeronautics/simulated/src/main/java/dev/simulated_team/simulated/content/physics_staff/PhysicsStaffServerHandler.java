@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.content.physics_staff;
 
+import dev.ryanhcode.sable.compat.TagSavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.core.UUIDUtil;
 import dev.ryanhcode.sable.api.physics.PhysicsPipeline;
 import dev.ryanhcode.sable.api.physics.constraint.ConstraintJointAxis;
@@ -21,7 +23,6 @@ import foundry.veil.api.network.VeilPacketManager;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import com.zurrtum.create.catnip.data.Pair;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
@@ -49,21 +50,18 @@ import java.util.UUID;
 
 public class PhysicsStaffServerHandler extends SavedData {
     public static final String ID = "simulated_physics_staff_lock_data";
+    public static final SavedDataType<PhysicsStaffServerHandler> TYPE = TagSavedData.type(Simulated.path(ID), PhysicsStaffServerHandler::new, PhysicsStaffServerHandler::create, PhysicsStaffServerHandler::save);
     private final Map<UUID, Lock> locks = new Object2ObjectOpenHashMap<>();
     private final Map<UUID, DragSession> draggingSessions = new Object2ObjectOpenHashMap<>();
     private ServerLevel level;
     private boolean draggingSessionsDirty = false;
-
-    public PhysicsStaffServerHandler() {
-        this(null);
-    }
 
     public PhysicsStaffServerHandler(final LevelAccessor level) {
         this.level = (ServerLevel) level;
     }
 
     public static void sendAllData(final Player player) {
-        final MinecraftServer server = player.getServer();
+        final MinecraftServer server = player.level().getServer();
         assert server != null;
 
         for (final ServerLevel level : server.getAllLevels()) {
@@ -93,16 +91,14 @@ public class PhysicsStaffServerHandler extends SavedData {
         return handle;
     }
 
-    private static PhysicsStaffServerHandler create(final ServerLevel level, final CompoundTag nbt, final HolderLookup.Provider registries) {
+    private static PhysicsStaffServerHandler create(final ServerLevel level, final CompoundTag nbt) {
         final PhysicsStaffServerHandler sd = new PhysicsStaffServerHandler(level);
         sd.loadLocks(nbt.getListOrEmpty(ID));
         return sd;
     }
 
     public static PhysicsStaffServerHandler get(final ServerLevel level) {
-        final PhysicsStaffServerHandler data = level.getChunkSource().getDataStorage().computeIfAbsent(
-                new SavedData.Factory<>(PhysicsStaffServerHandler::new, (nbt, lookup) -> create(level, nbt, lookup), null),
-                PhysicsStaffServerHandler.ID);
+        final PhysicsStaffServerHandler data = level.getDataStorage().computeIfAbsent(TYPE);
         data.level = level;
 
         return data;
@@ -186,8 +182,8 @@ public class PhysicsStaffServerHandler extends SavedData {
         );
     }
 
-    @Override
-    public @NotNull CompoundTag save(final CompoundTag tag, final HolderLookup.@NotNull Provider provider) {
+    private CompoundTag save() {
+        final CompoundTag tag = new CompoundTag();
         final ListTag tags = new ListTag();
         this.saveLocks(tags);
         tag.put(ID, tags);

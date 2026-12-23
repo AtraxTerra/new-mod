@@ -1,11 +1,11 @@
 package dev.simulated_team.simulated.content.blocks.handle;
 
+import net.neoforged.neoforge.network.PacketDistributor;
 import dev.simulated_team.simulated.index.SimStats;
 import dev.simulated_team.simulated.network.packets.handle.ClientboundPlayersHoldingHandlePacket;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
-import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.Map;
@@ -57,6 +57,6 @@ public class ServerHandleHoldingHandler {
 	}
 
 	public static void sync() {
-		CatnipServices.NETWORK.sendToAllClients(new ClientboundPlayersHoldingHandlePacket(holdingPlayers.keySet()));
+		PacketDistributor.sendToAllPlayers(new ClientboundPlayersHoldingHandlePacket(holdingPlayers.keySet()));
 	}
 }

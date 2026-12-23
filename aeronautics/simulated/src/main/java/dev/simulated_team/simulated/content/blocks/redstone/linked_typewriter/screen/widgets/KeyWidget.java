@@ -1,13 +1,14 @@
 package dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.screen.widgets;
 
+import dev.simulated_team.simulated.client.render.SimGui;
+import net.minecraft.client.renderer.RenderPipelines;
+import dev.simulated_team.simulated.index.SimIcons;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.zurrtum.create.content.redstone.link.RedstoneLinkNetworkHandler;
 import dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.LinkedTypewriterEntries;
 import dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.screen.LinkedTypewriterScreen;
 import dev.simulated_team.simulated.index.SimGUITextures;
 import com.zurrtum.create.catnip.data.Couple;
-import com.zurrtum.create.client.catnip.gui.element.ScreenElement;
 import com.zurrtum.create.client.catnip.gui.widget.AbstractSimiWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -15,7 +16,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
 import org.jetbrains.annotations.NotNull;
-import org.lwjgl.glfw.GLFW;
 
 public class KeyWidget extends AbstractSimiWidget {
 
@@ -26,11 +26,11 @@ public class KeyWidget extends AbstractSimiWidget {
     public boolean bound = false;
     public boolean keyboardActive;
 
-    private final ScreenElement icon;
+    private final SimIcons icon;
 
     private final LinkedTypewriterScreen screen;
 
-    public KeyWidget(final int pX, final int pY, final int pWidth, final int key, final ScreenElement keyIcon, final LinkedTypewriterScreen screen) {
+    public KeyWidget(final int pX, final int pY, final int pWidth, final int key, final SimIcons keyIcon, final LinkedTypewriterScreen screen) {
         super(pX, pY, pWidth, 14, Component.empty());
         this.keyNum = key;
         this.icon = keyIcon;
@@ -44,11 +44,11 @@ public class KeyWidget extends AbstractSimiWidget {
         this.setX(x);
         this.setY(y);
         this.keyboardActive = keyboardActive;
-        this.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        this.extractRenderState(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
     }
 
     @Override
-    public void renderWidget(@NotNull final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
+    protected void extractWidgetRenderState(@NotNull final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float partialTicks) {
         final SimGUITextures start = this.bound ? SimGUITextures.KEY_START : SimGUITextures.INACTIVE_KEY_START;
         final SimGUITextures middle = this.bound ? SimGUITextures.KEY_MIDDLE : SimGUITextures.INACTIVE_KEY_MIDDLE;
         final SimGUITextures end = this.bound ? SimGUITextures.KEY_END : SimGUITextures.INACTIVE_KEY_END;
@@ -67,10 +67,7 @@ public class KeyWidget extends AbstractSimiWidget {
         end.render(graphics, this.getX() + endX, y);
 
         if (this.icon != null) {
-            if (this.bound) RenderSystem.setShaderColor(0.447f, 0.278f, 0.192f, 1.0f);
-                else RenderSystem.setShaderColor(0.318f, 0.125f, 0.094f, 1.0f);
-            this.icon.render(graphics, this.getX() + 3, y + 4);
-            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+            this.icon.render(graphics, this.getX() + 3, y + 4, this.bound ? 0xFF724731 : 0xFF512018);
         }
 
         if (this.isHovered) {
@@ -111,20 +108,20 @@ public class KeyWidget extends AbstractSimiWidget {
             freq.render(pGuiGraphics, this.getX() + freqX, this.getY() - yOffset - bgHeight + 4);
 
             final Couple<RedstoneLinkNetworkHandler.Frequency> coupled = keyboardEntry.getAsCouple();
-            pGuiGraphics.renderItem(coupled.getFirst().getStack(), this.getX() + freqX + 1, this.getY() - yOffset - bgHeight + 5);
-            pGuiGraphics.renderItem(coupled.getSecond().getStack(), this.getX() + freqX + 19, this.getY() - yOffset - bgHeight + 5);
+            pGuiGraphics.item(coupled.getFirst().getStack(), this.getX() + freqX + 1, this.getY() - yOffset - bgHeight + 5);
+            pGuiGraphics.item(coupled.getSecond().getStack(), this.getX() + freqX + 19, this.getY() - yOffset - bgHeight + 5);
 
-            pGuiGraphics.drawString(Minecraft.getInstance().font, keyName.getString(), this.getX() + textX - 1, this.getY() - yOffset - textHeight - 2, DyeColor.BLACK.getTextColor(), false);
+            SimGui.text(pGuiGraphics, Minecraft.getInstance().font, keyName.getString(), this.getX() + textX - 1, this.getY() - yOffset - textHeight - 2, DyeColor.BLACK.getTextColor(), false);
         }
     }
 
     private Component keyName() {
-        return InputConstants.getKey(this.keyNum, GLFW.glfwGetKeyScancode(this.keyNum))
+        return InputConstants.Type.KEYSYM.getOrCreate(this.keyNum)
                 .getDisplayName();
     }
 
     private void renderBackground(@NotNull final GuiGraphicsExtractor pGuiGraphics, final int x, final int y, final int w, final int h) {
         final SimGUITextures bg = SimGUITextures.LINKED_TYPEWRITER_TOOLTIP_BACKGROUND;
-        pGuiGraphics.blitSprite(bg.location, x, y, 0, w, h);
+        pGuiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, bg.location, x, y, w, h);
     }
 }

@@ -1,5 +1,10 @@
 package dev.simulated_team.simulated.neoforge.service;
 
+import com.zurrtum.create.foundation.item.ItemHelper;
+import net.minecraft.world.Container;
+import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.ResourceHandler;
 import java.util.function.Consumer;
 import com.zurrtum.create.content.contraptions.MountedStorageManager;
 import dev.simulated_team.simulated.multiloader.energy.SingleBattery;
@@ -12,7 +17,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -47,7 +51,13 @@ public class NeoForgeSimInventoryService implements SimInventoryService {
     @Override
     public <T extends InventoryLoaderWrapper> T getInventory(@Nullable final BlockEntity be, @Nullable final Direction dir) {
         if (be != null) {
-            final IItemHandler handler = be.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), dir);
+            ResourceHandler<ItemResource> handler = be.getLevel().getCapability(Capabilities.Item.BLOCK, be.getBlockPos(), dir);
+            if (handler == null) {
+                // the inventories of Create Fly are plain containers
+                final Container container = ItemHelper.getInventory(be.getLevel(), be.getBlockPos(), dir);
+                handler = container == null ? null : VanillaContainerWrapper.of(container);
+            }
+
             if (handler != null) {
                 return (T) new InventoryLoaderWrapperImpl(handler);
             }
@@ -58,12 +68,12 @@ public class NeoForgeSimInventoryService implements SimInventoryService {
 
     @Override
     public <T extends InventoryLoaderWrapper> T getWrappedAllItemsFromContraption(final MountedStorageManager manager) {
-        return (T) new InventoryLoaderWrapperImpl(manager.getAllItems());
+        return (T) new InventoryLoaderWrapperImpl(VanillaContainerWrapper.of(manager.getAllItems()));
     }
 
     @Override
     public <T extends InventoryLoaderWrapper> T getWrappedMountedItemsFromContraption(final MountedStorageManager manager) {
-        return (T) new InventoryLoaderWrapperImpl(manager.getMountedItems());
+        return (T) new InventoryLoaderWrapperImpl(VanillaContainerWrapper.of(manager.getMountedItems()));
     }
 
 

@@ -1,12 +1,11 @@
 package dev.simulated_team.simulated.content.blocks.redstone.modulating_receiver;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import dev.simulated_team.simulated.client.render.SimGui;
+import com.mojang.math.Axis;
 import com.mojang.blaze3d.vertex.*;
 import com.zurrtum.create.client.foundation.gui.AllIcons;
 import com.zurrtum.create.client.foundation.gui.widget.IconButton;
 import com.zurrtum.create.client.foundation.gui.widget.ScrollInput;
-import com.zurrtum.create.client.flywheel.lib.transform.PoseTransformStack;
-import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.simulated_team.simulated.data.SimLang;
 import dev.simulated_team.simulated.index.SimGUITextures;
 import dev.simulated_team.simulated.index.SimPartialModels;
@@ -16,9 +15,7 @@ import foundry.veil.api.network.VeilPacketManager;
 import com.zurrtum.create.catnip.data.Iterate;
 import com.zurrtum.create.client.catnip.gui.AbstractSimiScreen;
 import com.zurrtum.create.client.catnip.gui.ScreenOpener;
-import com.zurrtum.create.client.catnip.gui.element.GuiGameElement;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -106,11 +103,9 @@ public class ModulatingLinkedReceiverScreen extends AbstractSimiScreen {
         final int x = this.guiLeft;
         final int y = this.guiTop;
 
-        final PoseStack ms = graphics.pose();
-
         this.background.render(graphics, x, y);
 
-        graphics.drawString(this.font, this.title, x + (this.background.width - 8) / 2 - this.font.width(this.title) / 2, y + 4, SimColors.TITLE_DARK_RED, false);
+        SimGui.text(graphics, this.font, this.title, x + (this.background.width - 8) / 2 - this.font.width(this.title) / 2, y + 4, SimColors.TITLE_DARK_RED, false);
 
         int currentX = 22;
 
@@ -137,15 +132,8 @@ public class ModulatingLinkedReceiverScreen extends AbstractSimiScreen {
 
         final SimGUITextures sprite = SimGUITextures.MODULATINGLINK_POWERED_LANE;
 
-        sprite.bind();
+        SimGui.blit(graphics, sprite.location, x + bandStart + 1, y + 25, sprite.startX, sprite.startY, minPos - bandStart, sprite.height);
 
-        graphics.blit(sprite.location, x + bandStart + 1, y + 25, sprite.startX, sprite.startY, minPos - bandStart, sprite.height);
-
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.setShader(GameRenderer::getPositionTexColorShader);
-        final Tesselator tesselator = Tesselator.getInstance();
-        final BufferBuilder bufferbuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
 
         final float imageSize = 256f;
         final float uvx1 = (sprite.startX + minPos - bandStart) / imageSize;
@@ -153,17 +141,7 @@ public class ModulatingLinkedReceiverScreen extends AbstractSimiScreen {
         final float uvy1 = sprite.startY / imageSize;
         final float uvy2 = (sprite.startY + sprite.height) / imageSize;
 
-        final float px1 = (float) (x + minPos);
-        final float px2 = (float) (x + maxPos);
-        final float py1 = (float) (y + 25);
-        final float py2 = (y + 25 + sprite.height);
-
-        bufferbuilder.addVertex(ms.last().pose(), px2, py1, 0).setUv(uvx2, uvy1).setColor(1f, 1f, 1f, 0f);
-        bufferbuilder.addVertex(ms.last().pose(), px1, py1, 0).setUv(uvx1, uvy1).setColor(1f, 1f, 1f, 1f);
-        bufferbuilder.addVertex(ms.last().pose(), px1, py2, 0).setUv(uvx1, uvy2).setColor(1f, 1f, 1f, 1f);
-        bufferbuilder.addVertex(ms.last().pose(), px2, py2, 0).setUv(uvx2, uvy2).setColor(1f, 1f, 1f, 0f);
-        BufferUploader.drawWithShader(bufferbuilder.buildOrThrow());
-        RenderSystem.disableBlend();
+        SimGui.quad(graphics, sprite.location, x + minPos, y + 25, x + maxPos, y + 25 + sprite.height, uvx1, uvy1, uvx2, uvy2, 0xFFFFFFFF, 0xFFFFFFFF, 0x00FFFFFF, 0x00FFFFFF);
 
         SimGUITextures.MODULATINGLINK_MARKER.render(graphics, x + minPos, y + 23);
         SimGUITextures.MODULATINGLINK_MARKER.render(graphics, x + maxPos, y + 23);
@@ -176,39 +154,28 @@ public class ModulatingLinkedReceiverScreen extends AbstractSimiScreen {
         final float minPos2 = 5.5f * ((this.be.minRange - 1) * (smoothing + maxDistance - 1)) / ((maxDistance - 1) * (smoothing + this.be.minRange - 1));
         final float maxPos2 = 5.5f * ((this.be.maxRange - 1) * (smoothing + maxDistance - 1)) / ((maxDistance - 1) * (smoothing + this.be.maxRange - 1));
 
-        for (final boolean bottom : Iterate.trueAndFalse) {
+        final int cornerX = x + this.background.width + 4;
+        final int cornerY = y + this.background.height + 4;
+        SimGui.geometry(graphics, cornerX - 60, cornerY - 80, cornerX + 80, cornerY + 60, (ms, buffer) -> {
+            ms.translate((float) (cornerX), (float) (cornerY));
+            ms.scale(40, 40);
+            ms.mulPose(Axis.XP.rotationDegrees(-22));
+            ms.mulPose(Axis.YP.rotationDegrees(63));
 
+            for (final boolean bottom : Iterate.trueAndFalse) {
+                ms.pushMatrix();
+                // the height is inverted on screens
+                ms.translate(0, (float) (-(bottom ? minPos2 : maxPos2 + 0.5) / 16.0));
+                SimGui.partial(ms, buffer, SimPartialModels.MODULATING_RECEIVER_PLATE);
+                ms.popMatrix();
+            }
 
-            final TransformStack<PoseTransformStack> msr = TransformStack.of(ms);
-            msr.pushPose()
-                    .translate(x + this.background.width + 4, y + this.background.height + 4, 100)
-                    .scale(40)
-                    .rotateXDegrees(-22)
-                    .rotateYDegrees(63);
-            if (!bottom)
-                msr.translate(0, -0.5 / 16.0, 0);//why on earth are these translations backwards?
-            msr.translate(0, -(bottom ? minPos2 : maxPos2) / 16.0, 0);
-
-            GuiGameElement.of(SimPartialModels.MODULATING_RECEIVER_PLATE)
-                    .render(graphics);
-            msr.popPose();
-        }
-
-        ms.pushPose();
-        final TransformStack<PoseTransformStack> msr = TransformStack.of(ms);
-        msr.pushPose()
-                .translate(x + this.background.width + 4, y + this.background.height + 4, 100)
-                .scale(40)
-                .rotateXDegrees(-22)
-                .rotateYDegrees(63);
-        GuiGameElement.of(this.be.getBlockState()
-                        .setValue(ModulatingLinkedReceiverBlock.FACING, Direction.UP))
-                .render(graphics);
-        msr.popPose();
+            SimGui.block(ms, buffer, this.be.getBlockState().setValue(ModulatingLinkedReceiverBlock.FACING, Direction.UP));
+        });
     }
 
     private void label(final GuiGraphicsExtractor graphics, final int x, final int y, final Component text) {
-        graphics.drawString(this.font, text, this.guiLeft + x, this.guiTop + 26 + y, 0xFFFFEE);
+        SimGui.text(graphics, this.font, text, this.guiLeft + x, this.guiTop + 26 + y, 0xFFFFEE);
     }
 
     @Override

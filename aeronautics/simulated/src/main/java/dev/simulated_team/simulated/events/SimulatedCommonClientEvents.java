@@ -178,7 +178,7 @@ public class SimulatedCommonClientEvents {
         ZiplineClientManager.tick();
         LinkedTypewriterInteractionHandler.tick();
 
-        if (instance.screen != null) {
+        if (instance.gui.screen() != null) {
             HoldInteractionManager.stop();
         }
 
