@@ -9,10 +9,12 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.util.SableNBTUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -45,7 +47,7 @@ public abstract class StructureTemplateMixin implements StructureTemplateExtensi
 
             t.load(holderGetter, subLevelCompound);
 
-            final UUID uuid = subLevelCompound.getUUID("uuid");
+            final UUID uuid = subLevelCompound.read("uuid", UUIDUtil.CODEC).orElseThrow();
             final Vector3d position = SableNBTUtils.readVector3d(subLevelCompound.getCompoundOrEmpty("position"));
             final Quaterniond orientation = SableNBTUtils.readQuaternion(subLevelCompound.getCompoundOrEmpty("orientation"));
 
@@ -57,6 +59,7 @@ public abstract class StructureTemplateMixin implements StructureTemplateExtensi
     private void fillEntityList(final Level level,
                                 final BlockPos minPos,
                                 final BlockPos maxPos,
+                                final ProblemReporter reporter,
                                 final CallbackInfo ci,
                                 @Local final List<Entity> entities) {
         final ActiveSableCompanion helper = Sable.HELPER;

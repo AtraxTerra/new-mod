@@ -2,7 +2,7 @@ package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.schematics;
 
 import dev.ryanhcode.sable.neoforge.mixinterface.compatibility.create.schematics.SchematicLevelExtension;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.createmod.catnip.levelWrappers.SchematicLevel;
+import com.zurrtum.create.catnip.levelWrappers.SchematicLevel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 

@@ -1,10 +1,10 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.sticker;
 
-import com.simibubi.create.content.contraptions.chassis.StickerBlock;
-import com.simibubi.create.content.contraptions.chassis.StickerBlockEntity;
-import com.simibubi.create.content.contraptions.glue.SuperGlueEntity;
-import com.simibubi.create.content.contraptions.glue.SuperGlueItem;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.content.contraptions.chassis.StickerBlock;
+import com.zurrtum.create.content.contraptions.chassis.StickerBlockEntity;
+import com.zurrtum.create.content.contraptions.glue.SuperGlueEntity;
+import com.zurrtum.create.AllClientHandle;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import dev.ryanhcode.sable.ActiveSableCompanion;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.physics.constraint.FixedConstraintConfiguration;
@@ -14,7 +14,6 @@ import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.neoforge.mixinterface.compatibility.create.StickerBlockEntityExtension;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
-import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -26,6 +25,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.joml.Quaterniond;
 import org.joml.Quaterniondc;
@@ -249,10 +250,10 @@ public abstract class StickerBlockEntityMixin extends SmartBlockEntity implement
             if (this.sable$hadConstraint != this.sable$hasConstraint) {
                 this.sable$hadConstraint = this.sable$hasConstraint;
                 if (this.sable$hasConstraint) {
-                    SuperGlueItem.spawnParticles(this.level, this.worldPosition, this.getBlockState().getValue(StickerBlock.FACING), true);
-                    CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> this.playSound(true));
+                    AllClientHandle.INSTANCE.spawnSuperGlueParticles(this.level, this.worldPosition, this.getBlockState().getValue(StickerBlock.FACING), true);
+                    this.playSound(true);
                 } else {
-                    CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> this.playSound(false));
+                    this.playSound(false);
                 }
             }
             return;
@@ -269,12 +270,14 @@ public abstract class StickerBlockEntityMixin extends SmartBlockEntity implement
         return nbt;
     }
 
-    @Inject(method = "write", at = @At("TAIL"))
-    public void write(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket, final CallbackInfo ci) {
+    @Override
+    protected void write(final ValueOutput output, final boolean clientPacket) {
+        super.write(output, clientPacket);
+
         if (clientPacket) {
-            compound.putBoolean("SableHasConstraint", this.sable$handle != null);
+            output.putBoolean("SableHasConstraint", this.sable$handle != null);
         } else if (this.sable$handle != null && !this.sable$doNotSaveConstraint) {
-            final CompoundTag constraint = new CompoundTag();
+            final ValueOutput constraint = output.child("SableConstraint");
             final BlockPos blockPos = this.getBlockPos();
             constraint.putInt("ThisX", blockPos.getX());
             constraint.putInt("ThisY", blockPos.getY());
@@ -293,17 +296,17 @@ public abstract class StickerBlockEntityMixin extends SmartBlockEntity implement
             constraint.putDouble("QuatY", this.sable$constraintOrientation.y);
             constraint.putDouble("QuatZ", this.sable$constraintOrientation.z);
             constraint.putDouble("QuatW", this.sable$constraintOrientation.w);
-            compound.put("SableConstraint", constraint);
         }
     }
 
     @Inject(method = "read", at = @At("TAIL"))
-    public void read(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket, final CallbackInfo ci) {
+    public void read(final ValueInput input, final boolean clientPacket, final CallbackInfo ci) {
         if (clientPacket) {
-            this.sable$hasConstraint = compound.getBooleanOr("SableHasConstraint", false);
+            this.sable$hasConstraint = input.getBooleanOr("SableHasConstraint", false);
         } else {
-            if (compound.contains("SableConstraint")) {
-                final CompoundTag constraint = compound.getCompoundOrEmpty("SableConstraint");
+            final ValueInput constraint = input.child("SableConstraint").orElse(null);
+
+            if (constraint != null) {
                 final BlockPos thisPos = new BlockPos(constraint.getIntOr("ThisX", 0), constraint.getIntOr("ThisY", 0), constraint.getIntOr("ThisZ", 0));
 
                 if (!Objects.equals(this.getBlockPos(), thisPos)) {

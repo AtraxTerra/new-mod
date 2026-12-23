@@ -1,8 +1,8 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.frogports;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity;
-import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorRidingHandler;
+import com.zurrtum.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity;
+import com.zurrtum.create.client.content.kinetics.chainConveyor.ChainConveyorRidingHandler;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.companion.math.Pose3dc;

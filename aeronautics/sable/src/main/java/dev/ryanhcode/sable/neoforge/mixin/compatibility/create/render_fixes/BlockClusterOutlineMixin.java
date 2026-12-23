@@ -4,8 +4,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.util.SublevelRenderOffsetHelper;
-import net.createmod.catnip.outliner.BlockClusterOutline;
-import net.createmod.catnip.render.SuperRenderTypeBuffer;
+import com.zurrtum.create.client.catnip.outliner.BlockClusterOutline;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,8 +30,8 @@ public class BlockClusterOutlineMixin {
         this.sable$collection = selection;
     }
 
-    @Inject(method = "render", at = @At("HEAD"), remap = false)
-    private void sable$projectFromSublevel(final PoseStack ms, final SuperRenderTypeBuffer buffer, final Vec3 camera, final float pt, final CallbackInfo ci) {
+    @Inject(method = "submit", at = @At("HEAD"), remap = false)
+    private void sable$projectFromSublevel(final Minecraft mc, final PoseStack ms, final SubmitNodeCollector queue, final Vec3 camera, final float pt, final CallbackInfo ci) {
         ms.pushPose();
         for (final BlockPos pos : this.sable$collection) {
             final SubLevel sublevel = Sable.HELPER.getContainingClient(pos.getX() + 0.5, pos.getZ() + 0.5);
@@ -42,7 +43,7 @@ public class BlockClusterOutlineMixin {
         }
     }
 
-    @ModifyVariable(method = "render", at = @At("HEAD"), remap = false, argsOnly = true)
+    @ModifyVariable(method = "submit", at = @At("HEAD"), remap = false, argsOnly = true)
     private Vec3 sable$modifyCamera(final Vec3 camera) {
         if (this.sable$center == null) {
             for (final BlockPos pos : this.sable$collection) {
@@ -56,8 +57,8 @@ public class BlockClusterOutlineMixin {
         return camera.add(SublevelRenderOffsetHelper.translation(this.sable$center));
     }
 
-    @Inject(method = "render", at = @At("RETURN"), remap = false)
-    private void sable$popPose(final PoseStack ms, final SuperRenderTypeBuffer buffer, final Vec3 camera, final float pt, final CallbackInfo ci) {
+    @Inject(method = "submit", at = @At("RETURN"), remap = false)
+    private void sable$popPose(final Minecraft mc, final PoseStack ms, final SubmitNodeCollector queue, final Vec3 camera, final float pt, final CallbackInfo ci) {
         ms.popPose();
         this.sable$center = Vec3.ZERO;
     }

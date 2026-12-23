@@ -4,9 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.create.renderers.AABBOutlineRenderingOptions;
 import dev.ryanhcode.sable.util.SublevelRenderOffsetHelper;
-import net.createmod.catnip.outliner.AABBOutline;
-import net.createmod.catnip.outliner.Outline;
-import net.createmod.catnip.render.SuperRenderTypeBuffer;
+import com.zurrtum.create.client.catnip.outliner.AABBOutline;
+import com.zurrtum.create.client.catnip.outliner.Outline;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -26,15 +27,13 @@ public abstract class AABBOutlineMixin extends Outline implements AABBOutlineRen
     @Shadow
     protected AABB bb;
 
-    @Shadow public abstract void render(PoseStack ms, SuperRenderTypeBuffer buffer, Vec3 camera, float pt);
-
     @Override
     public void sable$shouldTransform(final boolean newValue) {
         this.sable$renderWithTransform = newValue;
     }
 
-    @Inject(method = "render", at = @At(value = "HEAD"), remap = false)
-    private void sable$pushPose(final PoseStack ms, final SuperRenderTypeBuffer buffer, final Vec3 camera, final float pt, final CallbackInfo ci) {
+    @Inject(method = "submit", at = @At(value = "HEAD"), remap = false)
+    private void sable$pushPose(final Minecraft mc, final PoseStack ms, final SubmitNodeCollector queue, final Vec3 camera, final float pt, final CallbackInfo ci) {
         ms.pushPose();
 
         if (this.sable$renderWithTransform) {
@@ -42,13 +41,13 @@ public abstract class AABBOutlineMixin extends Outline implements AABBOutlineRen
         }
     }
 
-    @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Lnet/createmod/catnip/outliner/AABBOutline;renderBox(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/createmod/catnip/render/SuperRenderTypeBuffer;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/AABB;Lorg/joml/Vector4f;IZ)V"))
+    @ModifyArg(method = "submit", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/client/catnip/outliner/AABBOutline;submitBox(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/AABB;IIZ)V"))
     private AABB sable$moveBB(final AABB box) {
         return box.move(SublevelRenderOffsetHelper.translation(box.getCenter()).scale(-1.0));
     }
 
-    @Inject(method = "render", at = @At(value = "RETURN"), remap = false)
-    private void sable$popPose(final PoseStack ms, final SuperRenderTypeBuffer buffer, final Vec3 camera, final float pt, final CallbackInfo ci) {
+    @Inject(method = "submit", at = @At(value = "RETURN"), remap = false)
+    private void sable$popPose(final Minecraft mc, final PoseStack ms, final SubmitNodeCollector queue, final Vec3 camera, final float pt, final CallbackInfo ci) {
         ms.popPose();
     }
 }

@@ -1,8 +1,8 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.chain_conveyor;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity;
-import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorPackage;
+import com.zurrtum.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity;
+import com.zurrtum.create.content.kinetics.chainConveyor.ChainConveyorPackage;
 import net.minecraft.core.BlockPos;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;

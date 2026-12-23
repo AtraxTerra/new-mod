@@ -1,15 +1,15 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.hose_pulley;
 
+import net.minecraft.world.phys.Vec3;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.simibubi.create.content.fluids.hosePulley.HosePulleyFluidHandler;
-import com.simibubi.create.content.fluids.transfer.FluidDrainingBehaviour;
+import com.zurrtum.create.content.fluids.hosePulley.HosePulleyFluidHandler;
+import com.zurrtum.create.content.fluids.transfer.FluidDrainingBehaviour;
 import dev.ryanhcode.sable.ActiveSableCompanion;
 import dev.ryanhcode.sable.Sable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -30,13 +30,15 @@ public abstract class HosePulleyFluidHandlerMixin {
 	@Unique
 	private BlockPos sable$lastValidPos = null;
 
-	@Inject(method = "drainInternal", at = @At("HEAD"))
-	public void sable$updateLastValidPos(final int maxDrain, final FluidStack resource, final IFluidHandler.FluidAction action, final CallbackInfoReturnable<FluidStack> cir) {
+	@Inject(method = "getStack", at = @At("HEAD"))
+	public void sable$updateLastValidPos(final int slot, final CallbackInfoReturnable<FluidStack> cir) {
+		if (slot != 1) return;
+
         final ActiveSableCompanion helper = Sable.HELPER;
-		final Level level = this.drainer.getWorld();
+		final Level level = this.drainer.getLevel();
 		final float distance = 1.5f;
 
-        this.sable$lastValidPos = helper.runIncludingSubLevels(level, this.rootPosGetter.get().getCenter(), true, helper.getContaining(level, this.drainer.getPos()), (sublevel, pos) -> {
+        this.sable$lastValidPos = helper.runIncludingSubLevels(level, Vec3.atCenterOf(this.rootPosGetter.get()), true, helper.getContaining(level, this.drainer.getPos()), (sublevel, pos) -> {
 			if (sable$hasFluid(level, pos)) {
 				//add some leniency to the fluid gathering, while keeping large jumps (local -> other sublevel etc) possible
 				if (this.sable$lastValidPos == null || this.sable$lastValidPos.distSqr(pos) > distance * distance) {
@@ -51,7 +53,7 @@ public abstract class HosePulleyFluidHandlerMixin {
 		});
 	}
 
-	@WrapOperation(method = "drainInternal", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/fluids/transfer/FluidDrainingBehaviour;getDrainableFluid(Lnet/minecraft/core/BlockPos;)Lnet/neoforged/neoforge/fluids/FluidStack;"))
+	@WrapOperation(method = "getStack", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/content/fluids/transfer/FluidDrainingBehaviour;getDrainableFluid(Lnet/minecraft/core/BlockPos;)Lcom/zurrtum/create/infrastructure/fluids/FluidStack;"))
 	public FluidStack sable$modifyGetDrainableFluid(final FluidDrainingBehaviour instance, final BlockPos rootPos, final Operation<FluidStack> original) {
 		if (this.sable$lastValidPos != null) {
 			return original.call(instance, this.sable$lastValidPos);
@@ -60,22 +62,13 @@ public abstract class HosePulleyFluidHandlerMixin {
 		return original.call(instance, rootPos);
 	}
 
-	@WrapOperation(method = "drainInternal", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/fluids/transfer/FluidDrainingBehaviour;pullNext(Lnet/minecraft/core/BlockPos;Z)Z"))
+	@WrapOperation(method = "getStack", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/content/fluids/transfer/FluidDrainingBehaviour;pullNext(Lnet/minecraft/core/BlockPos;Z)Z"))
 	public boolean sable$modifyPullNext(final FluidDrainingBehaviour instance, final BlockPos root, final boolean simulate, final Operation<Boolean> original) {
 		if (this.sable$lastValidPos != null) {
 			return original.call(instance, this.sable$lastValidPos, simulate);
 		}
 
 		return original.call(instance, root, simulate);
-	}
-
-	@WrapOperation(method = "getFluidInTank", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/fluids/transfer/FluidDrainingBehaviour;getDrainableFluid(Lnet/minecraft/core/BlockPos;)Lnet/neoforged/neoforge/fluids/FluidStack;"))
-	public FluidStack sable$modifyGetFluidInTank(final FluidDrainingBehaviour instance, final BlockPos rootPos, final Operation<FluidStack> original) {
-		if (this.sable$lastValidPos != null) {
-			return original.call(instance, this.sable$lastValidPos);
-		}
-
-		return original.call(instance, rootPos);
 	}
 
 	@Unique

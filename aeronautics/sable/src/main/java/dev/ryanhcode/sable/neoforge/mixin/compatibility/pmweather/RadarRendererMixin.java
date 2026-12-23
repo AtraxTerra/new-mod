@@ -25,7 +25,7 @@ public class RadarRendererMixin {
 
     @Redirect(method = "render", at = @At(value = "INVOKE", target = "Ldev/protomanly/pmweather/block/entity/RadarBlockEntity;getBlockPos()Lnet/minecraft/core/BlockPos;"))
     public BlockPos sable$render(final RadarBlockEntity instance) {
-        final Vec3 globalPos = Sable.HELPER.projectOutOfSubLevel(instance.getLevel(), instance.getBlockPos().getCenter());
+        final Vec3 globalPos = Sable.HELPER.projectOutOfSubLevel(instance.getLevel(), Vec3.atCenterOf(instance.getBlockPos()));
         return BlockPos.containing(globalPos);
     }
 

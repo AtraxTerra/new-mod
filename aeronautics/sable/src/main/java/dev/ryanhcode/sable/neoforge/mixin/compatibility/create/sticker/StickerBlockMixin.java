@@ -1,6 +1,6 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.sticker;
 
-import com.simibubi.create.content.contraptions.chassis.StickerBlock;
+import com.zurrtum.create.content.contraptions.chassis.StickerBlock;
 import dev.ryanhcode.sable.api.block.BlockSubLevelAssemblyListener;
 import dev.ryanhcode.sable.neoforge.mixinterface.compatibility.create.StickerBlockEntityExtension;
 import net.minecraft.core.BlockPos;

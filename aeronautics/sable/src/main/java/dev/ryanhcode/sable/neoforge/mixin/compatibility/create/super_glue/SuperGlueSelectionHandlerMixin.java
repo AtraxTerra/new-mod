@@ -1,7 +1,7 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.super_glue;
 
-import com.simibubi.create.content.contraptions.glue.SuperGlueEntity;
-import com.simibubi.create.content.contraptions.glue.SuperGlueSelectionHandler;
+import com.zurrtum.create.content.contraptions.glue.SuperGlueEntity;
+import com.zurrtum.create.client.content.contraptions.glue.SuperGlueSelectionHandler;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -18,7 +18,7 @@ public class SuperGlueSelectionHandlerMixin {
 
     @Redirect(method = "tick",
             at = @At(value = "INVOKE",
-                    target = "Lcom/simibubi/create/content/contraptions/glue/SuperGlueEntity;getBoundingBox()Lnet/minecraft/world/phys/AABB;", ordinal = 0))
+                    target = "Lcom/zurrtum/create/content/contraptions/glue/SuperGlueEntity;getBoundingBox()Lnet/minecraft/world/phys/AABB;", ordinal = 0))
     private AABB sable$projectBoundingBox(final SuperGlueEntity instance) {
         final SubLevel subLevel = Sable.HELPER.getContaining(instance);
 

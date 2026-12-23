@@ -1,9 +1,10 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.fluid_tank_heating;
 
+import net.minecraft.world.phys.Vec3;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.simibubi.create.content.fluids.tank.BoilerData;
-import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
+import com.zurrtum.create.content.fluids.tank.BoilerData;
+import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
 import dev.ryanhcode.sable.ActiveSableCompanion;
 import dev.ryanhcode.sable.Sable;
 import net.minecraft.core.BlockPos;
@@ -26,7 +27,7 @@ public class BoilerDataMixin {
     private int sable$ticksUntilUpdate = 20;
 
 
-    @Inject(method = "tick", at = @At(value = "FIELD", target = "Lcom/simibubi/create/content/fluids/tank/BoilerData;ticksUntilNextSample:I", ordinal = 0))
+    @Inject(method = "tick", at = @At(value = "FIELD", target = "Lcom/zurrtum/create/content/fluids/tank/BoilerData;ticksUntilNextSample:I", ordinal = 0))
     public void sable$forceUpdateHeatIfDisconnected(final FluidTankBlockEntity controller, final CallbackInfo ci) {
         if (this.sable$ticksUntilUpdate-- <= 0) {
             this.sable$ticksUntilUpdate = 20;
@@ -34,7 +35,7 @@ public class BoilerDataMixin {
         }
     }
 
-    @WrapOperation(method = "updateTemperature", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/api/boiler/BoilerHeater;findHeat(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)F"))
+    @WrapOperation(method = "updateTemperature", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/api/boiler/BoilerHeater;findHeat(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)F"))
     public float sable$subLevelHeating(final Level level, final BlockPos pos, final BlockState state, final Operation<Float> original) {
         final Float originalHeat = original.call(level, pos, state);
         if (originalHeat != -1) {
@@ -42,7 +43,7 @@ public class BoilerDataMixin {
         }
 
         final ActiveSableCompanion helper = Sable.HELPER;
-        final Float gatheredHeat = helper.runIncludingSubLevels(level, pos.getCenter(), false, helper.getContaining(level, pos), (subLevel, internalPos) -> {
+        final Float gatheredHeat = helper.runIncludingSubLevels(level, Vec3.atCenterOf(pos), false, helper.getContaining(level, pos), (subLevel, internalPos) -> {
             final Float internalHeat = original.call(level, internalPos, level.getBlockState(internalPos));
 
             if (internalHeat != -1) {

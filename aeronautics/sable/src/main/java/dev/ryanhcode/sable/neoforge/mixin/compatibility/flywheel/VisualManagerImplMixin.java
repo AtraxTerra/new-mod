@@ -1,11 +1,11 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.flywheel;
 
-import dev.engine_room.flywheel.api.task.Plan;
-import dev.engine_room.flywheel.api.visual.DynamicVisual;
-import dev.engine_room.flywheel.api.visualization.VisualManager;
-import dev.engine_room.flywheel.api.visualization.VisualizationContext;
-import dev.engine_room.flywheel.impl.visualization.VisualManagerImpl;
-import dev.engine_room.flywheel.impl.visualization.storage.Storage;
+import com.zurrtum.create.client.flywheel.api.task.Plan;
+import com.zurrtum.create.client.flywheel.api.visual.DynamicVisual;
+import com.zurrtum.create.client.flywheel.api.visualization.VisualManager;
+import com.zurrtum.create.client.flywheel.api.visualization.VisualizationContext;
+import com.zurrtum.create.client.flywheel.impl.visualization.VisualManagerImpl;
+import com.zurrtum.create.client.flywheel.impl.visualization.storage.Storage;
 import dev.ryanhcode.sable.neoforge.mixinterface.compatibility.flywheel.BlockEntityStorageExtension;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;

@@ -2,7 +2,8 @@ package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.tracks;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.simibubi.create.content.trains.graph.*;
+import com.zurrtum.create.client.content.trains.graph.TrackGraphVisualizer;
+import com.zurrtum.create.content.trains.graph.TrackGraphBounds;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -18,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(TrackGraphVisualizer.class)
 public class TrackGraphVisualizerMixin {
 
-    @WrapOperation(method = "debugViewGraph", at = @At(value = "FIELD", target = "Lcom/simibubi/create/content/trains/graph/TrackGraphBounds;box:Lnet/minecraft/world/phys/AABB;", opcode = Opcodes.GETFIELD))
+    @WrapOperation(method = "debugViewGraph", at = @At(value = "FIELD", target = "Lcom/zurrtum/create/content/trains/graph/TrackGraphBounds;box:Lnet/minecraft/world/phys/AABB;", opcode = Opcodes.GETFIELD))
     private static AABB debugViewGraph(final TrackGraphBounds instance,
                                        final Operation<AABB> original) {
         if (instance.box == null) return original.call(instance);

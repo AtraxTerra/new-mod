@@ -58,7 +58,9 @@ public abstract class AbstractSableMixinPlugin implements IMixinConfigPlugin {
                 return true;
             }
 
-            final String modId = parts[3].equals("mixin") ? parts[5] : parts[6];
+            final String name = parts[3].equals("mixin") ? parts[5] : parts[6];
+            // Create Fly contains Flywheel
+            final String modId = name.equals("flywheel") ? "create" : name;
             
             final boolean isModLoaded = this.modLoadedCache.computeIfAbsent(modId, x -> Veil.platform().isModLoaded(modId));
             return isModLoaded && MixinConstraints.handleClassAnnotation(mixinClassName, modId);

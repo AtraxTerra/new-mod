@@ -1,7 +1,7 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.elevator_controls;
 
-import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
-import com.simibubi.create.content.contraptions.elevator.ElevatorControlsHandler;
+import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
+import com.zurrtum.create.client.content.contraptions.elevator.ElevatorControlsHandler;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public class ElevatorControlsHandlerMixin {
 
     @Redirect(method = "onScroll",
-            at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/contraptions/AbstractContraptionEntity;getBoundingBox()Lnet/minecraft/world/phys/AABB;"))
+            at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/content/contraptions/AbstractContraptionEntity;getBoundingBox()Lnet/minecraft/world/phys/AABB;"))
     private static AABB sable$projectAABB(final AbstractContraptionEntity instance) {
         final SubLevel subLevel = Sable.HELPER.getContaining(instance.level(), instance.getBoundingBox().getCenter());
         final AABB projectedBB = instance.getBoundingBox();

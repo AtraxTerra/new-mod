@@ -3,10 +3,11 @@ package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.schematics;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.simibubi.create.content.schematics.client.SchematicHandler;
+import com.zurrtum.create.client.content.schematics.client.SchematicHandler;
 import dev.ryanhcode.sable.neoforge.mixinterface.compatibility.create.schematics.SchematicLevelExtension;
 import dev.ryanhcode.sable.neoforge.mixinterface.compatibility.create.schematics.StructureTemplateExtension;
-import net.createmod.catnip.levelWrappers.SchematicLevel;
+import com.zurrtum.create.catnip.levelWrappers.SchematicLevel;
+import com.zurrtum.create.client.catnip.levelWrappers.SchematicRenderLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -38,7 +39,7 @@ public class SchematicHandlerMixin {
             final SchematicLevelExtension schematicLevelExtension = (SchematicLevelExtension) schematicLevel;
 
             for (final StructureTemplateExtension.SubLevelTemplate subLevelTemplate : subLevelTemplates) {
-                final SchematicLevel subSchematicLevel = new SchematicLevel(level);
+                final SchematicLevel subSchematicLevel = new SchematicRenderLevel(level);
 
                 subLevelTemplate.template().placeInWorld(
                         subSchematicLevel, BlockPos.ZERO, BlockPos.ZERO, new StructurePlaceSettings(), level.getRandom(), Block.UPDATE_CLIENTS);

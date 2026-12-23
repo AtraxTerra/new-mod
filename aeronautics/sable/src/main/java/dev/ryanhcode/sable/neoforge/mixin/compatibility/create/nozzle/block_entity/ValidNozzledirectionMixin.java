@@ -1,7 +1,7 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.nozzle.block_entity;
 
-import com.simibubi.create.content.kinetics.fan.NozzleBlockEntity;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.content.kinetics.fan.NozzleBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import dev.ryanhcode.sable.neoforge.mixinterface.compatibility.create.NozzleBlockEntityExtension;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

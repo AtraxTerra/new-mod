@@ -1,9 +1,10 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.hose_pulley;
 
+import net.minecraft.world.phys.Vec3;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.simibubi.create.content.fluids.hosePulley.HosePulleyBlockEntity;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.content.fluids.hosePulley.HosePulleyBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import dev.ryanhcode.sable.ActiveSableCompanion;
 import dev.ryanhcode.sable.Sable;
 import net.minecraft.core.BlockPos;
@@ -39,7 +40,7 @@ public abstract class HosePulleyBlockEntityMixin extends SmartBlockEntity {
     @Unique
     private BlockState sable$getBlockState(final Level level, final BlockPos blockPos, final Operation<BlockState> original, boolean inverseReplaceCheck) {
         final ActiveSableCompanion helper = Sable.HELPER;
-        final BlockState gatheredState = helper.runIncludingSubLevels(level, blockPos.getCenter(), true, helper.getContaining(level, this.getBlockPos()), (sublevel, pos) -> {
+        final BlockState gatheredState = helper.runIncludingSubLevels(level, Vec3.atCenterOf(blockPos), true, helper.getContaining(level, this.getBlockPos()), (sublevel, pos) -> {
             final BlockState innerState = original.call(level, pos);
             if (inverseReplaceCheck ^ innerState.canBeReplaced()) {
                 return innerState;

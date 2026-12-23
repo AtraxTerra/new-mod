@@ -1,83 +1,95 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.schematics;
 
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.content.schematics.client.SchematicRenderer;
+import com.zurrtum.create.client.catnip.render.SuperByteBufferRenderState;
+import com.zurrtum.create.client.catnip.levelWrappers.SchematicRenderLevel;
+import com.zurrtum.create.client.content.schematics.client.SchematicRenderer;
+import com.zurrtum.create.client.catnip.render.EntityBlockSbbBuilder;
+import com.zurrtum.create.client.flywheel.lib.model.baked.ModelConsumer;
+import com.zurrtum.create.client.flywheel.lib.model.baked.ModelRenderHelper;
+import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
+import com.zurrtum.create.client.content.schematics.client.SchematicTransformation;
 import dev.ryanhcode.sable.neoforge.mixinterface.compatibility.create.schematics.SchematicLevelExtension;
-import net.createmod.catnip.levelWrappers.SchematicLevel;
-import net.createmod.catnip.render.ShadedBlockSbbBuilder;
-import net.createmod.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockModelLighter;
+import net.minecraft.client.renderer.block.BlockStateModelSet;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.neoforged.neoforge.model.data.ModelData;
 import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Draws the sub-levels of a schematic
+ */
 @Mixin(SchematicRenderer.class)
 public class SchematicRendererMixin {
 
+    @Unique
+    private final List<SuperByteBufferRenderState> sable$subLevelBuffers = new ArrayList<>();
     @Final
     @Shadow
-    private BlockPos anchor;
+    protected SchematicRenderLevel schematic;
 
-    @SuppressWarnings("removal")
-    @Inject(method = "drawLayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/ModelBlockRenderer;clearCache()V", shift = At.Shift.BEFORE))
-    private void sable$drawLayer(final RenderType layer,
-                                 final CallbackInfoReturnable<SuperByteBuffer> cir,
-                                 @Local final BlockRenderDispatcher dispatcher,
-                                 @Local final ModelBlockRenderer renderer,
-                                 @Local final RandomSource random,
-                                 @Local final SchematicLevel mainRenderWorld,
-                                 @Local final PoseStack poseStack,
-                                 @Local final BlockPos.MutableBlockPos mutableBlockPos,
-                                 @Local final ShadedBlockSbbBuilder sbbBuilder) {
-        for (final SchematicLevelExtension.SchematicSubLevel subLevel : ((SchematicLevelExtension) mainRenderWorld).sable$getSubLevels()) {
-            final SchematicLevel renderWorld = subLevel.level();
-            final BoundingBox bounds = renderWorld.getBounds();
-            renderWorld.renderMode = true;
+    @Inject(method = "redraw", at = @At("TAIL"))
+    private void sable$redraw(final Minecraft mc, final CallbackInfo ci) {
+        this.sable$subLevelBuffers.clear();
 
-            poseStack.pushPose();
-            poseStack.translate(subLevel.position().x, subLevel.position().y, subLevel.position().z);
-            poseStack.mulPose(new Quaternionf(subLevel.orientation()));
+        final BlockStateModelSet models = mc.getModelManager().getBlockStateModelSet();
+        final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
+        for (final SchematicLevelExtension.SchematicSubLevel subLevel : ((SchematicLevelExtension) this.schematic).sable$getSubLevels()) {
+            if (!(subLevel.level() instanceof final SchematicRenderLevel level)) {
+                continue;
+            }
+
+            final EntityBlockSbbBuilder builder = new EntityBlockSbbBuilder();
+            final ModelConsumer renderer = ModelRenderHelper.getCullHelper(builder);
+            final BoundingBox bounds = level.getBounds();
+
+            level.renderMode = true;
+            BlockModelLighter.enableCaching();
             for (final BlockPos localPos : BlockPos.betweenClosed(bounds.minX(), bounds.minY(), bounds.minZ(), bounds.maxX(), bounds.maxY(), bounds.maxZ())) {
-                final BlockPos pos = mutableBlockPos.setWithOffset(localPos, this.anchor);
-                final BlockState state = renderWorld.getBlockState(pos);
+                pos.setWithOffset(localPos, level.anchor);
+                final BlockState state = level.getBlockState(pos);
 
                 if (state.getRenderShape() == RenderShape.MODEL) {
-                    final BakedModel model = dispatcher.getBlockModel(state);
-                    final BlockEntity blockEntity = renderWorld.getBlockEntity(localPos);
-                    ModelData modelData = blockEntity != null ? blockEntity.getModelData() : ModelData.EMPTY;
-                    modelData = model.getModelData(renderWorld, pos, state, modelData);
-                    final long seed = state.getSeed(pos);
-                    random.setSeed(seed);
-                    if (model.getRenderTypes(state, random, modelData).contains(layer)) {
-                        poseStack.pushPose();
-                        poseStack.translate(localPos.getX(), localPos.getY(), localPos.getZ());
-
-                        renderer.tesselateBlock(renderWorld, model, state, pos, poseStack, sbbBuilder, true,
-                                random, seed, OverlayTexture.NO_OVERLAY, modelData, layer);
-
-                        poseStack.popPose();
-                    }
+                    renderer.tesselateBlock(pos.getX(), pos.getY(), pos.getZ(), level, pos, state, models.get(state), state.getSeed(pos));
                 }
             }
-            poseStack.popPose();
-            renderWorld.renderMode = false;
+            BlockModelLighter.clearCache();
+            level.renderMode = false;
+
+            final SuperByteBuffer buffer = builder.build();
+            if (buffer.isEmpty()) {
+                continue;
+            }
+
+            this.sable$subLevelBuffers.add(buffer
+                    .translate((float) subLevel.position().x, (float) subLevel.position().y, (float) subLevel.position().z)
+                    .rotate(new Quaternionf(subLevel.orientation()))
+                    .cardinalLighting(mc.level.cardinalLighting())
+                    .keepAlive()
+                    .extractRenderState());
+        }
+    }
+
+    @Inject(method = "render", at = @At("TAIL"))
+    private void sable$render(final Minecraft mc, final PoseStack poseStack, final SubmitNodeCollector collector, final SchematicTransformation transformation, final CameraRenderState camera, final CallbackInfo ci) {
+        for (final SuperByteBufferRenderState buffer : this.sable$subLevelBuffers) {
+            buffer.submit(poseStack, collector);
         }
     }
 }

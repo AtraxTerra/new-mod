@@ -6,20 +6,16 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.content.trains.track.BezierConnection;
-import com.simibubi.create.content.trains.track.TrackBlockEntity;
-import com.simibubi.create.content.trains.track.TrackBlockOutline;
-import dev.engine_room.flywheel.lib.transform.PoseTransformStack;
-import dev.engine_room.flywheel.lib.transform.Translate;
+import com.zurrtum.create.content.trains.track.BezierConnection;
+import com.zurrtum.create.content.trains.track.TrackBlockEntity;
+import com.zurrtum.create.client.content.trains.track.TrackBlockOutline;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.entity.EntitySubLevelUtil;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
-import net.createmod.catnip.animation.AnimationTickHolder;
+import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -33,76 +29,33 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class TrackBlockOutlineMixin {
 
     /**
-     * Translating the render of curve sections, rotation is not needed
-     * */
-    @WrapOperation(method = "drawCurveSelection", at = @At(value = "INVOKE", target = "Ldev/engine_room/flywheel/lib/transform/PoseTransformStack;translate(DDD)Ldev/engine_room/flywheel/lib/transform/Translate;", ordinal = 0))
-    private static Translate<?> sable$translateCurveFactoringSubLevels(final PoseTransformStack ms,
-                                                                       final double x,
-                                                                       final double y,
-                                                                       final double z,
-                                                                       final Operation<Translate<?>> original,
-                                                                       @Local(name = "result") final TrackBlockOutline.BezierPointSelection result,
-                                                                       @Local(name = "camera") final Vec3 camera) {
-        final Level level = Minecraft.getInstance().level;
+     * Draws the selected part of a curve at the pose of its sub-level
+     */
+    @WrapOperation(method = "drawCurveSelection", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(DDD)V", ordinal = 0))
+    private static void sable$translateCurveFactoringSubLevels(final PoseStack instance, final double x, final double y, final double z, final Operation<Void> original, @Local(argsOnly = true) final Vec3 camera) {
+        final Vec3 pos = camera.add(x, y, z);
 
-        if (level == null) {
-            return original.call(ms, x, y, z);
-        }
-
-        final Vec3 bezierPos = result.vec();
-        final ClientSubLevel subLevel = (ClientSubLevel) Sable.HELPER.getContaining(level, bezierPos);
-
-        if (subLevel == null) {
-            return original.call(ms, x, y, z);
-        }
-
-        Vec3 worldPos = subLevel.renderPose().transformPosition(bezierPos);
-        worldPos = worldPos.subtract(camera);
-        return ms
-                .translate(worldPos.x, worldPos.y, worldPos.z)
-                .rotate(new Quaternionf(subLevel.renderPose().orientation()));
-    }
-
-    /**
-     * Translating the render of normal block outlines, rotation is needed here
-     * */
-    @Redirect(method = "drawCustomBlockSelection", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(DDD)V"))
-    private static void sable$translateBlockFactoringSubLevels(final PoseStack instance,
-                                                               final double x,
-                                                               final double y,
-                                                               final double z,
-                                                               @Local(name = "camPos") final Vec3 camPos,
-                                                               @Local(name = "pos") final BlockPos pos) {
-        final Level level = Minecraft.getInstance().level;
-
-        if (level == null) {
-            instance.translate(x, y, z);
+        if (!(Sable.HELPER.getContainingClient(pos) instanceof final ClientSubLevel subLevel)) {
+            original.call(instance, x, y, z);
             return;
         }
 
-        final ClientSubLevel subLevel = (ClientSubLevel) Sable.HELPER.getContaining(level, pos);
-
-        if (subLevel == null) {
-            instance.translate(x, y, z);
-            return;
-        }
-
-        final Vec3 localPos = subLevel.renderPose().transformPosition(Vec3.atLowerCornerOf(pos));
-        instance.translate(localPos.x - camPos.x, localPos.y - camPos.y, localPos.z - camPos.z);
+        final Vec3 worldPos = subLevel.renderPose().transformPosition(pos).subtract(camera);
+        original.call(instance, worldPos.x, worldPos.y, worldPos.z);
         instance.mulPose(new Quaternionf(subLevel.renderPose().orientation()));
     }
 
     /**
      * Provides the subLevel to the other 2 redirects so that the curve can translate its bounds and position to world space
      */
-    @Inject(method = "pickCurves", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/trains/track/BezierConnection;isPrimary()Z"))
+    @Inject(method = "pickCurves", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/content/trains/track/BezierConnection;isPrimary()Z"))
     private static void sable$findBlockEntitySubLevel(final CallbackInfo ci,
                                                       @Share("currentBlockEntitySubLevel") final LocalRef<ClientSubLevel> subLevel,
                                                       @Local(name = "be") final TrackBlockEntity be) {
         subLevel.set((ClientSubLevel) Sable.HELPER.getContaining(be));
     }
 
-    @Redirect(method = "pickCurves", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/trains/track/BezierConnection;getBounds()Lnet/minecraft/world/phys/AABB;"))
+    @Redirect(method = "pickCurves", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/content/trains/track/BezierConnection;getBounds()Lnet/minecraft/world/phys/AABB;"))
     private static AABB sable$getWorldSpaceBounds(final BezierConnection instance,
                                                   @Share("currentBlockEntitySubLevel") final LocalRef<ClientSubLevel> subLevel,
                                                   @Local(name = "bc") final BezierConnection bc) {

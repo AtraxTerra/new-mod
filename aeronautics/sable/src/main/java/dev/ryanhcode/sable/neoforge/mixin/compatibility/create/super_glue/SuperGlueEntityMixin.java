@@ -1,7 +1,7 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.super_glue;
 
 import com.google.common.collect.Lists;
-import com.simibubi.create.content.contraptions.glue.SuperGlueEntity;
+import com.zurrtum.create.content.contraptions.glue.SuperGlueEntity;
 import dev.ryanhcode.sable.util.SubLevelInclusiveLevelEntityGetter;
 import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.world.entity.Entity;

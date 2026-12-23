@@ -1,8 +1,8 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.fans_provide_force;
 
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
-import com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity;
+import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
+import com.zurrtum.create.content.kinetics.fan.EncasedFanBlock;
+import com.zurrtum.create.content.kinetics.fan.EncasedFanBlockEntity;
 import dev.ryanhcode.sable.api.block.propeller.BlockEntityPropeller;
 import dev.ryanhcode.sable.api.block.propeller.BlockEntitySubLevelPropellerActor;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;

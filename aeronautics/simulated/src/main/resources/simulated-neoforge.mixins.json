@@ -9,6 +9,7 @@
   "mixins": [
     "harvesters.BlockBreakingTileEntityMixin",
     "harvesters.SableHarvesterMixin",
+    "harvesters.SableHarvesterTickerMixin",
     "harvesters.SawTileEntityMixin",
     "multiloader.CommonRedstoneBlockMixin",
     "self_mixins.DiagramEntityMixin",

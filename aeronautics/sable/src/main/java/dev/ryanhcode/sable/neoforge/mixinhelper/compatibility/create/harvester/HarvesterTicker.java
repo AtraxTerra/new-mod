@@ -1,6 +1,6 @@
 package dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.create.harvester;
 
-import com.simibubi.create.content.contraptions.actors.harvester.HarvesterMovementBehaviour;
+import com.zurrtum.create.content.contraptions.actors.harvester.HarvesterMovementBehaviour;
 import dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.create.behavior_compatibility.harvester_block_entity.DummyMovementContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -27,7 +27,7 @@ public class HarvesterTicker<T extends BlockEntity & HarvesterLerpedSpeed> imple
 
     public static void dropItem(final Level level, final ItemStack itemStack, final BlockPos sable$selfPos) {
         if (sable$selfPos != null) {
-            final Vec3 center = sable$selfPos.getCenter();
+            final Vec3 center = Vec3.atCenterOf(sable$selfPos);
 
             final ItemEntity itemEntity = new ItemEntity(level, center.x, center.y, center.z, itemStack);
             level.addFreshEntity(itemEntity);

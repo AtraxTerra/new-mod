@@ -3,11 +3,11 @@ package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.frogports;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity;
-import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorPackage;
-import com.simibubi.create.content.logistics.packagePort.frogport.FrogportBlockEntity;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
-import com.simibubi.create.infrastructure.config.AllConfigs;
+import com.zurrtum.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity;
+import com.zurrtum.create.content.kinetics.chainConveyor.ChainConveyorPackage;
+import com.zurrtum.create.content.logistics.packagePort.frogport.FrogportBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.infrastructure.config.AllConfigs;
 import dev.ryanhcode.sable.Sable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -25,20 +25,20 @@ public abstract class ChainConveyorBlockEntityMixin extends SmartBlockEntity {
         super(type, pos, state);
     }
 
-    @WrapOperation(method = "exportToPort", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/logistics/packagePort/frogport/FrogportBlockEntity;isBackedUp()Z"))
+    @WrapOperation(method = "exportToPort", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/content/logistics/packagePort/frogport/FrogportBlockEntity;isBackedUp()Z"))
     public boolean sable$testSublevelDistance(final FrogportBlockEntity instance, final Operation<Boolean> original, @Local(argsOnly = true) final ChainConveyorPackage chainPackage) {
         final Vec3 packagePos = chainPackage.worldPosition;
         if (packagePos == null) {
             return original.call(instance);
         }
 
-        final Vec3 frogPos = instance.getBlockPos().getCenter();
+        final Vec3 frogPos = Vec3.atCenterOf(instance.getBlockPos());
 
         final int maxRange = AllConfigs.server().logistics.packagePortRange.get() + 2;
         return original.call(instance) || Sable.HELPER.distanceSquaredWithSubLevels(instance.getLevel(), packagePos, frogPos) > maxRange * maxRange;
     }
 
-    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/kinetics/chainConveyor/ChainConveyorBlockEntity;notifyPortToAnticipate(Lnet/minecraft/core/BlockPos;)V"))
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/content/kinetics/chainConveyor/ChainConveyorBlockEntity;notifyPortToAnticipate(Lnet/minecraft/core/BlockPos;)V"))
     public void sable$testSublevelDistance1(final ChainConveyorBlockEntity instance, final BlockPos blockPos, final Operation<Void> original, @Local(name = "portEntry") final Map.Entry<BlockPos, ChainConveyorBlockEntity.ConnectedPort> entry, @Local final ChainConveyorPackage chainPackage) {
         final Vec3 packagePos = chainPackage.worldPosition;
         if (packagePos == null) {
@@ -46,7 +46,7 @@ public abstract class ChainConveyorBlockEntityMixin extends SmartBlockEntity {
             return;
         }
 
-        final Vec3 frogPos = this.worldPosition.offset(entry.getKey()).getCenter();
+        final Vec3 frogPos = Vec3.atCenterOf(this.worldPosition.offset(entry.getKey()));
 
         final int maxRange = AllConfigs.server().logistics.packagePortRange.get() + 2;
 

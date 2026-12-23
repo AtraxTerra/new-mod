@@ -1,6 +1,6 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.impact;
 
-import com.simibubi.create.content.equipment.bell.AbstractBellBlock;
+import com.zurrtum.create.content.equipment.bell.AbstractBellBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;

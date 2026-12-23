@@ -2,29 +2,24 @@ package dev.ryanhcode.sable.neoforge.mixin.compatibility.flywheel;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.vertex.PoseStack;
-import dev.engine_room.flywheel.api.visual.BlockEntityVisual;
-import dev.engine_room.flywheel.api.visual.LightUpdatedVisual;
-import dev.engine_room.flywheel.api.visualization.BlockEntityVisualizer;
-import dev.engine_room.flywheel.api.visualization.VisualEmbedding;
-import dev.engine_room.flywheel.api.visualization.VisualizationContext;
-import dev.engine_room.flywheel.api.visualization.VisualizationManager;
-import dev.engine_room.flywheel.impl.visualization.storage.BlockEntityStorage;
-import dev.engine_room.flywheel.impl.visualization.storage.Storage;
+import com.zurrtum.create.client.flywheel.api.visual.BlockEntityVisual;
+import com.zurrtum.create.client.flywheel.api.visual.LightUpdatedVisual;
+import com.zurrtum.create.client.flywheel.api.visualization.BlockEntityVisualizer;
+import com.zurrtum.create.client.flywheel.api.visualization.VisualEmbedding;
+import com.zurrtum.create.client.flywheel.api.visualization.VisualizationContext;
+import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
+import com.zurrtum.create.client.flywheel.impl.visualization.storage.BlockEntityStorage;
+import com.zurrtum.create.client.flywheel.impl.visualization.storage.Storage;
 import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.api.sublevel.ClientSubLevelContainer;
-import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.flywheel.SubLevelEmbedding;
 import dev.ryanhcode.sable.neoforge.mixinterface.compatibility.flywheel.BlockEntityStorageExtension;
-import dev.ryanhcode.sable.neoforge.mixinterface.compatibility.flywheel.EmbeddedEnvironmentExtension;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.Vec3i;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.joml.*;
 import org.spongepowered.asm.mixin.Final;
@@ -135,9 +130,6 @@ public abstract class BlockEntityStorageMixin extends Storage<BlockEntity> imple
      */
     @Unique
     private void sable$updateEmbeddingTransforms(final VisualizationContext visualizationContext, final ClientSubLevel subLevel, final VisualEmbedding embedding) {
-        final ClientSubLevelContainer container = SubLevelContainer.getContainer(subLevel.getLevel());
-        assert container != null;
-
         final Pose3dc renderPose = subLevel.renderPose();
         final Vector3dc rotationPoint = renderPose.rotationPoint();
         final Vector3dc position = renderPose.position();
@@ -155,18 +147,6 @@ public abstract class BlockEntityStorageMixin extends Storage<BlockEntity> imple
 
         final Matrix3f normal = transformation.normal(this.sable$normalMatStorage);
         embedding.transforms(transformation, normal);
-
-        final PoseStack sceneMatrix = new PoseStack();
-        final ChunkPos centerChunk = subLevel.getPlot().getCenterChunk();
-        sceneMatrix.translate(
-                (float) (localOrigin.getX() - centerChunk.getMinBlockX()),
-                (float) localOrigin.getY(),
-                (float) (localOrigin.getZ() - centerChunk.getMinBlockZ())
-        );
-
-        if (embedding instanceof final EmbeddedEnvironmentExtension embeddedEnvironment) {
-            embeddedEnvironment.sable$setLightingInfo(sceneMatrix.last().pose(), container.getLightingSceneId(subLevel), subLevel.getLatestSkyLightScale() / 15.0f);
-        }
     }
 
     @Unique
@@ -185,7 +165,7 @@ public abstract class BlockEntityStorageMixin extends Storage<BlockEntity> imple
         return newEmbedding;
     }
 
-    @WrapOperation(method = "createRaw(Ldev/engine_room/flywheel/api/visualization/VisualizationContext;Lnet/minecraft/world/level/block/entity/BlockEntity;F)Ldev/engine_room/flywheel/api/visual/BlockEntityVisual;", at = @At(value = "INVOKE", target = "Ldev/engine_room/flywheel/api/visualization/BlockEntityVisualizer;createVisual(Ldev/engine_room/flywheel/api/visualization/VisualizationContext;Lnet/minecraft/world/level/block/entity/BlockEntity;F)Ldev/engine_room/flywheel/api/visual/BlockEntityVisual;"))
+    @WrapOperation(method = "createRaw(Lcom/zurrtum/create/client/flywheel/api/visualization/VisualizationContext;Lnet/minecraft/world/level/block/entity/BlockEntity;F)Lcom/zurrtum/create/client/flywheel/api/visual/BlockEntityVisual;", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/client/flywheel/api/visualization/BlockEntityVisualizer;createVisual(Lcom/zurrtum/create/client/flywheel/api/visualization/VisualizationContext;Lnet/minecraft/world/level/block/entity/BlockEntity;F)Lcom/zurrtum/create/client/flywheel/api/visual/BlockEntityVisual;"))
     public BlockEntityVisual<?> sable$createVisual(final BlockEntityVisualizer instance, final VisualizationContext visualizationContext, final BlockEntity blockEntity, final float partialTick, final Operation<BlockEntityVisual<?>> original) {
         final SubLevel subLevel = Sable.HELPER.getContaining(blockEntity);
 

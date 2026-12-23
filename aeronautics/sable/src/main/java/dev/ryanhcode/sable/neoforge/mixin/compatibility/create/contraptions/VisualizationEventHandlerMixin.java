@@ -1,6 +1,6 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.contraptions;
 
-import dev.engine_room.flywheel.impl.visualization.VisualizationEventHandler;
+import com.zurrtum.create.client.flywheel.impl.visualization.VisualizationEventHandler;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.neoforge.compatibility.flywheel.FlywheelCompatNeoForge;
 import dev.ryanhcode.sable.sublevel.SubLevel;

@@ -1,10 +1,10 @@
 package dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.create.nozzles;
 
-import com.simibubi.create.AllBlockEntityTypes;
-import com.simibubi.create.content.kinetics.fan.EncasedFanBlock;
-import com.simibubi.create.content.kinetics.fan.EncasedFanBlockEntity;
-import com.simibubi.create.content.kinetics.fan.NozzleBlockEntity;
-import com.simibubi.create.infrastructure.config.AllConfigs;
+import com.zurrtum.create.AllBlockEntityTypes;
+import com.zurrtum.create.content.kinetics.fan.EncasedFanBlock;
+import com.zurrtum.create.content.kinetics.fan.EncasedFanBlockEntity;
+import com.zurrtum.create.content.kinetics.fan.NozzleBlockEntity;
+import com.zurrtum.create.infrastructure.config.AllConfigs;
 import dev.ryanhcode.sable.ActiveSableCompanion;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.physics.force.ForceGroups;
@@ -14,9 +14,9 @@ import dev.ryanhcode.sable.neoforge.mixin.compatibility.create.nozzle.NozzleBloc
 import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import net.createmod.catnip.data.Couple;
-import net.createmod.catnip.data.Iterate;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.catnip.data.Couple;
+import com.zurrtum.create.catnip.data.Iterate;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -62,7 +62,7 @@ public class NozzleHoveringHelper {
 			final double endScaling = 8;
 			for (final boolean diagonal : Iterate.trueAndFalse) {
 				for (int i = 0; i < horizontalSamplePoints; i++) {
-					Vec3 start = Vec3.atLowerCornerOf(startingDir.getNormal()).scale(startScaling).add(0.5, 0.5, 0.5);
+					Vec3 start = Vec3.atLowerCornerOf(startingDir.getUnitVec3i()).scale(startScaling).add(0.5, 0.5, 0.5);
 					if (diagonal) {
 						final Direction.Axis axis;
 						final double angle;
@@ -83,7 +83,7 @@ public class NozzleHoveringHelper {
 				}
 			}
 
-			final Vec3 start = Vec3.atLowerCornerOf(facing.getNormal()).scale(startScaling).add(0.5, 0.5, 0.5);
+			final Vec3 start = Vec3.atLowerCornerOf(facing.getUnitVec3i()).scale(startScaling).add(0.5, 0.5, 0.5);
 			final Vec3 end = start.add(start.subtract(0.5, 0.5, 0.5).scale(endScaling));
 			rayPoints.add(Couple.create(start, end));
 
@@ -99,7 +99,7 @@ public class NozzleHoveringHelper {
 			return null;
 		}
 
-		final Optional<EncasedFanBlockEntity> be = level.getBlockEntity(blockStart.relative(nbe.getBlockState().getValue(BlockStateProperties.FACING).getOpposite()), AllBlockEntityTypes.ENCASED_FAN.get());
+		final Optional<EncasedFanBlockEntity> be = level.getBlockEntity(blockStart.relative(nbe.getBlockState().getValue(BlockStateProperties.FACING).getOpposite()), AllBlockEntityTypes.ENCASED_FAN);
 		if (be.isPresent()) {
 			final EncasedFanBlockEntity fbe = be.get();
 			final Vector3d force = new Vector3d();
@@ -208,9 +208,9 @@ public class NozzleHoveringHelper {
 			}
 
 			final Vector3d offset = new Vector3d(
-					level.random.nextDouble() * 2 - 1,
-					level.random.nextDouble() * 2 - 1,
-					level.random.nextDouble() * 2 - 1
+					level.getRandom().nextDouble() * 2 - 1,
+					level.getRandom().nextDouble() * 2 - 1,
+					level.getRandom().nextDouble() * 2 - 1
 			);
 			projectOntoPlane(offset, normal, 1);
 			end.add(offset);

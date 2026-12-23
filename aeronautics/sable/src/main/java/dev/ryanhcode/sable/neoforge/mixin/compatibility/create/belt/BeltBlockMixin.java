@@ -1,6 +1,6 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.belt;
 
-import com.simibubi.create.content.kinetics.belt.BeltBlock;
+import com.zurrtum.create.content.kinetics.belt.BeltBlock;
 import dev.ryanhcode.sable.api.block.BlockWithSubLevelCollisionCallback;
 import dev.ryanhcode.sable.api.physics.callback.BlockSubLevelCollisionCallback;
 import dev.ryanhcode.sable.neoforge.physics.callback.BeltBlockCallback;

@@ -1,7 +1,7 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.chain_conveyor;
 
-import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorBlock;
-import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity;
+import com.zurrtum.create.content.kinetics.chainConveyor.ChainConveyorBlock;
+import com.zurrtum.create.content.kinetics.chainConveyor.ChainConveyorBlockEntity;
 import dev.ryanhcode.sable.api.block.BlockSubLevelAssemblyListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;

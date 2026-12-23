@@ -2,19 +2,18 @@ package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.behaviour_compat
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.simibubi.create.api.behaviour.movement.MovementBehaviour;
-import com.simibubi.create.content.contraptions.behaviour.MovementContext;
-import com.simibubi.create.content.kinetics.base.BlockBreakingMovementBehaviour;
+import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
+import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
+import com.zurrtum.create.content.kinetics.base.BlockBreakingMovementBehaviour;
 import dev.ryanhcode.sable.ActiveSableCompanion;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.create.block_breakers.SubLevelBlockBreakingUtility;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import net.createmod.catnip.math.VecHelper;
-import net.createmod.catnip.nbt.NBTHelper;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.zurrtum.create.catnip.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.Level;
@@ -28,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(BlockBreakingMovementBehaviour.class)
-public abstract class BlockBreakingMovementBehaviourMixin implements MovementBehaviour {
+public abstract class BlockBreakingMovementBehaviourMixin extends MovementBehaviour {
 
     @Shadow
     public abstract boolean canBreak(Level world, BlockPos breakingPos, BlockState state);
@@ -39,7 +38,7 @@ public abstract class BlockBreakingMovementBehaviourMixin implements MovementBeh
             original.call(context, pos);
 
             if (!context.stall) {
-                final Vec3 localCenter = context.localPos.getCenter();
+                final Vec3 localCenter = Vec3.atCenterOf(context.localPos);
                 final Vec3 sublevelLocalCenter = context.contraption.entity.toGlobalVector(localCenter, 1);
                 final Vec3 subLevelLocalDir = context.rotation.apply(this.getActiveAreaOffset(context));
 
@@ -68,7 +67,7 @@ public abstract class BlockBreakingMovementBehaviourMixin implements MovementBeh
             }
 
             //project our position into the target's plot
-            final SubLevel targetSublevel = Sable.HELPER.getContaining(context.world, NbtUtils.readBlockPos(context.data, "BreakingPos").orElseThrow());
+            final SubLevel targetSublevel = Sable.HELPER.getContaining(context.world, context.data.read("BreakingPos", BlockPos.CODEC).orElseThrow());
             if (targetSublevel != null) {
                 targetSublevel.logicalPose().transformPositionInverse(checkPos);
             }
@@ -93,9 +92,9 @@ public abstract class BlockBreakingMovementBehaviourMixin implements MovementBeh
             return;
         }
 
-        final Vec3 sublevelLocalCenter = context.contraption.entity.toGlobalVector(context.localPos.getCenter(), 1);
+        final Vec3 sublevelLocalCenter = context.contraption.entity.toGlobalVector(Vec3.atCenterOf(context.localPos), 1);
         if (data.contains("ProjectedPos") && Sable.HELPER.distanceSquaredWithSubLevels(context.world, VecHelper.readNBT(data.getListOrEmpty("ProjectedPos")), sublevelLocalCenter) > 2*2) {
-            final BlockPos blockPos = NbtUtils.readBlockPos(data, "BreakingPos").orElse(null);
+            final BlockPos blockPos = data.read("BreakingPos", BlockPos.CODEC).orElse(null);
 
             data.remove("Progress");
             data.remove("TicksUntilNextProgress");

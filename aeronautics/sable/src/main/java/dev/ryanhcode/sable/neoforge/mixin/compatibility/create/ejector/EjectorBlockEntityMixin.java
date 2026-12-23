@@ -2,9 +2,9 @@ package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.ejector;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.simibubi.create.content.logistics.depot.EjectorBlockEntity;
-import com.simibubi.create.content.logistics.depot.EntityLauncher;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.content.logistics.depot.EjectorBlockEntity;
+import com.zurrtum.create.content.logistics.depot.EntityLauncher;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import dev.ryanhcode.sable.ActiveSableCompanion;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
@@ -65,7 +65,7 @@ public abstract class EjectorBlockEntityMixin extends SmartBlockEntity {
     @Shadow
     protected abstract Direction getFacing();
 
-    @Inject(method = "activateDeferred", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/logistics/depot/EjectorBlockEntity;launchItems()V"))
+    @Inject(method = "activateDeferred", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/content/logistics/depot/EjectorBlockEntity;launchItems()V"))
     public void sable$launchSubLevels(final CallbackInfo ci) {
         final SubLevelScanResult scanResult = this.sable$lookForLaunchableSubLevels();
         if (scanResult == null) return;
@@ -93,7 +93,7 @@ public abstract class EjectorBlockEntityMixin extends SmartBlockEntity {
 
         final Vec3 verticalImpulse = new Vec3(0.0, vy, 0.0);
 
-        final Vec3 localHit = Vec3.atLowerCornerOf(this.getFacing().getNormal()).scale(vx)
+        final Vec3 localHit = Vec3.atLowerCornerOf(this.getFacing().getUnitVec3i()).scale(vx)
                 .add(verticalImpulse);
 
         final Vec3 globalHitDirection = containingSubLevel != null ?
@@ -101,11 +101,11 @@ public abstract class EjectorBlockEntityMixin extends SmartBlockEntity {
                 localHit;
 
         final RigidBodyHandle otherHandle = physicsSystem.getPhysicsHandle(otherSubLevel);
-        otherHandle.applyImpulseAtPoint(scanResult.result().getBlockPos().getCenter(), otherSubLevel.logicalPose().transformNormalInverse(globalHitDirection));
+        otherHandle.applyImpulseAtPoint(Vec3.atCenterOf(scanResult.result().getBlockPos()), otherSubLevel.logicalPose().transformNormalInverse(globalHitDirection));
 
         if (containingSubLevel != null) {
             final RigidBodyHandle handle = physicsSystem.getPhysicsHandle((ServerSubLevel) containingSubLevel);
-            handle.applyImpulseAtPoint(blockPos.getCenter(), containingSubLevel.logicalPose().transformNormalInverse(globalHitDirection).scale(-1.0));
+            handle.applyImpulseAtPoint(Vec3.atCenterOf(blockPos), containingSubLevel.logicalPose().transformNormalInverse(globalHitDirection).scale(-1.0));
         }
     }
 
@@ -120,7 +120,7 @@ public abstract class EjectorBlockEntityMixin extends SmartBlockEntity {
         final ActiveSableCompanion helper = Sable.HELPER;
         final SubLevel containingSubLevel = helper.getContaining(this);
         final BlockPos blockPos = this.getBlockPos();
-        final ClipContext clipContext = new ClipContext(blockPos.getCenter(), Vec3.upFromBottomCenterOf(blockPos, 1.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty());
+        final ClipContext clipContext = new ClipContext(Vec3.atCenterOf(blockPos), Vec3.upFromBottomCenterOf(blockPos, 1.0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty());
         final ClipContextExtension extension = (ClipContextExtension) clipContext;
 
         // Ignore the main world. We only care about sub-levels.

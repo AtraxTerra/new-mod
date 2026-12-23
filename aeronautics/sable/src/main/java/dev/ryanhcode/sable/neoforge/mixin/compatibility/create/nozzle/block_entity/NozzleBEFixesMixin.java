@@ -3,8 +3,8 @@ package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.nozzle.block_ent
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.simibubi.create.content.kinetics.fan.NozzleBlockEntity;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.content.kinetics.fan.NozzleBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.neoforge.mixinterface.compatibility.create.NozzleBlockEntityExtension;
@@ -27,17 +27,17 @@ public abstract class NozzleBEFixesMixin extends SmartBlockEntity {
 		super(type, pos, state);
 	}
 
-	@Redirect(remap = false, method = "tick", at = @At(value = "INVOKE", target = "Lnet/createmod/catnip/math/VecHelper;getCenterOf(Lnet/minecraft/core/Vec3i;)Lnet/minecraft/world/phys/Vec3;"))
+	@Redirect(remap = false, method = "tick", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/catnip/math/VecHelper;getCenterOf(Lnet/minecraft/core/Vec3i;)Lnet/minecraft/world/phys/Vec3;"))
 	public Vec3 sable$nozzlePosition(final Vec3i pos) {
 		return JOMLConversion.toMojang(Sable.HELPER.projectOutOfSubLevel(this.getLevel(), JOMLConversion.atCenterOf(pos)));
 	}
 
-	@Redirect(remap = false, method = "lazyTick", at = @At(value = "INVOKE", target = "Lnet/createmod/catnip/math/VecHelper;getCenterOf(Lnet/minecraft/core/Vec3i;)Lnet/minecraft/world/phys/Vec3;"))
+	@Redirect(remap = false, method = "lazyTick", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/catnip/math/VecHelper;getCenterOf(Lnet/minecraft/core/Vec3i;)Lnet/minecraft/world/phys/Vec3;"))
 	public Vec3 sable$nozzlePositionLazy(final Vec3i pos) {
 		return JOMLConversion.toMojang(Sable.HELPER.projectOutOfSubLevel(this.getLevel(), JOMLConversion.atCenterOf(pos)));
 	}
 
-	@Redirect(method = "canSee", at = @At(value = "INVOKE", target = "Lnet/createmod/catnip/math/VecHelper;getCenterOf(Lnet/minecraft/core/Vec3i;)Lnet/minecraft/world/phys/Vec3;"), remap = false)
+	@Redirect(method = "canSee", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/catnip/math/VecHelper;getCenterOf(Lnet/minecraft/core/Vec3i;)Lnet/minecraft/world/phys/Vec3;"), remap = false)
 	private Vec3 sable$projectCenter(final Vec3i pos) {
 		return JOMLConversion.toMojang(Sable.HELPER.projectOutOfSubLevel(this.getLevel(), JOMLConversion.atCenterOf(pos)));
 	}
@@ -51,7 +51,7 @@ public abstract class NozzleBEFixesMixin extends SmartBlockEntity {
 	public void sable$checkDirection(final Level instance, final ParticleOptions particleOptions, final double x, final double y, final double z, final double mx, final double my, final double mz, @Local(ordinal = 0) final Vec3 origin, @Local(ordinal = 1) final Vec3 start) {
 		final Vec3 direction = start.subtract(origin).normalize();
 
-		final Direction nearest = Direction.getNearest(direction.x, direction.y, direction.z);
+		final Direction nearest = Direction.getApproximateNearest(direction.x, direction.y, direction.z);
 		if (!((NozzleBlockEntityExtension) this).sable$getValidDirections().contains(nearest)) {
 			return;
 		}

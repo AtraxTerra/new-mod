@@ -1,6 +1,7 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.render_fixes;
 
-import net.createmod.catnip.outliner.ChasingAABBOutline;
+import net.minecraft.world.phys.Vec3;
+import com.zurrtum.create.client.catnip.outliner.ChasingAABBOutline;
 import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

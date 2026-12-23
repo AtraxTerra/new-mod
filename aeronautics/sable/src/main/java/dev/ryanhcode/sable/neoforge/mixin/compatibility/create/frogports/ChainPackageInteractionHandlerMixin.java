@@ -1,9 +1,9 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.frogports;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import com.simibubi.create.content.kinetics.chainConveyor.ChainConveyorPackage;
-import com.simibubi.create.content.kinetics.chainConveyor.ChainPackageInteractionHandler;
-import com.simibubi.create.foundation.utility.RaycastHelper;
+import com.zurrtum.create.client.content.kinetics.chainConveyor.ChainConveyorPackagePhysicsData;
+import com.zurrtum.create.client.content.kinetics.chainConveyor.ChainPackageInteractionHandler;
+import com.zurrtum.create.client.foundation.utility.RaycastHelper;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(ChainPackageInteractionHandler.class)
 public class ChainPackageInteractionHandlerMixin {
 
-    @Redirect(method = "lambda$onUse$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getEyePosition()Lnet/minecraft/world/phys/Vec3;"))
-    private static Vec3 sable$getTraceOrigin(final LocalPlayer instance, @Local(argsOnly = true) final ChainConveyorPackage.ChainConveyorPackagePhysicsData data) {
+    @Redirect(method = "onUse", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getEyePosition()Lnet/minecraft/world/phys/Vec3;"))
+    private static Vec3 sable$getTraceOrigin(final LocalPlayer instance, @Local final ChainConveyorPackagePhysicsData data) {
         Vec3 origin = instance.getEyePosition();
 
         final SubLevel subLevel = Sable.HELPER.getContainingClient(data.targetPos);
@@ -28,8 +28,8 @@ public class ChainPackageInteractionHandlerMixin {
         return origin;
     }
 
-    @Redirect(method = "lambda$onUse$0", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/foundation/utility/RaycastHelper;getTraceTarget(Lnet/minecraft/world/entity/player/Player;DLnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;"))
-    private static Vec3 sable$getTraceTarget(final Player playerIn, final double range, final Vec3 from, @Local(argsOnly = true) final ChainConveyorPackage.ChainConveyorPackagePhysicsData data) {
+    @Redirect(method = "onUse", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/client/foundation/utility/RaycastHelper;getTraceTarget(Lnet/minecraft/world/entity/player/Player;DLnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;"))
+    private static Vec3 sable$getTraceTarget(final Player playerIn, final double range, final Vec3 from, @Local final ChainConveyorPackagePhysicsData data) {
         Vec3 target = RaycastHelper.getTraceTarget(playerIn, range, playerIn.getEyePosition());
 
         final SubLevel subLevel = Sable.HELPER.getContainingClient(data.targetPos);

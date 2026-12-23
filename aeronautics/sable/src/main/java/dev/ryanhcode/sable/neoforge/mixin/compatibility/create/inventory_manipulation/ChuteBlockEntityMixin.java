@@ -1,19 +1,20 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.inventory_manipulation;
 
+import net.minecraft.world.phys.Vec3;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.simibubi.create.content.logistics.chute.ChuteBlockEntity;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.content.logistics.chute.ChuteBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.foundation.item.ItemHelper;
 import dev.ryanhcode.sable.ActiveSableCompanion;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
 import org.joml.Vector3d;
 import org.spongepowered.asm.mixin.Mixin;
 
@@ -25,8 +26,8 @@ public abstract class ChuteBlockEntityMixin extends SmartBlockEntity {
 	}
 
 	@WrapMethod(method = "grabCapability")
-	public IItemHandler sable$grabCap(final Direction side, final Operation<IItemHandler> original) {
-		final IItemHandler handler = original.call(side);
+	public Container sable$grabCap(final Direction side, final Operation<Container> original) {
+		final Container handler = original.call(side);
 		if (handler != null) {
 			return handler;
 		}
@@ -48,7 +49,7 @@ public abstract class ChuteBlockEntityMixin extends SmartBlockEntity {
 		final Vector3d includSublevelDir = new Vector3d(mut);
 		return helper.runIncludingSubLevels(
 				level,
-				checkPos.getCenter(),
+				Vec3.atCenterOf(checkPos),
 				false,
 				parentSublevel,
 				(sublevel, pos) -> {
@@ -57,7 +58,7 @@ public abstract class ChuteBlockEntityMixin extends SmartBlockEntity {
 						sublevel.logicalPose().transformNormal(includSublevelDir);
 					}
 
-					return level.getCapability(Capabilities.ItemHandler.BLOCK, pos, Direction.getNearest(includSublevelDir.x, includSublevelDir.y, includSublevelDir.z));
+					return ItemHelper.getInventory(level, pos, Direction.getApproximateNearest(includSublevelDir.x, includSublevelDir.y, includSublevelDir.z));
 				}
 		);
 	}

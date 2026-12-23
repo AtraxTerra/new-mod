@@ -1,6 +1,6 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.blueprint;
 
-import com.simibubi.create.content.equipment.blueprint.BlueprintEntity;
+import com.zurrtum.create.content.equipment.blueprint.BlueprintEntity;
 import dev.ryanhcode.sable.annotation.MixinModVersionConstraint;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -18,10 +18,10 @@ public abstract class BlueprintEntityMixin extends Entity {
 
 	/**
 	 * @author IThundxr
-	 * @reason Switch to Player#canInteractWithEntity, which is patched by sable.
+	 * @reason Switch to Player#isWithinEntityInteractionRange, which is patched by sable.
 	 */
 	@Overwrite
 	public boolean canPlayerUse(final Player player) {
-		return player.canInteractWithEntity(this, 8);
+		return player.isWithinEntityInteractionRange(this, 8);
 	}
 }

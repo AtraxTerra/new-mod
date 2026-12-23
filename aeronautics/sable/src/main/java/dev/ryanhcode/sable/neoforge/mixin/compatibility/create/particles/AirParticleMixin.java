@@ -1,15 +1,16 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.particles;
 
-import com.simibubi.create.foundation.particle.AirParticle;
-import com.simibubi.create.foundation.particle.AirParticleData;
+import com.zurrtum.create.client.infrastructure.particle.AirParticle;
+import com.zurrtum.create.infrastructure.particle.AirParticleData;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.particle.ParticleSubLevelKickable;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.SimpleAnimatedParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 import org.spongepowered.asm.mixin.Mixin;
@@ -53,7 +54,7 @@ public abstract class AirParticleMixin extends SimpleAnimatedParticle implements
     }
 
     @Inject(method = "<init>", at = @At("TAIL"))
-    private void sable$postInit(final ClientLevel world, final AirParticleData data, final double x, final double y, final double z, final double dx, final double dy, final double dz, final SpriteSet sprite, final CallbackInfo ci) {
+    private void sable$postInit(final ClientLevel world, final AirParticleData data, final double x, final double y, final double z, final double dx, final double dy, final double dz, final SpriteSet sprite, final RandomSource random, final CallbackInfo ci) {
         this.sable$originX = x;
         this.sable$originY = y;
         this.sable$originZ = z;

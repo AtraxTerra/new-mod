@@ -1,15 +1,15 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.flywheel;
 
-import com.simibubi.create.content.kinetics.base.IRotate;
-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
-import com.simibubi.create.content.kinetics.flywheel.FlywheelBlockEntity;
+import com.zurrtum.create.content.kinetics.base.IRotate;
+import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
+import com.zurrtum.create.content.kinetics.flywheel.FlywheelBlockEntity;
 import dev.ryanhcode.sable.api.block.BlockEntitySubLevelReactionWheel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.joml.Vector3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -31,15 +31,15 @@ public abstract class FlywheelBlockEntityMixin extends KineticBlockEntity implem
         sable$smoothedSpeed += (speed - sable$smoothedSpeed) / 32f;
     }
 
-    @Inject(method = "write",at = @At("TAIL"))
-    public void sable$write(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket, CallbackInfo ci)
-    {
-        compound.putFloat("SmoothedSpeed",sable$smoothedSpeed);
+    @Override
+    protected void write(final ValueOutput output, final boolean clientPacket) {
+        super.write(output, clientPacket);
+        output.putFloat("SmoothedSpeed", this.sable$smoothedSpeed);
     }
-    @Inject(method = "read",at = @At("TAIL"))
-    public void sable$read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket, CallbackInfo ci)
-    {
-        sable$smoothedSpeed = compound.getFloatOr("SmoothedSpeed", 0F);
+
+    @Inject(method = "read", at = @At("TAIL"))
+    private void sable$read(final ValueInput input, final boolean clientPacket, final CallbackInfo ci) {
+        this.sable$smoothedSpeed = input.getFloatOr("SmoothedSpeed", 0F);
     }
 
     @Override

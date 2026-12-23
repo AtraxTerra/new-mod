@@ -1,6 +1,6 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.sails_providing_lift;
 
-import com.simibubi.create.content.contraptions.bearing.SailBlock;
+import com.zurrtum.create.content.contraptions.bearing.SailBlock;
 import dev.ryanhcode.sable.api.block.BlockSubLevelCustomCenterOfMass;
 import dev.ryanhcode.sable.api.block.BlockSubLevelLiftProvider;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;

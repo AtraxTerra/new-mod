@@ -1,11 +1,9 @@
 package dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.create.mechanical_arm;
 
-import com.simibubi.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
-import net.createmod.catnip.nbt.NBTHelper;
+import com.zurrtum.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
+import com.zurrtum.create.catnip.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
-import net.minecraft.nbt.Tag;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 
 import java.util.Optional;
@@ -21,16 +19,14 @@ public record PointHolder(BlockPos pos, ArmInteractionPoint.Mode interactionMode
 
     public CompoundTag serialize(final BlockPos anchor) {
         final CompoundTag tag = new CompoundTag();
-        final Tag pos = NbtUtils.writeBlockPos(this.pos.subtract(anchor));
-
-        tag.put("pos", pos);
+        tag.store("pos", BlockPos.CODEC, this.pos.subtract(anchor));
         NBTHelper.writeEnum(tag, "mode", this.interactionMode);
 
         return tag;
     }
 
     public static PointHolder deserialize(final CompoundTag tag, final BlockPos anchor) {
-        final Optional<BlockPos> pos = NbtUtils.readBlockPos(tag, "pos");
+        final Optional<BlockPos> pos = tag.read("pos", BlockPos.CODEC);
 
         return pos.map(blockPos -> new PointHolder(blockPos.offset(anchor), NBTHelper.readEnum(tag, "mode", ArmInteractionPoint.Mode.class), new MutableBoolean(false))).orElse(null);
 

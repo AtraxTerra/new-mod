@@ -1,9 +1,9 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.toolbox;
 
-import com.simibubi.create.content.equipment.toolbox.ToolboxBlockEntity;
-import com.simibubi.create.content.equipment.toolbox.ToolboxHandler;
+import com.zurrtum.create.content.equipment.toolbox.ToolboxBlockEntity;
+import com.zurrtum.create.content.equipment.toolbox.ToolboxHandler;
 import dev.ryanhcode.sable.Sable;
-import net.createmod.catnip.data.WorldAttached;
+import com.zurrtum.create.catnip.data.WorldAttached;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.WeakHashMap;
 import java.util.stream.Collectors;
 
-import static com.simibubi.create.content.equipment.toolbox.ToolboxHandler.getMaxRange;
+import static com.zurrtum.create.content.equipment.toolbox.ToolboxHandler.getMaxRange;
 
 /**
  * Fixes the range check in Create's {@link ToolboxHandler} handling to account for sub-levels.

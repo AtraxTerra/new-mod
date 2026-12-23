@@ -1,6 +1,6 @@
 package dev.ryanhcode.sable.neoforge.physics.callback;
 
-import com.simibubi.create.content.equipment.bell.AbstractBellBlock;
+import com.zurrtum.create.content.equipment.bell.AbstractBellBlock;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.neoforge.mixin.compatibility.create.impact.AbstractBellBlockAccessor;
 import dev.ryanhcode.sable.physics.callback.FragileBlockCallback;

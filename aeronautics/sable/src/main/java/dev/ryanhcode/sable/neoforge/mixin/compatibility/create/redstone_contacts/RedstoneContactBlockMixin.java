@@ -1,24 +1,18 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.redstone_contacts;
 
-import com.simibubi.create.AllBlockEntityTypes;
-import com.simibubi.create.content.redstone.contact.RedstoneContactBlock;
-import com.simibubi.create.foundation.block.IBE;
-import com.simibubi.create.foundation.block.WrenchableDirectionalBlock;
+import com.zurrtum.create.content.redstone.contact.RedstoneContactBlock;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.block.WrenchableDirectionalBlock;
 import dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.create.redstone_contact.RedstoneContactBlockEntity;
-import dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.create.redstone_contact.RedstoneContactBlockEntityTypeGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(RedstoneContactBlock.class)
 public class RedstoneContactBlockMixin extends WrenchableDirectionalBlock implements IBE<RedstoneContactBlockEntity> {
-
-    @Unique
-    private static final AllBlockEntityTypes sable$cursed = new AllBlockEntityTypes();
 
     public RedstoneContactBlockMixin(final Properties properties) {
         super(properties);
@@ -31,7 +25,7 @@ public class RedstoneContactBlockMixin extends WrenchableDirectionalBlock implem
 
     @Override
     public BlockEntityType<? extends RedstoneContactBlockEntity> getBlockEntityType() {
-        return ((RedstoneContactBlockEntityTypeGetter) sable$cursed).sable$getRedstoneContactType().get();
+        return RedstoneContactBlockEntity.TYPE.get();
     }
 
     @Override

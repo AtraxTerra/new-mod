@@ -1,7 +1,8 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.basin_interactions;
 
-import com.simibubi.create.content.processing.basin.BasinOperatingBlockEntity;
-import com.simibubi.create.foundation.blockEntity.behaviour.simple.DeferralBehaviour;
+import net.minecraft.world.phys.Vec3;
+import com.zurrtum.create.content.processing.basin.BasinOperatingBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.behaviour.simple.DeferralBehaviour;
 import dev.ryanhcode.sable.ActiveSableCompanion;
 import dev.ryanhcode.sable.Sable;
 import net.minecraft.core.BlockPos;
@@ -37,6 +38,6 @@ public abstract class BasinOperatingBlockEntityMixin {
     @Redirect(method = "getBasin", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getBlockEntity(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;"))
     private BlockEntity sable$accountForSubLevels(final Level level, final BlockPos pos) {
         final ActiveSableCompanion helper = Sable.HELPER;
-        return helper.runIncludingSubLevels(level, pos.getCenter(), true, helper.getContaining(level, pos), (subLevel, internalPos) -> level.getBlockEntity(internalPos));
+        return helper.runIncludingSubLevels(level, Vec3.atCenterOf(pos), true, helper.getContaining(level, pos), (subLevel, internalPos) -> level.getBlockEntity(internalPos));
     }
 }

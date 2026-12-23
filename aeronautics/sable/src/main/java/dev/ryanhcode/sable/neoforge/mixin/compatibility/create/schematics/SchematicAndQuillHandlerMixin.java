@@ -2,8 +2,8 @@ package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.schematics;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.simibubi.create.AllSpecialTextures;
-import com.simibubi.create.content.schematics.client.SchematicAndQuillHandler;
+import com.zurrtum.create.client.AllSpecialTextures;
+import com.zurrtum.create.client.content.schematics.client.SchematicAndQuillHandler;
 import dev.ryanhcode.sable.ActiveSableCompanion;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.sublevel.ClientSubLevelContainer;
@@ -11,7 +11,7 @@ import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import net.createmod.catnip.outliner.Outliner;
+import com.zurrtum.create.client.catnip.outliner.Outliner;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -63,7 +63,7 @@ public abstract class SchematicAndQuillHandlerMixin {
         if (this.firstPos != null) { //check sublevel and keep us in the plot
             final SubLevel selectedSublevel = Sable.HELPER.getContainingClient(this.firstPos);
 
-            Vec3 loc = instance.getBlockPos().getCenter();
+            Vec3 loc = Vec3.atCenterOf(instance.getBlockPos());
             final SubLevel hitSublevel = Sable.HELPER.getContainingClient(loc);
             if (hitSublevel != selectedSublevel) {
                 if (hitSublevel != null) {

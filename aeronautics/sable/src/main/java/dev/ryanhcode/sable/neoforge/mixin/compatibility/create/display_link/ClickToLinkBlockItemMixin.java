@@ -3,7 +3,7 @@ package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.display_link;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.simibubi.create.content.redstone.displayLink.ClickToLinkBlockItem;
+import com.zurrtum.create.content.redstone.displayLink.ClickToLinkBlockItem;
 import dev.ryanhcode.sable.Sable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;

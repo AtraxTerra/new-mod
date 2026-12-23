@@ -1,8 +1,8 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.display_link;
 
-import com.simibubi.create.content.redstone.displayLink.DisplayLinkBlockEntity;
-import com.simibubi.create.content.redstone.displayLink.LinkWithBulbBlockEntity;
-import com.simibubi.create.infrastructure.config.AllConfigs;
+import com.zurrtum.create.content.redstone.displayLink.DisplayLinkBlockEntity;
+import com.zurrtum.create.content.redstone.displayLink.LinkWithBulbBlockEntity;
+import com.zurrtum.create.infrastructure.config.AllConfigs;
 import dev.ryanhcode.sable.Sable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;

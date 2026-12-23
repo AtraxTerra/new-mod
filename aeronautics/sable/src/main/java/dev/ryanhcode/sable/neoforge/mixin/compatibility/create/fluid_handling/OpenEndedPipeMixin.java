@@ -1,15 +1,17 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.fluid_handling;
 
-import com.simibubi.create.content.fluids.OpenEndedPipe;
+import com.zurrtum.create.content.fluids.OpenEndedPipe;
 import dev.ryanhcode.sable.ActiveSableCompanion;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import net.createmod.catnip.math.BlockFace;
+import com.zurrtum.create.catnip.math.BlockFace;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,6 +21,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(OpenEndedPipe.class)
 public abstract class OpenEndedPipeMixin {
+    @Mutable
+    @Final
     @Shadow
     private BlockPos outputPos;
 
@@ -31,7 +35,7 @@ public abstract class OpenEndedPipeMixin {
     @Unique
     private BlockPos sable$plotOutputPos;
 
-    @Inject(method = "<init>", at = @At("TAIL"), remap = false)
+    @Inject(method = "<init>(Lcom/zurrtum/create/catnip/math/BlockFace;)V", at = @At("TAIL"), remap = false)
     private void sable$saveCurrentPos(final BlockFace face, final CallbackInfo ci) {
         this.sable$plotOutputPos = this.outputPos;
     }

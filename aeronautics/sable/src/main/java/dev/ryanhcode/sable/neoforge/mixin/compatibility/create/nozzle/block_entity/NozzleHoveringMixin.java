@@ -1,7 +1,7 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.nozzle.block_entity;
 
-import com.simibubi.create.content.kinetics.fan.NozzleBlockEntity;
-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+import com.zurrtum.create.content.kinetics.fan.NozzleBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import dev.ryanhcode.sable.ActiveSableCompanion;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.block.BlockEntitySubLevelActor;
@@ -11,7 +11,7 @@ import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.create.nozzles.NozzleHoveringHelper;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
-import net.createmod.catnip.data.Couple;
+import com.zurrtum.create.catnip.data.Couple;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -42,7 +42,7 @@ public abstract class NozzleHoveringMixin extends SmartBlockEntity implements Bl
 	}
 
 	@Inject(method = "<init>",  at = @At("TAIL"))
-	public void sable$generateRays(final BlockEntityType type, final BlockPos pos, final BlockState state, final CallbackInfo ci) {
+	public void sable$generateRays(final BlockPos pos, final BlockState state, final CallbackInfo ci) {
         this.sable$rayPoints = NozzleHoveringHelper.gatherRaycastPoints(state);
 	}
 
@@ -51,7 +51,7 @@ public abstract class NozzleHoveringMixin extends SmartBlockEntity implements Bl
         final ActiveSableCompanion helper = Sable.HELPER;
         if (helper.getContaining(this) != null && this.pushing) {
 			final Vec3 blockCorner = Vec3.atLowerCornerOf(this.getBlockPos());
-			final Couple<Vec3> ray = this.sable$rayPoints.get(this.level.random.nextInt(this.sable$rayPoints.size()));
+			final Couple<Vec3> ray = this.sable$rayPoints.get(this.level.getRandom().nextInt(this.sable$rayPoints.size()));
 			final Vec3 start = ray.getFirst().add(blockCorner);
 			final Vec3 end = ray.getSecond().add(blockCorner);
 			final ClipContext context = new ClipContext(

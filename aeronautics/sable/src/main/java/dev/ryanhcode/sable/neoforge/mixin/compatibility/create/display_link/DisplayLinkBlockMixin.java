@@ -1,7 +1,7 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.display_link;
 
-import com.simibubi.create.content.redstone.displayLink.DisplayLinkBlock;
-import com.simibubi.create.content.redstone.displayLink.DisplayLinkBlockEntity;
+import com.zurrtum.create.content.redstone.displayLink.DisplayLinkBlock;
+import com.zurrtum.create.content.redstone.displayLink.DisplayLinkBlockEntity;
 import dev.ryanhcode.sable.api.block.BlockSubLevelAssemblyListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;

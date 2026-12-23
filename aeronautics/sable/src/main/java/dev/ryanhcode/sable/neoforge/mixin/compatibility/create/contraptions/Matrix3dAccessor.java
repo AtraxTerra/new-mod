@@ -1,6 +1,6 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.contraptions;
 
-import com.simibubi.create.foundation.collision.Matrix3d;
+import com.zurrtum.create.foundation.collision.Matrix3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 

@@ -1,35 +1,26 @@
 package dev.ryanhcode.sable.neoforge.compatibility.flywheel;
 
-import dev.engine_room.flywheel.lib.visualization.VisualizationHelper;
 import dev.ryanhcode.sable.api.sublevel.ClientSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.Pose3d;
+import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import foundry.veil.Veil;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.Objects;
 import java.util.UUID;
+import org.jetbrains.annotations.Nullable;
 
 public class FlywheelCompatNeoForge {
-    public static boolean FLYWHEEL_LOADED = Veil.platform().isModLoaded("flywheel");
 
     private static final Long2ObjectMap<SubLevelFlwRenderState> RENDER_POSES = Long2ObjectMaps.synchronize(new Long2ObjectOpenHashMap<>());
-
-    /**
-     * Tries to add a flywheel visual for a block-entity.
-     * Done for single block sub-level renderers, because we're not compiling their sections.
-     */
-    public static void tryAddVisual(final BlockEntity blockEntity) {
-        VisualizationHelper.tryAddBlockEntity(blockEntity);
-    }
 
     public static void preVisualizationFrame(final Level level, final float partialTicks) {
         final ClientSubLevelContainer container = (ClientSubLevelContainer) SubLevelContainer.getContainer(level);
@@ -58,7 +49,7 @@ public class FlywheelCompatNeoForge {
 
             // TODO: some other form of removal when we don't have any more flywheel contraption visuals to worry about?
 
-            updateEntry(container, (ClientSubLevel) subLevel, poseEntry, partialTicks);
+            updateEntry((ClientSubLevel) subLevel, poseEntry, partialTicks);
         }
     }
 
@@ -66,12 +57,26 @@ public class FlywheelCompatNeoForge {
         return RENDER_POSES.get(plotCoord);
     }
 
-    private static void updateEntry(final ClientSubLevelContainer container, final ClientSubLevel clientSubLevel, final SubLevelFlwRenderState poseEntry, final float partialTicks) {
-        poseEntry.sceneID = container.getLightingSceneId(clientSubLevel);
+    /**
+     * @return the pose of the sub-level the entity is in for this frame, or null outside of one
+     */
+    public static @Nullable Pose3dc getRenderPose(final Entity entity) {
+        final SubLevelContainer container = SubLevelContainer.getContainer(entity.level());
+        final ChunkPos chunkPos = entity.chunkPosition();
+
+        if (container == null || !container.inBounds(chunkPos)) {
+            return null;
+        }
+
+        final int plotX = (chunkPos.x() >> container.getLogPlotSize()) - container.getOrigin().x;
+        final int plotZ = (chunkPos.z() >> container.getLogPlotSize()) - container.getOrigin().y;
+        final SubLevelFlwRenderState state = getInfo(ChunkPos.pack(plotX, plotZ));
+        return state != null ? state.renderPose : null;
+    }
+
+    private static void updateEntry(final ClientSubLevel clientSubLevel, final SubLevelFlwRenderState poseEntry, final float partialTicks) {
         poseEntry.subLevelID = clientSubLevel.getUniqueId();
         poseEntry.renderPose.set(clientSubLevel.renderPose(partialTicks));
-        poseEntry.latestSkyLightScale = clientSubLevel.getLatestSkyLightScale();
-        poseEntry.centerChunk = clientSubLevel.getPlot().getCenterChunk();
     }
 
     public static void createRenderInfo(final Level level, final SubLevel subLevel) {
@@ -79,20 +84,17 @@ public class FlywheelCompatNeoForge {
         if (container == null) return;
 
         final ChunkPos plotPos = subLevel.getPlot().plotPos;
-        final long plotCoord = ChunkPos.asLong(plotPos.x - container.getOrigin().x, plotPos.z - container.getOrigin().y);
+        final long plotCoord = ChunkPos.pack(plotPos.x() - container.getOrigin().x, plotPos.z() - container.getOrigin().y);
 
         RENDER_POSES.computeIfAbsent(plotCoord, x -> {
             final SubLevelFlwRenderState renderState = new SubLevelFlwRenderState();
-            updateEntry(container, (ClientSubLevel) subLevel, renderState, 1.0f);
+            updateEntry((ClientSubLevel) subLevel, renderState, 1.0f);
             return renderState;
         });
     }
 
     public static class SubLevelFlwRenderState {
-        public int sceneID;
         public final Pose3d renderPose = new Pose3d();
         public UUID subLevelID;
-        public float latestSkyLightScale;
-        public ChunkPos centerChunk;
     }
 }

@@ -1,14 +1,15 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.crushing_wheel;
 
-import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
-import com.simibubi.create.content.kinetics.crusher.CrushingWheelBlock;
-import com.simibubi.create.content.kinetics.crusher.CrushingWheelBlockEntity;
-import com.simibubi.create.foundation.block.IBE;
+import com.zurrtum.create.content.kinetics.base.RotatedPillarKineticBlock;
+import com.zurrtum.create.content.kinetics.crusher.CrushingWheelBlock;
+import com.zurrtum.create.content.kinetics.crusher.CrushingWheelBlockEntity;
+import com.zurrtum.create.foundation.block.IBE;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -27,7 +28,7 @@ public abstract class CrushingWheelBlockMixin extends RotatedPillarKineticBlock 
      * @reason Take into account sub-levels existing
      */
     @Overwrite
-    public void entityInside(final BlockState state, final Level level, final BlockPos pos, final Entity entityIn) {
+    public void entityInside(final BlockState state, final Level level, final BlockPos pos, final Entity entityIn, final InsideBlockEffectApplier handler, final boolean bl) {
         final SubLevel subLevel = Sable.HELPER.getContaining(level, pos);
         Vec3 entityPos = entityIn.position();
         if (subLevel != null) {

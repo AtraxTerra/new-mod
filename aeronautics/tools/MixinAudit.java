@@ -84,6 +84,10 @@ public class MixinAudit {
             boolean ok = false; String near = "";
             for (FieldNode g : target.fields) { if (g.name.equals(f.name)) { near = g.desc; ok |= g.desc.equals(f.desc) && (g.access & 8) == (f.access & 8); } }
             if (!ok) report(c.name, "shadow field " + f.name + " " + f.desc + (near.isEmpty() ? " missing" : " differs: " + near));
+            boolean isFinal = target.fields.stream().anyMatch(g -> g.name.equals(f.name) && (g.access & Opcodes.ACC_FINAL) != 0);
+            boolean mutable = find(annotations(f.visibleAnnotations, f.invisibleAnnotations), "Mutable") != null;
+            boolean written = c.methods.stream().flatMap(m -> Arrays.stream(m.instructions.toArray())).anyMatch(i -> i instanceof FieldInsnNode n && n.name.equals(f.name) && n.owner.equals(c.name) && (n.getOpcode() == Opcodes.PUTFIELD || n.getOpcode() == Opcodes.PUTSTATIC));
+            if (isFinal && written && !mutable) report(c.name, "shadow field " + f.name + " is written but final in " + target.name);
         }
         for (MethodNode m : c.methods) {
             List<AnnotationNode> as = annotations(m.visibleAnnotations, m.invisibleAnnotations);

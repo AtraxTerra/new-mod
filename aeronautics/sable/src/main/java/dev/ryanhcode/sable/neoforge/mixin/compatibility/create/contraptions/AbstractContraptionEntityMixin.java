@@ -2,8 +2,8 @@ package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.contraptions;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
-import com.simibubi.create.content.contraptions.Contraption;
+import com.zurrtum.create.content.contraptions.AbstractContraptionEntity;
+import com.zurrtum.create.content.contraptions.Contraption;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.block.BlockSubLevelLiftProvider;
 import dev.ryanhcode.sable.api.physics.mass.MassTracker;
@@ -18,9 +18,8 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import net.createmod.catnip.math.VecHelper;
+import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -35,7 +34,6 @@ import org.joml.Quaterniond;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -43,6 +41,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -77,7 +76,7 @@ public abstract class AbstractContraptionEntityMixin extends Entity implements K
     @Shadow
     public abstract Vec3 getAnchorVec();
 
-    @Redirect(method = "moveCollidedEntitiesOnDisassembly", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/contraptions/AbstractContraptionEntity;toLocalVector(Lnet/minecraft/world/phys/Vec3;F)Lnet/minecraft/world/phys/Vec3;"))
+    @Redirect(method = "moveCollidedEntitiesOnDisassembly", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/content/contraptions/AbstractContraptionEntity;toLocalVector(Lnet/minecraft/world/phys/Vec3;F)Lnet/minecraft/world/phys/Vec3;"))
     private Vec3 sable$applyTransform(final AbstractContraptionEntity instance, final Vec3 localVec, final float partialTicks) {
         final SubLevel subLevel = Sable.HELPER.getContaining(instance);
 
@@ -117,33 +116,13 @@ public abstract class AbstractContraptionEntityMixin extends Entity implements K
     }
 
     /**
-     * @author RyanH
-     * @reason Players shouldn't be saved to the same chunks as contraptions in sub-levels
+     * Players shouldn't be saved to the same chunks as contraptions in sub-levels
      */
-    @Overwrite
-    @Override
-    public CompoundTag saveWithoutId(final CompoundTag nbt) {
-        final Vec3 vec = this.position();
-        final List<Entity> passengers = this.getPassengers();
-
-        for (final Entity entity : passengers) {
-            // Only part added by sable \/
-            if (entity instanceof Player) continue;
-
-            // setPos has world accessing side-effects when removed == null
-            entity.removalReason = RemovalReason.UNLOADED_TO_CHUNK;
-
-            // Gather passengers into same chunk when saving
-            final Vec3 prevVec = entity.position();
-            entity.setPosRaw(vec.x, prevVec.y, vec.z);
-
-            // Super requires all passengers to not be removed in order to write them to the
-            // tag
-            entity.removalReason = null;
-        }
-
-        final CompoundTag tag = super.saveWithoutId(nbt);
-        return tag;
+    @WrapOperation(method = "saveWithoutId", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/content/contraptions/AbstractContraptionEntity;getPassengers()Ljava/util/List;"))
+    private List<Entity> sable$ignorePlayers(final AbstractContraptionEntity instance, final Operation<List<Entity>> original) {
+        final List<Entity> passengers = new ArrayList<>(original.call(instance));
+        passengers.removeIf(Player.class::isInstance);
+        return passengers;
     }
 
     @Unique
@@ -162,7 +141,7 @@ public abstract class AbstractContraptionEntityMixin extends Entity implements K
             this.sable$localBounds.expandTo(blockPos.getX(), blockPos.getY(), blockPos.getZ());
 
             if (state.getBlock() instanceof final BlockSubLevelLiftProvider prov) {
-                final BlockSubLevelLiftProvider.LiftProviderContext context = new BlockSubLevelLiftProvider.LiftProviderContext(blockPos, state, Vec3.atLowerCornerOf(prov.sable$getNormal(state).getNormal()));
+                final BlockSubLevelLiftProvider.LiftProviderContext context = new BlockSubLevelLiftProvider.LiftProviderContext(blockPos, state, Vec3.atLowerCornerOf(prov.sable$getNormal(state).getUnitVec3i()));
                 this.sable$liftProviderContexts.put(blockPos, context);
             }
             if (PhysicsBlockPropertyHelper.getFloatingMaterial(state) != null)

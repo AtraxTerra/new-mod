@@ -1,7 +1,7 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.block_breakers;
 
-import com.simibubi.create.content.kinetics.base.BlockBreakingKineticBlockEntity;
-import com.simibubi.create.content.kinetics.saw.SawBlock;
+import com.zurrtum.create.content.kinetics.base.BlockBreakingKineticBlockEntity;
+import com.zurrtum.create.content.kinetics.saw.SawBlock;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.create.block_breakers.SubLevelBlockBreakingUtility;
 import net.minecraft.core.BlockPos;
@@ -28,7 +28,7 @@ public abstract class BlockBreakingKineticBlockEntityMixin extends BlockEntity {
 	@Shadow
 	public abstract boolean canBreak(BlockState stateToBreak, float blockHardness);
 
-	@Redirect(remap = false, method = "tick", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/kinetics/base/BlockBreakingKineticBlockEntity;getBreakingPos()Lnet/minecraft/core/BlockPos;"))
+	@Redirect(remap = false, method = "tick", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/content/kinetics/base/BlockBreakingKineticBlockEntity;getBreakingPos()Lnet/minecraft/core/BlockPos;"))
 	private BlockPos sable$preGetBlockToBreak(final BlockBreakingKineticBlockEntity be) {
 		assert this.level != null;
 
@@ -39,8 +39,8 @@ public abstract class BlockBreakingKineticBlockEntityMixin extends BlockEntity {
 			return SubLevelBlockBreakingUtility.findBreakingPos((pos, state) -> this.canBreak(state, state.getDestroySpeed(this.level, pos)),
 					Sable.HELPER.getContaining(this),
 					this.getLevel(),
-					Vec3.atLowerCornerOf(this.getBlockState().getValue(SawBlock.FACING).getNormal()),
-					this.getBlockPos().getCenter(),
+					Vec3.atLowerCornerOf(this.getBlockState().getValue(SawBlock.FACING).getUnitVec3i()),
+					Vec3.atCenterOf(this.getBlockPos()),
 					breakingPos);
 		} else {
 			return breakingPos;

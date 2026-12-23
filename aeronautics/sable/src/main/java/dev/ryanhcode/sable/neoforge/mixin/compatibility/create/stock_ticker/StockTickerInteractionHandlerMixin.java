@@ -1,6 +1,6 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.stock_ticker;
 
-import com.simibubi.create.content.logistics.stockTicker.StockTickerInteractionHandler;
+import com.zurrtum.create.content.logistics.stockTicker.StockTickerInteractionHandler;
 import dev.ryanhcode.sable.Sable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;

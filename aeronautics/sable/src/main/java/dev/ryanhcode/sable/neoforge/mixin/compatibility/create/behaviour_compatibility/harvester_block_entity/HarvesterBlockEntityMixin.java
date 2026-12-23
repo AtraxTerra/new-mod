@@ -1,7 +1,8 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.behaviour_compatibility.harvester_block_entity;
 
-import com.simibubi.create.content.contraptions.actors.harvester.HarvesterBlockEntity;
-import com.simibubi.create.foundation.blockEntity.CachedRenderBBBlockEntity;
+import net.minecraft.world.phys.Vec3;
+import com.zurrtum.create.content.contraptions.actors.harvester.HarvesterBlockEntity;
+import com.zurrtum.create.foundation.blockEntity.CachedRenderBBBlockEntity;
 import dev.ryanhcode.sable.ActiveSableCompanion;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.block.BlockEntitySubLevelActor;
@@ -9,7 +10,7 @@ import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.create.harvester.HarvesterLerpedSpeed;
 import dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.create.harvester.HarvesterTicker;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
-import net.createmod.catnip.animation.LerpedFloat;
+import com.zurrtum.create.catnip.animation.LerpedFloat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Position;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -44,7 +45,7 @@ public abstract class HarvesterBlockEntityMixin extends CachedRenderBBBlockEntit
     @Override
     public void sable$tick(final ServerSubLevel subLevel) {
         final ActiveSableCompanion helper = Sable.HELPER;
-        final Position center = this.getBlockPos().getCenter();
+        final Position center = Vec3.atCenterOf(this.getBlockPos());
         BlockPos gatheredPos = helper.runIncludingSubLevels(this.level, center, false, helper.getContaining(this), (sublevel, pos) -> {
             if (HarvesterTicker.blockEntityBehaviour.isValidCrop(this.level, pos, this.level.getBlockState(pos))) {
                 return pos;

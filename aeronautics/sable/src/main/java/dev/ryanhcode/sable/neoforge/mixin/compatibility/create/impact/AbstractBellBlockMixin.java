@@ -1,6 +1,6 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.impact;
 
-import com.simibubi.create.content.equipment.bell.AbstractBellBlock;
+import com.zurrtum.create.content.equipment.bell.AbstractBellBlock;
 import dev.ryanhcode.sable.api.block.BlockWithSubLevelCollisionCallback;
 import dev.ryanhcode.sable.api.physics.callback.BlockSubLevelCollisionCallback;
 import dev.ryanhcode.sable.neoforge.physics.callback.AbstractBellBlockCallback;

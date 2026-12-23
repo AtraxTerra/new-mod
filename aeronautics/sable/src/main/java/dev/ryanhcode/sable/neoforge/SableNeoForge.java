@@ -3,6 +3,7 @@ package dev.ryanhcode.sable.neoforge;
 import dev.ryanhcode.sable.sublevel.system.ticket.PhysicsChunkTicketManager;
 import net.minecraft.server.level.TicketType;
 import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.create.redstone_contact.RedstoneContactBlockEntity;
 import dev.ryanhcode.sable.SableCommonEvents;
 import dev.ryanhcode.sable.SableConfig;
 import dev.ryanhcode.sable.SableServerConfig;
@@ -14,9 +15,11 @@ import dev.ryanhcode.sable.physics.config.block_properties.PhysicsBlockPropertie
 import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.CrashReportCallables;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -47,6 +50,12 @@ public final class SableNeoForge {
         final DeferredRegister<TicketType> ticketTypes = DeferredRegister.create(BuiltInRegistries.TICKET_TYPE, Sable.MOD_ID);
         ticketTypes.register("sub_level_loaded", () -> PhysicsChunkTicketManager.SUB_LEVEL_LOADED_TICKET_TYPE);
         ticketTypes.register(modBus);
+
+        if (ModList.get().isLoaded("create")) {
+            final DeferredRegister<BlockEntityType<?>> blockEntityTypes = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, Sable.MOD_ID);
+            RedstoneContactBlockEntity.register(blockEntityTypes);
+            blockEntityTypes.register(modBus);
+        }
 
         modContainer.registerConfig(ModConfig.Type.COMMON, SableConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.SERVER, SableServerConfig.SPEC);

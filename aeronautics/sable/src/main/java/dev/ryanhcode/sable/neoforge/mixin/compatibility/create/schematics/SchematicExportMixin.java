@@ -3,8 +3,8 @@ package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.schematics;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
-import com.simibubi.create.content.schematics.SchematicAndQuillItem;
-import com.simibubi.create.content.schematics.SchematicExport;
+import com.zurrtum.create.content.schematics.SchematicAndQuillItem;
+import com.zurrtum.create.content.schematics.SchematicExport;
 import dev.ryanhcode.sable.ActiveSableCompanion;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.schematic.SubLevelSchematicSerializationContext;
@@ -12,6 +12,7 @@ import dev.ryanhcode.sable.companion.math.*;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.util.SableNBTUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.level.Level;
@@ -30,12 +31,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 
 @Mixin(SchematicExport.class)
 public class SchematicExportMixin {
 
-    @Inject(method = "saveSchematic", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate;fillFromWorld(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Vec3i;ZLnet/minecraft/world/level/block/Block;)V", shift = At.Shift.BEFORE))
+    @Inject(method = "saveSchematic", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate;fillFromWorld(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Vec3i;ZLjava/util/List;)V", shift = At.Shift.BEFORE))
     private static void sable$saveSchematic(final Path dir,
                                             final String fileName,
                                             final boolean overwrite,
@@ -92,7 +94,7 @@ public class SchematicExportMixin {
         SubLevelSchematicSerializationContext.setCurrentContext(context);
     }
 
-    @Inject(method = "saveSchematic", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/schematics/SchematicAndQuillItem;clampGlueBoxes(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/AABB;Lnet/minecraft/nbt/CompoundTag;)V", shift = At.Shift.AFTER))
+    @Inject(method = "saveSchematic", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/content/schematics/SchematicAndQuillItem;clampGlueBoxes(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/AABB;Lnet/minecraft/nbt/CompoundTag;)V", shift = At.Shift.AFTER))
     private static void sable$saveSchematicPost(
             final Path dir,
             final String fileName,
@@ -118,14 +120,14 @@ public class SchematicExportMixin {
             final BlockPos bounds = new BlockPos(size.x() + 1, size.y() + 1, size.z() + 1);
 
             final StructureTemplate structure = new StructureTemplate();
-            structure.fillFromWorld(level, origin, bounds, true, Blocks.AIR);
+            structure.fillFromWorld(level, origin, bounds, true, List.of(Blocks.AIR));
             final CompoundTag subLevelData = structure.save(new CompoundTag());
             SchematicAndQuillItem.replaceStructureVoidWithAir(subLevelData);
             SchematicAndQuillItem.clampGlueBoxes(level, new AABB(Vec3.atLowerCornerOf(origin), Vec3.atLowerCornerOf(origin.offset(bounds))), subLevelData);
 
             final SubLevelSchematicSerializationContext.SchematicMapping mapping = context.getMapping(subLevel);
 
-            subLevelData.putUUID("uuid", mapping.newUUID());
+            subLevelData.store("uuid", UUIDUtil.CODEC, mapping.newUUID());
             subLevelData.put("position", SableNBTUtils.writeVector3d(mapping.newCorner()));
             subLevelData.put("orientation", SableNBTUtils.writeQuaternion(mapping.newOrientation()));
 

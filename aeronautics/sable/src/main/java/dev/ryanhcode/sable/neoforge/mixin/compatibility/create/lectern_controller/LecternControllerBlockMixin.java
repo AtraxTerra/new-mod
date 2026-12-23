@@ -1,7 +1,7 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.lectern_controller;
 
-import com.simibubi.create.content.redstone.link.controller.LecternControllerBlock;
-import com.simibubi.create.content.redstone.link.controller.LecternControllerBlockEntity;
+import com.zurrtum.create.content.redstone.link.controller.LecternControllerBlock;
+import com.zurrtum.create.content.redstone.link.controller.LecternControllerBlockEntity;
 import dev.ryanhcode.sable.api.block.BlockSubLevelAssemblyListener;
 import dev.ryanhcode.sable.neoforge.mixinterface.compatibility.create.LecternControllerBlockEntityExtension;
 import net.minecraft.core.BlockPos;

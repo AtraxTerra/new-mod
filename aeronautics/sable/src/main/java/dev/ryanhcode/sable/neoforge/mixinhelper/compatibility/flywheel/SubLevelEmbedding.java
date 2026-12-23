@@ -1,6 +1,6 @@
 package dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.flywheel;
 
-import dev.engine_room.flywheel.api.visualization.VisualEmbedding;
+import com.zurrtum.create.client.flywheel.api.visualization.VisualEmbedding;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.List;

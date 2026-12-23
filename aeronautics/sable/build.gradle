@@ -31,6 +31,7 @@ tasks.register('companionJar', Jar) {
 }
 
 dependencies {
+    compileOnly 'maven.modrinth:create-fly:26.2-6.0.9-3'
     api project(':veil')
     api files(tasks.named('companionJar'))
     jarJar project(':veil')
@@ -39,9 +40,9 @@ dependencies {
 
 sourceSets.main.java {
     // integrations with other mods, ported one by one
-    // the bell and belt callbacks and the game tests wait for Create
-    exclude '**/neoforge/gametest/**', '**/neoforge/physics/callback/BeltBlockCallback.java', '**/neoforge/physics/callback/AbstractBellBlockCallback.java'
-    exclude '**/mixin/compatibility/**', '**/mixinhelper/compatibility/**', '**/mixinhelpers/compatibility/**', '**/mixinterface/compatibility/**', '**/neoforge/compatibility/**'
+    exclude '**/neoforge/gametest/**'
+    exclude '**/sable/mixin/compatibility/**', '**/sable/mixinhelpers/compatibility/**', '**/sable/mixinterface/compatibility/**'
+    for (mod in ['sodiumextras', 'backpacks', 'pmweather']) exclude "**/neoforge/mixin*/compatibility/${mod}/**"
 }
 
 tasks.named('jar') { from(project.file('LICENSE.md')) }

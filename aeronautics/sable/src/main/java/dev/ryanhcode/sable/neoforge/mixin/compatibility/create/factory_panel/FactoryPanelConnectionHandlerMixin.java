@@ -1,7 +1,7 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.factory_panel;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import com.simibubi.create.content.logistics.factoryBoard.FactoryPanelConnectionHandler;
+import com.zurrtum.create.client.content.logistics.factoryBoard.FactoryPanelConnectionHandler;
 import dev.ryanhcode.sable.Sable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
