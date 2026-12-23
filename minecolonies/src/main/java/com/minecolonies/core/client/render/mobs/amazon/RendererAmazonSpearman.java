@@ -1,5 +1,6 @@
 package com.minecolonies.core.client.render.mobs.amazon;
 
+import com.minecolonies.api.client.render.modeltype.RaiderRenderState;
 import com.minecolonies.api.entity.mobs.AbstractEntityMinecoloniesMonster;
 import com.minecolonies.core.client.model.raiders.ModelAmazonSpearman;
 import com.minecolonies.core.client.render.mobs.RenderMinecoloniesMonster;
@@ -30,7 +31,7 @@ public class RendererAmazonSpearman extends RenderMinecoloniesMonster<AbstractEn
 
     @NotNull
     @Override
-    public Identifier getTextureLocation(@NotNull final AbstractEntityMinecoloniesMonster entity)
+    public Identifier getTextureLocation(@NotNull final RaiderRenderState state)
     {
         return TEXTURE;
     }

@@ -1,5 +1,6 @@
 package com.minecolonies.core.event;
 
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import com.google.common.collect.ImmutableMap;
 import com.ldtteam.domumornamentum.client.model.data.MaterialTextureData;
 import com.ldtteam.structurize.items.ModItems;
@@ -59,8 +60,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
-import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
 import net.neoforged.neoforge.common.util.Lazy;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -91,9 +90,9 @@ public class ClientEventHandler
     private static final Lazy<Map<String, BuildingEntry>> crafterToBuilding = Lazy.of(ClientEventHandler::buildCrafterToBuildingMap);
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void renderWorldLastEvent(@NotNull final RenderLevelStageEvent event)
+    public static void renderWorldLastEvent(@NotNull final SubmitCustomGeometryEvent event)
     {
-        WorldEventContext.INSTANCE.renderWorldLastEvent(event);
+        WorldEventContext.INSTANCE.submitGeometry(event);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -433,42 +432,6 @@ public class ClientEventHandler
             tooltip.add(Component.translatableEscape(TranslationConstants.HUT_NEEDS_RESEARCH_TOOLTIP_1, block.getName()));
             tooltip.add(Component.translatableEscape(TranslationConstants.HUT_NEEDS_RESEARCH_TOOLTIP_2, block.getName()));
         }
-    }
-
-    /**
-     * Event when the debug screen is opened. Event gets called by displayed text on the screen, we only need it when f3 is clicked.
-     */
-    @SubscribeEvent
-    public static void onDebugOverlay(final CustomizeGuiOverlayEvent.DebugText event)
-    {
-        final Minecraft mc = Minecraft.getInstance();
-
-            final ClientLevel world = mc.level;
-            final LocalPlayer player = mc.player;
-            final BlockPos pos = player.blockPosition();
-            IColony colony = IColonyManager.getInstance().getIColony(world, pos);
-            if (colony == null)
-            {
-                if (IColonyManager.getInstance().isFarEnoughFromColonies(world, pos))
-                {
-                    event.getLeft().add(Component.translatableEscape(DEBUG_NO_CLOSE_COLONY).getString());
-                    return;
-                }
-                colony = IColonyManager.getInstance().getClosestIColony(world, pos);
-
-                if (colony == null)
-                {
-                    return;
-                }
-
-                event.getLeft()
-                  .add(Component.translatableEscape(DEBUG_NEXT_COLONY,
-                    (int) Math.sqrt(colony.getDistanceSquared(pos)),
-                    IColonyManager.getInstance().getMinimumDistanceBetweenTownHalls()).getString());
-                return;
-            }
-
-            event.getLeft().add(colony.getName() + " : " + Component.translatableEscape(DEBUG_BLOCKS_FROM_CENTER, (int) Math.sqrt(colony.getDistanceSquared(pos))).getString());
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)

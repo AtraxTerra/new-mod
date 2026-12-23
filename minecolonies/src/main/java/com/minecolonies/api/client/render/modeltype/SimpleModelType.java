@@ -1,6 +1,5 @@
 package com.minecolonies.api.client.render.modeltype;
 
-import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -26,18 +25,18 @@ public class SimpleModelType implements ISimpleModelType
     /**
      * The male model for the renderer.
      */
-    private final CitizenModel<AbstractEntityCitizen> maleModel;
+    private final CitizenModel maleModel;
 
     /**
      * The female model for the renderer.
      */
-    private final CitizenModel<AbstractEntityCitizen> femaleModel;
+    private final CitizenModel femaleModel;
 
     public SimpleModelType(
       final Identifier name,
       final int numTextures,
-      final CitizenModel<AbstractEntityCitizen> maleModel,
-      final CitizenModel<AbstractEntityCitizen> femaleModel)
+      final CitizenModel maleModel,
+      final CitizenModel femaleModel)
     {
         this.name = name;
         this.numTextures = numTextures;
@@ -64,13 +63,13 @@ public class SimpleModelType implements ISimpleModelType
     }
 
     @Override
-    public CitizenModel<AbstractEntityCitizen> getMaleModel()
+    public CitizenModel getMaleModel()
     {
         return maleModel;
     }
 
     @Override
-    public CitizenModel<AbstractEntityCitizen> getFemaleModel()
+    public CitizenModel getFemaleModel()
     {
         return femaleModel;
     }

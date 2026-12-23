@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4fStack;
 
@@ -30,25 +29,18 @@ public class WorldEventContext extends WorldRenderMacros
     public IColonyView nearestColony;
 
     @Override
-    protected void renderWithinContext(final Stage stage)
+    protected void renderWithinContext()
     {
-        if (stage == STAGE_FOR_LINES)
-        {
-            ColonyBorderRenderer.render(this); // renders directly (not into bufferSource)
-            ColonyBlueprintRenderer.renderBlueprints(this);
-            ColonyWaypointRenderer.render(this);
-            ColonyPatrolPointRenderer.render(this);
-            GuardTowerRallyBannerRenderer.render(this);
-            PathfindingDebugRenderer.render(this);
-            ColonyBlueprintRenderer.renderBoxes(this);
-            ItemOverlayBoxesRenderer.render(this);
-            HighlightManager.render(this);
-
-        }
-        else if (stage == Stage.AFTER_TRIPWIRE_BLOCKS)
-        {
-            TileEntityColonySignRenderer.renderSignHover(this);
-        }
+        ColonyBorderRenderer.render(this);
+        ColonyBlueprintRenderer.renderBlueprints(this);
+        ColonyWaypointRenderer.render(this);
+        ColonyPatrolPointRenderer.render(this);
+        GuardTowerRallyBannerRenderer.render(this);
+        PathfindingDebugRenderer.render(this);
+        ColonyBlueprintRenderer.renderBoxes(this);
+        ItemOverlayBoxesRenderer.render(this);
+        HighlightManager.render(this);
+        TileEntityColonySignRenderer.renderSignHover(this);
     }
 
     boolean hasNearestColony()

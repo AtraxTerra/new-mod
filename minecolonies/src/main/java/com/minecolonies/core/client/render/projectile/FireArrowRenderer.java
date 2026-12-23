@@ -1,5 +1,6 @@
 package com.minecolonies.core.client.render.projectile;
 
+import net.minecraft.client.renderer.entity.state.ArrowRenderState;
 import com.minecolonies.api.util.constant.Constants;
 import net.minecraft.client.renderer.entity.ArrowRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -10,7 +11,7 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Custom renderer for the fire arrows.
  */
-public class FireArrowRenderer extends ArrowRenderer<AbstractArrow>
+public class FireArrowRenderer extends ArrowRenderer<AbstractArrow, ArrowRenderState>
 {
     /**
      * Array of different textures.
@@ -32,8 +33,15 @@ public class FireArrowRenderer extends ArrowRenderer<AbstractArrow>
 
     @NotNull
     @Override
-    public Identifier getTextureLocation(@NotNull final AbstractArrow entity)
+    public ArrowRenderState createRenderState()
     {
-        return RES[entity.tickCount % 6];
+        return new ArrowRenderState();
+    }
+
+    @NotNull
+    @Override
+    protected Identifier getTextureLocation(@NotNull final ArrowRenderState state)
+    {
+        return RES[(int) state.ageInTicks % RES.length];
     }
 }

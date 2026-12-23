@@ -6,6 +6,7 @@
 
 package com.minecolonies.core.client.model;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -16,35 +17,14 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.model.HumanoidModel;
 import org.jetbrains.annotations.NotNull;
 
-public class ScarecrowModel extends Model
+public class ScarecrowModel extends Model.Simple
 {
-    //fields
-    ModelPart head;
-    ModelPart post;
-    ModelPart leftArmPeg;
-    ModelPart rightArmPeg;
-    ModelPart torso;
-    ModelPart rightLegPeg;
-    ModelPart leftLegPeg;
-    ModelPart leftArm;
-    ModelPart rightArm;
-    ModelPart rightLeg;
-    ModelPart leftLeg;
-
     public ScarecrowModel(final ModelPart part)
     {
-        super(RenderType::entitySolid);
-        head = part.getChild("head");
-        post = part.getChild("post");
-        leftArmPeg = part.getChild("leftArmPeg");
-        rightArmPeg = part.getChild("rightArmPeg");
-        torso = part.getChild("torso");
-        rightLegPeg = part.getChild("rightLegPeg");
-        leftLegPeg = part.getChild("leftLegPeg");
-        leftArm = part.getChild("left_arm");
-        rightArm = part.getChild("right_arm");
-        rightLeg = part.getChild("right_leg");
-        leftLeg = part.getChild("left_leg");
+        super(part, RenderTypes::entitySolid);
+        // leftovers of the humanoid mesh this model is based on
+        part.getChild("body").visible = false;
+        part.getChild("head").getChild("hat").visible = false;
     }
 
     public static LayerDefinition createMesh()
@@ -97,26 +77,5 @@ public class ScarecrowModel extends Model
           , PartPose.offsetAndRotation(7F, 24F, 0F, 0F, 0F, -0.0872665F));
 
         return LayerDefinition.create(meshdefinition,  128,  64 );
-    }
-
-    @Override
-    public void renderToBuffer(
-      final @NotNull PoseStack stack,
-      final @NotNull VertexConsumer iVertexBuilder,
-      final int p_225598_3_,
-      final int p_225598_4_,
-      final int p_350308_)
-    {
-        head.render(stack, iVertexBuilder, p_225598_3_, p_225598_4_);
-        post.render(stack, iVertexBuilder, p_225598_3_, p_225598_4_);
-        leftArmPeg.render(stack, iVertexBuilder, p_225598_3_, p_225598_4_);
-        rightArmPeg.render(stack, iVertexBuilder, p_225598_3_, p_225598_4_);
-        torso.render(stack, iVertexBuilder, p_225598_3_, p_225598_4_);
-        rightLegPeg.render(stack, iVertexBuilder, p_225598_3_, p_225598_4_);
-        leftLegPeg.render(stack, iVertexBuilder, p_225598_3_, p_225598_4_);
-        leftArm.render(stack, iVertexBuilder, p_225598_3_, p_225598_4_);
-        rightArm.render(stack, iVertexBuilder, p_225598_3_, p_225598_4_);
-        rightLeg.render(stack, iVertexBuilder, p_225598_3_, p_225598_4_);
-        leftLeg.render(stack, iVertexBuilder, p_225598_3_, p_225598_4_);
     }
 }

@@ -4,13 +4,12 @@
 package com.minecolonies.core.client.model;
 
 import com.minecolonies.api.client.render.modeltype.CitizenModel;
-import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.client.model.HumanoidModel;
 
-public class FemaleConcreteMixerModel extends CitizenModel<AbstractEntityCitizen>
+public class FemaleConcreteMixerModel extends CitizenModel
 {
     public FemaleConcreteMixerModel(final ModelPart part)
     {

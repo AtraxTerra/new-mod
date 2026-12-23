@@ -1,5 +1,6 @@
 package com.minecolonies.core.client.particles;
 
+import net.minecraft.util.RandomSource;
 import com.minecolonies.api.util.constant.Constants;
 import net.minecraft.client.particle.*;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -9,7 +10,7 @@ import net.minecraft.resources.Identifier;
 /**
  * Custom particle for sleeping.
  */
-public class SleepingParticle extends TextureSheetParticle
+public class SleepingParticle extends SingleQuadParticle
 {
 
     /**
@@ -31,9 +32,8 @@ public class SleepingParticle extends TextureSheetParticle
 
     public SleepingParticle(SpriteSet spriteSet, ClientLevel worldIn, double xCoordIn, double yCoordIn, double zCoordIn, double xSpeedIn, double ySpeedIn, double zSpeedIn)
     {
-        super(worldIn, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn);
+        super(worldIn, xCoordIn, yCoordIn, zCoordIn, xSpeedIn, ySpeedIn, zSpeedIn, spriteSet.first());
 
-        //this.setSprite(Minecraft.getInstance().getTextureMap().getSprite(SLEEPING_TEXTURE));
         setSpriteFromAge(spriteSet);
         this.xd = xSpeedIn * 0.5;
         this.yd = ySpeedIn;
@@ -85,15 +85,15 @@ public class SleepingParticle extends TextureSheetParticle
     }
 
     @Override
-    public int getLightColor(float partialTick)
+    public int getLightCoords(float partialTick)
     {
         return LIGHT_LEVEL;
     }
 
     @Override
-    public ParticleRenderType getRenderType()
+    protected SingleQuadParticle.Layer getLayer()
     {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     public static class Factory implements ParticleProvider<SimpleParticleType>
@@ -106,7 +106,7 @@ public class SleepingParticle extends TextureSheetParticle
         }
 
         @Override
-        public Particle createParticle(SimpleParticleType particleType, ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed)
+        public Particle createParticle(SimpleParticleType particleType, ClientLevel world, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, RandomSource random)
         {
             return new SleepingParticle(spriteSet, world, x, y, z, xSpeed, ySpeed, zSpeed);
         }

@@ -811,7 +811,7 @@ public class WindowResearchTree extends AbstractWindowSkeleton
             for (ItemStorage cost : missingItems)
             {
                 undoTipBuilder.paragraphBreak().append(Component.translatableEscape("com.minecolonies.coremod.research.requirement.research",
-                  cost.getItem().getDescription())).color(COLOR_TEXT_UNFULFILLED);
+                  cost.getItemStack().getHoverName())).color(COLOR_TEXT_UNFULFILLED);
             }
         }
         else
@@ -868,7 +868,7 @@ public class WindowResearchTree extends AbstractWindowSkeleton
             final List<ItemStack> stacks = new ArrayList<>();
             for (final Identifier building : requirement.getBuildings())
             {
-                stacks.add(Optional.ofNullable(IBuildingRegistry.getInstance().get(building))
+                stacks.add(Optional.ofNullable(IBuildingRegistry.getInstance().getValue(building))
                     .map(entry -> new ItemStack(entry.getBuildingBlock().asItem(), requirement.getBuildingLevel()))
                     .orElse(Items.AIR.getDefaultInstance()));
             }
@@ -891,7 +891,7 @@ public class WindowResearchTree extends AbstractWindowSkeleton
 
         for (final BuildingResearchRequirement requirement : buildingRequirements)
         {
-            final ItemStack stack = Optional.ofNullable(IBuildingRegistry.getInstance().get(requirement.getBuilding()))
+            final ItemStack stack = Optional.ofNullable(IBuildingRegistry.getInstance().getValue(requirement.getBuilding()))
                 .map(entry -> new ItemStack(entry.getBuildingBlock().asItem(), requirement.getBuildingLevel()))
                 .orElse(Items.AIR.getDefaultInstance());
             final ItemIcon icon = new ItemIcon();

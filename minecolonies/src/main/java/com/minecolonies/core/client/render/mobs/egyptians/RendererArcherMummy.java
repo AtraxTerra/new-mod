@@ -1,5 +1,7 @@
 package com.minecolonies.core.client.render.mobs.egyptians;
 
+import org.jetbrains.annotations.NotNull;
+import com.minecolonies.api.client.render.modeltype.RaiderRenderState;
 import com.minecolonies.api.entity.mobs.AbstractEntityMinecoloniesMonster;
 import com.minecolonies.core.client.model.raiders.ModelArcherMummy;
 import com.minecolonies.core.client.render.mobs.RenderMinecoloniesMonster;
@@ -28,7 +30,7 @@ public class RendererArcherMummy extends RenderMinecoloniesMonster<AbstractEntit
     }
 
     @Override
-    public Identifier getTextureLocation(final AbstractEntityMinecoloniesMonster entity)
+    public Identifier getTextureLocation(@NotNull final RaiderRenderState state)
     {
         return TEXTURE;
     }

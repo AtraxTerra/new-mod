@@ -1,5 +1,6 @@
 package com.minecolonies.core.client.render;
 
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
@@ -17,12 +18,9 @@ public class RenderUtils
      * @param hand
      * @return
      */
-    public static HumanoidModel.ArmPose getArmPose(Mob entity, InteractionHand hand)
+    public static HumanoidModel.ArmPose getArmPose(final Mob entity, final HumanoidArm arm)
     {
-        if (entity.isLeftHanded())
-        {
-            hand = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-        }
+        final InteractionHand hand = entity.getMainArm() == arm ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
 
         ItemStack itemstack = entity.getItemInHand(hand);
         if (itemstack.isEmpty())
@@ -44,9 +42,14 @@ public class RenderUtils
                     return HumanoidModel.ArmPose.BOW_AND_ARROW;
                 }
 
+                if (useanim == ItemUseAnimation.TRIDENT)
+                {
+                    return HumanoidModel.ArmPose.THROW_TRIDENT;
+                }
+
                 if (useanim == ItemUseAnimation.SPEAR)
                 {
-                    return HumanoidModel.ArmPose.THROW_SPEAR;
+                    return HumanoidModel.ArmPose.SPEAR;
                 }
 
                 if (useanim == ItemUseAnimation.CROSSBOW && hand == entity.getUsedItemHand())

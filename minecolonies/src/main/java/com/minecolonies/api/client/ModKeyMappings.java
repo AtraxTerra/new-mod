@@ -1,5 +1,7 @@
 package com.minecolonies.api.client;
 
+import com.minecolonies.api.util.constant.Constants;
+import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -12,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
  */
 public class ModKeyMappings
 {
-    private static final String CATEGORY = "key.minecolonies.categories.general";
+    private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "general"));
 
     /**
      * Toggle
@@ -25,6 +27,7 @@ public class ModKeyMappings
      */
     public static void register(@NotNull final RegisterKeyMappingsEvent event)
     {
+        event.registerCategory(CATEGORY);
         event.register(TOGGLE_GOGGLES.get());
     }
 

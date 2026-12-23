@@ -1,112 +1,125 @@
 package com.minecolonies.core.client.render;
 
-import com.ldtteam.structurize.blocks.ModBlocks;
-import com.minecolonies.core.tileentities.TileEntityColonyFlag;
+import net.minecraft.world.phys.AABB;
 import com.minecolonies.core.blocks.decorative.BlockColonyFlagBanner;
 import com.minecolonies.core.blocks.decorative.BlockColonyFlagWallBanner;
+import com.minecolonies.core.tileentities.TileEntityColonyFlag;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.level.block.entity.BannerPatternLayers;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.resources.model.ModelBakery;
-import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BannerRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.BannerBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * The custom renderer to render the colony flag patterns if they exist,
- * and a placeholder marker if in Creative mode.
+ * Draws colony flags the way vanilla draws banners.
  */
-public class TileEntityColonyFlagRenderer implements BlockEntityRenderer<TileEntityColonyFlag>
+public class TileEntityColonyFlagRenderer implements BlockEntityRenderer<TileEntityColonyFlag, TileEntityColonyFlagRenderer.State>
 {
-    private final ModelPart cloth;
-    private final ModelPart standPost;
-    private final ModelPart crossbar;
+    private final BannerRenderer    bannerRenderer;
+    private final ItemModelResolver itemModels;
 
     public TileEntityColonyFlagRenderer(final BlockEntityRendererProvider.Context context)
     {
-        super();
-        ModelPart modelpart = context.bakeLayer(ModelLayers.BANNER);
-        this.cloth = modelpart.getChild("flag");
-        this.standPost = modelpart.getChild("pole");
-        this.crossbar = modelpart.getChild("bar");
+        this.bannerRenderer = new BannerRenderer(context);
+        this.itemModels = context.itemModelResolver();
     }
 
+    @NotNull
+    @Override
+    public State createRenderState()
+    {
+        return new State();
+    }
 
     @Override
-    public void render(TileEntityColonyFlag flagIn, float partialTicks, PoseStack transform, SubmitNodeCollector bufferIn, int combinedLightIn, int combinedOverlayIn)
+    public void extractRenderState(
+        @NotNull final TileEntityColonyFlag tileEntity,
+        @NotNull final State state,
+        final float partialTicks,
+        @NotNull final Vec3 cameraPosition,
+        @Nullable final ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        BannerPatternLayers list = flagIn.getPatterns();
+        BlockEntityRenderer.super.extractRenderState(tileEntity, state, partialTicks, cameraPosition, breakProgress);
+        state.baseColor = DyeColor.WHITE;
+        state.patterns = tileEntity.getPatterns();
 
-        boolean noWorld = flagIn.getLevel() == null;
-        transform.pushPose();
-        long i;
-        if (noWorld)
+        final BlockState blockState = tileEntity.getBlockState();
+        if (blockState.getBlock() instanceof BlockColonyFlagWallBanner)
         {
-            i = 0L;
-            transform.translate(0.5D, 0.5D, 0.5D);
-            this.standPost.visible = true;
+            final Direction facing = blockState.getValue(BlockColonyFlagWallBanner.HORIZONTAL_FACING);
+            state.transformation = BannerRenderer.TRANSFORMATIONS.wallTransformation(facing);
+            state.attachmentType = BannerBlock.AttachmentType.WALL;
+            state.placeholderPos = Vec3.atCenterOf(BlockPos.ZERO).add(facing.getUnitVec3().scale(-0.4375D)).add(0, -0.479D, 0);
+            state.placeholderRot = -facing.toYRot();
         }
         else
         {
-
-            i = flagIn.getLevel().getGameTime();
-            BlockState blockstate = flagIn.getBlockState();
-            if (blockstate.getBlock() instanceof BlockColonyFlagBanner)
-            {
-                transform.translate(0.5D, 0.5D, 0.5D);
-                float f1 = (float)(-blockstate.getValue(BlockColonyFlagBanner.ROTATION) * 360) / 16.0F;
-                transform.mulPose(Axis.YP.rotationDegrees(f1));
-                this.standPost.visible = true;
-            }
-            else if (blockstate.getBlock() instanceof BlockColonyFlagWallBanner)
-            {
-                transform.translate(0.5D, -0.16666667F, 0.5D);
-                float f3 = -blockstate.getValue(BlockColonyFlagWallBanner.HORIZONTAL_FACING).toYRot();
-                transform.mulPose(Axis.YP.rotationDegrees(f3));
-                transform.translate(0.0D, -0.3125D, -0.4375D);
-                this.standPost.visible = false;
-            }
-
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.player.getMainHandItem().getItem() instanceof BannerItem
-             && mc.gameMode.getPlayerMode() == GameType.CREATIVE)
-            {
-                transform.pushPose();
-                ItemStack placeholder = new ItemStack(ModBlocks.blockSubstitution.get());
-
-                transform.translate(0.0D, 0.5D, 0.0D);
-                transform.scale(0.75F, 0.75F, 0.75F);
-                Minecraft.getInstance().getItemRenderer().renderStatic(placeholder, ItemDisplayContext.FIXED, combinedLightIn, combinedOverlayIn, transform, bufferIn, mc.level, OverlayTexture.NO_OVERLAY);
-                transform.popPose();
-            }
+            final int rotation = blockState.getBlock() instanceof BlockColonyFlagBanner ? blockState.getValue(BlockColonyFlagBanner.ROTATION) : 0;
+            state.transformation = BannerRenderer.TRANSFORMATIONS.freeTransformations(rotation);
+            state.attachmentType = BannerBlock.AttachmentType.GROUND;
+            state.placeholderPos = new Vec3(0.5D, 1.0D, 0.5D);
+            state.placeholderRot = -rotation * 360 / 16.0F;
         }
 
-        transform.pushPose();
-        transform.scale(2/3F, -2/3F, -2/3F);
-        VertexConsumer ivertexbuilder = ModelBakery.BANNER_BASE.buffer(bufferIn, RenderType::entitySolid);
-        this.standPost.render(transform, ivertexbuilder, combinedLightIn, combinedOverlayIn);
-        this.crossbar.render(transform, ivertexbuilder, combinedLightIn, combinedOverlayIn);
-        BlockPos blockpos = flagIn.getBlockPos();
-        float f2 = ((float)Math.floorMod((long)(blockpos.getX() * 7 + blockpos.getY() * 9 + blockpos.getZ() * 13) + i, 100L) + partialTicks) / 100.0F;
-        this.cloth.xRot = (-0.0125F + 0.01F * Mth.cos(((float)Math.PI * 2F) * f2)) * (float)Math.PI;
-        this.cloth.y = -32.0F;
-        BannerRenderer.renderPatterns(transform, bufferIn, combinedLightIn, combinedOverlayIn, this.cloth, ModelBakery.BANNER_BASE, true, DyeColor.WHITE, list);
-        transform.popPose();
-        transform.popPose();
+        final long time = tileEntity.getLevel() == null ? 0L : tileEntity.getLevel().getGameTime();
+        final BlockPos pos = tileEntity.getBlockPos();
+        state.phase = (Math.floorMod(pos.getX() * 7 + pos.getY() * 9 + pos.getZ() * 13 + time, 100L) + partialTicks) / 100.0F;
+
+        // Shows builders where the flag is replaced
+        state.placeholder.clear();
+        final Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && mc.player.getMainHandItem().getItem() instanceof BannerItem && mc.gameMode.getPlayerMode() == GameType.CREATIVE)
+        {
+            itemModels.updateForTopItem(state.placeholder, new ItemStack(com.ldtteam.structurize.blocks.ModBlocks.blockSubstitution.get()), ItemDisplayContext.FIXED, mc.level, null, 0);
+        }
+    }
+
+    @Override
+    public void submit(@NotNull final State state, @NotNull final PoseStack poseStack, @NotNull final SubmitNodeCollector collector, @NotNull final CameraRenderState camera)
+    {
+        if (!state.placeholder.isEmpty())
+        {
+            poseStack.pushPose();
+            poseStack.translate(state.placeholderPos.x, state.placeholderPos.y, state.placeholderPos.z);
+            poseStack.mulPose(Axis.YP.rotationDegrees(state.placeholderRot));
+            poseStack.scale(0.75F, 0.75F, 0.75F);
+            state.placeholder.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+            poseStack.popPose();
+        }
+        bannerRenderer.submit(state, poseStack, collector, camera);
+    }
+
+    @NotNull
+    @Override
+    public AABB getRenderBoundingBox(@NotNull final TileEntityColonyFlag tileEntity)
+    {
+        return new AABB(tileEntity.getBlockPos()).expandTowards(0, 1, 0).expandTowards(0, -1, 0);
+    }
+
+    public static class State extends BannerRenderState
+    {
+        private final ItemStackRenderState placeholder = new ItemStackRenderState();
+        private Vec3  placeholderPos = Vec3.ZERO;
+        private float placeholderRot;
     }
 }

@@ -1,59 +1,56 @@
 package com.minecolonies.core.client.render.projectile;
 
-import com.minecolonies.api.util.constant.Constants;
+import com.minecolonies.core.client.render.SpearSpecialRenderer;
 import com.minecolonies.core.client.model.SpearModel;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.entity.state.ThrownTridentRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Custom renderer for spears
+ * Custom renderer for the spear when it is in the air
  */
-@OnlyIn(Dist.CLIENT)
-public class RendererSpear extends EntityRenderer<ThrownTrident>
+public class RendererSpear extends EntityRenderer<ThrownTrident, ThrownTridentRenderState>
 {
-    private final Identifier texture = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/spear.png");
-    private final SpearModel       model ;
+    private final SpearModel model;
 
-    /**
-     * Create a new spear renderer.
-     * @param context the context.
-     */
     public RendererSpear(final EntityRendererProvider.Context context)
     {
         super(context);
         this.model = new SpearModel(context.bakeLayer(ModelLayers.TRIDENT));
     }
 
-    @Override
-    public void render(@NotNull final ThrownTrident entity, final float entityYaw, final float partialTicks, @NotNull final PoseStack stack, @NotNull final SubmitNodeCollector buffer, final int light)
-    {
-        super.render(entity, entityYaw, partialTicks, stack, buffer, light);
-
-        stack.pushPose();
-        stack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entity.yRotO, entity.getYRot()) - 90.0F));
-        stack.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partialTicks, entity.xRotO, entity.getXRot()) + 90.0F));
-        VertexConsumer vertexconsumer = ItemRenderer.getFoilBufferDirect(buffer, this.model.renderType(this.getTextureLocation(entity)), false, entity.isFoil());
-        model.renderToBuffer(stack, vertexconsumer, light, OverlayTexture.NO_OVERLAY, -1);
-        stack.popPose();
-    }
-
     @NotNull
     @Override
-    public Identifier getTextureLocation(@NotNull final ThrownTrident spearEntity)
+    public ThrownTridentRenderState createRenderState()
     {
-        return texture;
+        return new ThrownTridentRenderState();
+    }
+
+    @Override
+    public void extractRenderState(@NotNull final ThrownTrident spear, @NotNull final ThrownTridentRenderState state, final float partialTicks)
+    {
+        super.extractRenderState(spear, state, partialTicks);
+        state.yRot = spear.getYRot(partialTicks);
+        state.xRot = spear.getXRot(partialTicks);
+        state.isFoil = spear.isFoil();
+    }
+
+    @Override
+    public void submit(@NotNull final ThrownTridentRenderState state, @NotNull final PoseStack poseStack, @NotNull final SubmitNodeCollector collector, @NotNull final CameraRenderState camera)
+    {
+        poseStack.pushPose();
+        poseStack.mulPose(Axis.YP.rotationDegrees(state.yRot - 90.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(state.xRot + 90.0F));
+        SpearSpecialRenderer.submit(model, poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.isFoil, state.outlineColor);
+        poseStack.popPose();
+        super.submit(state, poseStack, collector, camera);
     }
 }

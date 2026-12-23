@@ -1,5 +1,8 @@
 package com.minecolonies.core.client.gui.modules.building;
 
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.client.Minecraft;
 import com.ldtteam.blockui.controls.*;
 import com.ldtteam.blockui.views.View;
 import com.minecolonies.api.crafting.ItemStorage;
@@ -128,6 +131,12 @@ public class ExpeditionLogModuleWindow extends AbstractModuleWindow<ExpeditionLo
         clearChildren(equipmentView, size);
     }
 
+    private static void setMob(final EntityIcon icon, final EntityType<?> type)
+    {
+        final Entity entity = type.create(Minecraft.getInstance().level, EntitySpawnReason.LOAD);
+        icon.setEntityState(entity == null ? null : new EntityIcon.DynamicState<>(entity, null));
+    }
+
     private void createMobList(View mobsView, List<Tuple<EntityType<?>, Integer>> mobs)
     {
         final int MOB_SIZE = 24;
@@ -148,7 +157,7 @@ public class ExpeditionLogModuleWindow extends AbstractModuleWindow<ExpeditionLo
                 child = new EntityIcon();
                 mobsView.addChild(child);
             }
-            child.setEntity(mobs.get(i).getA());
+            setMob(child, mobs.get(i).getA());
             child.setCount(mobs.get(i).getB());
             child.setSize(MOB_SIZE, MOB_SIZE);
             child.setPosition(MOB_SIZE * i + marginLeft, marginTop);

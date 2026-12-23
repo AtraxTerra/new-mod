@@ -1,153 +1,172 @@
 package com.minecolonies.core.client.render;
 
+import com.minecolonies.core.client.render.worldevent.WorldRenderTypes;
+import net.minecraft.util.ARGB;
 import com.minecolonies.api.client.render.modeltype.CitizenModel;
+import com.minecolonies.api.client.render.modeltype.CitizenRenderState;
 import com.minecolonies.api.client.render.modeltype.IModelType;
 import com.minecolonies.api.client.render.modeltype.ModModelTypes;
 import com.minecolonies.api.client.render.modeltype.registry.IModelTypeRegistry;
+import com.minecolonies.api.colony.ICitizenDataView;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import com.minecolonies.apiimp.initializer.ModModelTypeInitializer;
-import com.minecolonies.core.client.render.worldevent.RenderTypes;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.UUID;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityAttachment;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Matrix4f;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Renderer for the citizens.
  */
-public class RenderBipedCitizen extends MobRenderer<AbstractEntityCitizen, CitizenModel<AbstractEntityCitizen>>
+public class RenderBipedCitizen extends MobRenderer<AbstractEntityCitizen, CitizenRenderState, CitizenModel>
 {
-    private static final double  SHADOW_SIZE   = 0.5F;
-    public static        boolean isItGhostTime = false;
+    private static final float SHADOW_SIZE       = 0.5F;
+    private static final int   GHOST_TINT        = ARGB.color(77, 255, 255, 255);
+    private static final int   STATUS_ICON_RANGE = 64 * 64;
+
+    public static boolean isItGhostTime = false;
 
     /**
-     * Renders model, see {@link MobRenderer}.
-     *
-     * @param context the context for this Renderer.
+     * Model to use when a model type is not known.
      */
+    private final CitizenModel fallbackModel;
+
     public RenderBipedCitizen(final EntityRendererProvider.Context context)
     {
-        super(context, new CitizenModel<>(context.bakeLayer(ModelLayers.PLAYER)), (float) SHADOW_SIZE);
-        this.addLayer(new CitizenArmorLayer(this, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)), new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), context.getModelManager(), context.getModelSet()));
-        super.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
+        super(context, new CitizenModel(context.bakeLayer(ModelLayers.PLAYER)), SHADOW_SIZE);
+        this.fallbackModel = this.model;
+        this.addLayer(new CitizenArmorLayer(this,
+            ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, context.getModelSet(), HumanoidModel<CitizenRenderState>::new),
+            ArmorModelSet.bake(ModelLayers.ZOMBIE_BABY_ARMOR, context.getModelSet(), HumanoidModel<CitizenRenderState>::new),
+            context));
+        this.addLayer(new ItemInHandLayer<>(this));
         ModModelTypeInitializer.init(context);
-    }
-
-    @Override
-    public void render(
-      @NotNull final AbstractEntityCitizen citizen,
-      final float limbSwing,
-      final float partialTicks,
-      @NotNull final PoseStack matrixStack,
-      @NotNull final SubmitNodeCollector renderTypeBuffer,
-      final int light)
-    {
-
-        setupMainModelFrom(citizen);
-
-        final CitizenModel<AbstractEntityCitizen> citizenModel = model;
-
-        citizenModel.rightArmPose = RenderUtils.getArmPose(citizen, InteractionHand.MAIN_HAND);
-        citizenModel.leftArmPose = RenderUtils.getArmPose(citizen, InteractionHand.OFF_HAND);
-
-        final float height = (float) (citizen.getCitizenDataView() == null ? 1.0 : citizen.getCitizenDataView().getHeightModifier());
-        matrixStack.scale(1, height, 1);
-
-        if (isItGhostTime)
-        {
-            RenderSystem.enableBlend();
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 0.3F);
-
-            super.render(citizen, limbSwing, partialTicks, matrixStack, renderTypeBuffer, light);
-
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-            RenderSystem.disableBlend();
-        }
-        else
-        {
-            super.render(citizen, limbSwing, partialTicks, matrixStack, renderTypeBuffer, light);
-        }
-
-        matrixStack.scale(1, -height, 1);
-    }
-
-    private void setupMainModelFrom(@NotNull final AbstractEntityCitizen citizen)
-    {
-        final IModelType modelType = IModelTypeRegistry.getInstance().getModelType(citizen.getModelType());
-        model = citizen.isFemale() ? modelType.getFemaleModel() : modelType.getMaleModel();
-        if (model == null)
-        {
-            //no if base, or the next condition, get player model!
-            model = citizen.isFemale() ? modelType.getFemaleModel() : modelType.getMaleModel();
-        }
-
-        if (citizen.getCitizenDataView() != null && citizen.getCitizenDataView().getCustomTexture() != null)
-        {
-            model = IModelTypeRegistry.getInstance().getModelType(ModModelTypes.CUSTOM_ID).getMaleModel();
-        }
-
-        model.young = citizen.isBaby();
-        model.riding = citizen.getVehicle() != null;
-        model.attackTime = citizen.attackAnim;
-    }
-
-    @Override
-    protected void renderNameTag(
-      @NotNull final AbstractEntityCitizen entityIn,
-      @NotNull final Component str,
-      @NotNull final PoseStack matrixStack,
-      @NotNull final SubmitNodeCollector buffer,
-      final int packedLight,
-      final float partialTick)
-    {
-        super.renderNameTag(entityIn, str, matrixStack, buffer, packedLight, partialTick);
-
-        if (entityIn.getCitizenDataView() != null && entityIn.getCitizenDataView().hasVisibleStatus())
-        {
-            double distance = this.entityRenderDispatcher.distanceToSqr(entityIn.getX(), entityIn.getY(), entityIn.getZ());
-            if (distance <= 4096.0D)
-            {
-                Vec3 vec3 = entityIn.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, entityIn.getViewYRot(partialTick));
-
-                matrixStack.pushPose();
-                matrixStack.translate(vec3.x, vec3.y + 0.9, vec3.z);
-                matrixStack.mulPose(entityRenderDispatcher.cameraOrientation());
-                matrixStack.scale(0.025F, -0.025F, 0.025F);
-
-                final Matrix4f pose = matrixStack.last().pose();
-
-                VertexConsumer r = buffer.getBuffer(RenderTypes.worldEntityIcon(entityIn.getCitizenDataView().getStatusIcon()));
-                r.addVertex(pose, -5, 0, 0).setUv(0, 0);
-                r.addVertex(pose, -5, 10, 0).setUv(0, 1);
-                r.addVertex(pose, 5, 10, 0).setUv(1, 1);
-                r.addVertex(pose, 5, 0, 0).setUv(1, 0);
-
-                matrixStack.popPose();
-            }
-        }
     }
 
     @NotNull
     @Override
-    public Identifier getTextureLocation(final AbstractEntityCitizen entity)
+    public CitizenRenderState createRenderState()
     {
-        if (entity.getCitizenDataView() != null && entity.getCitizenDataView().getCustomTexture() != null)
+        return new CitizenRenderState();
+    }
+
+    @Override
+    public void extractRenderState(@NotNull final AbstractEntityCitizen citizen, @NotNull final CitizenRenderState state, final float partialTicks)
+    {
+        super.extractRenderState(citizen, state, partialTicks);
+        HumanoidMobRenderer.extractHumanoidRenderState(citizen, state, partialTicks, this.itemModelResolver);
+        state.rightArmPose = RenderUtils.getArmPose(citizen, HumanoidArm.RIGHT);
+        state.leftArmPose = RenderUtils.getArmPose(citizen, HumanoidArm.LEFT);
+        state.isPassenger = citizen.getVehicle() != null;
+
+        final ICitizenDataView data = citizen.getCitizenDataView();
+        final Identifier customTexture = data == null ? null : data.getCustomTexture();
+        final UUID customHead = data == null ? null : data.getCustomTextureUUID();
+
+        state.model = getModel(citizen, customTexture != null);
+        state.texture = customTexture != null ? customTexture : citizen.getTexture();
+        state.renderMetadata = citizen.getRenderMetadata();
+        state.civilianId = citizen.getCivilianID();
+        state.heightScale = data == null ? 1.0F : (float) data.getHeightModifier();
+        state.ghost = isItGhostTime;
+        state.statusIcon = data != null && data.hasVisibleStatus() && state.distanceToCameraSq <= STATUS_ICON_RANGE ? data.getStatusIcon() : null;
+        state.displayHat = customHead == null && !citizen.hasPose(Pose.SLEEPING) && citizen.getItemBySlot(EquipmentSlot.HEAD).isEmpty();
+
+        if (customHead == null)
         {
-            return entity.getCitizenDataView().getCustomTexture();
+            state.customHead = null;
         }
-        return entity.getTexture();
+        else if (state.customHead == null || !customHead.equals(state.customHead.partialProfile().id()))
+        {
+            state.customHead = ResolvableProfile.createUnresolved(customHead);
+        }
+    }
+
+    @NotNull
+    private CitizenModel getModel(final AbstractEntityCitizen citizen, final boolean customTexture)
+    {
+        if (customTexture)
+        {
+            return IModelTypeRegistry.getInstance().getModelType(ModModelTypes.CUSTOM_ID).getMaleModel();
+        }
+
+        final IModelType modelType = IModelTypeRegistry.getInstance().getModelType(citizen.getModelType());
+        final CitizenModel model = modelType == null ? null : citizen.isFemale() ? modelType.getFemaleModel() : modelType.getMaleModel();
+        return model == null ? fallbackModel : model;
+    }
+
+    @Override
+    public void submit(@NotNull final CitizenRenderState state, @NotNull final PoseStack poseStack, @NotNull final SubmitNodeCollector collector, @NotNull final CameraRenderState camera)
+    {
+        // Submitted models keep the reference, swapping the field per citizen is fine
+        this.model = state.model == null ? fallbackModel : state.model;
+
+        poseStack.pushPose();
+        poseStack.scale(1, state.heightScale, 1);
+        super.submit(state, poseStack, collector, camera);
+        poseStack.popPose();
+    }
+
+    @Nullable
+    @Override
+    protected RenderType getRenderType(@NotNull final CitizenRenderState state, final boolean isBodyVisible, final boolean forceTransparent, final boolean appearGlowing)
+    {
+        return state.ghost && isBodyVisible ? RenderTypes.entityTranslucent(getTextureLocation(state)) : super.getRenderType(state, isBodyVisible, forceTransparent, appearGlowing);
+    }
+
+    @Override
+    protected int getModelTint(@NotNull final CitizenRenderState state)
+    {
+        return state.ghost ? GHOST_TINT : super.getModelTint(state);
+    }
+
+    @Override
+    protected void submitNameDisplay(@NotNull final CitizenRenderState state, @NotNull final PoseStack poseStack, @NotNull final SubmitNodeCollector collector, @NotNull final CameraRenderState camera)
+    {
+        super.submitNameDisplay(state, poseStack, collector, camera);
+
+        final Vec3 attachment = state.nameTagAttachment;
+        if (state.nameTag == null || state.statusIcon == null || attachment == null)
+        {
+            return;
+        }
+
+        poseStack.pushPose();
+        poseStack.translate(attachment.x, attachment.y + 0.9, attachment.z);
+        poseStack.mulPose(camera.orientation);
+        poseStack.scale(0.025F, -0.025F, 0.025F);
+
+        collector.submitCustomGeometry(poseStack, WorldRenderTypes.worldEntityIcon(state.statusIcon), (pose, buffer) -> {
+            buffer.addVertex(pose, -5, 0, 0).setUv(0, 0).setColor(-1);
+            buffer.addVertex(pose, -5, 10, 0).setUv(0, 1).setColor(-1);
+            buffer.addVertex(pose, 5, 10, 0).setUv(1, 1).setColor(-1);
+            buffer.addVertex(pose, 5, 0, 0).setUv(1, 0).setColor(-1);
+        });
+
+        poseStack.popPose();
+    }
+
+    @NotNull
+    @Override
+    public Identifier getTextureLocation(@NotNull final CitizenRenderState state)
+    {
+        return state.texture;
     }
 }

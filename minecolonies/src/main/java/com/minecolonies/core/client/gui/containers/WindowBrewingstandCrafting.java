@@ -1,5 +1,6 @@
 package com.minecolonies.core.client.gui.containers;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.crafting.ItemStorage;
 import com.minecolonies.api.crafting.ModCraftingTypes;
@@ -130,18 +131,13 @@ public class WindowBrewingstandCrafting extends AbstractContainerScreen<Containe
     }
 
     @Override
-    public void render(@NotNull final GuiGraphicsExtractor stack, int x, int y, float z)
+    public void extractBackground(@NotNull final GuiGraphicsExtractor stack, final int mouseX, final int mouseY, final float partialTicks)
     {
-        super.render(stack, x, y, z);
-        this.renderTooltip(stack, x, y);
-    }
-
-    protected void renderBg(@NotNull final GuiGraphicsExtractor stack, final float partialTicks, final int mouseX, final int mouseY)
-    {
-        stack.blit(BREWING_STAND_LOCATION, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
+        super.extractBackground(stack, mouseX, mouseY, partialTicks);
+        stack.blit(RenderPipelines.GUI_TEXTURED, BREWING_STAND_LOCATION, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
         int l = Mth.clamp((20 - 1) / 20, 0, 18);
         if (l > 0) {
-            stack.blit(BREWING_STAND_LOCATION, mouseX + 60, mouseY + 44, 176, 29, l, 4);
+            stack.blit(RenderPipelines.GUI_TEXTURED, BREWING_STAND_LOCATION, mouseX + 60, mouseY + 44, 176, 29, l, 4, 256, 256);
         }
     }
 }

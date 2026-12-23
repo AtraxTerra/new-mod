@@ -1,5 +1,6 @@
 package com.minecolonies.core.client.gui.townhall;
 
+import net.minecraft.core.particles.PowerParticleOption;
 import com.ldtteam.blockui.controls.Text;
 import com.ldtteam.blockui.controls.TextField;
 import com.ldtteam.structurize.storage.StructurePacks;
@@ -69,7 +70,7 @@ public class WindowTownHallColonyManage extends AbstractWindowSkeleton
     {
         final String colonyName = this.findPaneOfTypeByID("colonyname", TextField.class).getText();
 
-        new VanillaParticleMessage(pos.getX(), pos.getY(), pos.getZ(), ParticleTypes.DRAGON_BREATH).onExecute(null, mc.player);
+        new VanillaParticleMessage(pos.getX(), pos.getY(), pos.getZ(), PowerParticleOption.create(ParticleTypes.DRAGON_BREATH, 1.0F)).onExecute(null, mc.player);
         Minecraft.getInstance().level.playSound(Minecraft.getInstance().player, Minecraft.getInstance().player.blockPosition(),
           SoundEvents.CAMPFIRE_CRACKLE, SoundSource.AMBIENT, 2.5f, 0.8f);
         final BlockEntity entity = Minecraft.getInstance().level.getBlockEntity(pos);

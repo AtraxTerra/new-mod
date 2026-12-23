@@ -320,7 +320,7 @@ public class RestaurantMenuModuleWindow extends AbstractModuleWindow<RestaurantM
             {
                 ingredients.merge(ingredient, (double) ingredient.getAmount() / input.getAmount(), Double::sum);
             }
-            final FoodProperties foodProperty = dish.getItem().getFoodProperties(dish.getItemStack(), null);
+            final FoodProperties foodProperty = dish.getItemStack().get(DataComponents.FOOD);
             saturationSum += FoodUtils.getFoodValue(dish.getItemStack(), foodProperty, researchBonus);
         }
         final double consumption = (avgCustomerConsumption * 10 * numerOfCustomers) / saturationSum;

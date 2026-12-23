@@ -1,5 +1,6 @@
 package com.minecolonies.core.network.messages.client;
 
+import net.minecraft.world.item.ItemStackTemplate;
 import com.ldtteam.common.network.AbstractClientPlayMessage;
 import com.ldtteam.common.network.PlayMessageType;
 import com.minecolonies.api.util.Utils;
@@ -124,7 +125,7 @@ public class ItemParticleEffectMessage extends AbstractClientPlayMessage
                 randomOffset = randomOffset.xRot((float) (-rotationPitch * 0.017453292F));
                 randomOffset = randomOffset.yRot((float) (-rotationYaw * 0.017453292F));
                 randomOffset = randomOffset.add(posX, posY + eyeHeight, posZ);
-                player.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, stack),
+                player.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(stack)),
                   randomOffset.x,
                   randomOffset.y,
                   randomOffset.z,

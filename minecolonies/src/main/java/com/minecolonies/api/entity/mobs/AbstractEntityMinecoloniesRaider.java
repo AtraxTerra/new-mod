@@ -240,9 +240,9 @@ public abstract class AbstractEntityMinecoloniesRaider extends AbstractEntityMin
      */
     @Nullable
     @Override
-    public Entity changeDimension(final TeleportTransition dimensionTransition)
+    public Entity teleport(@NotNull final TeleportTransition transition)
     {
-        return null;
+        return transition.newLevel() == level() ? super.teleport(transition) : null;
     }
 
     @Override

@@ -3,90 +3,102 @@ package com.minecolonies.core.client.render;
 import com.minecolonies.core.blocks.BlockDecorationController;
 import com.minecolonies.core.tileentities.TileEntityDecorationController;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-@OnlyIn(Dist.CLIENT)
-public class TileEntityDecoControllerRenderer implements BlockEntityRenderer<BlockEntity>
+/**
+ * Draws decoration controllers flush with the block they are attached to.
+ */
+public class TileEntityDecoControllerRenderer implements BlockEntityRenderer<BlockEntity, TileEntityDecoControllerRenderer.State>
 {
-    private BlockRenderDispatcher blockRenderer;
+    private static final BlockDisplayContext DISPLAY_CONTEXT = BlockDisplayContext.create();
 
-    public TileEntityDecoControllerRenderer(BlockEntityRendererProvider.Context p_173623_)
+    private final BlockModelResolver blockModels;
+
+    public TileEntityDecoControllerRenderer(final BlockEntityRendererProvider.Context context)
     {
-        this.blockRenderer = p_173623_.getBlockRenderDispatcher();
+        this.blockModels = context.blockModelResolver();
+    }
+
+    @NotNull
+    @Override
+    public State createRenderState()
+    {
+        return new State();
     }
 
     @Override
-    public void render(@NotNull BlockEntity blockEntity, float partialTick, @NotNull PoseStack matrixStack, @NotNull SubmitNodeCollector bufferSource, int lightA, int lightB)
+    public void extractRenderState(
+        @NotNull final BlockEntity tileEntity,
+        @NotNull final State state,
+        final float partialTicks,
+        @NotNull final Vec3 cameraPosition,
+        @Nullable final ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        if (blockEntity instanceof TileEntityDecorationController decorationController)
+        BlockEntityRenderer.super.extractRenderState(tileEntity, state, partialTicks, cameraPosition, breakProgress);
+        state.model.clear();
+        state.offset = Vec3.ZERO;
+
+        final Level level = tileEntity.getLevel();
+        if (level == null || !(tileEntity instanceof TileEntityDecorationController) || !(tileEntity.getBlockState().getBlock() instanceof BlockDecorationController))
         {
-            Level level = blockEntity.getLevel();
-            if (level != null)
-            {
-                final BlockState decoController = decorationController.getBlockState();
-                final Direction direction = decoController.getValue(BlockDecorationController.FACING);
-                final BlockPos offsetPos = blockEntity.getBlockPos().relative(direction);
-                final BlockState state = level.getBlockState(offsetPos);
-                final VoxelShape shape = state.getShape(level, offsetPos);
-                if (shape.isEmpty() || Block.isShapeFullBlock(shape))
-                {
-                    ModelBlockRenderer.enableCaching();
-                    matrixStack.pushPose();
-
-                    this.renderBlock(offsetPos, decoController, matrixStack, bufferSource, level, lightA);
-
-                    matrixStack.popPose();
-                    ModelBlockRenderer.clearCache();
-                    return;
-                }
-
-                final Vec3 translateVec = switch (direction)
-                {
-                    case UP -> new Vec3(0, shape.min(Direction.Axis.Y), 0);
-                    case DOWN -> new Vec3(0, shape.max(Direction.Axis.Y)-1, 0);
-                    case NORTH -> new Vec3(0, 0, shape.max(Direction.Axis.Z)-1);
-                    case SOUTH -> new Vec3(0, 0, shape.min(Direction.Axis.Z));
-                    case EAST -> new Vec3( shape.min(Direction.Axis.X), 0, 0);
-                    case WEST -> new Vec3(shape.max(Direction.Axis.X)-1, 0, 0);
-                };
-
-                if (!decoController.isAir())
-                {
-                    ModelBlockRenderer.enableCaching();
-                    matrixStack.pushPose();
-                    matrixStack.translate(translateVec.x, translateVec.y, translateVec.z);
-
-                    this.renderBlock(offsetPos, decoController, matrixStack, bufferSource, level, lightB);
-
-                    matrixStack.popPose();
-                    ModelBlockRenderer.clearCache();
-                }
-            }
+            return;
         }
+
+        final BlockState controller = tileEntity.getBlockState();
+        final Direction direction = controller.getValue(BlockDecorationController.FACING);
+        final BlockPos attachedTo = tileEntity.getBlockPos().relative(direction);
+        final VoxelShape shape = level.getBlockState(attachedTo).getShape(level, attachedTo);
+        if (!shape.isEmpty() && !Block.isShapeFullBlock(shape))
+        {
+            state.offset = switch (direction)
+            {
+                case UP -> new Vec3(0, shape.min(Direction.Axis.Y), 0);
+                case DOWN -> new Vec3(0, shape.max(Direction.Axis.Y) - 1, 0);
+                case NORTH -> new Vec3(0, 0, shape.max(Direction.Axis.Z) - 1);
+                case SOUTH -> new Vec3(0, 0, shape.min(Direction.Axis.Z));
+                case EAST -> new Vec3(shape.min(Direction.Axis.X), 0, 0);
+                case WEST -> new Vec3(shape.max(Direction.Axis.X) - 1, 0, 0);
+            };
+        }
+        blockModels.update(state.model, controller, DISPLAY_CONTEXT);
     }
 
-    private void renderBlock(BlockPos pos, BlockState state, PoseStack poseStack, SubmitNodeCollector buffer, Level level, int light)
+    @Override
+    public void submit(@NotNull final State state, @NotNull final PoseStack poseStack, @NotNull final SubmitNodeCollector collector, @NotNull final CameraRenderState camera)
     {
-        VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.cutout());
-        this.blockRenderer.getModelRenderer()
-          .tesselateBlock(level, this.blockRenderer.getBlockModel(state), state, pos, poseStack, vertexconsumer, false, RandomSource.create(), state.getSeed(pos), light);
+        if (state.model.isEmpty())
+        {
+            return;
+        }
+
+        poseStack.pushPose();
+        poseStack.translate(state.offset.x, state.offset.y, state.offset.z);
+        state.model.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);
+        poseStack.popPose();
+    }
+
+    public static class State extends BlockEntityRenderState
+    {
+        private final BlockModelRenderState model = new BlockModelRenderState();
+        private Vec3 offset = Vec3.ZERO;
     }
 }

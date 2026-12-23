@@ -3,8 +3,8 @@
 // Paste this class into your mod and generate all required imports
 package com.minecolonies.core.client.model;
 
+import com.minecolonies.api.client.render.modeltype.CitizenRenderState;
 import com.minecolonies.api.client.render.modeltype.CitizenModel;
-import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static com.minecolonies.core.entity.ai.workers.production.herders.EntityAIWorkRabbitHerder.RENDER_META_CARROT;
 
-public class FemaleSwineHerderModel extends CitizenModel<AbstractEntityCitizen>
+public class FemaleSwineHerderModel extends CitizenModel
 {
 
     public FemaleSwineHerderModel(final ModelPart part)
@@ -98,10 +98,10 @@ public class FemaleSwineHerderModel extends CitizenModel<AbstractEntityCitizen>
     }
 
     @Override
-    public void setupAnim(@NotNull final AbstractEntityCitizen entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch)
+    public void setupAnim(@NotNull final CitizenRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        head.getChild("RoundHat").visible = displayHat(entity);
-        body.getChild("carrotBag").visible = entity.getPose() != Pose.SLEEPING && entity.getRenderMetadata().contains(RENDER_META_CARROT) && isWorking(entity);
+        super.setupAnim(state);
+        head.getChild("RoundHat").visible = displayHat(state);
+        body.getChild("carrotBag").visible = state.pose != Pose.SLEEPING && state.renderMetadata.contains(RENDER_META_CARROT) && isWorking(state);
     }
 }

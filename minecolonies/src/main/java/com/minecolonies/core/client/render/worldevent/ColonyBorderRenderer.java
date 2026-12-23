@@ -1,10 +1,9 @@
 package com.minecolonies.core.client.render.worldevent;
 
+import net.minecraft.network.chat.TextColor;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.Minecraft;
-import com.ldtteam.blockui.util.color.ColourARGB;
-import com.ldtteam.blockui.util.color.ColourQuartet;
-import com.ldtteam.blockui.util.color.ColouredVertexConsumer;
-import com.ldtteam.blockui.util.color.IColour;
 import com.ldtteam.structurize.items.ModItems;
 import com.ldtteam.structurize.util.WorldRenderMacros;
 import com.minecolonies.api.IMinecoloniesAPI;
@@ -13,11 +12,6 @@ import com.minecolonies.api.colony.IColonyView;
 import com.minecolonies.api.colony.claim.IChunkClaimData;
 import com.minecolonies.core.MineColonies;
 import com.minecolonies.core.util.MutableChunkPos;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.MeshData;
-import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexBuffer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.GameRenderer;
@@ -33,8 +27,8 @@ public class ColonyBorderRenderer
     private static final int CHUNK_SIZE = 16;
     private static final int PLAYER_CHUNK_STEP = CHUNK_SIZE / 4;
 
-    private static VertexBuffer colonies           = null;
-    private static VertexBuffer chunktickets       = null;
+    private static List<Vertex> colonies           = null;
+    private static List<Vertex> chunktickets       = null;
     private static ChunkPos                     lastPlayerChunkPos = null;
     private static IColonyView lastColony = null;
 
@@ -83,47 +77,32 @@ public class ColonyBorderRenderer
                 }
             }
 
-            if (colonies != null)
-            {
-                colonies.close();
-            }
-            if (chunktickets != null)
-            {
-                chunktickets.close();
-            }
             colonies = draw(ctx, coloniesMap, nearestColonyId, playerChunkPos, playerRenderDist);
             chunktickets = draw(ctx, chunkticketsMap, nearestColonyId, playerChunkPos, playerRenderDist);
         }
 
-        final VertexBuffer p = Minecraft.getInstance().hasControlDown() ? chunktickets : colonies;
-        if (p == null)
+        final List<Vertex> p = Minecraft.getInstance().hasControlDown() ? chunktickets : colonies;
+        if (p == null || p.isEmpty())
         {
             return;
         }
 
         ctx.pushPoseCameraToPos(lastPlayerChunkPos.getWorldPosition());
-        ctx.pushShaderMvMatrixFromPose();
-        WorldRenderMacros.LINES.setupRenderState();
-        p.bind();
-        p.drawWithShader(RenderSystem.getModelViewMatrix(), RenderSystem.getProjectionMatrix(), GameRenderer.getPositionColorShader());
-        VertexBuffer.unbind();
-        WorldRenderMacros.LINES.clearRenderState();
-        ctx.popShaderMvMatrix();
+        ctx.submit(WorldRenderMacros.LINES, (pose, buffer) -> p.forEach(v -> buffer.addVertex(pose, v.x, v.y, v.z).setColor(v.color)));
         ctx.popPose();
     }
 
-    private static VertexBuffer draw(final WorldEventContext ctx,
+    private static List<Vertex> draw(final WorldEventContext ctx,
         final Map<ChunkPos, Integer> mapToDraw,
         final int playerColonyId,
         final ChunkPos playerChunkPos,
         final int playerRenderDist)
     {
         final MutableChunkPos mutableChunkPos = new MutableChunkPos(0, 0);
-        final Map<Integer, IColour> colonyColours = new HashMap<>();
+        final Map<Integer, Integer> colonyColours = new HashMap<>();
         final boolean useColonyColour = IMinecoloniesAPI.getInstance().getConfig().getClient().colonyteamborders.get();
 
-        final BufferBuilder bufferbuilder = Tesselator.getInstance().begin(WorldRenderMacros.LINES.mode(), WorldRenderMacros.LINES.format());
-        final ColouredVertexConsumer buf = new ColouredVertexConsumer(bufferbuilder);
+        final List<Vertex> vertices = new ArrayList<>();
         mapToDraw.forEach((chunkPos, colonyId) -> {
             if (colonyId == 0 || chunkPos.x() <= playerChunkPos.x() - playerRenderDist || chunkPos.x() >= playerChunkPos.x() + playerRenderDist
                 || chunkPos.z() <= playerChunkPos.z() - playerRenderDist || chunkPos.z() >= playerChunkPos.z() + playerRenderDist)
@@ -141,23 +120,24 @@ public class ColonyBorderRenderer
             final int maxY = ctx.clientLevel.getMaxY() + 1;
             final int testedColonyId = colonyId;
 
+            final int color;
             if (useColonyColour)
             {
-                buf.defaultColor = colonyColours.computeIfAbsent(colonyId, id ->
+                color = colonyColours.computeIfAbsent(colonyId, id ->
                 {
                     final IColonyView colony = IMinecoloniesAPI.getInstance().getColonyManager().getColonyView(id, ctx.clientLevel.dimension());
                     final ChatFormatting team = colony != null ? colony.getTeamColonyColor()
                             : id == playerColonyId ? ChatFormatting.WHITE : ChatFormatting.RED;
-                    return new ColourARGB(team.getColor() | 0xff000000).asQuartet();
+                    return TextColor.fromLegacyFormat(team).getValue() | 0xff000000;
                 });
             }
             else if (colonyId == playerColonyId)
             {
-                buf.defaultColor = new ColourQuartet(255, 255, 255, 255);
+                color = 0xffffffff;
             }
             else
             {
-                buf.defaultColor = new ColourQuartet(255, 70, 70, 255);
+                color = 0xffff4646;
             }
 
             mutableChunkPos.setX(chunkPos.x());
@@ -177,23 +157,23 @@ public class ColonyBorderRenderer
             // vert lines
             if (north || west)
             {
-                buf.addVertex(minX, minY, minZ).setDefaultColor();
-                buf.addVertex(minX, maxY, minZ).setDefaultColor();
+                vertices.add(new Vertex(minX, minY, minZ, color));
+                vertices.add(new Vertex(minX, maxY, minZ, color));
             }
             if (north || east)
             {
-                buf.addVertex(maxX, minY, minZ).setDefaultColor();
-                buf.addVertex(maxX, maxY, minZ).setDefaultColor();
+                vertices.add(new Vertex(maxX, minY, minZ, color));
+                vertices.add(new Vertex(maxX, maxY, minZ, color));
             }
             if (south || west)
             {
-                buf.addVertex(minX, minY, maxZ).setDefaultColor();
-                buf.addVertex(minX, maxY, maxZ).setDefaultColor();
+                vertices.add(new Vertex(minX, minY, maxZ, color));
+                vertices.add(new Vertex(minX, maxY, maxZ, color));
             }
             if (south || east)
             {
-                buf.addVertex(maxX, minY, maxZ).setDefaultColor();
-                buf.addVertex(maxX, maxY, maxZ).setDefaultColor();
+                vertices.add(new Vertex(maxX, minY, maxZ, color));
+                vertices.add(new Vertex(maxX, maxY, maxZ, color));
             }
 
             // horizontal lines
@@ -203,21 +183,21 @@ public class ColonyBorderRenderer
                 {
                     for (int shift = PLAYER_CHUNK_STEP; shift < CHUNK_SIZE; shift += PLAYER_CHUNK_STEP)
                     {
-                        buf.addVertex(minX + shift, minY, minZ).setDefaultColor();
-                        buf.addVertex(minX + shift, maxY, minZ).setDefaultColor();
+                        vertices.add(new Vertex(minX + shift, minY, minZ, color));
+                        vertices.add(new Vertex(minX + shift, maxY, minZ, color));
                     }
                     for (int y = minY + PLAYER_CHUNK_STEP; y < maxY; y += PLAYER_CHUNK_STEP)
                     {
-                        buf.addVertex(minX, y, minZ).setDefaultColor();
-                        buf.addVertex(maxX, y, minZ).setDefaultColor();
+                        vertices.add(new Vertex(minX, y, minZ, color));
+                        vertices.add(new Vertex(maxX, y, minZ, color));
                     }
                 }
                 else
                 {
                     for (int y = minY + CHUNK_SIZE; y < maxY; y += CHUNK_SIZE)
                     {
-                        buf.addVertex(minX, y, minZ).setDefaultColor();
-                        buf.addVertex(maxX, y, minZ).setDefaultColor();
+                        vertices.add(new Vertex(minX, y, minZ, color));
+                        vertices.add(new Vertex(maxX, y, minZ, color));
                     }
                 }
             }
@@ -227,21 +207,21 @@ public class ColonyBorderRenderer
                 {
                     for (int shift = PLAYER_CHUNK_STEP; shift < CHUNK_SIZE; shift += PLAYER_CHUNK_STEP)
                     {
-                        buf.addVertex(minX + shift, minY, maxZ).setDefaultColor();
-                        buf.addVertex(minX + shift, maxY, maxZ).setDefaultColor();
+                        vertices.add(new Vertex(minX + shift, minY, maxZ, color));
+                        vertices.add(new Vertex(minX + shift, maxY, maxZ, color));
                     }
                     for (int y = minY + PLAYER_CHUNK_STEP; y < maxY; y += PLAYER_CHUNK_STEP)
                     {
-                        buf.addVertex(minX, y, maxZ).setDefaultColor();
-                        buf.addVertex(maxX, y, maxZ).setDefaultColor();
+                        vertices.add(new Vertex(minX, y, maxZ, color));
+                        vertices.add(new Vertex(maxX, y, maxZ, color));
                     }
                 }
                 else
                 {
                     for (int y = minY + CHUNK_SIZE; y < maxY; y += CHUNK_SIZE)
                     {
-                        buf.addVertex(minX, y, maxZ).setDefaultColor();
-                        buf.addVertex(maxX, y, maxZ).setDefaultColor();
+                        vertices.add(new Vertex(minX, y, maxZ, color));
+                        vertices.add(new Vertex(maxX, y, maxZ, color));
                     }
                 }
             }
@@ -251,21 +231,21 @@ public class ColonyBorderRenderer
                 {
                     for (int shift = PLAYER_CHUNK_STEP; shift < CHUNK_SIZE; shift += PLAYER_CHUNK_STEP)
                     {
-                        buf.addVertex(minX, minY, minZ + shift).setDefaultColor();
-                        buf.addVertex(minX, maxY, minZ + shift).setDefaultColor();
+                        vertices.add(new Vertex(minX, minY, minZ + shift, color));
+                        vertices.add(new Vertex(minX, maxY, minZ + shift, color));
                     }
                     for (int y = minY + PLAYER_CHUNK_STEP; y < maxY; y += PLAYER_CHUNK_STEP)
                     {
-                        buf.addVertex(minX, y, minZ).setDefaultColor();
-                        buf.addVertex(minX, y, maxZ).setDefaultColor();
+                        vertices.add(new Vertex(minX, y, minZ, color));
+                        vertices.add(new Vertex(minX, y, maxZ, color));
                     }
                 }
                 else
                 {
                     for (int y = minY + CHUNK_SIZE; y < maxY; y += CHUNK_SIZE)
                     {
-                        buf.addVertex(minX, y, minZ).setDefaultColor();
-                        buf.addVertex(minX, y, maxZ).setDefaultColor();
+                        vertices.add(new Vertex(minX, y, minZ, color));
+                        vertices.add(new Vertex(minX, y, maxZ, color));
                     }
                 }
             }
@@ -275,37 +255,27 @@ public class ColonyBorderRenderer
                 {
                     for (int shift = PLAYER_CHUNK_STEP; shift < CHUNK_SIZE; shift += PLAYER_CHUNK_STEP)
                     {
-                        buf.addVertex(maxX, minY, minZ + shift).setDefaultColor();
-                        buf.addVertex(maxX, maxY, minZ + shift).setDefaultColor();
+                        vertices.add(new Vertex(maxX, minY, minZ + shift, color));
+                        vertices.add(new Vertex(maxX, maxY, minZ + shift, color));
                     }
                     for (int y = minY + PLAYER_CHUNK_STEP; y < maxY; y += PLAYER_CHUNK_STEP)
                     {
-                        buf.addVertex(maxX, y, minZ).setDefaultColor();
-                        buf.addVertex(maxX, y, maxZ).setDefaultColor();
+                        vertices.add(new Vertex(maxX, y, minZ, color));
+                        vertices.add(new Vertex(maxX, y, maxZ, color));
                     }
                 }
                 else
                 {
                     for (int y = minY + CHUNK_SIZE; y < maxY; y += CHUNK_SIZE)
                     {
-                        buf.addVertex(maxX, y, minZ).setDefaultColor();
-                        buf.addVertex(maxX, y, maxZ).setDefaultColor();
+                        vertices.add(new Vertex(maxX, y, minZ, color));
+                        vertices.add(new Vertex(maxX, y, maxZ, color));
                     }
                 }
             }
         });
 
-        final MeshData renderedBuffer = bufferbuilder.build();
-        if (renderedBuffer == null)
-        {
-            return null;
-        }
-        // create bytebuffer copy since buffer builder uses slice
-        final VertexBuffer vertexBuffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
-        vertexBuffer.bind();
-        vertexBuffer.upload(renderedBuffer);
-        VertexBuffer.unbind();
-        return vertexBuffer;
+        return vertices;
     }
 
     /**
@@ -313,15 +283,13 @@ public class ColonyBorderRenderer
      */
     public static void cleanup()
     {
-        if (colonies != null)
-        {
-            colonies.close();
-        }
-        if (chunktickets != null)
-        {
-            chunktickets.close();
-        }
+        colonies = null;
+        chunktickets = null;
         lastColony = null;
         lastPlayerChunkPos = null;
+    }
+
+    private record Vertex(float x, float y, float z, int color)
+    {
     }
 }

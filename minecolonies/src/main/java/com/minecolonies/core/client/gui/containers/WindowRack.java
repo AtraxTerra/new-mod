@@ -1,5 +1,6 @@
 package com.minecolonies.core.client.gui.containers;
 
+import net.minecraft.client.renderer.RenderPipelines;
 import com.minecolonies.api.blocks.AbstractBlockMinecoloniesRack;
 import com.minecolonies.api.blocks.types.RackType;
 import com.minecolonies.api.inventory.container.ContainerRack;
@@ -67,7 +68,7 @@ public class WindowRack extends AbstractContainerScreen<ContainerRack>
 
     public WindowRack(final ContainerRack container, final Inventory playerInventory, final Component iTextComponent)
     {
-        super(container, playerInventory, iTextComponent);
+        super(container, playerInventory, iTextComponent, getWidth(getSize(container)), getHeight(getSize(container)));
         if (container.neighborRack != null)
         {
             if (container.rack.getBlockState().getValue(AbstractBlockMinecoloniesRack.VARIANT) != RackType.NO_RENDER)
@@ -84,46 +85,54 @@ public class WindowRack extends AbstractContainerScreen<ContainerRack>
             this.jointChestInventory = container.rack.getInventory();
         }
 
-        final int size = jointChestInventory.getSlots();
-        this.inventoryRows = size / INVENTORY_COLUMNS;
-        final int rows = Math.min(this.inventoryRows, INVENTORY_BAR_SIZE);
-        final int columns = this.inventoryRows <= INVENTORY_BAR_SIZE ? INVENTORY_COLUMNS : ((size / INVENTORY_BAR_SIZE) + 1);
+        this.inventoryRows = jointChestInventory.getSlots() / INVENTORY_COLUMNS;
+    }
 
-        this.imageHeight = Y_OFFSET + rows * PLAYER_INVENTORY_OFFSET_EACH;
-        if (columns > INVENTORY_COLUMNS)
-        {
-            this.imageWidth += (columns - INVENTORY_COLUMNS) * PLAYER_INVENTORY_OFFSET_EACH;
-        }
+    private static int getSize(final ContainerRack container)
+    {
+        return container.rack.getInventory().getSlots() + (container.neighborRack == null ? 0 : container.neighborRack.getInventory().getSlots());
+    }
+
+    private static int getWidth(final int size)
+    {
+        final int columns = size / INVENTORY_COLUMNS <= INVENTORY_BAR_SIZE ? INVENTORY_COLUMNS : ((size / INVENTORY_BAR_SIZE) + 1);
+        return DEFAULT_IMAGE_WIDTH + (columns - INVENTORY_COLUMNS) * PLAYER_INVENTORY_OFFSET_EACH;
+    }
+
+    private static int getHeight(final int size)
+    {
+        return Y_OFFSET + Math.min(size / INVENTORY_COLUMNS, INVENTORY_BAR_SIZE) * PLAYER_INVENTORY_OFFSET_EACH;
     }
 
     /**
      * Draw the foreground layer for the GuiContainer (everything in front of the items)
      */
     @Override
-    protected void renderLabels(@NotNull final GuiGraphicsExtractor stack, int mouseX, int mouseY)
+    protected void extractLabels(@NotNull final GuiGraphicsExtractor stack, int mouseX, int mouseY)
     {
-        stack.drawString(this.font, this.title.getString(), 8, 6, 4210752, false);
-        stack.drawString(this.font, this.playerInventoryTitle.getString(), 8, (this.imageHeight - 94), 4210752, false);
+        stack.text(this.font, this.title.getString(), 8, 6, 0xff404040, false);
+        stack.text(this.font, this.playerInventoryTitle.getString(), 8, (this.imageHeight - 94), 0xff404040, false);
     }
 
     /**
      * Draws the background layer of this container (behind the items).
      */
     @Override
-    protected void renderBg(@NotNull final GuiGraphicsExtractor stack, final float partialTicks, final int mouseX, final int mouseY)
+    public void extractBackground(@NotNull final GuiGraphicsExtractor stack, final int mouseX, final int mouseY, final float partialTicks)
     {
+        super.extractBackground(stack, mouseX, mouseY, partialTicks);
         final Identifier loc = getCorrectTextureForSlots(inventoryRows);
 
         if (inventoryRows <= GOOD_SIZE)
         {
             final int rowsHeight = this.inventoryRows * PLAYER_INVENTORY_OFFSET_EACH + PLAYER_INVENTORY_OFFSET_EACH - 1;
-            stack.blit(loc, this.leftPos, this.topPos, 0, 0, this.imageWidth, rowsHeight, TEXTURE_SIZE, TEXTURE_SIZE);
-            stack.blit(loc, this.leftPos, this.topPos + rowsHeight, 0,
+            stack.blit(RenderPipelines.GUI_TEXTURED, loc, this.leftPos, this.topPos, 0, 0, this.imageWidth, rowsHeight, TEXTURE_SIZE, TEXTURE_SIZE);
+            stack.blit(RenderPipelines.GUI_TEXTURED, loc, this.leftPos, this.topPos + rowsHeight, 0,
               TEXTURE_OFFSET, this.imageWidth, TEXTURE_HEIGHT, TEXTURE_SIZE, TEXTURE_SIZE);
         }
         else
         {
-            stack.blit(loc, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, TEXTURE_SIZE, TEXTURE_SIZE);
+            stack.blit(RenderPipelines.GUI_TEXTURED, loc, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, TEXTURE_SIZE, TEXTURE_SIZE);
         }
     }
 
@@ -145,10 +154,4 @@ public class WindowRack extends AbstractContainerScreen<ContainerRack>
         }
     }
 
-    @Override
-    public void render(@NotNull final GuiGraphicsExtractor stack, int x, int y, float z)
-    {
-        super.render(stack, x, y, z);
-        this.renderTooltip(stack, x, y);
-    }
 }

@@ -1,5 +1,8 @@
 package com.minecolonies.core.client.render.worldevent;
 
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.FormattedCharSequence;
 import com.ldtteam.structurize.util.WorldRenderMacros;
 import com.minecolonies.api.util.BlockPosUtil;
 import com.minecolonies.api.util.Log;
@@ -105,16 +108,14 @@ public class PathfindingDebugRenderer
 
         if (n.parent != null)
         {
-            final Matrix4f lineMatrix = ctx.poseStack.last().pose();
-
             final float pdx = n.parent.x - n.x + 0.125f;
             final float pdy = n.parent.y - n.y + 0.125f;
             final float pdz = n.parent.z - n.z + 0.125f;
 
-            final VertexConsumer buffer = ctx.bufferSource.getBuffer(WorldRenderMacros.LINES);
-
-            buffer.addVertex(lineMatrix, 0.5f, 0.5f, 0.5f).setColor(0.75F, 0.75F, 0.75F, 1.0F);
-            buffer.addVertex(lineMatrix, pdx / 0.25f, pdy / 0.25f, pdz / 0.25f).setColor(0.75F, 0.75F, 0.75F, 1.0F);
+            ctx.submit(WorldRenderMacros.LINES, (pose, buffer) -> {
+                buffer.addVertex(pose, 0.5f, 0.5f, 0.5f).setColor(0.75F, 0.75F, 0.75F, 1.0F);
+                buffer.addVertex(pose, pdx / 0.25f, pdy / 0.25f, pdz / 0.25f).setColor(0.75F, 0.75F, 0.75F, 1.0F);
+            });
         }
 
         ctx.poseStack.popPose();
@@ -131,16 +132,15 @@ public class PathfindingDebugRenderer
         ctx.poseStack.pushPose();
         ctx.poseStack.translate(0.0F, 0.6F, 0.0F);
 
-        ctx.poseStack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
+        ctx.poseStack.mulPose(ctx.camera.orientation);
         ctx.poseStack.scale(0.014F, -0.014F, 0.014F);
-        final Matrix4f mat = ctx.poseStack.last().pose();
 
         ctx.renderFillRectangle(-i - 1, -5, 0, 2 * i + 2, 17, 0x7f000000);
 
         ctx.poseStack.translate(0.0F, -5F, -0.1F);
-        fontrenderer.drawInBatch(s1, -fontrenderer.width(s1) / 2.0f, 1, 0xFFFFFFFF, false, mat, ctx.bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
+        ctx.collector.submitText(ctx.poseStack, -fontrenderer.width(s1) / 2.0f, 1, FormattedCharSequence.forward(s1, Style.EMPTY), false, Font.DisplayMode.NORMAL, LightCoordsUtil.FULL_BRIGHT, 0xFFFFFFFF, 0, 0);
         ctx.poseStack.translate(0.0F, 8F, -0.1F);
-        fontrenderer.drawInBatch(s2, -fontrenderer.width(s2) / 2.0f, 1, 0xFFFFFFFF, false, mat, ctx.bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
+        ctx.collector.submitText(ctx.poseStack, -fontrenderer.width(s2) / 2.0f, 1, FormattedCharSequence.forward(s2, Style.EMPTY), false, Font.DisplayMode.NORMAL, LightCoordsUtil.FULL_BRIGHT, 0xFFFFFFFF, 0, 0);
 
         ctx.poseStack.popPose();
     }

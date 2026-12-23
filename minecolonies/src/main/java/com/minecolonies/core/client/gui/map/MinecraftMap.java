@@ -1,5 +1,6 @@
 package com.minecolonies.core.client.gui.map;
 
+import net.minecraft.client.renderer.state.MapRenderState;
 import com.ldtteam.blockui.BOGuiGraphics;
 import com.ldtteam.blockui.Pane;
 import com.ldtteam.blockui.PaneParams;
@@ -17,6 +18,8 @@ public class MinecraftMap extends Pane
 
     private MapItemSavedData mapData;
     private MapId mapId;
+
+    private final MapRenderState renderState = new MapRenderState();
 
     /**
      * Default Constructor.
@@ -57,15 +60,13 @@ public class MinecraftMap extends Pane
     {
         if (mapData != null)
         {
-            ms.pose().pushPose();
-            ms.pose().translate(x, y, 0.01f);
-            ms.pose().scale(getWidth() / MAP_SIZE, getHeight() / MAP_SIZE, 1);
+            Minecraft.getInstance().getMapRenderer().extractRenderState(mapId, mapData, renderState);
 
-            // if fifth bool == false => enable all map decos
-            Minecraft.getInstance().gameRenderer.getMapRenderer().render(ms.pose(), ms.bufferSource(), mapId, mapData, true, 15728880);
-
-            ms.flush();
-            ms.pose().popPose();
+            ms.pose().pushMatrix();
+            ms.pose().translate(x, y);
+            ms.pose().scale((float) getWidth() / MAP_SIZE, (float) getHeight() / MAP_SIZE);
+            ms.map(renderState);
+            ms.pose().popMatrix();
         }
     }
 }

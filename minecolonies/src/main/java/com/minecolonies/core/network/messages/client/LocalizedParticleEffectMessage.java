@@ -1,5 +1,6 @@
 package com.minecolonies.core.network.messages.client;
 
+import net.minecraft.world.item.ItemStackTemplate;
 import com.ldtteam.common.network.AbstractClientPlayMessage;
 import com.ldtteam.common.network.PlayMessageType;
 import com.minecolonies.api.util.Utils;
@@ -76,11 +77,16 @@ public class LocalizedParticleEffectMessage extends AbstractClientPlayMessage
     @Override
     protected void onExecute(final IPayloadContext ctxIn, final Player player)
     {
+        if (stack.isEmpty())
+        {
+            return;
+        }
+
         for (int i = 0; i < 5; ++i)
         {
             final Vec3 randomPos = new Vec3((RAND.nextDouble() - 0.5D) * 0.1D, RAND.nextDouble() * 0.1D + 0.1D, 0.0D);
             final Vec3 randomOffset = new Vec3((RAND.nextDouble() - 0.5D) * 0.1D, RAND.nextDouble() - 0.5D * 0.1D, (RAND.nextDouble() - 0.5D) * 0.1D);
-            player.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, stack),
+            player.level().addParticle(new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(stack)),
               posX + randomOffset.x,
               posY + randomOffset.y,
               posZ + randomOffset.z,

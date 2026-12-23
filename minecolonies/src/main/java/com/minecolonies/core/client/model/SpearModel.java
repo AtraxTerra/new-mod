@@ -1,5 +1,6 @@
 package com.minecolonies.core.client.model;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.Model;
@@ -18,14 +19,11 @@ import org.jetbrains.annotations.NotNull;
  * Model for the Spear. The model is a long wooden rod with an iron head and leather handle.
  */
 @OnlyIn(Dist.CLIENT)
-public class SpearModel extends Model
+public class SpearModel extends Model.Simple
 {
-    private final ModelPart handle;
-
     public SpearModel(ModelPart handle)
     {
-        super(RenderType::entitySolid);
-        this.handle = handle;
+        super(handle, RenderTypes::entitySolid);
     }
 
     public static LayerDefinition createLayer()
@@ -48,16 +46,5 @@ public class SpearModel extends Model
           PartPose.offsetAndRotation(0.0F, -9.375F, 0.0F, 0.0F, -0.7854F, 0.0F));
 
         return LayerDefinition.create(meshdefinition, 32, 32);
-    }
-
-    @Override
-    public void renderToBuffer(
-      final @NotNull PoseStack matrixStack,
-      final @NotNull VertexConsumer buffer,
-      final int packedLight,
-      final int packedOverlay,
-      final int color)
-    {
-        handle.render(matrixStack, buffer, packedLight, packedOverlay);
     }
 }

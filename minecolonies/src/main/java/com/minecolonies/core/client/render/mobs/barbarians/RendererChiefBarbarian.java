@@ -1,8 +1,10 @@
 package com.minecolonies.core.client.render.mobs.barbarians;
 
+import com.minecolonies.core.event.ClientRegistryHandler;
+import org.jetbrains.annotations.NotNull;
+import com.minecolonies.api.client.render.modeltype.RaiderRenderState;
 import com.minecolonies.api.entity.mobs.AbstractEntityMinecoloniesMonster;
 import com.minecolonies.core.client.render.mobs.RenderMinecoloniesMonster;
-import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.resources.Identifier;
@@ -10,7 +12,7 @@ import net.minecraft.resources.Identifier;
 /**
  * Renderer used for Chief Barbarians.
  */
-public class RendererChiefBarbarian extends RenderMinecoloniesMonster<AbstractEntityMinecoloniesMonster, HumanoidModel<AbstractEntityMinecoloniesMonster>>
+public class RendererChiefBarbarian extends RenderMinecoloniesMonster<AbstractEntityMinecoloniesMonster, HumanoidModel<RaiderRenderState>>
 {
     /**
      * Texture of the entity.
@@ -24,11 +26,11 @@ public class RendererChiefBarbarian extends RenderMinecoloniesMonster<AbstractEn
      */
     public RendererChiefBarbarian(final EntityRendererProvider.Context context)
     {
-        super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), 0.5F);
+        super(context, new HumanoidModel<>(context.bakeLayer(ClientRegistryHandler.RAIDER)), 0.5F);
     }
 
     @Override
-    public Identifier getTextureLocation(final AbstractEntityMinecoloniesMonster entity)
+    public Identifier getTextureLocation(@NotNull final RaiderRenderState state)
     {
         return TEXTURE;
     }

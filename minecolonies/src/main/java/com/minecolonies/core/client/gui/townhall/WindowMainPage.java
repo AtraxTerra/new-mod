@@ -1,5 +1,6 @@
 package com.minecolonies.core.client.gui.townhall;
 
+import net.minecraft.network.chat.TextColor;
 import com.ldtteam.blockui.Pane;
 import com.ldtteam.blockui.PaneBuilders;
 import com.ldtteam.blockui.controls.AbstractTextBuilder;
@@ -136,7 +137,7 @@ public class WindowMainPage extends AbstractWindowTownHall
         colorDropDownList = findPaneOfTypeByID(DROPDOWN_COLOR_ID, DropDownList.class);
         colorDropDownList.setHandler(this::onDropDownListChanged);
 
-        final List<ChatFormatting> textColors = Arrays.stream(ChatFormatting.values()).filter(ChatFormatting::isColor).toList();
+        final List<ChatFormatting> textColors = Arrays.stream(ChatFormatting.values()).filter(format -> TextColor.fromLegacyFormat(format) != null).toList();
 
         colorDropDownList.setDataProvider(new DropDownList.DataProvider()
         {
@@ -151,7 +152,7 @@ public class WindowMainPage extends AbstractWindowTownHall
             {
                 if (index >= 0 && index < textColors.size())
                 {
-                    final String colorName = textColors.get(index).getName().replace("_", " ");
+                    final String colorName = textColors.get(index).name().toLowerCase(Locale.US).replace("_", " ");
                     return Component.literal(colorName.substring(0, 1).toUpperCase(Locale.US) + colorName.substring(1));
                 }
                 return Component.empty();

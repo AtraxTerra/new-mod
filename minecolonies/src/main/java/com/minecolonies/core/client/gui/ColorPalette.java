@@ -1,5 +1,7 @@
 package com.minecolonies.core.client.gui;
 
+import org.jetbrains.annotations.NotNull;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.Button;
@@ -80,7 +82,7 @@ public class ColorPalette
         }
 
         @Override
-        public void renderWidget(final GuiGraphicsExtractor stack, int mouseX, int mouseY, float partialTicks)
+        protected void extractContents(@NotNull final GuiGraphicsExtractor stack, final int mouseX, final int mouseY, final float partialTicks)
         {
             this.active = selected != this.color;
             int color = this.color.getTextColor();
@@ -104,7 +106,7 @@ public class ColorPalette
         }
 
         @Override
-        public void onPress ()
+        public void onPress(@NotNull final InputWithModifiers input)
         {
             selected = this.color;
             onchange.onChange(selected);

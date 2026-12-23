@@ -3,13 +3,14 @@
 // Paste this class into your mod and generate all required imports
 package com.minecolonies.core.client.model;
 
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.world.entity.PathfinderMob;
 
-public class MercenaryModel extends HumanoidModel<PathfinderMob>
+public class MercenaryModel extends HumanoidModel<HumanoidRenderState>
 {
     public MercenaryModel(final ModelPart part)
     {

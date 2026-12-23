@@ -1,5 +1,6 @@
 package com.minecolonies.core.client.render.mobs.norsemen;
 
+import com.minecolonies.api.client.render.modeltype.RaiderRenderState;
 import com.minecolonies.api.entity.mobs.AbstractEntityMinecoloniesMonster;
 import com.minecolonies.core.client.model.raiders.ModelShieldmaiden;
 import com.minecolonies.core.client.render.mobs.RenderMinecoloniesMonster;
@@ -31,9 +32,9 @@ public class RendererShieldmaidenNorsemen extends RenderMinecoloniesMonster<Abst
 
     @NotNull
     @Override
-    public Identifier getTextureLocation(final AbstractEntityMinecoloniesMonster entity)
+    public Identifier getTextureLocation(@NotNull final RaiderRenderState state)
     {
-        if (entity.getTextureId() == 1)
+        if (state.textureId == 1)
         {
             return TEXTURE2;
         }

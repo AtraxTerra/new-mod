@@ -3,8 +3,8 @@
 // Paste this class into your mod and generate all required imports
 package com.minecolonies.core.client.model;
 
+import com.minecolonies.api.client.render.modeltype.CitizenRenderState;
 import com.minecolonies.api.client.render.modeltype.CitizenModel;
-import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -13,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 
 import static com.minecolonies.core.entity.ai.workers.production.agriculture.EntityAIWorkFlorist.RENDER_META_FLOWERS;
 
-public class MaleFloristModel extends CitizenModel<AbstractEntityCitizen>
+public class MaleFloristModel extends CitizenModel
 {
     public MaleFloristModel(final ModelPart part)
     {
@@ -87,16 +87,16 @@ public class MaleFloristModel extends CitizenModel<AbstractEntityCitizen>
 	}
 
     @Override
-    public void setupAnim(@NotNull final AbstractEntityCitizen entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch)
+    public void setupAnim(@NotNull final CitizenRenderState state)
     {
-        super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
-        final boolean working = isWorking(entity);
+        super.setupAnim(state);
+        final boolean working = isWorking(state);
 
         body.getChild("apronBody").visible = working;
         leftLeg.getChild("apronLeftLeg").visible = working;
         rightLeg.getChild("apronRightLeg").visible = working;
 
-        head.getChild("WoodsmanHat").visible = displayHat(entity);
-        head.getChild("WoodsmanHat").getChild("flowers").visible = entity.getRenderMetadata().contains(RENDER_META_FLOWERS);
+        head.getChild("WoodsmanHat").visible = displayHat(state);
+        head.getChild("WoodsmanHat").getChild("flowers").visible = state.renderMetadata.contains(RENDER_META_FLOWERS);
     }
 }

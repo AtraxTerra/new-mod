@@ -1,5 +1,17 @@
 package com.minecolonies.core.event;
 
+import com.minecolonies.core.client.ColonyDebugEntry;
+import net.minecraft.client.gui.components.debug.DebugScreenEntryStatus;
+import net.minecraft.client.gui.components.debug.DebugScreenProfile;
+import net.neoforged.neoforge.client.event.RegisterDebugEntriesEvent;
+import com.minecolonies.core.client.render.worldevent.WorldRenderTypes;
+import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
+import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import com.minecolonies.api.blocks.ModBlocks;
 import com.minecolonies.api.client.ModKeyMappings;
 import com.minecolonies.api.client.render.modeltype.CitizenModel;
@@ -34,13 +46,11 @@ import com.minecolonies.core.client.render.projectile.RendererSpear;
 import com.minecolonies.core.client.render.worldevent.ColonyBlueprintRenderer;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.HorseRenderer;
 import net.minecraft.client.renderer.entity.MinecartRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.TippableArrowRenderer;
-import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -151,6 +161,12 @@ public class ClientRegistryHandler
     public static final ModelLayerLocation AMAZON_CHIEF = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "amazon_chief"), "amazon_chief");
     public static final ModelLayerLocation AMAZON_SPEARMAN = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "amazon_spearman"), "amazon_spearman");
 
+    /**
+     * Slightly inflated humanoid, used by raiders without own model.
+     */
+    public static final ModelLayerLocation RAIDER = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "raider"), "raider");
+
+    public static final ModelLayerLocation CHIEF_PIRATE = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "chief_pirate"), "chief_pirate");
     public static final ModelLayerLocation SCARECROW = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "scarecrow"), "scarecrow");
 
     public static final ModelLayerLocation CITIZEN = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "citizen"), "citizen");
@@ -177,9 +193,9 @@ public class ClientRegistryHandler
 
         event.registerLayerDefinition(FEMALE_FARMER, FemaleFarmerModel::createMesh);
         event.registerLayerDefinition(MALE_COURIER, MaleCourierModel::createMesh);
-        event.registerLayerDefinition(FEMALE_CHILD, FemaleChildModel::createMesh);
+        event.registerLayerDefinition(FEMALE_CHILD, () -> FemaleChildModel.createMesh().apply(HumanoidModel.BABY_TRANSFORMER));
         event.registerLayerDefinition(FEMALE_SHEEPFARMER, FemaleShepherdModel::createMesh);
-        event.registerLayerDefinition(MALE_CHILD, MaleChildModel::createMesh);
+        event.registerLayerDefinition(MALE_CHILD, () -> MaleChildModel.createMesh().apply(HumanoidModel.BABY_TRANSFORMER));
         event.registerLayerDefinition(FEMALE_CONCRETEMIXER, FemaleConcreteMixerModel::createMesh);
         event.registerLayerDefinition(MALE_COOK, MaleCookModel::createMesh);
         event.registerLayerDefinition(MALE_SHEEPFARMER, MaleShepherdModel::createMesh);
@@ -258,6 +274,8 @@ public class ClientRegistryHandler
         event.registerLayerDefinition(MALE_ALCHEMIST, MaleAlchemistModel::createMesh);
         event.registerLayerDefinition(FEMALE_ALCHEMIST, FemaleAlchemistModel::createMesh);
 
+        event.registerLayerDefinition(RAIDER, () -> LayerDefinition.create(HumanoidModel.createMesh(new CubeDeformation(1.0F), 0.0F), 64, 32));
+        event.registerLayerDefinition(CHIEF_PIRATE, () -> LayerDefinition.create(HumanoidModel.createMesh(new CubeDeformation(0.5F), 0.0F), 64, 32));
         event.registerLayerDefinition(CITIZEN, CitizenModel::createMesh);
     }
 
@@ -337,16 +355,10 @@ public class ClientRegistryHandler
         // Misc
 
         event.registerEntityRenderer(ModEntities.MERCENARY, RenderMercenary::new);
-        event.registerEntityRenderer(ModEntities.SITTINGENTITY, RenderSitting::new);
-        event.registerEntityRenderer(ModEntities.MINECART, (context) -> new MinecartRenderer<>(context, ModelLayers.MINECART));
-        event.registerEntityRenderer(ModEntities.CAVALRY_HORSE, ctx -> 
-        {
-            HorseRenderer renderer = new HorseRenderer(ctx); 
-            renderer.addLayer(new CavalryOverlayLayer(renderer));
-            return renderer;
-        });
+        event.registerEntityRenderer(ModEntities.SITTINGENTITY, NoopRenderer::new);
+        event.registerEntityRenderer(ModEntities.MINECART, (context) -> new MinecartRenderer(context, ModelLayers.MINECART));
+        event.registerEntityRenderer(ModEntities.CAVALRY_HORSE, RenderCavalryHorse::new);
 
-        event.registerBlockEntityRenderer(MinecoloniesTileEntities.BUILDING.get(), EmptyTileEntitySpecialRenderer::new);
         event.registerBlockEntityRenderer(MinecoloniesTileEntities.SCARECROW.get(), TileEntityScarecrowRenderer::new);
         event.registerBlockEntityRenderer(MinecoloniesTileEntities.ENCHANTER.get(), TileEntityEnchanterRenderer::new);
         event.registerBlockEntityRenderer(MinecoloniesTileEntities.COLONY_FLAG.get(), TileEntityColonyFlagRenderer::new);
@@ -354,22 +366,31 @@ public class ClientRegistryHandler
         event.registerBlockEntityRenderer(MinecoloniesTileEntities.DECO_CONTROLLER.get(), TileEntityDecoControllerRenderer::new);
         event.registerBlockEntityRenderer(MinecoloniesTileEntities.COLONY_SIGN.get(), TileEntityColonySignRenderer::new);
 
-        Arrays.stream(ModBlocks.getHuts())
-          .forEach(hut -> ItemBlockRenderTypes.setRenderLayer(hut, renderType -> renderType.equals(RenderType.cutout()) || renderType.equals(RenderType.solid())));
-        ItemBlockRenderTypes.setRenderLayer(ModBlocks.blockScarecrow, RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(ModBlocks.blockRack, RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(ModBlocks.blockDecorationPlaceholder, RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(ModBlocks.blockCompostedDirt, RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(ModBlocks.blockBarrel, RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(ModBlocks.blockWayPoint, RenderType.cutout());
-        ItemBlockRenderTypes.setRenderLayer(ModBlocks.floodedFarmland, RenderType.cutout());
+    }
 
-        Arrays.stream(ModBlocks.getCrops()).forEach(hut -> ItemBlockRenderTypes.setRenderLayer(hut, RenderType.cutout()));
+    @SubscribeEvent
+    public static void registerSpecialModels(final RegisterSpecialModelRendererEvent event)
+    {
+        event.register(SpearSpecialRenderer.ID, SpearSpecialRenderer.Unbaked.MAP_CODEC);
+    }
 
-        ItemProperties.register(ModItems.spear, Identifier.withDefaultNamespace("throwing"), (item, world, entity, light) ->
-                                                                           (entity != null && entity.isUsingItem() && entity.getUseItem() == item) ? 1.0F : 0.0F);
-        ItemProperties.register(ModItems.buildGoggles, Identifier.withDefaultNamespace("disabled"), (item, world, entity, light) ->
-                (ColonyBlueprintRenderer.willRenderBlueprints() ? 0.0F : 1.0F));
+    @SubscribeEvent
+    public static void registerItemModelProperties(final RegisterConditionalItemModelPropertyEvent event)
+    {
+        event.register(GogglesDisabledProperty.ID, GogglesDisabledProperty.MAP_CODEC);
+    }
+
+    @SubscribeEvent
+    public static void registerDebugEntries(final RegisterDebugEntriesEvent event)
+    {
+        event.register(ColonyDebugEntry.ID, new ColonyDebugEntry());
+        event.includeInProfile(ColonyDebugEntry.ID, DebugScreenProfile.DEFAULT, DebugScreenEntryStatus.IN_OVERLAY);
+    }
+
+    @SubscribeEvent
+    public static void registerPipelines(final RegisterRenderPipelinesEvent event)
+    {
+        WorldRenderTypes.registerPipelines(event);
     }
 
     @OnlyIn(Dist.CLIENT)

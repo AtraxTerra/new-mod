@@ -5,125 +5,89 @@ import com.minecolonies.api.blocks.huts.AbstractBlockMinecoloniesDefault;
 import com.minecolonies.core.tileentities.TileEntityNamedGrave;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.client.gui.Font;
+import java.util.List;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
-import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.network.chat.Style;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-@OnlyIn(Dist.CLIENT)
-public class TileEntityNamedGraveRenderer implements BlockEntityRenderer<TileEntityNamedGrave> {
-
-    /**
-     * Basic rotation to achieve a certain direction.
-     */
-    private static final int BASIC_ROTATION = 90;
-
-    /**
-     * Rotate by amount to go east.
-     */
-    private static final int ROTATE_EAST = 1;
-
-    /**
-     * Rotate by amount to go north.
-     */
-    private static final int ROTATE_NORTH = 2;
-
-    /**
-     * Rotate by amount to go west.
-     */
-    private static final int ROTATE_WEST = 3;
-
+/**
+ * Writes the name on graves.
+ */
+public class TileEntityNamedGraveRenderer implements BlockEntityRenderer<TileEntityNamedGrave, TileEntityNamedGraveRenderer.State>
+{
     public TileEntityNamedGraveRenderer(final BlockEntityRendererProvider.Context context)
     {
-        super();
     }
 
+    @NotNull
+    @Override
+    public State createRenderState()
+    {
+        return new State();
+    }
 
     @Override
-    public void render(@NotNull final TileEntityNamedGrave tileEntity, final float partialTicks, final PoseStack matrixStack, @NotNull final SubmitNodeCollector buffer, final int combinedLight, final int combinedOverlay)
+    public void extractRenderState(
+        @NotNull final TileEntityNamedGrave tileEntity,
+        @NotNull final State state,
+        final float partialTicks,
+        @NotNull final Vec3 cameraPosition,
+        @Nullable final ModelFeatureRenderer.CrumblingOverlay breakProgress)
     {
-        matrixStack.pushPose();
-
-        if(tileEntity != null)
-        {
-            final BlockState state = tileEntity.getLevel().getBlockState(tileEntity.getBlockPos());
-            if (state.getBlock() == ModBlocks.blockNamedGrave)
-            {
-                final Direction facing = state.getValue(AbstractBlockMinecoloniesDefault.FACING);
-                switch (facing)
-                {
-                    case NORTH:
-                        matrixStack.translate(0.5f, 1.18F, 0.48F); //in front of the center point of the name plate
-                        matrixStack.scale(0.006F, -0.006F, 0.006F); //size of the text font
-                        matrixStack.mulPose(Axis.YP.rotationDegrees(BASIC_ROTATION * ROTATE_NORTH));
-                        break;
-                    case SOUTH:
-                        matrixStack.translate(0.5f, 1.18F, 0.54F); //in front of the center point of the name plate
-                        matrixStack.scale(0.006F, -0.006F, 0.006F); //size of the text font
-                        //don't rotate at all.
-                        break;
-
-                    case EAST:
-                        matrixStack.translate(0.54f, 1.18F, 0.5F); //in front of the center point of the name plate
-                        matrixStack.scale(0.006F, -0.006F, 0.006F); //size of the text font
-                        matrixStack.mulPose(Axis.YP.rotationDegrees(BASIC_ROTATION * ROTATE_EAST));
-                        break;
-                    case WEST:
-                        matrixStack.translate(0.48f, 1.18F, 0.5F); //in front of the center point of the name plate
-                        matrixStack.scale(0.006F, -0.006F, 0.006F); //size of the text font
-                        matrixStack.mulPose(Axis.YP.rotationDegrees(BASIC_ROTATION * ROTATE_WEST));
-                        break;
-                }
-
-                if (tileEntity.getTextLines().isEmpty())
-                {
-                    renderText(matrixStack, buffer, combinedLight, "Unknown Citizen", 0);
-                }
-                else
-                {
-                    for (int i = 0; i < tileEntity.getTextLines().size(); i++)
-                    {
-                        renderText(matrixStack, buffer, combinedLight, tileEntity.getTextLines().get(i), i);
-                    }
-                }
-            }
-        }
-
-        // restore the original transformation matrix + normals matrix
-        matrixStack.popPose();
+        BlockEntityRenderer.super.extractRenderState(tileEntity, state, partialTicks, cameraPosition, breakProgress);
+        final BlockState blockState = tileEntity.getBlockState();
+        state.facing = blockState.getBlock() == ModBlocks.blockNamedGrave ? blockState.getValue(AbstractBlockMinecoloniesDefault.FACING) : null;
+        state.lines = tileEntity.getTextLines().isEmpty() ? List.of("Unknown Citizen") : List.copyOf(tileEntity.getTextLines());
     }
 
-    private void renderText(final PoseStack matrixStack, final SubmitNodeCollector buffer, final int combinedLight, String text, final int line)
-    {
-        final int maxSize = 20;
-        if (text.length() > maxSize)
-        {
-            text = text.substring(0, maxSize);
-        }
-
-        final FormattedCharSequence iReorderingProcessor = FormattedCharSequence.forward(text, Style.EMPTY);
-        if (iReorderingProcessor != null)
-        {
-            final Font fontRenderer = Minecraft.getInstance().font;
-
-            float x = (float) (-fontRenderer.width(iReorderingProcessor) / 2); //render width of text divided by 2
-            fontRenderer.drawInBatch(iReorderingProcessor, x, line * 10f,
-              0xdcdcdc00, false, matrixStack.last().pose(), buffer, Font.DisplayMode.NORMAL, 0, combinedLight);
-        }
-    }
-
-    // this should be true for tileentities which render globally (no render bounding box), such as beacons.
     @Override
-    public boolean shouldRenderOffScreen(TileEntityNamedGrave tileEntityMBE21)
+    public void submit(@NotNull final State state, @NotNull final PoseStack poseStack, @NotNull final SubmitNodeCollector collector, @NotNull final CameraRenderState camera)
     {
-        return false;
+        if (state.facing == null)
+        {
+            return;
+        }
+
+        poseStack.pushPose();
+
+        // in front of the center point of the name plate
+        switch (state.facing)
+        {
+            case NORTH -> poseStack.translate(0.5F, 1.18F, 0.48F);
+            case SOUTH -> poseStack.translate(0.5F, 1.18F, 0.54F);
+            case EAST -> poseStack.translate(0.54F, 1.18F, 0.5F);
+            case WEST -> poseStack.translate(0.48F, 1.18F, 0.5F);
+            default -> { }
+        }
+        poseStack.scale(0.006F, -0.006F, 0.006F); // size of the text font
+        switch (state.facing)
+        {
+            case NORTH -> poseStack.mulPose(Axis.YP.rotationDegrees(180));
+            case EAST -> poseStack.mulPose(Axis.YP.rotationDegrees(90));
+            case WEST -> poseStack.mulPose(Axis.YP.rotationDegrees(270));
+            default -> { }
+        }
+
+        for (int i = 0; i < state.lines.size(); i++)
+        {
+            SignText.submit(poseStack, collector, state.lightCoords, state.lines.get(i), i * 10f);
+        }
+
+        poseStack.popPose();
+    }
+
+    public static class State extends BlockEntityRenderState
+    {
+        @Nullable
+        private Direction facing;
+        private List<String> lines = List.of();
     }
 }

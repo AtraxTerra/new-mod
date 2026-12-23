@@ -1,5 +1,6 @@
 package com.minecolonies.api.client.render.modeltype;
 
+import com.minecolonies.api.client.render.modeltype.CitizenRenderState;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -14,7 +15,7 @@ import org.jetbrains.annotations.NotNull;
 /**
  * Citizen model.
  */
-public class CitizenModel<T extends AbstractEntityCitizen> extends HumanoidModel<AbstractEntityCitizen>
+public class CitizenModel extends HumanoidModel<CitizenRenderState>
 {
     /**
      * Working render meta.
@@ -25,24 +26,24 @@ public class CitizenModel<T extends AbstractEntityCitizen> extends HumanoidModel
 
     public CitizenModel(final ModelPart part)
     {
-        super(part, RenderType::entityCutoutNoCull);
+        super(part);
     }
 
     @Override
-    public void setupAnim(@NotNull final AbstractEntityCitizen citizen, float f1, float f2, float f3, float f4, float f5)
+    public void setupAnim(@NotNull final CitizenRenderState state)
     {
-        super.setupAnim(citizen, f1, f2, f3, f4, f5);
+        super.setupAnim(state);
         if (body.xRot == 0)
         {
-            body.xRot = getActualRotation(citizen);
+            body.xRot = getActualRotation(state);
         }
 
         if (head.xRot == 0)
         {
-            head.xRot = getActualRotation(citizen);
+            head.xRot = getActualRotation(state);
         }
 
-        if (citizen.getCitizenDataView() != null && citizen.getCitizenDataView().getCustomTextureUUID() != null)
+        if (state.customHead != null)
         {
             head.visible = false;
             hat.visible = false;
@@ -55,7 +56,7 @@ public class CitizenModel<T extends AbstractEntityCitizen> extends HumanoidModel
 
         if (isItApril1st)
         {
-            switch (citizen.getCivilianID() % 7)
+            switch (state.civilianId % 7)
             {
                 case 0:
                     leftArm.visible = false;
@@ -93,7 +94,7 @@ public class CitizenModel<T extends AbstractEntityCitizen> extends HumanoidModel
      *
      * @return the rotation.
      */
-    public float getActualRotation(@NotNull final AbstractEntityCitizen entity)
+    public float getActualRotation(@NotNull final CitizenRenderState state)
     {
         return 0;
     }
@@ -103,9 +104,9 @@ public class CitizenModel<T extends AbstractEntityCitizen> extends HumanoidModel
      * @param citizen the citizen entity to check.
      * @return true if so.
      */
-    public boolean isWorking(final AbstractEntityCitizen citizen)
+    public boolean isWorking(final CitizenRenderState state)
     {
-        return citizen.getRenderMetadata().contains(RENDER_META_WORKING);
+        return state.renderMetadata.contains(RENDER_META_WORKING);
     }
 
     /**
@@ -113,12 +114,8 @@ public class CitizenModel<T extends AbstractEntityCitizen> extends HumanoidModel
      * @param citizen the citizen entity to check.
      * @return true if so.
      */
-    public boolean displayHat(final AbstractEntityCitizen citizen)
+    public boolean displayHat(final CitizenRenderState state)
     {
-        if (citizen.getPose() == Pose.SLEEPING || !citizen.getItemBySlot(EquipmentSlot.HEAD).isEmpty())
-        {
-            return false;
-        }
-        return citizen.getCitizenDataView() == null || (citizen.getCitizenDataView().getDisplayArmor(EquipmentSlot.HEAD).isEmpty() && citizen.getCitizenDataView().getCustomTextureUUID() == null);
+        return state.displayHat;
     }
 }
