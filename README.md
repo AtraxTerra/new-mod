@@ -30,7 +30,7 @@ JDK 25 requis.
     ./gradlew build
 
 Les quatre jars à placer dans `mods/` sont `<module>/build/libs/<module>-26.2-0.1.0.jar`
-(NeoForge 26.2.0.95 ou plus récent).
+(NeoForge 26.2.0.93 ou plus récent).
 
 Avec un clone local de `ldtteam/minecolonies` au commit ci-dessus, le téléchargement est évité par
 `-Pminecolonies_upstream=<chemin du clone>`.
