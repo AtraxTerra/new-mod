@@ -1,0 +1,43 @@
+version = '26.2-9.0.12'
+group = 'com.blakebr0.mysticalagriculture'
+base.archivesName = 'MysticalAgriculture'
+
+evaluationDependsOn(':cucumber')
+
+dependencies {
+    implementation project(':cucumber')
+}
+
+neoForge {
+    mods {
+        cucumber { sourceSet project(':cucumber').sourceSets.main }
+        mysticalagriculture { sourceSet sourceSets.main }
+    }
+    runs {
+        client {
+            client()
+            gameDirectory = file('run/client')
+            programArguments.addAll(providers.gradleProperty('clientArgs').map { it.split(' ').toList() }.orElse([]))
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            gameDirectory = file('run/server')
+        }
+        data {
+            clientData()
+            gameDirectory = file('run/data')
+            programArguments.addAll '--mod', 'mysticalagriculture', '--all', '--output', file('src/generated/resources/').absolutePath, '--existing', file('src/main/resources/').absolutePath
+        }
+    }
+}
+
+sourceSets.main.resources {
+    srcDir 'src/generated/resources'
+    exclude '.cache/**'
+}
+
+sourceSets.main.java {
+    exclude 'com/blakebr0/mysticalagriculture/compat/jei/**'
+    exclude 'com/blakebr0/mysticalagriculture/compat/JadeCompat.java'
+}

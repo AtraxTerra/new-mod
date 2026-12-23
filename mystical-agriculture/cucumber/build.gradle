@@ -1,0 +1,11 @@
+version = '26.2-9.0.8'
+group = 'com.blakebr0.cucumber'
+base.archivesName = 'Cucumber'
+
+neoForge {
+    mods { cucumber { sourceSet sourceSets.main } }
+}
+
+sourceSets.main.java {
+    exclude 'com/blakebr0/cucumber/compat/jei/**'
+}

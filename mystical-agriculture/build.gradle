@@ -1,0 +1,28 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.151' apply false
+}
+
+subprojects {
+    apply plugin: 'java-library'
+    apply plugin: 'net.neoforged.moddev'
+
+    java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+    neoForge {
+        version = rootProject.neo_version
+        validateAccessTransformers = true
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.compilerArgs += ['-Xmaxerrs', '10000']
+    }
+
+    tasks.withType(ProcessResources).configureEach {
+        def props = [mod_version: project.version.toString().split('-').last(), cucumber_version: project(':cucumber').version.toString().split('-').last()]
+        inputs.properties(props)
+        filesMatching('META-INF/neoforge.mods.toml') { expand(props) }
+    }
+
+    tasks.named('jar') { from(project.file('LICENSE')) }
+}
