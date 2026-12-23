@@ -4,11 +4,13 @@ import java.util.Set;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.datafixers.DataFixer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.mixinterface.plot.TicketStorageExtension;
 import dev.ryanhcode.sable.sublevel.plot.PlotChunkHolder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.*;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.TicketStorage;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.chunk.*;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -43,6 +45,10 @@ public class ServerChunkCacheMixin {
     @Final
     private Set<ChunkHolder> chunkHoldersToBroadcast;
 
+    @Shadow
+    @Final
+    private TicketStorage ticketStorage;
+
     @Unique
     private EmptyLevelChunk sable$emptyChunk;
 
@@ -51,6 +57,7 @@ public class ServerChunkCacheMixin {
                      final Executor executor, final ChunkGenerator chunkGenerator, final int i, final int j, final boolean bl,
                      final ChunkStatusUpdateListener chunkStatusUpdateListener, final Supplier supplier, final CallbackInfo ci) {
         this.sable$emptyChunk = new EmptyLevelChunk(serverLevel, new ChunkPos(0, 0), serverLevel.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS));
+        ((TicketStorageExtension) this.ticketStorage).sable$setLevel(serverLevel);
     }
 
     @Unique

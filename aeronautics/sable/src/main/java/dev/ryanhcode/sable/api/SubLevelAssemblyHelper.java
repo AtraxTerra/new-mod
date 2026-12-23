@@ -435,6 +435,19 @@ public class SubLevelAssemblyHelper {
         }
         SableAssemblyPlatform.INSTANCE.setIgnoreOnPlace(resultingLevel, false);
 
+        for (final BlockPos block : blocks) {
+            final BlockPos newPos = transform.apply(block);
+            final BlockState subLevelState = resultingLevel.getBlockState(newPos);
+
+            try {
+                if (subLevelState.getBlock() instanceof final BlockSubLevelAssemblyListener listener) {
+                    listener.afterAllMoved(level, resultingLevel, subLevelState, block, newPos);
+                }
+            } catch (final Exception e) {
+                Sable.LOGGER.error("Failed to notify block {} of its move from {} to {}", subLevelState, block, newPos, e);
+            }
+        }
+
         int i = 0;
         for (final BlockPos untransformed : blocks) {
             final BlockPos pos = transform.apply(untransformed);

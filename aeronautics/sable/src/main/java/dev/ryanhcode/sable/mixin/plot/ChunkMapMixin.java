@@ -55,7 +55,10 @@ public class ChunkMapMixin {
      */
     @Redirect(method = "hasWork", at = @At(value = "INVOKE", target = "Lit/unimi/dsi/fastutil/longs/Long2ObjectLinkedOpenHashMap;isEmpty()Z", ordinal = 1, remap = false))
     private boolean sable$hasWork(final Long2ObjectLinkedOpenHashMap<ChunkHolder> updatingChunkMap) {
-        return !updatingChunkMap.values().stream().anyMatch(chunkHolder -> !(chunkHolder instanceof PlotChunkHolder));
+        final SubLevelContainer container = SubLevelContainer.getContainer(this.level);
+        assert container != null;
+
+        return updatingChunkMap.values().stream().allMatch(chunkHolder -> chunkHolder instanceof PlotChunkHolder || container.inBounds(chunkHolder.getPos()));
     }
 
     @ModifyReturnValue(method = "isChunkTracked", at = @At(value = "RETURN"))

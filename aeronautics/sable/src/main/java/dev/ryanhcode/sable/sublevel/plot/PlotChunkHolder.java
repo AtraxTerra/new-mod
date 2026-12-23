@@ -10,6 +10,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -165,6 +166,27 @@ public class PlotChunkHolder extends ChunkHolder {
     @Override
     public @NotNull LevelChunk getTickingChunk() {
         return this.chunk;
+    }
+
+    /**
+     * There are no generation futures for plots, but other mods ask holders for their chunk.
+     */
+    @Override
+    public @Nullable ChunkAccess getChunkIfPresentUnchecked(final ChunkStatus status) {
+        return this.chunk;
+    }
+
+    @Override
+    public ChunkAccess getLatestChunk() {
+        return this.chunk;
+    }
+
+    /**
+     * Stays empty: vanilla uses it to send light changes, which plots do by themselves.
+     */
+    @Override
+    public @Nullable ChunkAccess getChunkIfPresent(final ChunkStatus status) {
+        return null;
     }
 
     /**

@@ -167,6 +167,7 @@
     "plot.PlayerListMixin",
     "plot.ServerChunkCacheMixin",
     "plot.ServerLevelMixin",
+    "plot.TicketStorageMixin",
     "plot.container.ServerLevelMixin",
     "plot.lighting.BlockAndLightGetterMixin",
     "plot.lighting.LevelChunkMixin",

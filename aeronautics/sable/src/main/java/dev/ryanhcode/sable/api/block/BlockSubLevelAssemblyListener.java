@@ -38,4 +38,18 @@ public interface BlockSubLevelAssemblyListener {
      */
     void afterMove(ServerLevel originLevel, ServerLevel resultingLevel, BlockState newState, BlockPos oldPos, BlockPos newPos);
 
+    /**
+     * Called for every moved block once all of them are in the resulting level, before their neighbours are notified.
+     * The old blocks have not been removed.
+     *
+     * @param originLevel the level the block was moved from
+     * @param resultingLevel the level the block was moved to
+     * @param newState the new block state
+     * @param oldPos the old block position
+     * @param newPos the new block position
+     */
+    default void afterAllMoved(final ServerLevel originLevel, final ServerLevel resultingLevel, final BlockState newState, final BlockPos oldPos, final BlockPos newPos) {
+
+    }
+
 }

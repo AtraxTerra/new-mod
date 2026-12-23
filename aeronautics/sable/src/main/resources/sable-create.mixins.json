@@ -66,6 +66,12 @@
     "flywheel.VisualManagerImplMixin"
   ],
   "mixins": [
+    "hbm.BoundTickingBlockEntityMixin",
+    "hbm.ContaminationUtilMixin",
+    "hbm.EntityPositionsMixin",
+    "hbm.FluidDuctBlockBaseMixin",
+    "hbm.FluidPipeBlockInvoker",
+    "hbm.NetworkBlocksMixin",
     "create.airflow.AirCurrentMixin",
     "create.airflow.FanProcessingTypeMixin",
     "create.basin_interactions.BasinBlockEntityMixin",

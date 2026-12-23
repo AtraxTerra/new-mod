@@ -27,7 +27,11 @@ repository when building. The jars contain them, so do not publish the jars with
 - Blocks drawn by CrankShaft (HBM's Nuclear Tech Mod for instance) follow the moving structures; EntityCulling works.
 - Left out, as they had no 26.2 version or were tied to the old renderer: ComputerCraft, JEI pages of these mods,
   compass mods, Sodium and Iris specific rendering, the sky light shadow option of Sable.
-- Distant Horizons + CrankShaft + Create Fly stop drawing distant terrain with `Unknown target: 33006`. This happens
-  without these mods too: `GlBufferType.fromTarget` of Create Fly does not know `GL_PARAMETER_BUFFER`.
+- HBM's Nuclear Tech Mod works on moving structures: cables, pipes, foundry channels and pneumatic tubes join their
+  networks, pipes keep their fluid, and machines that look for players or animals find them where they are.
+- Tickets on chunks of a moving structure (`/forceload`, chunk loaders) are ignored: they made vanilla chunks load
+  around it, and the server never stopped.
+- Distant Horizons + CrankShaft stop drawing distant terrain with `Unknown target: 33006`, and a Create mixer can crash
+  Flywheel, with a Create Fly older than the branch `fix/unknown-gl-buffer-target` of Mod-ported.
 
 `tools/` holds the scripts used to convert and check the sources.
