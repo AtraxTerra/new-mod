@@ -12,6 +12,11 @@ import org.jetbrains.annotations.Nullable;
 
 public class BlockHutEnchanter extends AbstractBlockHut<BlockHutEnchanter>
 {
+    public BlockHutEnchanter()
+    {
+        super("blockhutenchanter");
+    }
+
     @NotNull
     @Override
     public String getHutName()

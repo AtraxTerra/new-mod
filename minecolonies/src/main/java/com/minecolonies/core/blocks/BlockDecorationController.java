@@ -1,5 +1,6 @@
 package com.minecolonies.core.blocks;
 
+import com.minecolonies.api.blocks.interfaces.IBlockMinecolonies;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.LevelReader;
@@ -96,7 +97,7 @@ public class BlockDecorationController extends AbstractBlockMinecoloniesDirectio
      */
     public BlockDecorationController()
     {
-        this(Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(BLOCK_HARDNESS, RESISTANCE).noCollision());
+        this(IBlockMinecolonies.properties(BLOCK_NAME).mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(BLOCK_HARDNESS, RESISTANCE).noCollision());
     }
 
     public BlockDecorationController(final Properties properties)
@@ -263,7 +264,7 @@ public class BlockDecorationController extends AbstractBlockMinecoloniesDirectio
 
         try
         {
-            return Integer.parseInt(beData.getCompoundOrEmpty(TAG_BLUEPRINTDATA).getString(TAG_SCHEMATIC_NAME).replaceAll("[^0-9]", ""));
+            return Integer.parseInt(beData.getCompoundOrEmpty(TAG_BLUEPRINTDATA).getStringOr(TAG_SCHEMATIC_NAME, "").replaceAll("[^0-9]", ""));
         }
         catch (final NumberFormatException exception)
         {

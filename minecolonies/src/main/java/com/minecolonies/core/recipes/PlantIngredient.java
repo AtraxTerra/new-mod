@@ -1,5 +1,7 @@
 package com.minecolonies.core.recipes;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.core.Holder;
 import com.minecolonies.apiimp.initializer.ModIngredientTypeInitializer;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,16 +31,16 @@ public class PlantIngredient implements ICustomIngredient
 {
     private static final Lazy<PlantIngredient> INSTANCE = Lazy.of(PlantIngredient::new);
 
-    public static final MapCodec<PlantIngredient> CODEC = MapCodec.unit(INSTANCE);
+    public static final MapCodec<PlantIngredient> CODEC = MapCodec.unitCodec(INSTANCE);
 
-    private final List<ItemStack> items;
+    private final List<Holder<Item>> items;
 
     private PlantIngredient()
     {
         items = BuiltInRegistries.ITEM.stream()
                 .filter(item -> item instanceof final BlockItem block &&
                         (block.getBlock() instanceof CropBlock || block.getBlock() instanceof StemBlock))
-                .map(ItemStack::new)
+                .<Holder<Item>>map(Item::builtInRegistryHolder)
                 .toList();
     }
 
@@ -56,12 +58,12 @@ public class PlantIngredient implements ICustomIngredient
             return false;
         }
 
-        return getItems().anyMatch(s -> stack.is(s.getItem()));
+        return items.contains(stack.typeHolder());
     }
 
     @NotNull
     @Override
-    public Stream<ItemStack> getItems()
+    public Stream<Holder<Item>> items()
     {
         return items.stream();
     }

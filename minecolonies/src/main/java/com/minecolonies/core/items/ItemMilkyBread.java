@@ -13,7 +13,6 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.EffectCures;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,7 +39,7 @@ public class ItemMilkyBread extends ItemFood
      */
     public ItemMilkyBread(final Properties properties)
     {
-        super((new Item.Properties()).food(milkBread), 1);
+        super(properties.food(milkBread), 1);
     }
 
    /**
@@ -51,7 +50,7 @@ public class ItemMilkyBread extends ItemFood
         
         if (!worldIn.isClientSide())
         {
-            entityLiving.removeEffectsCuredBy(EffectCures.MILK);
+            entityLiving.removeAllEffects();
         }
 
         return super.finishUsingItem(stack, worldIn, entityLiving);

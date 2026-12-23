@@ -272,4 +272,14 @@ public class TileEntityGrave extends AbstractTileEntityGrave implements Clearabl
             this.getInventory().setStackInSlot(i, ItemStack.EMPTY);
         }
     }
+
+    @Override
+    public void preRemoveSideEffects(final BlockPos pos, final BlockState state)
+    {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null)
+        {
+            InventoryUtils.dropItemHandler(getInventory(), level, pos.getX(), pos.getY(), pos.getZ());
+        }
+    }
 }

@@ -1,5 +1,8 @@
 package com.minecolonies.api.blocks;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.state.BlockState;
 import com.minecolonies.api.blocks.interfaces.IBlockMinecolonies;
 import net.minecraft.core.Registry;
 import net.minecraft.world.item.BlockItem;
@@ -17,7 +20,7 @@ public abstract class AbstractBlockMinecoloniesFalling<B extends AbstractBlockMi
     @Override
     public void registerBlockItem(final Registry<Item> registry, final Item.Properties properties)
     {
-        Registry.register(registry, getRegistryName(), new BlockItem(this, properties));
+        Registry.register(registry, getRegistryName(), new BlockItem(this, itemProperties(properties)));
     }
 
     @Override
@@ -25,5 +28,11 @@ public abstract class AbstractBlockMinecoloniesFalling<B extends AbstractBlockMi
     {
         Registry.register(registry, getRegistryName(), this);
         return (B) this;
+    }
+
+    @Override
+    public int getDustColor(final BlockState state, final BlockGetter level, final BlockPos pos)
+    {
+        return state.getMapColor(level, pos).col;
     }
 }

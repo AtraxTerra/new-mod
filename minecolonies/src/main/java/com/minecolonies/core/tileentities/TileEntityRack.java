@@ -1,5 +1,6 @@
 package com.minecolonies.core.tileentities;
 
+import com.minecolonies.api.util.InventoryUtils;
 import com.ldtteam.common.compat.StackIO;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.ldtteam.common.compat.TagIO;
@@ -773,6 +774,16 @@ public class TileEntityRack extends AbstractTileEntityRack implements IMateriall
         for (int i = 0; i < this.getInventory().getSlots(); i++)
         {
             this.getInventory().setStackInSlot(i, ItemStack.EMPTY);
+        }
+    }
+
+    @Override
+    public void preRemoveSideEffects(final BlockPos pos, final BlockState state)
+    {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null)
+        {
+            InventoryUtils.dropItemHandler(getInventory(), level, pos.getX(), pos.getY(), pos.getZ());
         }
     }
 }

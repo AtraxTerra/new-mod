@@ -12,8 +12,7 @@ public class SimpleQuarry extends AbstractBlockHut<SimpleQuarry>
 {
     public SimpleQuarry()
     {
-        //No different from Abstract parent
-        super();
+        super(ModBuildings.SIMPLE_QUARRY_ID);
     }
 
     @NotNull

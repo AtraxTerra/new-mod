@@ -51,7 +51,7 @@ public class ItemLargeBottle extends Item
             return super.interactLivingEntity(stack, player, entity, hand);
         }
 
-        if (player.getCooldowns().isOnCooldown(this))
+        if (player.getCooldowns().isOnCooldown(stack))
         {
             return super.interactLivingEntity(stack, player, entity, hand);
         }

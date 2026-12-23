@@ -1,5 +1,9 @@
 package com.minecolonies.api.equipment;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ToolMaterial;
+import com.minecolonies.api.util.EquipmentUtils;
 import com.minecolonies.api.IMinecoloniesAPI;
 import com.minecolonies.api.util.Log;
 import com.minecolonies.api.compatibility.Compatibility;
@@ -59,7 +63,7 @@ public class ModEquipmentTypes
 
         pickaxe = register("pickaxe",
           builder -> builder.setDisplayName(Component.translatable(ToolTranslationConstants.TOOL_TYPE_PICKAXE))
-                       .setIsEquipment((itemStack, equipmentType) -> canPerformDefaultActions(itemStack, ItemAbilities.DEFAULT_PICKAXE_ACTIONS) || Compatibility.isTinkersTool(
+                       .setIsEquipment((itemStack, equipmentType) -> itemStack.is(ItemTags.PICKAXES) || Compatibility.isTinkersTool(
                          itemStack,
                          equipmentType))
                        .setEquipmentLevel(ModEquipmentTypes::vanillaToolLevel)
@@ -89,7 +93,7 @@ public class ModEquipmentTypes
 
         sword = register("sword",
           builder -> builder.setDisplayName(Component.translatable(ToolTranslationConstants.TOOL_TYPE_SWORD))
-                       .setIsEquipment((itemStack, equipmentType) -> canPerformDefaultActions(itemStack, ItemAbilities.DEFAULT_SWORD_ACTIONS)
+                       .setIsEquipment((itemStack, equipmentType) -> EquipmentUtils.isSword(itemStack)
                                                                      || Compatibility.isTinkersWeapon(itemStack)
                                                                      || Compatibility.isCustomWeapon(itemStack))
                        .setEquipmentLevel(ModEquipmentTypes::vanillaToolLevel)
@@ -121,31 +125,31 @@ public class ModEquipmentTypes
 
         shield = register("shield",
           builder -> builder.setDisplayName(Component.translatable(ToolTranslationConstants.TOOL_TYPE_SHIELD))
-                       .setIsEquipment((itemStack, equipmentType) -> canPerformDefaultActions(itemStack, ItemAbilities.DEFAULT_SHIELD_ACTIONS))
+                       .setIsEquipment((itemStack, equipmentType) -> itemStack.has(DataComponents.BLOCKS_ATTACKS))
                        .setEquipmentLevel((itemStack, equipmentType) -> Compatibility.getItemLevel(itemStack))
                   .build());
 
         helmet = register("helmet",
           builder -> builder.setDisplayName(Component.translatable(ToolTranslationConstants.TOOL_TYPE_HELMET))
-                       .setIsEquipment((itemStack, equipmentType) -> itemStack.getItem() instanceof ArmorItem armor && EquipmentSlot.HEAD.equals(armor.getEquipmentSlot()))
+                       .setIsEquipment((itemStack, equipmentType) -> EquipmentUtils.isArmor(itemStack, EquipmentSlot.HEAD))
                        .setEquipmentLevel((itemStack, equipmentType) -> Compatibility.getItemLevel(itemStack))
                   .build());
 
         leggings = register("leggings",
           builder -> builder.setDisplayName(Component.translatable(ToolTranslationConstants.TOOL_TYPE_LEGGINGS))
-                       .setIsEquipment((itemStack, equipmentType) -> itemStack.getItem() instanceof ArmorItem armor && EquipmentSlot.LEGS.equals(armor.getEquipmentSlot()))
+                       .setIsEquipment((itemStack, equipmentType) -> EquipmentUtils.isArmor(itemStack, EquipmentSlot.LEGS))
                        .setEquipmentLevel((itemStack, equipmentType) -> Compatibility.getItemLevel(itemStack))
                   .build());
 
         chestplate = register("chestplate",
           builder -> builder.setDisplayName(Component.translatable(ToolTranslationConstants.TOOL_TYPE_CHEST_PLATE))
-                       .setIsEquipment((itemStack, equipmentType) -> itemStack.getItem() instanceof ArmorItem armor && EquipmentSlot.CHEST.equals(armor.getEquipmentSlot()))
+                       .setIsEquipment((itemStack, equipmentType) -> EquipmentUtils.isArmor(itemStack, EquipmentSlot.CHEST))
                        .setEquipmentLevel((itemStack, equipmentType) -> Compatibility.getItemLevel(itemStack))
                   .build());
 
         boots = register("boots",
           builder -> builder.setDisplayName(Component.translatable(ToolTranslationConstants.TOOL_TYPE_BOOTS))
-                       .setIsEquipment((itemStack, equipmentType) -> itemStack.getItem() instanceof ArmorItem armor && EquipmentSlot.FEET.equals(armor.getEquipmentSlot()))
+                       .setIsEquipment((itemStack, equipmentType) -> EquipmentUtils.isArmor(itemStack, EquipmentSlot.FEET))
                        .setEquipmentLevel((itemStack, equipmentType) -> Compatibility.getItemLevel(itemStack))
                   .build());
 
@@ -260,11 +264,11 @@ public class ModEquipmentTypes
             {
                 final ItemStack dummy = new ItemStack(item);
 
-                if (item instanceof final TieredItem tiered)
+                if (EquipmentUtils.getMaterial(dummy) instanceof final ToolMaterial material)
                 {
-                    Compatibility.registerItemTierIfAbsent(item, tiered.getTier(), (int) tiered.getTier().getAttackDamageBonus());
+                    Compatibility.registerItemTierIfAbsent(item, material, (int) material.attackDamageBonus());
                 }
-                else if (item instanceof ArmorItem)
+                else if (EquipmentUtils.isArmor(dummy))
                 {
                     final int level = ItemStackUtils.getArmorLevel(dummy);
                     if (level > 0)
@@ -284,7 +288,7 @@ public class ModEquipmentTypes
                 {
                     Compatibility.registerItemTierIfAbsent(item, durabilityBasedLevel(dummy, shearsRef));
                 }
-                else if (canPerformDefaultActions(dummy, ItemAbilities.DEFAULT_SHIELD_ACTIONS))
+                else if (dummy.has(DataComponents.BLOCKS_ATTACKS))
                 {
                     Compatibility.registerItemTierIfAbsent(item, durabilityBasedLevel(dummy, shieldRef));
                 }

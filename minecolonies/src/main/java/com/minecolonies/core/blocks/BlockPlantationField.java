@@ -1,5 +1,7 @@
 package com.minecolonies.core.blocks;
 
+import net.minecraft.server.level.ServerLevel;
+import com.minecolonies.api.blocks.interfaces.IBlockMinecolonies;
 import com.ldtteam.structurize.blocks.interfaces.IAnchorBlock;
 import com.minecolonies.api.blocks.AbstractBlockMinecoloniesHorizontal;
 import com.minecolonies.api.blocks.interfaces.IBuildingBrowsableBlock;
@@ -78,7 +80,7 @@ public class BlockPlantationField extends AbstractBlockMinecoloniesHorizontal<Bl
      */
     public BlockPlantationField()
     {
-        this(Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(BLOCK_HARDNESS, RESISTANCE));
+        this(IBlockMinecolonies.properties(BLOCK_NAME).mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(BLOCK_HARDNESS, RESISTANCE));
     }
 
     public BlockPlantationField(final Properties properties)
@@ -171,7 +173,7 @@ public class BlockPlantationField extends AbstractBlockMinecoloniesHorizontal<Bl
     }
 
     @Override
-    public void wasExploded(final Level worldIn, final BlockPos pos, final Explosion explosionIn)
+    public void wasExploded(final ServerLevel worldIn, final BlockPos pos, final Explosion explosionIn)
     {
         notifyColonyAboutDestruction(worldIn, pos);
         super.wasExploded(worldIn, pos, explosionIn);

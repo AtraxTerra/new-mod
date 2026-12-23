@@ -1,5 +1,6 @@
 package com.minecolonies.core.items;
 
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.function.Consumer;
 import com.minecolonies.api.crafting.ItemStorage;
@@ -69,7 +70,7 @@ public class ItemFood extends Item implements IMinecoloniesFoodItem
             qty++;
         }
 
-        return Optional.of(new BundleTooltip(new BundleContents(nonnulllist)));
+        return Optional.of(new BundleTooltip(new BundleContents(nonnulllist.stream().map(ItemStackTemplate::fromNonEmptyStack).toList())));
     }
 
     @Override

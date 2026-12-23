@@ -1,5 +1,6 @@
 package com.minecolonies.core.blocks.decorative;
 
+import com.minecolonies.api.blocks.interfaces.IBlockMinecolonies;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import com.google.common.collect.ImmutableMap;
@@ -52,7 +53,7 @@ public class BlockColonyFlagWallBanner extends AbstractColonyFlagBanner<BlockCol
     public BlockColonyFlagWallBanner()
     {
         this(DyeColor.WHITE,
-            Properties.of().mapColor(MapColor.WOOD)
+            IBlockMinecolonies.properties(REGISTRY_NAME_WALL).overrideDescription("block." + Constants.MOD_ID + "." + REGISTRY_NAME).mapColor(MapColor.WOOD)
               .sound(SoundType.WOOD)
                 .noCollision()
                 .strength(1F)
@@ -70,9 +71,6 @@ public class BlockColonyFlagWallBanner extends AbstractColonyFlagBanner<BlockCol
     {
         return CODEC;
     }
-
-    @Override
-    public String getDescriptionId() { return this.asItem().getDescriptionId(); }
 
     @Override
     public boolean canSurvive(BlockState state, LevelReader worldIn, BlockPos pos)

@@ -17,10 +17,10 @@ public final class ModRecipeSerializerInitializer
 
     static
     {
-        ModRecipeSerializer.CompostRecipeSerializer = RECIPE_SERIALIZER.register("composting", CompostRecipe.Serializer::new);
+        ModRecipeSerializer.CompostRecipeSerializer = RECIPE_SERIALIZER.register("composting", () -> new RecipeSerializer<>(CompostRecipe.CODEC, CompostRecipe.STREAM_CODEC));
         ModRecipeSerializer.CompostRecipeType = RECIPE_TYPES.register("composting", () -> RecipeType.<CompostRecipe>simple(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "composting")));
 
-        ModRecipeSerializer.ZeroWasteRecipeSerializer = RECIPE_SERIALIZER.register("zero_waste", ZeroWasteRecipe.Serializer::new);
+        ModRecipeSerializer.ZeroWasteRecipeSerializer = RECIPE_SERIALIZER.register("zero_waste", () -> new RecipeSerializer<>(ZeroWasteRecipe.CODEC, ZeroWasteRecipe.STREAM_CODEC));
     }
 
     private ModRecipeSerializerInitializer()

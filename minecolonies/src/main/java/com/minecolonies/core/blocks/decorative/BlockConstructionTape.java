@@ -1,5 +1,6 @@
 package com.minecolonies.core.blocks.decorative;
 
+import com.minecolonies.api.blocks.interfaces.IBlockMinecolonies;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.LevelReader;
@@ -50,7 +51,7 @@ public class BlockConstructionTape extends AbstractBlockMinecoloniesConstruction
      */
     public BlockConstructionTape()
     {
-        this(Properties.of()
+        this(IBlockMinecolonies.properties(BLOCK_NAME)
                 .mapColor(MapColor.PLANT)
                 .sound(SoundType.WOOD)
                 .replaceable()

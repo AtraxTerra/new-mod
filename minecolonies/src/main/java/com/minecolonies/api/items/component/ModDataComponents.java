@@ -1,5 +1,6 @@
 package com.minecolonies.api.items.component;
 
+import net.minecraft.core.registries.Registries;
 import com.minecolonies.api.util.constant.Constants;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
@@ -10,7 +11,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class ModDataComponents
 {
-    public static final DeferredRegister.DataComponents REGISTRY = DeferredRegister.createDataComponents(Constants.MOD_ID);
+    public static final DeferredRegister.DataComponents REGISTRY = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Constants.MOD_ID);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Timestamp>> TIME_COMPONENT =
       savedSynced("timestamp", Timestamp.CODEC, Timestamp.STREAM_CODEC);

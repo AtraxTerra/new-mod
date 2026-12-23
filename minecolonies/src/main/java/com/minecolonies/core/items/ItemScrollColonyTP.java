@@ -1,5 +1,7 @@
 package com.minecolonies.core.items;
 
+import java.util.Set;
+import net.minecraft.core.particles.SpellParticleOption;
 import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.function.Consumer;
 import com.ldtteam.structurize.util.BlockUtils;
@@ -76,7 +78,7 @@ public class ItemScrollColonyTP extends AbstractItemScroll
             if (pos != null)
             {
                 player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, TICKS_SECOND * 7));
-                player.teleportTo((ServerLevel) world, pos.getX(), pos.getY(), pos.getZ(), player.getYRot(), player.getXRot());
+                player.teleportTo((ServerLevel) world, pos.getX(), pos.getY(), pos.getZ(), Set.of(), player.getYRot(), player.getXRot(), true);
             }
 
             SoundUtils.playSoundForPlayer(player, SoundEvents.BAT_TAKEOFF, 0.4f, 1.0f);
@@ -115,8 +117,8 @@ public class ItemScrollColonyTP extends AbstractItemScroll
         if (!worldIn.isClientSide() && worldIn.getGameTime() % 5 == 0)
         {
             final Entity entity1 = entity;
-            new VanillaParticleMessage(entity.getX(), entity.getY(), entity.getZ(), ParticleTypes.INSTANT_EFFECT).sendToTrackingEntity(entity1);
-            new VanillaParticleMessage(entity.getX(), entity.getY(), entity.getZ(), ParticleTypes.INSTANT_EFFECT).sendToPlayer((ServerPlayer) entity);
+            new VanillaParticleMessage(entity.getX(), entity.getY(), entity.getZ(), SpellParticleOption.create(ParticleTypes.INSTANT_EFFECT, 1F, 1F, 1F, 1F)).sendToTrackingEntity(entity1);
+            new VanillaParticleMessage(entity.getX(), entity.getY(), entity.getZ(), SpellParticleOption.create(ParticleTypes.INSTANT_EFFECT, 1F, 1F, 1F, 1F)).sendToPlayer((ServerPlayer) entity);
         }
     }
 

@@ -1,5 +1,8 @@
 package com.minecolonies.core.colony.buildings.workerbuildings;
 
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import com.minecolonies.api.util.EquipmentUtils;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.buildings.modules.ICraftingBuildingModule;
 import com.minecolonies.api.colony.jobs.registry.JobEntry;
@@ -81,8 +84,13 @@ public class BuildingFletcher extends AbstractBuilding
             if (isRecipeAllowed.isPresent()) return isRecipeAllowed.get();
 
             final Item output = recipe.getPrimaryOutput().getItem();
-            return output instanceof ArrowItem || (output instanceof ArmorItem armorItem && recipe.getPrimaryOutput().has(DataComponents.DYED_COLOR) && armorItem.getMaterial() == ArmorMaterials.LEATHER);
+            return output instanceof ArrowItem || (recipe.getPrimaryOutput().has(DataComponents.DYED_COLOR) && isLeatherArmor(recipe.getPrimaryOutput()));
         }
+    }
+
+    private static boolean isLeatherArmor(final ItemStack stack)
+    {
+        return EquipmentUtils.isArmor(stack) && stack.get(DataComponents.EQUIPPABLE).assetId().filter(EquipmentAssets.LEATHER::equals).isPresent();
     }
 
     public static class DOCraftingModule extends AbstractCraftingBuildingModule.Domum

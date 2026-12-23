@@ -1,5 +1,11 @@
 package com.minecolonies.api.items;
 
+import com.minecolonies.api.items.component.ModDataComponents;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.network.chat.Component;
+import java.util.function.Consumer;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.ItemStack;
 import com.minecolonies.api.blocks.AbstractBlockHut;
 import net.minecraft.world.item.BlockItem;
 
@@ -23,5 +29,19 @@ public class ItemBlockHut extends BlockItem
     {
         super(block, builder);
         this.block = block;
+    }
+
+    @Override
+    public void appendHoverText(
+        final ItemStack stack,
+        final TooltipContext context,
+        final TooltipDisplay display,
+        final Consumer<Component> tooltip,
+        final TooltipFlag flags)
+    {
+        super.appendHoverText(stack, context, display, tooltip, flags);
+
+        stack.addToTooltip(ModDataComponents.HUT_COMPONENT, context, display, tooltip, flags);
+        stack.addToTooltip(ModDataComponents.COLONY_ID_COMPONENT, context, display, tooltip, flags);
     }
 }

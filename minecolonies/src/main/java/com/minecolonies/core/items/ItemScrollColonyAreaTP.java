@@ -1,5 +1,6 @@
 package com.minecolonies.core.items;
 
+import net.minecraft.core.particles.SpellParticleOption;
 import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.function.Consumer;
 import com.minecolonies.api.colony.IColony;
@@ -110,10 +111,10 @@ public class ItemScrollColonyAreaTP extends AbstractItemScroll
             final ServerPlayer sPlayer = (ServerPlayer) entity;
             for (final Entity player : getAffectedPlayers(sPlayer))
             {
-                new VanillaParticleMessage(player.getX(), player.getY(), player.getZ(), ParticleTypes.INSTANT_EFFECT).sendToTrackingEntity(player);
+                new VanillaParticleMessage(player.getX(), player.getY(), player.getZ(), SpellParticleOption.create(ParticleTypes.INSTANT_EFFECT, 1F, 1F, 1F, 1F)).sendToTrackingEntity(player);
             }
 
-            new VanillaParticleMessage(sPlayer.getX(), sPlayer.getY(), sPlayer.getZ(), ParticleTypes.INSTANT_EFFECT).sendToPlayer(sPlayer);
+            new VanillaParticleMessage(sPlayer.getX(), sPlayer.getY(), sPlayer.getZ(), SpellParticleOption.create(ParticleTypes.INSTANT_EFFECT, 1F, 1F, 1F, 1F)).sendToPlayer(sPlayer);
         }
     }
 

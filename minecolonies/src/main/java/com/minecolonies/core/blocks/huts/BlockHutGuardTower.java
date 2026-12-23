@@ -15,8 +15,7 @@ public class BlockHutGuardTower extends AbstractBlockHut<BlockHutGuardTower>
      */
     public BlockHutGuardTower()
     {
-        //No different from Abstract parent
-        super();
+        super("blockhutguardtower");
     }
 
     @NotNull

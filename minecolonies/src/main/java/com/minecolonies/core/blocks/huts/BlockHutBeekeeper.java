@@ -9,6 +9,11 @@ import com.minecolonies.api.colony.buildings.registry.BuildingEntry;
  */
 public class BlockHutBeekeeper extends AbstractBlockHut<BlockHutBeekeeper>
 {
+    public BlockHutBeekeeper()
+    {
+        super("blockhutbeekeeper");
+    }
+
     /**
      * Method to return the name of the block.
      *

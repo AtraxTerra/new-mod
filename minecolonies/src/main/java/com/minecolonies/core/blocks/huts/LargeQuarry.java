@@ -11,8 +11,7 @@ public class LargeQuarry extends AbstractBlockHut<LargeQuarry>
 {
     public LargeQuarry()
     {
-        //No different from Abstract parent
-        super();
+        super("largequarry");
     }
 
     @NotNull

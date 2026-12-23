@@ -1,5 +1,8 @@
 package com.minecolonies.core.client.gui.modules.building;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import com.minecolonies.api.util.RecipeUtils;
 import net.minecraft.core.component.DataComponents;
 import com.ldtteam.common.compat.Ingredients;
 import com.ldtteam.blockui.Pane;
@@ -397,7 +400,7 @@ public class RestaurantMenuModuleWindow extends AbstractModuleWindow<RestaurantM
                     continue;
                 }
                 else if (input.getItem() instanceof ItemLargeBottle
-                    || input.getItem() instanceof HoneyBottleItem
+                    || input.getItem() == Items.HONEY_BOTTLE
                     || input.getItem() == Items.DRIED_KELP
                     || !processRecipe(input, ingredients, depth + 1, level, maxDepth))
                 {
@@ -408,14 +411,15 @@ public class RestaurantMenuModuleWindow extends AbstractModuleWindow<RestaurantM
             return true;
         }
 
-        final Optional<RecipeHolder<?>> recipe = level.getRecipeManager().byKey(BuiltInRegistries.ITEM.getKey(dish.getItem()));
+        final Optional<RecipeHolder<?>> recipe = Optional.ofNullable(RecipeUtils.getRecipes(level)
+            .byKey(ResourceKey.create(Registries.RECIPE, BuiltInRegistries.ITEM.getKey(dish.getItem()))));
         if (recipe.isPresent())
         {
             if (depth == 0)
             {
-                dish.setAmount(recipe.get().value().getResultItem(level.registryAccess()).getCount());
+                dish.setAmount(RecipeUtils.getResult(recipe.get().value(), level.registryAccess()).getCount());
             }
-            for (final Ingredient ingredient : recipe.get().value().getIngredients())
+            for (final Ingredient ingredient : RecipeUtils.getIngredients(recipe.get().value()))
             {
                 final ItemStack[] inputs = Ingredients.items(ingredient);
                 if (inputs.length >= 1)
@@ -426,7 +430,7 @@ public class RestaurantMenuModuleWindow extends AbstractModuleWindow<RestaurantM
                         continue;
                     }
                     if (input.getItem() instanceof ItemLargeBottle
-                        || input.getItem() instanceof HoneyBottleItem
+                        || input.getItem() == Items.HONEY_BOTTLE
                         || input.getItem() == Items.DRIED_KELP
                         || !processRecipe(input, ingredients, depth + 1, level, maxDepth))
                     {

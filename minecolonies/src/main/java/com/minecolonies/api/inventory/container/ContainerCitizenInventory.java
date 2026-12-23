@@ -1,5 +1,6 @@
 package com.minecolonies.api.inventory.container;
 
+import com.minecolonies.api.util.EquipmentUtils;
 import com.minecolonies.api.colony.*;
 import com.minecolonies.api.colony.buildings.IBuilding;
 import com.minecolonies.api.entity.ai.workers.util.GuardGear;
@@ -19,7 +20,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.SlotItemHandler;
 import org.jetbrains.annotations.NotNull;
@@ -260,7 +260,7 @@ public class ContainerCitizenInventory extends AbstractContainerMenu
             @Override
             public boolean mayPlace(final @NotNull ItemStack stack)
             {
-                if (stack.getItem() instanceof ArmorItem armorItem && armorItem.getEquipmentSlot() == equipmentSlot)
+                if (EquipmentUtils.isArmor(stack, equipmentSlot))
                 {
                     for (final GuardGear gear : guardGear)
                     {

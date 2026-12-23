@@ -1,5 +1,6 @@
 package com.minecolonies.api.util;
 
+import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.core.component.DataComponents;
 import com.minecolonies.api.colony.ICitizenData;
 import com.minecolonies.api.colony.buildings.IBuilding;
@@ -14,7 +15,6 @@ import com.minecolonies.core.tileentities.TileEntityRack;
 import com.minecolonies.api.items.ModTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.HoneyBottleItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -112,7 +112,7 @@ public class FoodUtils
      */
     public static double getFoodValue(final ItemStack foodStack, final AbstractEntityCitizen citizen)
     {
-        final FoodProperties itemFood = foodStack.getItem().getFoodProperties(foodStack, citizen);
+        final FoodProperties itemFood = foodStack.get(DataComponents.FOOD);
         final double researchBonus = citizen.getCitizenColonyHandler().getColonyOrRegister().getResearchManager().getResearchEffects().getEffectStrength(SATURATION);
         return getFoodValue(foodStack, itemFood, researchBonus);
     }
@@ -396,21 +396,18 @@ public class FoodUtils
     public static ItemStack consumeFoodStack(final ItemStack foodStack,
                                              final AbstractEntityCitizen citizen)
     {
-        final FoodProperties food = foodStack.getFoodProperties(citizen);
+        final FoodProperties food = foodStack.get(DataComponents.FOOD);
         if (food != null)
         {
+            // has to be read before the stack is used up
+            final UseRemainder remainder = foodStack.get(DataComponents.USE_REMAINDER);
+            final Item foodItem = foodStack.getItem();
             final ItemStack consumedStack = foodStack.finishUsingItem(citizen.level(), citizen);
-            final Optional<ItemStack> returned = food.usingConvertsTo();
-            if (returned.isPresent())
+            if (remainder != null)
             {
-                return returned.get().copy();
+                return remainder.convertInto().create();
             }
-            else if (foodStack.getItem() instanceof HoneyBottleItem)
-            {
-                // Special handling because vanilla doesn't use usingConvertsTo since it's stackable
-                return new ItemStack(Items.GLASS_BOTTLE);
-            }
-            else if (consumedStack.getItem() != foodStack.getItem())
+            else if (consumedStack.getItem() != foodItem && !consumedStack.isEmpty())
             {
                 return consumedStack;
             }

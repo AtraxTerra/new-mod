@@ -1,5 +1,6 @@
 package com.minecolonies.core.blocks.decorative;
 
+import com.minecolonies.api.blocks.interfaces.IBlockMinecolonies;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import com.minecolonies.api.blocks.decorative.AbstractColonyFlagBanner;
@@ -44,7 +45,7 @@ public class BlockColonyFlagBanner extends AbstractColonyFlagBanner<BlockColonyF
     public BlockColonyFlagBanner()
     {
         super(DyeColor.WHITE,
-            Properties.of().mapColor(MapColor.WOOD)
+            IBlockMinecolonies.properties(REGISTRY_NAME).mapColor(MapColor.WOOD)
               .sound(SoundType.WOOD)
                 .noCollision()
                 .strength(1F)

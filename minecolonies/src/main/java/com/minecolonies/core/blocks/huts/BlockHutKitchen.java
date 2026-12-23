@@ -12,8 +12,7 @@ public class BlockHutKitchen extends AbstractBlockHut<BlockHutKitchen>
 {
     public BlockHutKitchen()
     {
-        //No different from Abstract parent
-        super();
+        super("blockhutkitchen");
     }
 
     @NotNull

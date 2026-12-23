@@ -1,5 +1,6 @@
 package com.minecolonies.core.recipes;
 
+import net.minecraft.world.item.crafting.RecipeMap;
 import com.ldtteam.domumornamentum.block.IMateriallyTexturedBlock;
 import com.ldtteam.domumornamentum.block.IMateriallyTexturedBlockComponent;
 import com.ldtteam.domumornamentum.client.model.data.MaterialTextureData;
@@ -15,7 +16,6 @@ import net.minecraft.core.HolderSet.Named;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import org.jetbrains.annotations.NotNull;
@@ -35,11 +35,11 @@ public class ArchitectsCutterCraftingType extends RecipeCraftingType<ArchitectsC
     }
 
     @Override
-    public @NotNull List<IGenericRecipe> findRecipes(@NotNull RecipeManager recipeManager, @Nullable Level world)
+    public @NotNull List<IGenericRecipe> findRecipes(@NotNull RecipeMap recipeManager, @Nullable Level world)
     {
         final Random rnd = new Random();
         final List<IGenericRecipe> recipes = new ArrayList<>();
-        for (final RecipeHolder<ArchitectsCutterRecipe> holder : recipeManager.getAllRecipesFor(ModRecipeTypes.ARCHITECTS_CUTTER.get()))
+        for (final RecipeHolder<ArchitectsCutterRecipe> holder : recipeManager.byType(ModRecipeTypes.ARCHITECTS_CUTTER.get()))
         {
             final ArchitectsCutterRecipe recipe = holder.value();
             // cutter recipes don't implement getIngredients(), so we have to work around it
@@ -60,12 +60,13 @@ public class ArchitectsCutterCraftingType extends RecipeCraftingType<ArchitectsC
                 }
             }
 
-            final ItemStack output = recipe.getResultItem(world.registryAccess()).copy();
+            final ItemStack output = new ItemStack(generatedBlock);
+            output.applyComponents(recipe.getComponentPatch());
             output.setCount(Math.max(recipe.getCount(), inputs.size()));
             MaterialTextureData.EMPTY.writeToItemStack(output);
 
             recipes.add(GenericRecipe.builder()
-                    .withRecipeId(holder.id())
+                    .withRecipeId(holder.id().identifier())
                     .withOutput(output)
                     .withInputs(inputs)
                     .withGridSize(3)

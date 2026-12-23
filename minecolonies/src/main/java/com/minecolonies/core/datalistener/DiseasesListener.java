@@ -1,5 +1,6 @@
 package com.minecolonies.core.datalistener;
 
+import net.minecraft.util.random.Weighted;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -49,7 +50,7 @@ public class DiseasesListener extends SimpleJsonResourceReloadListener
     /**
      * The map of diseases.
      */
-    private static WeightedList<Disease> DISEASES = WeightedList.create();
+    private static WeightedList<Disease> DISEASES = WeightedList.of();
 
     /**
      * Default constructor.
@@ -68,7 +69,7 @@ public class DiseasesListener extends SimpleJsonResourceReloadListener
     {
         final RegistryFriendlyByteBuf byteBuf = new RegistryFriendlyByteBuf(new FriendlyByteBuf(Unpooled.buffer()), player.level().registryAccess());
         byteBuf.writeInt(DISEASES.unwrap().size());
-        for (final Disease disease : DISEASES.unwrap())
+        for (final Disease disease : getDiseases())
         {
             byteBuf.writeIdentifier(disease.id());
             Utils.serializeCodecMess(ComponentSerialization.STREAM_CODEC, byteBuf, disease.name());
@@ -106,7 +107,14 @@ public class DiseasesListener extends SimpleJsonResourceReloadListener
 
             newDiseases.add(new Disease(id, name, rarity, cureItems));
         }
-        DISEASES = WeightedList.create(newDiseases);
+        DISEASES = weighted(newDiseases);
+    }
+
+    private static WeightedList<Disease> weighted(final List<Disease> diseases)
+    {
+        final WeightedList.Builder<Disease> builder = WeightedList.builder();
+        diseases.forEach(disease -> builder.add(disease, disease.rarity()));
+        return builder.build();
     }
 
     /**
@@ -117,7 +125,7 @@ public class DiseasesListener extends SimpleJsonResourceReloadListener
     @NotNull
     public static List<Disease> getDiseases()
     {
-        return DISEASES.unwrap();
+        return DISEASES.unwrap().stream().map(Weighted::value).toList();
     }
 
     /**
@@ -129,7 +137,7 @@ public class DiseasesListener extends SimpleJsonResourceReloadListener
     @Nullable
     public static Disease getDisease(final Identifier id)
     {
-        for (final Disease disease : DISEASES.unwrap())
+        for (final Disease disease : getDiseases())
         {
             if (disease.id().equals(id))
             {
@@ -185,6 +193,6 @@ public class DiseasesListener extends SimpleJsonResourceReloadListener
 
             diseases.add(new Disease(entry.getKey(), name, rarity, cureItems));
         }
-        DISEASES = WeightedList.create(diseases);
+        DISEASES = weighted(diseases);
     }
 }

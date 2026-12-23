@@ -12,8 +12,7 @@ public class BlockHutShepherd extends AbstractBlockHut<BlockHutShepherd>
 {
     public BlockHutShepherd()
     {
-        //No different from Abstract parent
-        super();
+        super("blockhutshepherd");
     }
 
     @NotNull

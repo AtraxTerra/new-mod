@@ -1,5 +1,6 @@
 package com.minecolonies.core.items;
 
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.function.Consumer;
 import com.minecolonies.core.client.render.worldevent.ColonyBlueprintRenderer;
@@ -11,25 +12,21 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
-import static com.minecolonies.apiimp.initializer.ModItemsInitializer.GOGGLES;
 
-public class ItemBuildGoggles extends ArmorItem
+public class ItemBuildGoggles extends Item
 {
     /**
      * Constructor
      *
-     * @param name            the name.
      * @param properties      the item properties.
      */
-    public ItemBuildGoggles(
-            @NotNull final String name,
-            final Item.Properties properties)
+    public ItemBuildGoggles(final Item.Properties properties)
     {
-        super(GOGGLES, Type.HELMET, properties.rarity(Rarity.UNCOMMON));
+        super(properties.rarity(Rarity.UNCOMMON));
     }
 
     @Override
-    public void appendHoverText(@NotNull final ItemStack stack, @Nullable final TooltipContext ctx, final TooltipDisplay display, final Consumer<Component> components, @NotNull final TooltipFlag flags)
+    public void appendHoverText(@NotNull final ItemStack stack, @Nullable final Item.TooltipContext ctx, final TooltipDisplay display, final Consumer<Component> components, @NotNull final TooltipFlag flags)
     {
         super.appendHoverText(stack, ctx, display, components, flags);
 

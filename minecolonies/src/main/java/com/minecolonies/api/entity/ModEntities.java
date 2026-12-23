@@ -1,5 +1,6 @@
 package com.minecolonies.api.entity;
 
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import com.minecolonies.api.entity.mobs.AbstractEntityMinecoloniesRaider;
 import com.minecolonies.api.entity.mobs.amazons.AbstractEntityAmazon;
@@ -75,7 +76,7 @@ public class ModEntities
 
     public static EntityType<? extends Arrow> MC_NORMAL_ARROW;
 
-    public static EntityType<? extends ThrownPotion> DRUID_POTION;
+    public static EntityType<? extends ThrownSplashPotion> DRUID_POTION;
 
     public static EntityType<? extends ThrownTrident> SPEAR;
 

@@ -15,7 +15,9 @@ public final class Ingredients
 
     public static ItemStack[] items(final Ingredient ingredient)
     {
-        return ingredient.items().map(ItemStack::new).toArray(ItemStack[]::new);
+        return ingredient.getCustomIngredient() instanceof final StackListing listing
+            ? listing.stacks().toArray(ItemStack[]::new)
+            : ingredient.items().map(ItemStack::new).toArray(ItemStack[]::new);
     }
 
     /**

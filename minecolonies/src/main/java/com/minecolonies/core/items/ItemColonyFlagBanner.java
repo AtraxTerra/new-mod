@@ -67,9 +67,6 @@ public class ItemColonyFlagBanner extends BannerItem
     {
         super.appendHoverText(stack, ctx, display, tooltip, flagIn);
 
-        // Remove the base, as they have no translations (Mojang were lazy. Or maybe saving space?)
-        if (tooltip.size() > 1) tooltip.remove(1);
-
         if (stack.has(DataComponents.BANNER_PATTERNS) && stack.get(DataComponents.BANNER_PATTERNS).layers().isEmpty())
         {
             tooltip.accept(Component.translatable("com.minecolonies.coremod.item.colony_banner.tooltipempty"));

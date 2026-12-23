@@ -13,8 +13,7 @@ public class BlockHutDeliveryman extends AbstractBlockHut<BlockHutDeliveryman>
 {
     public BlockHutDeliveryman()
     {
-        //No different from Abstract parent
-        super();
+        super("blockhutdeliveryman");
     }
 
     @NotNull

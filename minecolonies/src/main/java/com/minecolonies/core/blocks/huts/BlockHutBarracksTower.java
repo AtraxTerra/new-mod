@@ -17,8 +17,7 @@ public class BlockHutBarracksTower extends AbstractBlockHut<BlockHutBarracksTowe
      */
     public BlockHutBarracksTower()
     {
-        //No different from Abstract parent
-        super();
+        super("blockhutbarrackstower");
     }
 
     @Override

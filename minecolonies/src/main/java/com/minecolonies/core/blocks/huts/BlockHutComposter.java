@@ -8,6 +8,11 @@ import org.jetbrains.annotations.NotNull;
 
 public class BlockHutComposter extends AbstractBlockHut<BlockHutComposter>
 {
+    public BlockHutComposter()
+    {
+        super("blockhutcomposter");
+    }
+
 
     @NotNull
     @Override

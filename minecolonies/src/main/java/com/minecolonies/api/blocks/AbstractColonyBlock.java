@@ -1,5 +1,6 @@
 package com.minecolonies.api.blocks;
 
+import com.minecolonies.api.blocks.interfaces.IBlockMinecolonies;
 import com.minecolonies.api.MinecoloniesAPIProxy;
 import com.minecolonies.api.blocks.interfaces.ITickableBlockMinecolonies;
 import com.minecolonies.api.colony.IColony;
@@ -94,9 +95,9 @@ public abstract class AbstractColonyBlock<B extends AbstractColonyBlock<B>> exte
      * <p>
      * Registers the block, sets the creative tab, as well as the resistance and the hardness.
      */
-    public AbstractColonyBlock()
+    public AbstractColonyBlock(final String hutName)
     {
-        super(Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(HARDNESS, RESISTANCE).noOcclusion());
+        super(IBlockMinecolonies.properties(hutName).mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(HARDNESS, RESISTANCE).noOcclusion());
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH));
         this.name = getHutName();
     }
@@ -142,17 +143,6 @@ public abstract class AbstractColonyBlock<B extends AbstractColonyBlock<B>> exte
         final TileEntityColonyBuilding building = (TileEntityColonyBuilding) MinecoloniesTileEntities.BUILDING.get().create(blockPos, blockState);
         building.registryName = this.getBuildingEntry().getRegistryName();
         return building;
-    }
-
-    @Override
-    public void onRemove(final @NotNull BlockState blockState, final @NotNull Level level, final @NotNull BlockPos pos, final @NotNull BlockState newBlockState, final boolean p_60519_)
-    {
-        final BlockEntity tileentity = level.getBlockEntity(pos);
-        if (tileentity instanceof AbstractTileEntityColonyBuilding tileEntityColonyBuilding)
-        {
-            InventoryUtils.dropItemHandler(tileEntityColonyBuilding.getInventory(), level, pos.getX(), pos.getY(), pos.getZ());
-        }
-        super.onRemove(blockState, level, pos, newBlockState, p_60519_);
     }
 
     /**

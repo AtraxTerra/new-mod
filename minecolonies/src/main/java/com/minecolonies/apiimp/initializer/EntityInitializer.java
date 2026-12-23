@@ -1,5 +1,6 @@
 package com.minecolonies.apiimp.initializer;
 
+import net.minecraft.resources.ResourceKey;
 import com.minecolonies.api.entity.other.MinecoloniesMinecart;
 import com.minecolonies.api.entity.ModEntities;
 import com.minecolonies.api.util.constant.Constants;
@@ -202,7 +203,7 @@ public class EntityInitializer
                 .setShouldReceiveVelocityUpdates(true));
 
             ModEntities.DRUID_POTION = build(registry, "druidpotion",
-              EntityType.Builder.<DruidPotionEntity>of(DruidPotionEntity::new, MobCategory.MISC)
+              EntityType.Builder.of(DruidPotionEntity::new, MobCategory.MISC)
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY_FISHHOOK)
                 .sized(0.25F, 0.25F)
@@ -365,7 +366,7 @@ public class EntityInitializer
 
     private static <T extends Entity> EntityType<T> build(Registry<EntityType<?>> registry, final String key, final EntityType.Builder<T> builder)
     {
-        EntityType<T> entity = builder.build(Constants.MOD_ID + ":" + key);
+        EntityType<T> entity = builder.build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Constants.MOD_ID, key)));
         Registry.register(registry, Identifier.parse(Constants.MOD_ID + ":" + key), entity);
         return entity;
     }

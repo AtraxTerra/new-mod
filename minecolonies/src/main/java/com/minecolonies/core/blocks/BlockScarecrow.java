@@ -1,5 +1,8 @@
 package com.minecolonies.core.blocks;
 
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.redstone.Orientation;
+import com.minecolonies.api.blocks.interfaces.IBlockMinecolonies;
 import com.minecolonies.api.blocks.huts.AbstractBlockMinecoloniesDefault;
 import com.minecolonies.api.blocks.interfaces.IBuildingBrowsableBlock;
 import com.minecolonies.api.colony.IColony;
@@ -61,7 +64,7 @@ public class BlockScarecrow extends AbstractBlockMinecoloniesDefault<BlockScarec
      */
     public BlockScarecrow()
     {
-        super(Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(HARDNESS, RESISTANCE));
+        super(IBlockMinecolonies.properties(REGISTRY_NAME).mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(HARDNESS, RESISTANCE));
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH).setValue(HALF, DoubleBlockHalf.LOWER).setValue(LANTERN, false));
     }
 
@@ -103,7 +106,7 @@ public class BlockScarecrow extends AbstractBlockMinecoloniesDefault<BlockScarec
             worldIn.setBlock(pos, state.setValue(LANTERN, true), 3);
             worldIn.playSound(player, pos, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 1.0f, 1.0f);
             InventoryUtils.extract(new InvWrapper(player.getInventory()), player.getItemInHand(hand), 1);
-            return InteractionResult.CONSUME_PARTIAL;
+            return InteractionResult.CONSUME;
         }
 
         // If the world is client, open the inventory of the field.
@@ -172,15 +175,11 @@ public class BlockScarecrow extends AbstractBlockMinecoloniesDefault<BlockScarec
     }
 
     @Override
-    public void neighborChanged(final BlockState state, final Level worldIn, final BlockPos pos, final Block block, final BlockPos fromPos, final boolean isMoving)
+    public void neighborChanged(final BlockState state, final Level worldIn, final BlockPos pos, final Block block, @Nullable final Orientation orientation, final boolean isMoving)
     {
-        super.neighborChanged(state, worldIn, pos, block, fromPos, isMoving);
+        super.neighborChanged(state, worldIn, pos, block, orientation, isMoving);
         final DoubleBlockHalf half = state.getValue(HALF);
         final BlockPos otherPos = half == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
-        if (!fromPos.equals(otherPos))
-        {
-            return;
-        }
         final BlockState otherState = worldIn.getBlockState(otherPos);
         if (otherState.getBlock() == this && otherState.getValue(HALF) != half && otherState.getValue(LANTERN) != state.getValue(LANTERN))
         {
@@ -200,7 +199,7 @@ public class BlockScarecrow extends AbstractBlockMinecoloniesDefault<BlockScarec
     }
 
     @Override
-    public void wasExploded(final Level worldIn, final BlockPos pos, final Explosion explosionIn)
+    public void wasExploded(final ServerLevel worldIn, final BlockPos pos, final Explosion explosionIn)
     {
         notifyColonyAboutDestruction(worldIn, pos);
         super.wasExploded(worldIn, pos, explosionIn);

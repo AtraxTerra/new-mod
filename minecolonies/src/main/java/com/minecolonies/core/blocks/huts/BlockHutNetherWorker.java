@@ -6,6 +6,11 @@ import com.minecolonies.api.colony.buildings.registry.BuildingEntry;
 
 public class BlockHutNetherWorker extends AbstractBlockHut<BlockHutNetherWorker>
 {
+    public BlockHutNetherWorker()
+    {
+        super("blockhutnetherworker");
+    }
+
 
     /**
      * Method to return the name of the block.

@@ -24,8 +24,7 @@ public class BlockHutGraveyard extends AbstractBlockHut<BlockHutGraveyard>
 
     public BlockHutGraveyard()
     {
-        //No different from Abstract parent
-        super();
+        super("blockhutgraveyard");
     }
 
     @NotNull

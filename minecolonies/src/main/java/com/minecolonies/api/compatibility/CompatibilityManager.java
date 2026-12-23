@@ -1,5 +1,7 @@
 package com.minecolonies.api.compatibility;
 
+import java.util.Collection;
+import net.minecraft.world.item.crafting.RecipeMap;
 import com.ldtteam.common.compat.Ingredients;
 import com.ldtteam.common.compat.StackIO;
 import com.google.common.collect.ImmutableList;
@@ -43,7 +45,6 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -183,7 +184,7 @@ public class CompatibilityManager implements ICompatibilityManager
      * @param recipeManager The vanilla recipe manager.
      */
     @Override
-    public void discover(@NotNull final RecipeManager recipeManager, final Level level)
+    public void discover(@NotNull final RecipeMap recipeManager, final Level level)
     {
         clear();
         discoverAllItems(level);
@@ -749,16 +750,16 @@ public class CompatibilityManager implements ICompatibilityManager
      *
      * @param recipeManager recipe manager
      */
-    private void discoverCompostRecipes(@NotNull final RecipeManager recipeManager)
+    private void discoverCompostRecipes(@NotNull final RecipeMap recipeManager)
     {
         if (compostRecipes.isEmpty())
         {
-            discoverCompostRecipes(recipeManager.getAllRecipesFor(ModRecipeSerializer.CompostRecipeType.get()));
+            discoverCompostRecipes(recipeManager.byType(ModRecipeSerializer.CompostRecipeType.get()));
             Log.getLogger().info("Finished discovering compostables " + compostRecipes.size());
         }
     }
 
-    private void discoverCompostRecipes(@NotNull final List<RecipeHolder<CompostRecipe>> recipes)
+    private void discoverCompostRecipes(@NotNull final Collection<RecipeHolder<CompostRecipe>> recipes)
     {
         for (final RecipeHolder<CompostRecipe> recipe : recipes)
         {

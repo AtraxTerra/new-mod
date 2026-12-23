@@ -1,5 +1,6 @@
 package com.minecolonies.core.colony.crafting;
 
+import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.entity.EntitySpawnReason;
 import com.google.common.collect.ImmutableMap;
 import com.minecolonies.api.MinecoloniesAPIProxy;
@@ -16,7 +17,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
@@ -36,7 +36,7 @@ public final class RecipeAnalyzer
      * @param world the world, if available (some recipes need it)
      * @return the recipe map
      */
-    public static Map<CraftingType, List<IGenericRecipe>> buildVanillaRecipesMap(@NotNull final RecipeManager recipeManager,
+    public static Map<CraftingType, List<IGenericRecipe>> buildVanillaRecipesMap(@NotNull final RecipeMap recipeManager,
                                                                                  @NotNull final Level world)
     {
         final ImmutableMap.Builder<CraftingType, List<IGenericRecipe>> builder = ImmutableMap.builder();

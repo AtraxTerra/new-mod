@@ -1,5 +1,6 @@
 package com.minecolonies.api.compatibility;
 
+import net.minecraft.world.item.crafting.RecipeMap;
 import com.google.common.collect.ImmutableSet;
 import com.minecolonies.api.crafting.CompostRecipe;
 import com.minecolonies.api.crafting.ItemStorage;
@@ -11,7 +12,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -31,7 +31,7 @@ public interface ICompatibilityManager
      *
      * @param recipeManager The vanilla recipe manager.
      */
-    void discover(@NotNull final RecipeManager recipeManager, final Level level);
+    void discover(@NotNull final RecipeMap recipeManager, final Level level);
 
     /**
      * Transfer server-discovered item lists to client, to avoid double-handling (and

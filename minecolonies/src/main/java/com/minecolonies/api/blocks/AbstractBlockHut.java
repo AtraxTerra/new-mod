@@ -74,9 +74,9 @@ public abstract class AbstractBlockHut<B extends AbstractBlockHut<B>> extends Ab
      * <p>
      * Registers the block, sets the creative tab, as well as the resistance and the hardness.
      */
-    public AbstractBlockHut()
+    public AbstractBlockHut(final String hutName)
     {
-        super();
+        super(hutName);
     }
 
     /**
@@ -201,7 +201,7 @@ public abstract class AbstractBlockHut<B extends AbstractBlockHut<B>> extends Ab
 
         try
         {
-            return Integer.parseInt(beData.getCompoundOrEmpty(TAG_BLUEPRINTDATA).getString(TAG_SCHEMATIC_NAME).replaceAll("[^0-9]", ""));
+            return Integer.parseInt(beData.getCompoundOrEmpty(TAG_BLUEPRINTDATA).getStringOr(TAG_SCHEMATIC_NAME, "").replaceAll("[^0-9]", ""));
         }
         catch (final NumberFormatException exception)
         {
@@ -352,18 +352,9 @@ public abstract class AbstractBlockHut<B extends AbstractBlockHut<B>> extends Ab
     }
 
     @Override
-    public void appendHoverText(@NotNull final ItemStack stack, @NotNull final Item.TooltipContext context, final TooltipDisplay display, final Consumer<Component> tooltip, @NotNull final TooltipFlag flags)
-    {
-        super.appendHoverText(stack, context, display, tooltip, flags);
-
-        stack.addToTooltip(ModDataComponents.HUT_COMPONENT, context, tooltip::add, flags);
-        stack.addToTooltip(ModDataComponents.COLONY_ID_COMPONENT, context, tooltip::add, flags);
-    }
-
-    @Override
     public void registerBlockItem(final Registry<Item> registry, final Item.Properties properties)
     {
-        Registry.register(registry, getRegistryName(), new ItemBlockHut(this, properties));
+        Registry.register(registry, getRegistryName(), new ItemBlockHut(this, itemProperties(properties)));
     }
 
     /**

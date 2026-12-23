@@ -19,6 +19,11 @@ import org.jetbrains.annotations.NotNull;
  */
 public class BlockPostBox extends AbstractColonyBlock<BlockPostBox> implements IRSComponentBlock
 {
+    public BlockPostBox()
+    {
+        super("blockpostbox");
+    }
+
     private static final VoxelShape SHAPE_NORTH = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 8.0D);
     private static final VoxelShape SHAPE_EAST  = Block.box(8.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
     private static final VoxelShape SHAPE_SOUTH = Block.box(0.0D, 0.0D, 8.0D, 16.0D, 16.0D, 16.0D);

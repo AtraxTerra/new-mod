@@ -1,5 +1,7 @@
 package com.minecolonies.api.util;
 
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import com.minecolonies.api.crafting.IGenericRecipe;
 import com.minecolonies.api.crafting.IRecipeStorage;
 import com.minecolonies.api.crafting.ItemStorage;
@@ -207,5 +209,16 @@ public final class CraftingUtils
                 consumer.accept(tab, stacks);
             }
         }
+    }
+
+    /**
+     * @param size width and height of the grid.
+     * @return true if the recipe can be crafted in a square grid of the given size.
+     */
+    public static boolean fitsIn(final CraftingRecipe recipe, final int size)
+    {
+        return recipe instanceof final ShapedRecipe shaped
+            ? shaped.getWidth() <= size && shaped.getHeight() <= size
+            : recipe.placementInfo().ingredients().size() <= size * size;
     }
 }

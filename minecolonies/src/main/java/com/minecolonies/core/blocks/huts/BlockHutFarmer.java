@@ -13,8 +13,7 @@ public class BlockHutFarmer extends AbstractBlockHut<BlockHutFarmer>
 {
     public BlockHutFarmer()
     {
-        //No different from Abstract parent
-        super();
+        super("blockhutfarmer");
     }
 
     @NotNull

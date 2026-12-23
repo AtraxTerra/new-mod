@@ -12,8 +12,7 @@ public class BlockHutSmeltery extends AbstractBlockHut<BlockHutSmeltery>
 {
     public BlockHutSmeltery()
     {
-        //No different from Abstract parent
-        super();
+        super("blockhutsmeltery");
     }
 
     @NotNull

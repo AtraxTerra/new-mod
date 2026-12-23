@@ -12,8 +12,7 @@ public class MediumQuarry extends AbstractBlockHut<MediumQuarry>
 {
     public MediumQuarry()
     {
-        //No different from Abstract parent
-        super();
+        super(ModBuildings.MEDIUM_QUARRY_ID);
     }
 
     @NotNull

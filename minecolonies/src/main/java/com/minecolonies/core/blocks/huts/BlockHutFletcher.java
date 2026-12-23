@@ -10,6 +10,11 @@ import org.jetbrains.annotations.NotNull;
  */
 public class BlockHutFletcher extends AbstractBlockHut<BlockHutFletcher>
 {
+    public BlockHutFletcher()
+    {
+        super("blockhutfletcher");
+    }
+
     @NotNull
     @Override
     public String getHutName()

@@ -17,7 +17,7 @@ public abstract class AbstractBlockMinecoloniesDirectional<B extends AbstractBlo
     @Override
     public void registerBlockItem(final Registry<Item> registry, final Item.Properties properties)
     {
-        Registry.register(registry, getRegistryName(), new BlockItem(this, properties));
+        Registry.register(registry, getRegistryName(), new BlockItem(this, itemProperties(properties)));
     }
 
     @Override

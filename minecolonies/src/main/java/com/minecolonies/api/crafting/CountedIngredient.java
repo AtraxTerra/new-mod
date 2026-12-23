@@ -1,5 +1,11 @@
 package com.minecolonies.api.crafting;
 
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.item.Item;
+import net.minecraft.core.Holder;
+import com.ldtteam.common.compat.Ingredients;
+import com.ldtteam.common.compat.StackListing;
 import com.minecolonies.apiimp.initializer.ModIngredientTypeInitializer;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -31,7 +37,7 @@ import java.util.stream.Stream;
  * @param child the underlying ingredient.
  * @param count the number of items required.
  */
-public record CountedIngredient(@NotNull Ingredient child, int count) implements ICustomIngredient
+public record CountedIngredient(@NotNull Ingredient child, int count) implements ICustomIngredient, StackListing
 {
     public static final MapCodec<CountedIngredient> CODEC = RecordCodecBuilder.mapCodec(builder -> builder
         .group(Ingredient.CODEC.fieldOf("item").forGetter(CountedIngredient::child),
@@ -40,7 +46,7 @@ public record CountedIngredient(@NotNull Ingredient child, int count) implements
 
     public CountedIngredient
     {
-        if (child == Ingredient.EMPTY || count <= 0) throw new IllegalArgumentException("Counted ingredient must have a child");
+        if (count <= 0) throw new IllegalArgumentException("Counted ingredient must have a child");
     }
 
     /**
@@ -80,9 +86,23 @@ public record CountedIngredient(@NotNull Ingredient child, int count) implements
 
     @NotNull
     @Override
-    public Stream<ItemStack> getItems()
+    public Stream<Holder<Item>> items()
     {
-        return Arrays.stream(child.getItems())
+        return child.items();
+    }
+
+    @NotNull
+    @Override
+    public SlotDisplay display()
+    {
+        return new SlotDisplay.Composite(child.items().<SlotDisplay>map(item -> new SlotDisplay.ItemStackSlotDisplay(new ItemStackTemplate(item, count))).toList());
+    }
+
+    @NotNull
+    @Override
+    public Stream<ItemStack> stacks()
+    {
+        return Arrays.stream(Ingredients.items(child))
                 .map(ItemStack::copy)
                 .peek(s -> s.setCount(this.count));
     }

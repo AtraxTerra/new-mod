@@ -1,12 +1,19 @@
 package com.minecolonies.api.crafting;
 
+import java.util.List;
+import com.minecolonies.api.blocks.ModBlocks;
+import net.minecraft.world.item.ItemStackTemplate;
+import net.minecraft.world.item.crafting.display.SlotDisplay;
+import net.minecraft.world.item.crafting.display.ShapelessCraftingRecipeDisplay;
+import net.minecraft.world.item.crafting.display.RecipeDisplay;
+import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.RecipeBookCategories;
+import net.minecraft.world.item.crafting.RecipeBookCategory;
 import com.minecolonies.api.crafting.registry.ModRecipeSerializer;
 import com.minecolonies.api.items.ModItems;
 import com.minecolonies.api.tileentities.AbstractTileEntityBarrel;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -40,19 +47,17 @@ public class CompostRecipe implements Recipe<SingleRecipeInput>
     private static final int COMPOST_RESULT = 6;
 
     private final Ingredient input;
-    private final ItemStack output;
     private final int strength;
 
     public CompostRecipe(@NotNull final Ingredient ingredient, final int strength)
     {
         this.input = ingredient;
         this.strength = strength;
-        this.output = new ItemStack(ModItems.compost, COMPOST_RESULT);
     }
 
     @NotNull
     @Override
-    public RecipeType<?> getType() { return ModRecipeSerializer.CompostRecipeType.get(); }
+    public RecipeType<CompostRecipe> getType() { return ModRecipeSerializer.CompostRecipeType.get(); }
 
     /**
      * Get the input ingredient for this recipe (this is multiple alternative item types).
@@ -86,27 +91,48 @@ public class CompostRecipe implements Recipe<SingleRecipeInput>
 
     @NotNull
     @Override
-    public ItemStack assemble(@NotNull final SingleRecipeInput input, @NotNull final HolderLookup.Provider provider)
+    public ItemStack assemble(@NotNull final SingleRecipeInput input)
     {
-        return this.output.copy();
+        return createOutput();
+    }
+
+    private static ItemStack createOutput()
+    {
+        return new ItemStack(ModItems.compost, COMPOST_RESULT);
     }
 
     @Override
-    public boolean canCraftInDimensions(final int width, final int height)
+    public boolean showNotification()
     {
-        return true;
+        return false;
     }
 
     @NotNull
     @Override
-    public ItemStack getResultItem(@Nullable final HolderLookup.Provider provider)
+    public String group()
     {
-        return this.output;
+        return "";
     }
 
     @NotNull
     @Override
-    public RecipeSerializer<?> getSerializer()
+    public RecipeBookCategory recipeBookCategory()
+    {
+        return RecipeBookCategories.CRAFTING_MISC;
+    }
+
+    @NotNull
+    @Override
+    public List<RecipeDisplay> display()
+    {
+        return List.of(new ShapelessCraftingRecipeDisplay(List.of(input.display()),
+          new SlotDisplay.ItemStackSlotDisplay(ItemStackTemplate.fromNonEmptyStack(createOutput())),
+          new SlotDisplay.ItemSlotDisplay(ModBlocks.blockBarrel.asItem())));
+    }
+
+    @NotNull
+    @Override
+    public RecipeSerializer<CompostRecipe> getSerializer()
     {
         return ModRecipeSerializer.CompostRecipeSerializer.get();
     }
@@ -119,11 +145,9 @@ public class CompostRecipe implements Recipe<SingleRecipeInput>
      */
     @NotNull
     @Override
-    public NonNullList<Ingredient> getIngredients()
+    public PlacementInfo placementInfo()
     {
-        final NonNullList<Ingredient> ingredients = NonNullList.create();
-        ingredients.add(CountedIngredient.of(this.input, calculateIngredientCount()));
-        return ingredients;
+        return PlacementInfo.create(CountedIngredient.of(this.input, calculateIngredientCount()));
     }
 
     private int calculateIngredientCount()
@@ -137,22 +161,5 @@ public class CompostRecipe implements Recipe<SingleRecipeInput>
     public static CompostRecipe individualize(@NotNull final Item item, @NotNull final RecipeHolder<CompostRecipe> recipe)
     {
         return new CompostRecipe(Ingredient.of(item), recipe.value().getStrength());
-    }
-
-    public static class Serializer implements RecipeSerializer<CompostRecipe>
-    {
-        @NotNull
-        @Override
-        public MapCodec<CompostRecipe> codec()
-        {
-            return CompostRecipe.CODEC;
-        }
-
-        @NotNull
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, CompostRecipe> streamCodec()
-        {
-            return CompostRecipe.STREAM_CODEC;
-        }
     }
 }

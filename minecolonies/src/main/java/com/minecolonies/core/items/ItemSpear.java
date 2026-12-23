@@ -29,7 +29,7 @@ public class ItemSpear extends TridentItem
     }
 
     @Override
-    public void releaseUsing(@NotNull ItemStack stack, @NotNull Level worldIn, @NotNull LivingEntity entityLiving, int timeLeft)
+    public boolean releaseUsing(@NotNull ItemStack stack, @NotNull Level worldIn, @NotNull LivingEntity entityLiving, int timeLeft)
     {
         if (entityLiving instanceof Player)
         {
@@ -60,6 +60,7 @@ public class ItemSpear extends TridentItem
                 worldIn.playSound(null, playerEntity, soundEvent, SoundSource.PLAYERS, 1.0F, 1.0F);
             }
         }
+        return true;
     }
 
     @Override
@@ -75,18 +76,6 @@ public class ItemSpear extends TridentItem
             playerEntity.startUsingItem(hand);
             return InteractionResult.CONSUME;
         }
-    }
-
-    /**
-     * For cavalry use, allow the spear to be used as a melee weapon, so allow the default sword actions.
-     * @param stack the item stack.
-     * @param itemAbility the item ability.
-     * @return true if the action can be performed.
-     */
-    @Override
-    public boolean canPerformAction(ItemStack stack, ItemAbility itemAbility)
-    {
-        return ItemAbilities.DEFAULT_SWORD_ACTIONS.contains(itemAbility);
     }
 
     /** Gets the base damage of the spear.

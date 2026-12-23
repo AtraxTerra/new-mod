@@ -9,6 +9,11 @@ import com.minecolonies.api.colony.buildings.registry.BuildingEntry;
  */
 public class BlockHutMysticalSite extends AbstractBlockHut<BlockHutMysticalSite>
 {
+    public BlockHutMysticalSite()
+    {
+        super("blockhutmysticalsite");
+    }
+
     /**
      * Method to return the name of the block.
      *

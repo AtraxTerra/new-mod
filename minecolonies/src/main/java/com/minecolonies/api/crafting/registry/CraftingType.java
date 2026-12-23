@@ -1,8 +1,8 @@
 package com.minecolonies.api.crafting.registry;
 
+import net.minecraft.world.item.crafting.RecipeMap;
 import com.minecolonies.api.crafting.IGenericRecipe;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -29,7 +29,7 @@ public abstract class CraftingType
      * @return the list of teachable recipes
      */
     @NotNull
-    public abstract List<IGenericRecipe> findRecipes(@NotNull final RecipeManager recipeManager,
+    public abstract List<IGenericRecipe> findRecipes(@NotNull final RecipeMap recipeManager,
                                                      @Nullable final Level world);
 
     @Override

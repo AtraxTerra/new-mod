@@ -1,5 +1,6 @@
 package com.minecolonies.core.util;
 
+import com.minecolonies.api.util.EquipmentUtils;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import com.ldtteam.domumornamentum.block.IMateriallyTexturedBlock;
 import com.ldtteam.structurize.blueprints.v1.Blueprint;
@@ -147,7 +148,7 @@ public final class WorkerUtil
         {
             for (final Tuple<EquipmentTypeEntry, ItemStack> tool : getOrInitTestTools())
             {
-                if (tool.getB() != null && tool.getB().getItem() instanceof DiggerItem)
+                if (tool.getB() != null && EquipmentUtils.isDigger(tool.getB()))
                 {
                     if (state.getBlock() instanceof IMateriallyTexturedBlock materiallyTexturedBlock)
                     {
@@ -176,12 +177,11 @@ public final class WorkerUtil
     public static int getCorrectHarvestLevelForBlock(final BlockState target)
     {
         int required = 0;
-        for (final Tiers tier : Tiers.values())
+        for (int tier = 0; tier < EquipmentUtils.INCORRECT_BLOCKS_BY_TIER.size(); tier++)
         {
-            TagKey<Block> tag = tier.getTag();
-            if (target.is(tag))
+            if (target.is(EquipmentUtils.INCORRECT_BLOCKS_BY_TIER.get(tier)))
             {
-                required = tier.ordinal();
+                required = tier;
                 break;
             }
         }

@@ -1,5 +1,6 @@
 package com.minecolonies.core.items;
 
+import net.minecraft.world.entity.LivingEntity;
 import com.ldtteam.structurize.component.ModDataComponents;
 import com.ldtteam.structurize.items.AbstractItemWithPosSelector.PosSelection;
 import com.minecolonies.api.items.IBlockOverlayItem;
@@ -62,9 +63,9 @@ public class ItemScepterLumberjack extends AbstractItemMinecolonies implements I
     }
 
     @Override
-    public boolean canAttackBlock(@NotNull final BlockState state, @NotNull final Level world, @NotNull final BlockPos pos, @NotNull final Player player)
+    public boolean canDestroyBlock(@NotNull final ItemStack stack, @NotNull final BlockState state, @NotNull final Level world, @NotNull final BlockPos pos, @NotNull final LivingEntity user)
     {
-        if (!world.isClientSide())
+        if (!world.isClientSide() && user instanceof final Player player)
         {
             final ItemStack scepter = player.getMainHandItem();
             MessageUtils.format(TOOL_LUMBERJACK_SCEPTER_POSITION_A_SET).sendTo(player);

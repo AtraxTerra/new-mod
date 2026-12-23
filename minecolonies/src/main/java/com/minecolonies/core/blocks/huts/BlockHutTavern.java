@@ -21,6 +21,11 @@ import static com.minecolonies.api.util.constant.TranslationConstants.WARNING_DU
  */
 public class BlockHutTavern extends AbstractBlockHut<com.minecolonies.core.blocks.huts.BlockHutTavern>
 {
+    public BlockHutTavern()
+    {
+        super(BLOCKHUT_TAVERN);
+    }
+
     /**
      * Block name
      */

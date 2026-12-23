@@ -1,5 +1,6 @@
 package com.minecolonies.core.items;
 
+import net.minecraft.world.entity.LivingEntity;
 import com.ldtteam.structurize.Structurize;
 import com.ldtteam.structurize.blueprints.v1.Blueprint;
 import com.ldtteam.structurize.blueprints.v1.BlueprintUtil;
@@ -74,10 +75,10 @@ public class ItemScanAnalyzer extends AbstractItemWithPosSelector
      * {@inheritDoc}
      */
     @Override
-    public boolean canAttackBlock(final BlockState state, final Level worldIn, final BlockPos pos, final Player player)
+    public boolean canDestroyBlock(final ItemStack stack, final BlockState state, final Level worldIn, final BlockPos pos, final LivingEntity player)
     {
         checkTimeout(player.getMainHandItem(), worldIn);
-        boolean result = super.canAttackBlock(state, worldIn, pos, player);
+        boolean result = super.canDestroyBlock(stack, state, worldIn, pos, player);
         openAreaBox(player.getMainHandItem());
         return result;
     }

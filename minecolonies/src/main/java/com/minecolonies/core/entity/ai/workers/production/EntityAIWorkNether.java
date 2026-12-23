@@ -1,5 +1,6 @@
 package com.minecolonies.core.entity.ai.workers.production;
 
+import com.minecolonies.api.util.EquipmentUtils;
 import net.minecraft.world.entity.EntitySpawnReason;
 import com.google.common.collect.ImmutableList;
 import com.minecolonies.api.colony.ICitizenData;
@@ -424,9 +425,9 @@ public class EntityAIWorkNether extends AbstractEntityAICrafting<JobNetherWorker
                                 final ItemStack sword = worker.getItemBySlot(EquipmentSlot.MAINHAND);
                                 if (!sword.isEmpty())
                                 {
-                                    if (sword.getItem() instanceof SwordItem swordItem)
+                                    if (EquipmentUtils.isSword(sword))
                                     {
-                                        damageToDo += swordItem.getDamage(sword);
+                                        damageToDo += sword.getItem().getDamage(sword);
                                     }
                                     else
                                     {

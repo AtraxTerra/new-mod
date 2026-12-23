@@ -1,5 +1,9 @@
 package com.minecolonies.api.blocks.decorative;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.redstone.Orientation;
+import com.minecolonies.api.blocks.interfaces.IBlockMinecolonies;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import com.minecolonies.api.util.WorldUtil;
@@ -72,7 +76,7 @@ public abstract class AbstractBlockGate extends DoorBlock implements LiquidBlock
 
     public AbstractBlockGate(final String name, final float hardness, final int maxWidth, final int maxHeight)
     {
-        super(BlockSetType.SPRUCE, Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(hardness, hardness * 5).noOcclusion());
+        super(BlockSetType.SPRUCE, IBlockMinecolonies.properties(name).mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(hardness, hardness * 5).noOcclusion());
         registerDefaultState(defaultBlockState());
         this.name = name;
         this.maxWidth = maxWidth;
@@ -348,7 +352,7 @@ public abstract class AbstractBlockGate extends DoorBlock implements LiquidBlock
     }
 
     @Override
-    public VoxelShape getOcclusionShape(BlockState state, BlockGetter worldIn, BlockPos pos)
+    public VoxelShape getOcclusionShape(BlockState state)
     {
         return getShapeForState(state);
     }
@@ -459,7 +463,7 @@ public abstract class AbstractBlockGate extends DoorBlock implements LiquidBlock
      * Mostly redstone stuff for opening
      */
     @Override
-    public void neighborChanged(final BlockState state, final Level worldIn, @NotNull final BlockPos pos, Block blockIn, final BlockPos fromPos, boolean isMoving)
+    public void neighborChanged(final BlockState state, final Level worldIn, @NotNull final BlockPos pos, Block blockIn, @Nullable final Orientation orientation, boolean isMoving)
     {
         boolean powered = worldIn.hasNeighborSignal(pos);
         if (powered != state.getValue(OPEN))
@@ -504,12 +508,12 @@ public abstract class AbstractBlockGate extends DoorBlock implements LiquidBlock
      */
     public void registerBlockItem(final Registry<Item> registry, final Item.Properties properties)
     {
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, this.name), new BlockItem(this, properties));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, this.name), new BlockItem(this, properties.setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Constants.MOD_ID, this.name))).useBlockDescriptionPrefix()));
     }
 
     @Override
     public boolean canPlaceLiquid(
-        @Nullable Player player,
+        @Nullable final LivingEntity user,
         @NotNull final BlockGetter blockGetter,
         @NotNull final BlockPos pos,
         @NotNull final BlockState state,

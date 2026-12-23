@@ -1,5 +1,8 @@
 package com.minecolonies.core.util;
 
+import java.util.List;
+import com.minecolonies.api.util.RecipeUtils;
+import net.minecraft.world.item.crafting.RecipeMap;
 import com.ldtteam.common.compat.Ingredients;
 import com.google.common.collect.ImmutableList;
 import com.minecolonies.api.compatibility.IFurnaceRecipes;
@@ -8,7 +11,6 @@ import com.minecolonies.api.crafting.RecipeStorage;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
@@ -31,13 +33,13 @@ public class FurnaceRecipes implements IFurnaceRecipes
      *
      * @param recipeManager  The recipe manager to parse.
      */
-    public void loadRecipes(final RecipeManager recipeManager, final Level level)
+    public void loadRecipes(final RecipeMap recipeManager, final Level level)
     {
         recipes.clear();
         reverseRecipes.clear();
-        recipeManager.getAllRecipesFor(RecipeType.SMELTING).forEach(holder -> {
+        recipeManager.byType(RecipeType.SMELTING).forEach(holder -> {
             final SmeltingRecipe recipe = holder.value();
-            final NonNullList<Ingredient> list = recipe.getIngredients();
+            final List<Ingredient> list = RecipeUtils.getIngredients(recipe);
             if (list.size() == 1)
             {
                 for(final ItemStack smeltable: Ingredients.items(list.get(0)))
@@ -46,15 +48,15 @@ public class FurnaceRecipes implements IFurnaceRecipes
                     {
                         final RecipeStorage storage = RecipeStorage.builder()
                                 .withInputs(ImmutableList.of(new ItemStorage(smeltable)))
-                                .withPrimaryOutput(recipe.getResultItem(level.registryAccess()))
+                                .withPrimaryOutput(RecipeUtils.getResult(recipe, level.registryAccess()))
                                 .withGridSize(1)
                                 .withIntermediate(Blocks.FURNACE)
-                                .withRecipeId(holder.id())
+                                .withRecipeId(holder.id().identifier())
                                 .build();
 
                         recipes.put(storage.getCleanedInput().get(0), storage);
 
-                        final ItemStack output = recipe.getResultItem(level.registryAccess()).copy();
+                        final ItemStack output = RecipeUtils.getResult(recipe, level.registryAccess()).copy();
                         output.setCount(1);
                         reverseRecipes.put(new ItemStorage(output), storage);
                     }

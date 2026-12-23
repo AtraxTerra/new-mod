@@ -10,6 +10,11 @@ import org.jetbrains.annotations.NotNull;
  */
 public class BlockHutDyer extends AbstractBlockHut<BlockHutDyer>
 {
+    public BlockHutDyer()
+    {
+        super("blockhutdyer");
+    }
+
     @NotNull
     @Override
     public String getHutName()

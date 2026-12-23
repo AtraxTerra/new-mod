@@ -11,6 +11,11 @@ import org.jetbrains.annotations.NotNull;
  */
 public class BlockHutConcreteMixer extends AbstractBlockHut<BlockHutConcreteMixer>
 {
+    public BlockHutConcreteMixer()
+    {
+        super("blockhutconcretemixer");
+    }
+
     @NotNull
     @Override
     public String getHutName()

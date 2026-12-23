@@ -1,5 +1,7 @@
 package com.minecolonies.api.crafting;
 
+import com.minecolonies.api.util.RecipeUtils;
+import net.minecraft.world.item.crafting.RecipeMap;
 import com.minecolonies.api.crafting.registry.CraftingType;
 import com.minecolonies.api.util.Log;
 import net.minecraft.resources.Identifier;
@@ -40,11 +42,11 @@ public class RecipeCraftingType<C extends RecipeInput, T extends Recipe<C>> exte
 
     @Override
     @NotNull
-    public List<IGenericRecipe> findRecipes(@NotNull RecipeManager recipeManager,
+    public List<IGenericRecipe> findRecipes(@NotNull RecipeMap recipeManager,
                                             @NotNull final Level world)
     {
         final List<IGenericRecipe> recipes = new ArrayList<>();
-        for (final RecipeHolder<T> recipe : recipeManager.getAllRecipesFor(recipeType))
+        for (final RecipeHolder<T> recipe : recipeManager.byType(recipeType))
         {
             if (predicate != null && !predicate.test(recipe)) continue;
 
@@ -58,7 +60,7 @@ public class RecipeCraftingType<C extends RecipeInput, T extends Recipe<C>> exte
                                                @NotNull final Level world)
     {
         final T recipe = holder.value();
-        if (recipe.isSpecial() || recipe.getResultItem(world.registryAccess()).isEmpty()) return;     // invalid or special recipes
+        if (recipe.isSpecial() || RecipeUtils.getResult(recipe, world.registryAccess()).isEmpty()) return;     // invalid or special recipes
         try
         {
             final IGenericRecipe genericRecipe = GenericRecipe.of(holder, world);

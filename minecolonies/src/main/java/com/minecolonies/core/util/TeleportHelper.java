@@ -1,5 +1,6 @@
 package com.minecolonies.core.util;
 
+import java.util.Set;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
@@ -89,14 +90,14 @@ public final class TeleportHelper
         position = BlockPosUtil.findLand(position, player.level());
 
         ChunkPos chunkpos = ChunkPos.containing(position);
-        player.level().getChunkSource().addRegionTicket(TicketType.POST_TELEPORT, chunkpos, 1, player.getId());
+        player.level().getChunkSource().addTicketWithRadius(TicketType.ENDER_PEARL, chunkpos, 1);
         player.stopRiding();
         if (player.isSleeping())
         {
             player.stopSleepInBed(true, true);
         }
 
-        player.teleportTo(player.level(), position.getX(), position.getY() + 2.0, position.getZ(), player.getYRot(), player.getXRot());
+        player.teleportTo(player.level(), position.getX(), position.getY() + 2.0, position.getZ(), Set.of(), player.getYRot(), player.getXRot(), true);
     }
 
     /**
@@ -165,14 +166,14 @@ public final class TeleportHelper
         }
 
         ChunkPos chunkpos = ChunkPos.containing(position);
-        world.getChunkSource().addRegionTicket(TicketType.POST_TELEPORT, chunkpos, 1, player.getId());
+        world.getChunkSource().addTicketWithRadius(TicketType.ENDER_PEARL, chunkpos, 1);
         player.stopRiding();
         if (player.isSleeping())
         {
             player.stopSleepInBed(true, true);
         }
 
-        player.teleportTo(world, position.getX(), position.getY(), position.getZ(), player.getYRot(), player.getXRot());
+        player.teleportTo(world, position.getX(), position.getY(), position.getZ(), Set.of(), player.getYRot(), player.getXRot(), true);
         MessageUtils.format(COMMAND_TELEPORT_SUCCESS, colony.getName()).sendTo(player);
     }
 }

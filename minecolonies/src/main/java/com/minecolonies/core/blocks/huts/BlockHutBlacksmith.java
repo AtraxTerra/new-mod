@@ -12,8 +12,7 @@ public class BlockHutBlacksmith extends AbstractBlockHut<BlockHutBlacksmith>
 {
     public BlockHutBlacksmith()
     {
-        //No different from Abstract parent
-        super();
+        super("blockhutblacksmith");
     }
 
     @NotNull

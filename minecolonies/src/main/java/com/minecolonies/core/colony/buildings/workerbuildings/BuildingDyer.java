@@ -1,5 +1,7 @@
 package com.minecolonies.core.colony.buildings.workerbuildings;
 
+import net.minecraft.world.item.DyeColor;
+import com.minecolonies.api.util.EquipmentUtils;
 import com.minecolonies.api.colony.ICitizenData;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.IColonyManager;
@@ -110,7 +112,7 @@ public class BuildingDyer extends AbstractBuilding
                     Tags.Items.DYES_BROWN, Tags.Items.DYES_GREEN, Tags.Items.DYES_RED, Tags.Items.DYES_BLACK);
             for (final ItemStack item : IColonyManager.getInstance().getCompatibilityManager().getListOfAllItems())
             {
-                if (!(item.getItem() instanceof ArmorItem armorItem) || !item.has(DataComponents.DYED_COLOR))
+                if (!EquipmentUtils.isArmor(item) || !item.has(DataComponents.DYED_COLOR))
                 {
                     continue;
                 }
@@ -121,7 +123,7 @@ public class BuildingDyer extends AbstractBuilding
                             .stream().map(ItemStack::new).toList();
                     if (dyeItems.isEmpty()) { continue; }
 
-                    if (dyeItems.get(0).getItem() instanceof final DyeItem dye)
+                    if (dyeItems.get(0).get(DataComponents.DYE) instanceof final DyeColor dye)
                     {
 
                         final ItemStack result = DyedItemColor.applyDyes(item, List.of(dye));

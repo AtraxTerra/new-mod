@@ -22,9 +22,7 @@ public class TileEntityInitializer
 
         MinecoloniesTileEntities.BUILDING = BLOCK_ENTITIES.register("colonybuilding", () -> new BlockEntityType<>(TileEntityColonyBuilding::new, ModBlocks.getHuts()));
 
-        MinecoloniesTileEntities.DECO_CONTROLLER = BLOCK_ENTITIES.register("decorationcontroller", () -> BlockEntityType.Builder
-                                                     .of(TileEntityDecorationController::new, ModBlocks.blockDecorationPlaceholder)
-                                                     .build(null));
+        MinecoloniesTileEntities.DECO_CONTROLLER = BLOCK_ENTITIES.register("decorationcontroller", () -> new BlockEntityType<>(TileEntityDecorationController::new, ModBlocks.blockDecorationPlaceholder));
 
         MinecoloniesTileEntities.RACK = BLOCK_ENTITIES.register("rack", () -> new BlockEntityType<>(TileEntityRack::new, ModBlocks.blockRack));
 

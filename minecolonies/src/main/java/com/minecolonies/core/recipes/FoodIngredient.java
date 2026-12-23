@@ -1,5 +1,7 @@
 package com.minecolonies.core.recipes;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import com.minecolonies.apiimp.initializer.ModIngredientTypeInitializer;
 import com.mojang.serialization.Codec;
@@ -89,11 +91,11 @@ public record FoodIngredient(@NotNull Optional<Integer> minHealing,
 
     @NotNull
     @Override
-    public Stream<ItemStack> getItems()
+    public Stream<Holder<Item>> items()
     {
         return BuiltInRegistries.ITEM.stream()
-                .map(ItemStack::new)
-                .filter(this::test);
+                .filter(item -> test(new ItemStack(item)))
+                .map(Item::builtInRegistryHolder);
     }
 
     @Override

@@ -15,8 +15,7 @@ public class BlockHutStable extends AbstractBlockHut<BlockHutStable>
 
     public BlockHutStable()
     {
-        //No different from Abstract parent
-        super();
+        super(BLOCK_HUT_STABLE);
     }
 
     @NotNull

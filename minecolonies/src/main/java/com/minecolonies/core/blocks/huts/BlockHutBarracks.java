@@ -15,8 +15,7 @@ public class BlockHutBarracks extends AbstractBlockHut<BlockHutBarracks>
      */
     public BlockHutBarracks()
     {
-        //No different from Abstract parent
-        super();
+        super("blockhutbarracks");
     }
 
     @NotNull

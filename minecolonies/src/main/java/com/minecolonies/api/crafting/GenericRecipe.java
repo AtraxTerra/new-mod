@@ -1,5 +1,9 @@
 package com.minecolonies.api.crafting;
 
+import java.util.Optional;
+import net.minecraft.world.item.crafting.ShapedRecipe;
+import com.minecolonies.api.util.CraftingUtils;
+import com.minecolonies.api.util.RecipeUtils;
 import com.ldtteam.common.compat.Ingredients;
 import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.colony.requestsystem.token.IToken;
@@ -343,13 +347,13 @@ public class GenericRecipe implements IGenericRecipe
         if (holder == null) return null;
 
         final Recipe<?> recipe = holder.value();
-        final List<List<ItemStack>> inputs = compactInputs(recipe.getIngredients().stream()
-                .map(ingredient -> Arrays.asList(ingredient.getItems()))
+        final List<List<ItemStack>> inputs = compactInputs(RecipeUtils.getIngredients(recipe).stream()
+                .map(ingredient -> Arrays.asList(Ingredients.items(ingredient)))
                 .toList());
 
         final Builder builder = builder()
-                .withRecipeId(holder.id())
-                .withOutput(recipe.getResultItem(world.registryAccess()))
+                .withRecipeId(holder.id().identifier())
+                .withOutput(RecipeUtils.getResult(recipe, world.registryAccess()))
                 .withAdditionalOutputs(calculateSecondaryOutputs(recipe, world))
                 .withInputs(inputs);
 
@@ -359,7 +363,7 @@ public class GenericRecipe implements IGenericRecipe
         }
         else
         {
-            builder.withGridSize(recipe.canCraftInDimensions(2, 2) ? 2 : 3);
+            builder.withGridSize(recipe instanceof final CraftingRecipe craftingRecipe && CraftingUtils.fitsIn(craftingRecipe, 2) ? 2 : 3);
         }
 
         return builder.build();
@@ -511,7 +515,18 @@ public class GenericRecipe implements IGenericRecipe
     {
         if (recipe instanceof final CraftingRecipe craftingRecipe)
         {
-            final List<Ingredient> inputs = recipe.getIngredients();
+            final List<Optional<Ingredient>> inputs;
+            final int width;
+            if (recipe instanceof final ShapedRecipe shaped)
+            {
+                inputs = shaped.getIngredients();
+                width = shaped.getWidth();
+            }
+            else
+            {
+                inputs = RecipeUtils.getIngredients(recipe).stream().map(Optional::of).toList();
+                width = 3;
+            }
             final CraftingContainer inv = new TransientCraftingContainer(new AbstractContainerMenu(MenuType.CRAFTING, 0)
             {
                 @Override
@@ -529,10 +544,10 @@ public class GenericRecipe implements IGenericRecipe
             }, 3, 3);
             for (int slot = 0; slot < inputs.size(); ++slot)
             {
-                final ItemStack[] stacks = Ingredients.items(inputs.get(slot));
+                final ItemStack[] stacks = inputs.get(slot).map(Ingredients::items).orElseGet(() -> new ItemStack[0]);
                 if (stacks.length > 0)
                 {
-                    inv.setItem(slot, stacks[0].copy());
+                    inv.setItem(slot / width * 3 + slot % width, stacks[0].copy());
                 }
             }
             if (craftingRecipe.matches(inv.asCraftInput(), world))

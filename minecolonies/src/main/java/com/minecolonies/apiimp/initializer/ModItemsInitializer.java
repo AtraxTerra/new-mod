@@ -1,31 +1,33 @@
 package com.minecolonies.apiimp.initializer;
 
-import com.ldtteam.blockui.Color;
+import java.util.Map;
+import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import com.minecolonies.api.blocks.ModBlocks;
 import com.minecolonies.api.entity.ModEntities;
 import com.minecolonies.api.items.ModItems;
 import com.minecolonies.api.util.constant.Constants;
 import com.minecolonies.core.items.*;
-import net.minecraft.util.Util;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraft.world.item.SpawnEggItem;
-import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
-import java.util.EnumMap;
-import java.util.List;
 
 import static com.minecolonies.api.blocks.decorative.AbstractBlockGate.IRON_GATE;
 import static com.minecolonies.api.blocks.decorative.AbstractBlockGate.WOODEN_GATE;
@@ -33,18 +35,6 @@ import static com.minecolonies.api.blocks.decorative.AbstractBlockGate.WOODEN_GA
 @EventBusSubscriber(modid = Constants.MOD_ID)
 public final class ModItemsInitializer
 {
-    public final static DeferredRegister<ArmorMaterial> DEFERRED_REGISTER = DeferredRegister.create(Registries.ARMOR_MATERIAL, Constants.MOD_ID);
-
-    /**
-     * Spawn egg colors.
-     */
-    private static final int PRIMARY_COLOR_BARBARIAN   = 5;
-    private static final int SECONDARY_COLOR_BARBARIAN = 700;
-    private static final int PRIMARY_COLOR_PIRATE      = 7;
-    private static final int SECONDARY_COLOR_PIRATE    = 600;
-    private static final int PRIMARY_COLOR_EG          = 10;
-    private static final int SECONDARY_COLOR_EG        = 400;
-
     private ModItemsInitializer()
     {
         throw new IllegalStateException("Tried to initialize: ModItemsInitializer but this is a Utility class.");
@@ -67,189 +57,189 @@ public final class ModItemsInitializer
     @SuppressWarnings("PMD.ExcessiveMethodLength")
     public static void init(final Registry<Item> registry)
     {
-        ModItems.scepterLumberjack = new ItemScepterLumberjack(new Item.Properties());
-        ModItems.supplyChest = new ItemSupplyChestDeployer(new Item.Properties());
-        ModItems.permTool = new ItemScepterPermission(new Item.Properties());
-        ModItems.scepterGuard = new ItemScepterGuard(new Item.Properties());
-        ModItems.assistantHammer_Gold = new ItemAssistantHammer("assistanthammer_gold", new Item.Properties().durability(200), 1);
-        ModItems.assistantHammer_Iron = new ItemAssistantHammer("assistanthammer_iron", new Item.Properties().durability(400), 2);
-        ModItems.assistantHammer_Diamond = new ItemAssistantHammer("assistanthammer_diamond", new Item.Properties().durability(1000), 3);
-        ModItems.bannerRallyGuards = new ItemBannerRallyGuards(new Item.Properties());
-        ModItems.supplyCamp = new ItemSupplyCampDeployer(new Item.Properties());
-        ModItems.ancientTome = new ItemAncientTome(new Item.Properties());
-        ModItems.chiefSword = new ItemChiefSword(new Item.Properties().durability(1500));
-        ModItems.scimitar = new ItemIronScimitar(new Item.Properties().durability(250));
-        ModItems.clipboard = new ItemClipboard(new Item.Properties());
-        ModItems.compost = new ItemCompost(new Item.Properties());
-        ModItems.resourceScroll = new ItemResourceScroll(new Item.Properties());
-        ModItems.pharaoscepter = new ItemPharaoScepter(new Item.Properties().durability(400));
-        ModItems.firearrow = new ItemFireArrow(new Item.Properties());
-        ModItems.scepterBeekeeper = new ItemScepterBeekeeper(new Item.Properties());
-        ModItems.mistletoe = new ItemMistletoe(new Item.Properties());
-        ModItems.spear = new ItemSpear(new Item.Properties());
-        ModItems.questLog = new ItemQuestLog(new Item.Properties());
+        ModItems.scepterLumberjack = new ItemScepterLumberjack(properties("scepterlumberjack"));
+        ModItems.supplyChest = new ItemSupplyChestDeployer(properties("supplychestdeployer"));
+        ModItems.permTool = new ItemScepterPermission(properties("scepterpermission"));
+        ModItems.scepterGuard = new ItemScepterGuard(properties("scepterguard"));
+        ModItems.assistantHammer_Gold = new ItemAssistantHammer("assistanthammer_gold", properties("assistanthammer_gold").durability(200), 1);
+        ModItems.assistantHammer_Iron = new ItemAssistantHammer("assistanthammer_iron", properties("assistanthammer_iron").durability(400), 2);
+        ModItems.assistantHammer_Diamond = new ItemAssistantHammer("assistanthammer_diamond", properties("assistanthammer_diamond").durability(1000), 3);
+        ModItems.bannerRallyGuards = new ItemBannerRallyGuards(properties("banner_rally_guards"));
+        ModItems.supplyCamp = new ItemSupplyCampDeployer(properties("supplycampdeployer"));
+        ModItems.ancientTome = new ItemAncientTome(properties("ancienttome"));
+        ModItems.chiefSword = new ItemChiefSword(properties("chiefsword").durability(1500));
+        ModItems.scimitar = new ItemIronScimitar(properties("iron_scimitar").durability(250));
+        ModItems.clipboard = new ItemClipboard(properties("clipboard"));
+        ModItems.compost = new ItemCompost(properties("compost"));
+        ModItems.resourceScroll = new ItemResourceScroll(properties("resourcescroll"));
+        ModItems.pharaoscepter = new ItemPharaoScepter(properties("pharaoscepter").enchantable(1));
+        ModItems.firearrow = new ItemFireArrow(properties("firearrow"));
+        ModItems.scepterBeekeeper = new ItemScepterBeekeeper(properties("scepterbeekeeper"));
+        ModItems.mistletoe = new ItemMistletoe(properties("mistletoe"));
+        ModItems.spear = new ItemSpear(properties("spear").enchantable(1));
+        ModItems.questLog = new ItemQuestLog(properties("questlog"));
 
-        ModItems.breadDough = new ItemBreadDough(new Item.Properties());
-        ModItems.cookieDough = new ItemCookieDough(new Item.Properties());
-        ModItems.cakeBatter = new ItemCakeBatter(new Item.Properties());
-        ModItems.rawPumpkinPie = new ItemRawPumpkinPie(new Item.Properties());
+        ModItems.breadDough = new ItemBreadDough(properties("bread_dough"));
+        ModItems.cookieDough = new ItemCookieDough(properties("cookie_dough"));
+        ModItems.cakeBatter = new ItemCakeBatter(properties("cake_batter"));
+        ModItems.rawPumpkinPie = new ItemRawPumpkinPie(properties("raw_pumpkin_pie"));
 
-        ModItems.milkyBread = new ItemMilkyBread(new Item.Properties());
-        ModItems.sugaryBread = new ItemSugaryBread(new Item.Properties());
-        ModItems.goldenBread = new ItemGoldenBread(new Item.Properties());
-        ModItems.chorusBread = new ItemChorusBread(new Item.Properties());
+        ModItems.milkyBread = new ItemMilkyBread(properties("milky_bread"));
+        ModItems.sugaryBread = new ItemSugaryBread(properties("sugary_bread"));
+        ModItems.goldenBread = new ItemGoldenBread(properties("golden_bread"));
+        ModItems.chorusBread = new ItemChorusBread(properties("chorus_bread"));
 
-        ModItems.adventureToken = new ItemAdventureToken(new Item.Properties());
+        ModItems.adventureToken = new ItemAdventureToken(properties("adventure_token"));
 
-        ModItems.scrollColonyTP = new ItemScrollColonyTP(new Item.Properties().stacksTo(16));
+        ModItems.scrollColonyTP = new ItemScrollColonyTP(properties("scroll_tp").stacksTo(16));
         Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "scroll_tp"), ModItems.scrollColonyTP);
 
-        ModItems.scrollColonyAreaTP = new ItemScrollColonyAreaTP(new Item.Properties().stacksTo(16));
+        ModItems.scrollColonyAreaTP = new ItemScrollColonyAreaTP(properties("scroll_area_tp").stacksTo(16));
         Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "scroll_area_tp"), ModItems.scrollColonyAreaTP);
 
-        ModItems.scrollBuff = new ItemScrollBuff(new Item.Properties().stacksTo(16));
+        ModItems.scrollBuff = new ItemScrollBuff(properties("scroll_buff").stacksTo(16));
         Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "scroll_buff"), ModItems.scrollBuff);
 
-        ModItems.scrollGuardHelp = new ItemScrollGuardHelp(new Item.Properties().stacksTo(16));
+        ModItems.scrollGuardHelp = new ItemScrollGuardHelp(properties("scroll_guard_help").stacksTo(16));
         Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "scroll_guard_help"), ModItems.scrollGuardHelp);
 
-        ModItems.scrollHighLight = new ItemScrollHighlight(new Item.Properties().stacksTo(16));
+        ModItems.scrollHighLight = new ItemScrollHighlight(properties("scroll_highlight").stacksTo(16));
         Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "scroll_highlight"), ModItems.scrollHighLight);
 
-        ModItems.santaHat = new ItemSantaHead("santa_hat", SANTA_HAT, ArmorItem.Type.HELMET, new Item.Properties());
-        ModItems.irongate = new ItemGate(IRON_GATE, ModBlocks.blockIronGate, new Item.Properties());
-        ModItems.woodgate = new ItemGate(WOODEN_GATE, ModBlocks.blockWoodenGate, new Item.Properties());
+        ModItems.santaHat = new ItemSantaHead(armor(SANTA_HAT, ArmorType.HELMET, properties("santa_hat")));
+        ModItems.irongate = new ItemGate(IRON_GATE, ModBlocks.blockIronGate, properties(IRON_GATE).useBlockDescriptionPrefix());
+        ModItems.woodgate = new ItemGate(WOODEN_GATE, ModBlocks.blockWoodenGate, properties(WOODEN_GATE).useBlockDescriptionPrefix());
 
-        ModItems.flagBanner = new ItemColonyFlagBanner("colony_banner", new Item.Properties());
-        ModItems.pirateHelmet_1 = new ItemPirateGear("pirate_hat", PIRATE_ARMOR_1, ArmorItem.Type.HELMET, new Item.Properties().durability(350));
-        ModItems.pirateChest_1 = new ItemPirateGear("pirate_top", PIRATE_ARMOR_1, ArmorItem.Type.CHESTPLATE, new Item.Properties().durability(550));
-        ModItems.pirateLegs_1 = new ItemPirateGear("pirate_leggins", PIRATE_ARMOR_1, ArmorItem.Type.LEGGINGS, new Item.Properties().durability(500));
-        ModItems.pirateBoots_1 = new ItemPirateGear("pirate_boots", PIRATE_ARMOR_1, ArmorItem.Type.BOOTS, new Item.Properties().durability(400));
+        ModItems.flagBanner = new ItemColonyFlagBanner("colony_banner", properties("colony_banner").useBlockDescriptionPrefix());
+        ModItems.pirateHelmet_1 = new ItemPirateGear(armor(PIRATE_ARMOR_1, ArmorType.HELMET, properties("pirate_hat").durability(350)));
+        ModItems.pirateChest_1 = new ItemPirateGear(armor(PIRATE_ARMOR_1, ArmorType.CHESTPLATE, properties("pirate_top").durability(550)));
+        ModItems.pirateLegs_1 = new ItemPirateGear(armor(PIRATE_ARMOR_1, ArmorType.LEGGINGS, properties("pirate_leggins").durability(500)));
+        ModItems.pirateBoots_1 = new ItemPirateGear(armor(PIRATE_ARMOR_1, ArmorType.BOOTS, properties("pirate_boots").durability(400)));
 
-        ModItems.pirateHelmet_2 = new ItemPirateGear("pirate_cap", PIRATE_ARMOR_2, ArmorItem.Type.HELMET, new Item.Properties().durability(200));
-        ModItems.pirateChest_2 = new ItemPirateGear("pirate_chest", PIRATE_ARMOR_2, ArmorItem.Type.CHESTPLATE, new Item.Properties().durability(350));
-        ModItems.pirateLegs_2 = new ItemPirateGear("pirate_legs", PIRATE_ARMOR_2, ArmorItem.Type.LEGGINGS, new Item.Properties().durability(300));
-        ModItems.pirateBoots_2 = new ItemPirateGear("pirate_shoes", PIRATE_ARMOR_2, ArmorItem.Type.BOOTS, new Item.Properties().durability(250));
+        ModItems.pirateHelmet_2 = new ItemPirateGear(armor(PIRATE_ARMOR_2, ArmorType.HELMET, properties("pirate_cap").durability(200)));
+        ModItems.pirateChest_2 = new ItemPirateGear(armor(PIRATE_ARMOR_2, ArmorType.CHESTPLATE, properties("pirate_chest").durability(350)));
+        ModItems.pirateLegs_2 = new ItemPirateGear(armor(PIRATE_ARMOR_2, ArmorType.LEGGINGS, properties("pirate_legs").durability(300)));
+        ModItems.pirateBoots_2 = new ItemPirateGear(armor(PIRATE_ARMOR_2, ArmorType.BOOTS, properties("pirate_shoes").durability(250)));
 
-        ModItems.plateArmorHelmet = new ItemPlateArmor("plate_armor_helmet", PLATE_ARMOR, ArmorItem.Type.HELMET, new Item.Properties().durability(350));
-        ModItems.plateArmorChest = new ItemPlateArmor("plate_armor_chest", PLATE_ARMOR, ArmorItem.Type.CHESTPLATE, new Item.Properties().durability(500));
-        ModItems.plateArmorLegs = new ItemPlateArmor("plate_armor_legs", PLATE_ARMOR, ArmorItem.Type.LEGGINGS, new Item.Properties().durability(450));
-        ModItems.plateArmorBoots = new ItemPlateArmor("plate_armor_boots", PLATE_ARMOR, ArmorItem.Type.BOOTS, new Item.Properties().durability(400));
+        ModItems.plateArmorHelmet = new ItemPlateArmor(armor(PLATE_ARMOR, ArmorType.HELMET, properties("plate_armor_helmet").durability(350)));
+        ModItems.plateArmorChest = new ItemPlateArmor(armor(PLATE_ARMOR, ArmorType.CHESTPLATE, properties("plate_armor_chest").durability(500)));
+        ModItems.plateArmorLegs = new ItemPlateArmor(armor(PLATE_ARMOR, ArmorType.LEGGINGS, properties("plate_armor_legs").durability(450)));
+        ModItems.plateArmorBoots = new ItemPlateArmor(armor(PLATE_ARMOR, ArmorType.BOOTS, properties("plate_armor_boots").durability(400)));
 
-        ModItems.sifterMeshString = new ItemSifterMesh("sifter_mesh_string", new Item.Properties().durability(500));
-        ModItems.sifterMeshFlint = new ItemSifterMesh("sifter_mesh_flint", new Item.Properties().durability(1000));
-        ModItems.sifterMeshIron = new ItemSifterMesh("sifter_mesh_iron", new Item.Properties().durability(1500));
-        ModItems.sifterMeshDiamond = new ItemSifterMesh("sifter_mesh_diamond", new Item.Properties().durability(2000));
+        ModItems.sifterMeshString = new ItemSifterMesh("sifter_mesh_string", properties("sifter_mesh_string").durability(500));
+        ModItems.sifterMeshFlint = new ItemSifterMesh("sifter_mesh_flint", properties("sifter_mesh_flint").durability(1000));
+        ModItems.sifterMeshIron = new ItemSifterMesh("sifter_mesh_iron", properties("sifter_mesh_iron").durability(1500));
+        ModItems.sifterMeshDiamond = new ItemSifterMesh("sifter_mesh_diamond", properties("sifter_mesh_diamond").durability(2000));
 
-        ModItems.magicpotion = new ItemMagicPotion("magicpotion", new Item.Properties());
-        ModItems.buildGoggles = new ItemBuildGoggles("build_goggles", new Item.Properties());
-        ModItems.scanAnalyzer = new ItemScanAnalyzer("scan_analyzer", new Item.Properties());
-        ModItems.colonyMap = new ItemColonyMap(new Item.Properties());
+        ModItems.magicpotion = new ItemMagicPotion("magicpotion", properties("magicpotion"));
+        ModItems.buildGoggles = new ItemBuildGoggles(armor(GOGGLES, ArmorType.HELMET, properties("build_goggles")));
+        ModItems.scanAnalyzer = new ItemScanAnalyzer("scan_analyzer", properties("scan_analyzer"));
+        ModItems.colonyMap = new ItemColonyMap(properties("colonymap"));
 
         // All Biomes
         // Tier 1 Food Items
-        ModItems.cheddar_cheese = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
-        ModItems.feta_cheese = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
-        ModItems.cooked_rice = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).usingConvertsTo(Items.BOWL).build()), 1);
-        ModItems.tofu = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
-        ModItems.flatbread = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
-        ModItems.cheese_ravioli = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.1F).build()), 1);
-        ModItems.chicken_broth = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
-        ModItems.meat_ravioli = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.1F).build()), 1);
-        ModItems.mint_jelly = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.1F).build()), 1);
-        ModItems.mint_tea = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.1F).build()), 1);
-        ModItems.polenta = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
-        ModItems.potato_soup = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
-        ModItems.veggie_ravioli = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
-        ModItems.yogurt = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
-        ModItems.manchet_bread = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
+        ModItems.cheddar_cheese = new ItemFood(properties("cheddar_cheese").food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
+        ModItems.feta_cheese = new ItemFood(properties("feta_cheese").food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
+        ModItems.cooked_rice = new ItemFood(properties("cooked_rice").food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()).usingConvertsTo(Items.BOWL), 1);
+        ModItems.tofu = new ItemFood(properties("tofu").food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
+        ModItems.flatbread = new ItemFood(properties("flatbread").food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
+        ModItems.cheese_ravioli = new ItemFood(properties("cheese_ravioli").food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.1F).build()), 1);
+        ModItems.chicken_broth = new ItemFood(properties("chicken_broth").food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
+        ModItems.meat_ravioli = new ItemFood(properties("meat_ravioli").food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.1F).build()), 1);
+        ModItems.mint_jelly = new ItemFood(properties("mint_jelly").food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.1F).build()), 1);
+        ModItems.mint_tea = new ItemFood(properties("mint_tea").food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.1F).build()), 1);
+        ModItems.polenta = new ItemFood(properties("polenta").food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
+        ModItems.potato_soup = new ItemFood(properties("potato_soup").food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
+        ModItems.veggie_ravioli = new ItemFood(properties("veggie_ravioli").food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
+        ModItems.yogurt = new ItemFood(properties("yogurt").food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
+        ModItems.manchet_bread = new ItemFood(properties("manchet_bread").food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
 
         // Tier 2 Food Items
-        ModItems.lembas_scone = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.25F).build()), 2);
-        ModItems.muffin = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.25F).build()), 2);
-        ModItems.pottage = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.25F).usingConvertsTo(Items.BOWL).build()), 2);
-        ModItems.pasta_plain = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(11).saturationModifier(0.25F).usingConvertsTo(Items.BOWL).build()), 2);
-        ModItems.apple_pie = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.25F).build()), 2);
-        ModItems.plain_cheesecake = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(11).saturationModifier(0.25F).build()), 2);
-        ModItems.baked_salmon = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.25F).build()), 2);
-        ModItems.eggdrop_soup = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 2);
-        ModItems.fish_n_chips = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 2);
-        ModItems.pierogi = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(11).saturationModifier(0.25F).build()), 2);
-        ModItems.veggie_soup = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(11).saturationModifier(0.25F).build()), 2);
-        ModItems.yogurt_with_berries = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.25F).usingConvertsTo(Items.BOWL).build()), 2);
-        ModItems.borscht = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.25F).build()), 2);
+        ModItems.lembas_scone = new ItemFood(properties("lembas_scone").food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.25F).build()), 2);
+        ModItems.muffin = new ItemFood(properties("muffin").food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.25F).build()), 2);
+        ModItems.pottage = new ItemFood(properties("pottage").food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.25F).build()).usingConvertsTo(Items.BOWL), 2);
+        ModItems.pasta_plain = new ItemFood(properties("pasta_plain").food(new FoodProperties.Builder().nutrition(11).saturationModifier(0.25F).build()).usingConvertsTo(Items.BOWL), 2);
+        ModItems.apple_pie = new ItemFood(properties("apple_pie").food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.25F).build()), 2);
+        ModItems.plain_cheesecake = new ItemFood(properties("plain_cheesecake").food(new FoodProperties.Builder().nutrition(11).saturationModifier(0.25F).build()), 2);
+        ModItems.baked_salmon = new ItemFood(properties("baked_salmon").food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.25F).build()), 2);
+        ModItems.eggdrop_soup = new ItemFood(properties("eggdrop_soup").food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 2);
+        ModItems.fish_n_chips = new ItemFood(properties("fish_n_chips").food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 2);
+        ModItems.pierogi = new ItemFood(properties("pierogi").food(new FoodProperties.Builder().nutrition(11).saturationModifier(0.25F).build()), 2);
+        ModItems.veggie_soup = new ItemFood(properties("veggie_soup").food(new FoodProperties.Builder().nutrition(11).saturationModifier(0.25F).build()), 2);
+        ModItems.yogurt_with_berries = new ItemFood(properties("yogurt_with_berries").food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.25F).build()).usingConvertsTo(Items.BOWL), 2);
+        ModItems.borscht = new ItemFood(properties("borscht").food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.25F).build()), 2);
 
         // Tier 3 Food items
-        ModItems.hand_pie = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
-        ModItems.mintchoco_cheesecake = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
-        ModItems.schnitzel = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
-        ModItems.steak_dinner = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.25F).build()), 3);
+        ModItems.hand_pie = new ItemFood(properties("hand_pie").food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
+        ModItems.mintchoco_cheesecake = new ItemFood(properties("mintchoco_cheesecake").food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
+        ModItems.schnitzel = new ItemFood(properties("schnitzel").food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
+        ModItems.steak_dinner = new ItemFood(properties("steak_dinner").food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.25F).build()), 3);
 
         // Cold Biomes
         // Tier 1
-        ModItems.squash_soup = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
+        ModItems.squash_soup = new ItemFood(properties("squash_soup").food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
         // Tier 2
-        ModItems.cabochis = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(11).saturationModifier(0.25F).usingConvertsTo(Items.BOWL).build()), 2);
-        ModItems.veggie_quiche = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.25F).build()), 2);
+        ModItems.cabochis = new ItemFood(properties("cabochis").food(new FoodProperties.Builder().nutrition(11).saturationModifier(0.25F).build()).usingConvertsTo(Items.BOWL), 2);
+        ModItems.veggie_quiche = new ItemFood(properties("veggie_quiche").food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.25F).build()), 2);
         // Tier 3
-        ModItems.lamb_stew = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).usingConvertsTo(Items.BOWL).build()), 3);
-        ModItems.fish_dinner = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.25F).build()), 3);
+        ModItems.lamb_stew = new ItemFood(properties("lamb_stew").food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()).usingConvertsTo(Items.BOWL), 3);
+        ModItems.fish_dinner = new ItemFood(properties("fish_dinner").food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.25F).build()), 3);
 
         // Hot Humid Biomes
         // Tier 1
-        ModItems.pea_soup = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.1F).build()), 1);
+        ModItems.pea_soup = new ItemFood(properties("pea_soup").food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.1F).build()), 1);
         // Tier 2
-        ModItems.rice_ball = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.25F).build()), 2);
-        ModItems.mutton_dinner = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.25F).build()), 2);
+        ModItems.rice_ball = new ItemFood(properties("rice_ball").food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.25F).build()), 2);
+        ModItems.mutton_dinner = new ItemFood(properties("mutton_dinner").food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.25F).build()), 2);
         // Tier 3
-        ModItems.sushi_roll = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
-        ModItems.ramen = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
-        ModItems.fried_rice = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
+        ModItems.sushi_roll = new ItemFood(properties("sushi_roll").food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
+        ModItems.ramen = new ItemFood(properties("ramen").food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
+        ModItems.fried_rice = new ItemFood(properties("fried_rice").food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
 
         // Temperate Biomes
         // Tier 1
-        ModItems.corn_chowder = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.1F).build()), 1);
-        ModItems.tortillas = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
+        ModItems.corn_chowder = new ItemFood(properties("corn_chowder").food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.1F).build()), 1);
+        ModItems.tortillas = new ItemFood(properties("tortillas").food(new FoodProperties.Builder().nutrition(6).saturationModifier(0.1F).build()), 1);
         // Tier 2
-        ModItems.pasta_tomato = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(11).saturationModifier(0.25F).usingConvertsTo(Items.BOWL).build()), 2);
-        ModItems.cheese_pizza = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 2);
+        ModItems.pasta_tomato = new ItemFood(properties("pasta_tomato").food(new FoodProperties.Builder().nutrition(11).saturationModifier(0.25F).build()).usingConvertsTo(Items.BOWL), 2);
+        ModItems.cheese_pizza = new ItemFood(properties("cheese_pizza").food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 2);
         // Tier 3
-        ModItems.eggplant_dolma = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.25F).build()), 3);
-        ModItems.stuffed_pita = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
-        ModItems.mushroom_pizza = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.25F).build()), 3);
+        ModItems.eggplant_dolma = new ItemFood(properties("eggplant_dolma").food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.25F).build()), 3);
+        ModItems.stuffed_pita = new ItemFood(properties("stuffed_pita").food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
+        ModItems.mushroom_pizza = new ItemFood(properties("mushroom_pizza").food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.25F).build()), 3);
 
         // Hot Dry Biomes
         // Tier 1
-        ModItems.spicy_grilled_chicken = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.1F).build()), 1);
+        ModItems.spicy_grilled_chicken = new ItemFood(properties("spicy_grilled_chicken").food(new FoodProperties.Builder().nutrition(7).saturationModifier(0.1F).build()), 1);
         // Tier 2
-        ModItems.pepper_hummus = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.25F).build()), 2);
-        ModItems.kebab = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.25F).build()), 2);
+        ModItems.pepper_hummus = new ItemFood(properties("pepper_hummus").food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.25F).build()), 2);
+        ModItems.kebab = new ItemFood(properties("kebab").food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.25F).build()), 2);
         // Tier 3
-        ModItems.pita_hummus = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.25F).build()), 3);
-        ModItems.spicy_eggplant = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.25F).build()), 3);
+        ModItems.pita_hummus = new ItemFood(properties("pita_hummus").food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.25F).build()), 3);
+        ModItems.spicy_eggplant = new ItemFood(properties("spicy_eggplant").food(new FoodProperties.Builder().nutrition(12).saturationModifier(0.25F).build()), 3);
 
         // Require trading
         // Tier 2
-        ModItems.congee = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.25F).usingConvertsTo(Items.BOWL).build()), 2);
-        ModItems.kimchi = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(11).saturationModifier(0.25F).build()), 2);
+        ModItems.congee = new ItemFood(properties("congee").food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.25F).build()).usingConvertsTo(Items.BOWL), 2);
+        ModItems.kimchi = new ItemFood(properties("kimchi").food(new FoodProperties.Builder().nutrition(11).saturationModifier(0.25F).build()), 2);
         // Tier 3
-        ModItems.stew_trencher = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
-        ModItems.stuffed_pepper = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
-        ModItems.tacos = new ItemFood((new Item.Properties()).food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
+        ModItems.stew_trencher = new ItemFood(properties("stew_trencher").food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
+        ModItems.stuffed_pepper = new ItemFood(properties("stuffed_pepper").food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
+        ModItems.tacos = new ItemFood(properties("tacos").food(new FoodProperties.Builder().nutrition(13).saturationModifier(0.25F).build()), 3);
 
         // Just dough
-        ModItems.muffin_dough = new Item((new Item.Properties()));
-        ModItems.manchet_dough = new Item((new Item.Properties()));
-        ModItems.raw_noodle = new Item((new Item.Properties()));
-        ModItems.butter = new Item((new Item.Properties()));
-        ModItems.cornmeal = new Item((new Item.Properties()));
-        ModItems.creamcheese = new Item((new Item.Properties()));
-        ModItems.soysauce = new Item((new Item.Properties()));
+        ModItems.muffin_dough = new Item(properties("muffin_dough"));
+        ModItems.manchet_dough = new Item(properties("manchet_dough"));
+        ModItems.raw_noodle = new Item(properties("raw_noodle"));
+        ModItems.butter = new Item(properties("butter"));
+        ModItems.cornmeal = new Item(properties("cornmeal"));
+        ModItems.creamcheese = new Item(properties("creamcheese"));
+        ModItems.soysauce = new Item(properties("soysauce"));
 
-        ModItems.large_empty_bottle = new ItemLargeBottle((new Item.Properties()));
-        ModItems.large_milk_bottle = new ItemLargeBottle((new Item.Properties().craftRemainder(ModItems.large_empty_bottle)));
-        ModItems.large_water_bottle = new ItemLargeBottle((new Item.Properties().craftRemainder(ModItems.large_empty_bottle)));
-        ModItems.large_soy_milk_bottle = new ItemLargeBottle((new Item.Properties().craftRemainder(ModItems.large_empty_bottle)));
+        ModItems.large_empty_bottle = new ItemLargeBottle(properties("large_empty_bottle"));
+        ModItems.large_milk_bottle = new ItemLargeBottle((properties("large_milk_bottle").craftRemainder(ModItems.large_empty_bottle)));
+        ModItems.large_water_bottle = new ItemLargeBottle((properties("large_water_bottle").craftRemainder(ModItems.large_empty_bottle)));
+        ModItems.large_soy_milk_bottle = new ItemLargeBottle((properties("large_soy_milk_bottle").craftRemainder(ModItems.large_empty_bottle)));
 
         Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "supplychestdeployer"), ModItems.supplyChest);
         Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "scan_analyzer"), ModItems.scanAnalyzer);
@@ -391,172 +381,96 @@ public final class ModItemsInitializer
         Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "large_milk_bottle"), ModItems.large_milk_bottle);
         Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "large_soy_milk_bottle"), ModItems.large_soy_milk_bottle);
 
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "barbarianegg"), new SpawnEggItem(() -> ModEntities.CAMP_BARBARIAN,
-                Color.getByName("orange"),
-                Color.getByName("black"),
-                (new Item.Properties())));
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "barbarcheregg"), new SpawnEggItem(() -> ModEntities.CAMP_ARCHERBARBARIAN,
-                Color.getByName("orange"),
-                Color.getByName("green"),
-                (new Item.Properties())));
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "barbchiefegg"), new SpawnEggItem(() -> ModEntities.CAMP_CHIEFBARBARIAN,
-                Color.getByName("orange"),
-                Color.getByName("yellow"),
-                (new Item.Properties())));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "barbarianegg"), new SpawnEggItem(properties("barbarianegg").spawnEgg(ModEntities.CAMP_BARBARIAN)));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "barbarcheregg"), new SpawnEggItem(properties("barbarcheregg").spawnEgg(ModEntities.CAMP_ARCHERBARBARIAN)));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "barbchiefegg"), new SpawnEggItem(properties("barbchiefegg").spawnEgg(ModEntities.CAMP_CHIEFBARBARIAN)));
 
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "pirateegg"), new SpawnEggItem(() -> ModEntities.CAMP_PIRATE,
-                Color.getByName("red"),
-                Color.getByName("white"),
-                (new Item.Properties())));
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "piratearcheregg"), new SpawnEggItem(() -> ModEntities.CAMP_ARCHERPIRATE,
-                Color.getByName("red"),
-                Color.getByName("green"),
-                (new Item.Properties())));
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "piratecaptainegg"), new SpawnEggItem(() -> ModEntities.CAMP_CHIEFPIRATE,
-                Color.getByName("red"),
-                Color.getByName("yellow"),
-                (new Item.Properties())));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "pirateegg"), new SpawnEggItem(properties("pirateegg").spawnEgg(ModEntities.CAMP_PIRATE)));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "piratearcheregg"), new SpawnEggItem(properties("piratearcheregg").spawnEgg(ModEntities.CAMP_ARCHERPIRATE)));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "piratecaptainegg"), new SpawnEggItem(properties("piratecaptainegg").spawnEgg(ModEntities.CAMP_CHIEFPIRATE)));
 
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mummyegg"), new SpawnEggItem(() -> ModEntities.CAMP_MUMMY,
-                Color.getByName("yellow"),
-                Color.getByName("white"),
-                (new Item.Properties())));
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mummyarcheregg"), new SpawnEggItem(() -> ModEntities.CAMP_ARCHERMUMMY,
-                Color.getByName("yellow"),
-                Color.getByName("green"),
-                (new Item.Properties())));
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "pharaoegg"), new SpawnEggItem(() -> ModEntities.CAMP_PHARAO,
-                Color.getByName("yellow"),
-                Color.getByName("yellow"),
-                (new Item.Properties())));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mummyegg"), new SpawnEggItem(properties("mummyegg").spawnEgg(ModEntities.CAMP_MUMMY)));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mummyarcheregg"), new SpawnEggItem(properties("mummyarcheregg").spawnEgg(ModEntities.CAMP_ARCHERMUMMY)));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "pharaoegg"), new SpawnEggItem(properties("pharaoegg").spawnEgg(ModEntities.CAMP_PHARAO)));
 
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "shieldmaidenegg"), new SpawnEggItem(() -> ModEntities.CAMP_SHIELDMAIDEN,
-                Color.getByName("black"),
-                Color.getByName("white"),
-                (new Item.Properties())));
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "norsemenarcheregg"), new SpawnEggItem(() -> ModEntities.CAMP_NORSEMEN_ARCHER,
-                Color.getByName("black"),
-                Color.getByName("green"),
-                (new Item.Properties())));
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "norsemenchiefegg"), new SpawnEggItem(() -> ModEntities.CAMP_NORSEMEN_CHIEF,
-                Color.getByName("black"),
-                Color.getByName("yellow"),
-                (new Item.Properties())));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "shieldmaidenegg"), new SpawnEggItem(properties("shieldmaidenegg").spawnEgg(ModEntities.CAMP_SHIELDMAIDEN)));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "norsemenarcheregg"), new SpawnEggItem(properties("norsemenarcheregg").spawnEgg(ModEntities.CAMP_NORSEMEN_ARCHER)));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "norsemenchiefegg"), new SpawnEggItem(properties("norsemenchiefegg").spawnEgg(ModEntities.CAMP_NORSEMEN_CHIEF)));
 
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "amazonegg"), new SpawnEggItem(() -> ModEntities.CAMP_AMAZON,
-                Color.getByName("green"),
-                Color.getByName("white"),
-                (new Item.Properties())));
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "amazonspearmanegg"), new SpawnEggItem(() -> ModEntities.CAMP_AMAZONSPEARMAN,
-                Color.getByName("green"),
-                Color.getByName("green"),
-                new Item.Properties()));
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "amazonchiefegg"), new SpawnEggItem(() -> ModEntities.CAMP_AMAZONCHIEF,
-                Color.getByName("green"),
-                Color.getByName("yellow"),
-                (new Item.Properties())));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "amazonegg"), new SpawnEggItem(properties("amazonegg").spawnEgg(ModEntities.CAMP_AMAZON)));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "amazonspearmanegg"), new SpawnEggItem(properties("amazonspearmanegg").spawnEgg(ModEntities.CAMP_AMAZONSPEARMAN)));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "amazonchiefegg"), new SpawnEggItem(properties("amazonchiefegg").spawnEgg(ModEntities.CAMP_AMAZONCHIEF)));
 
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "drownedpirateegg"), new SpawnEggItem(() -> ModEntities.CAMP_DROWNED_PIRATE,
-                Color.getByName("blue"),
-                Color.getByName("white"),
-                (new Item.Properties())));
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "drownedpiratearcheregg"), new SpawnEggItem(() -> ModEntities.CAMP_DROWNED_ARCHERPIRATE,
-                Color.getByName("blue"),
-                Color.getByName("green"),
-                new Item.Properties()));
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "drownedpiratecaptainegg"), new SpawnEggItem(() -> ModEntities.CAMP_DROWNED_CHIEFPIRATE,
-                Color.getByName("blue"),
-                Color.getByName("yellow"),
-                (new Item.Properties())));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "drownedpirateegg"), new SpawnEggItem(properties("drownedpirateegg").spawnEgg(ModEntities.CAMP_DROWNED_PIRATE)));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "drownedpiratearcheregg"), new SpawnEggItem(properties("drownedpiratearcheregg").spawnEgg(ModEntities.CAMP_DROWNED_ARCHERPIRATE)));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "drownedpiratecaptainegg"), new SpawnEggItem(properties("drownedpiratecaptainegg").spawnEgg(ModEntities.CAMP_DROWNED_CHIEFPIRATE)));
     }
 
-    public static final Holder<ArmorMaterial> SANTA_HAT = DEFERRED_REGISTER.register("santa_hat", () -> new ArmorMaterial(
-      // Determines the defense value of this armor material, depending on what armor piece it is.
-      Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
-          map.put(ArmorItem.Type.BOOTS, 0);
-          map.put(ArmorItem.Type.LEGGINGS, 0);
-          map.put(ArmorItem.Type.CHESTPLATE, 0);
-          map.put(ArmorItem.Type.HELMET, 0);
-      }),
-      500,
-      SoundEvents.ARMOR_EQUIP_LEATHER,
-      () -> Ingredient.EMPTY,
-      List.of(
-        new ArmorMaterial.Layer(Identifier.fromNamespaceAndPath(Constants.MOD_ID,"santa_hat"), "", true)
-      ),
-      0,
-      0
-    ));
+    /**
+     * Tag for armor which can't be repaired with a material.
+     */
+    private static final TagKey<Item> NO_REPAIR = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "no_repair_material"));
 
-    public static final Holder<ArmorMaterial> PLATE_ARMOR = DEFERRED_REGISTER.register("plate_armor", () -> new ArmorMaterial(
-      // Determines the defense value of this armor material, depending on what armor piece it is.
-      Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
-          map.put(ArmorItem.Type.BOOTS, 3);
-          map.put(ArmorItem.Type.LEGGINGS, 6);
-          map.put(ArmorItem.Type.CHESTPLATE, 8);
-          map.put(ArmorItem.Type.HELMET, 3);
-      }),
-      37,
-      SoundEvents.ARMOR_EQUIP_IRON,
-      () -> Ingredient.of(Items.IRON_INGOT),
-      List.of(
-        new ArmorMaterial.Layer(Identifier.fromNamespaceAndPath(Constants.MOD_ID,"plate_armor"), "", true)
-      ),
-      0,
-      0
-    ));
+    /**
+     * Durability factor of the materials. Not used by the items, which set their own durability (if any).
+     */
+    private static final int BASE_DURABILITY = 15;
 
-    public static final Holder<ArmorMaterial> GOGGLES = DEFERRED_REGISTER.register("build_goggles", () -> new ArmorMaterial(
-      // Determines the defense value of this armor material, depending on what armor piece it is.
-      Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
-          map.put(ArmorItem.Type.BOOTS, 0);
-          map.put(ArmorItem.Type.LEGGINGS, 0);
-          map.put(ArmorItem.Type.CHESTPLATE, 0);
-          map.put(ArmorItem.Type.HELMET, 0);
-      }),
-      20,
-      SoundEvents.ARMOR_EQUIP_LEATHER,
-      () -> Ingredient.EMPTY,
-      List.of(
-        new ArmorMaterial.Layer(Identifier.fromNamespaceAndPath(Constants.MOD_ID,"build_goggles"), "", true)
-      ),
-      0,
-      0
-    ));
+    public static final ArmorMaterial SANTA_HAT = armorMaterial("santa_hat", 0, 0, 0, 0, 500, SoundEvents.ARMOR_EQUIP_LEATHER, 0, NO_REPAIR);
 
-    public static final Holder<ArmorMaterial> PIRATE_ARMOR_1 = DEFERRED_REGISTER.register("pirate_armor_1", () -> new ArmorMaterial(
-      // Determines the defense value of this armor material, depending on what armor piece it is.
-      Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
-          map.put(ArmorItem.Type.BOOTS, 2);
-          map.put(ArmorItem.Type.LEGGINGS, 5);
-          map.put(ArmorItem.Type.CHESTPLATE, 6);
-          map.put(ArmorItem.Type.HELMET, 2);
-      }),
-      5,
-      SoundEvents.ARMOR_EQUIP_LEATHER,
-      () -> Ingredient.of(Items.DIAMOND),
-      List.of(
-        new ArmorMaterial.Layer(Identifier.fromNamespaceAndPath(Constants.MOD_ID,"pirate"), "", true)
-      ),
-      0,
-      0
-    ));
+    public static final ArmorMaterial PLATE_ARMOR = armorMaterial("plate_armor", 3, 6, 8, 3, 37, SoundEvents.ARMOR_EQUIP_IRON, 0, ItemTags.REPAIRS_IRON_ARMOR);
 
-    public static final Holder<ArmorMaterial> PIRATE_ARMOR_2 = DEFERRED_REGISTER.register("pirate_armor_2", () -> new ArmorMaterial(
-      // Determines the defense value of this armor material, depending on what armor piece it is.
-      Util.make(new EnumMap<>(ArmorItem.Type.class), map -> {
-          map.put(ArmorItem.Type.BOOTS, 3);
-          map.put(ArmorItem.Type.LEGGINGS, 6);
-          map.put(ArmorItem.Type.CHESTPLATE, 8);
-          map.put(ArmorItem.Type.HELMET, 3);
-      }),
-      5,
-      SoundEvents.ARMOR_EQUIP_LEATHER,
-      () -> Ingredient.of(Items.DIAMOND),
-      List.of(
-        new ArmorMaterial.Layer(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "pirate2"), "", true)
-      ),
-      2,
-      0
-    ));
+    public static final ArmorMaterial GOGGLES = armorMaterial("build_goggles", 0, 0, 0, 0, 20, SoundEvents.ARMOR_EQUIP_LEATHER, 0, NO_REPAIR);
+
+    public static final ArmorMaterial PIRATE_ARMOR_1 = armorMaterial("pirate", 2, 5, 6, 2, 5, SoundEvents.ARMOR_EQUIP_LEATHER, 0, ItemTags.REPAIRS_DIAMOND_ARMOR);
+
+    public static final ArmorMaterial PIRATE_ARMOR_2 = armorMaterial("pirate2", 3, 6, 8, 3, 5, SoundEvents.ARMOR_EQUIP_LEATHER, 2, ItemTags.REPAIRS_DIAMOND_ARMOR);
+
+    /**
+     * @param asset name of the equipment asset.
+     */
+    private static ArmorMaterial armorMaterial(
+        final String asset,
+        final int boots,
+        final int leggings,
+        final int chestplate,
+        final int helmet,
+        final int enchantmentValue,
+        final Holder<SoundEvent> equipSound,
+        final float toughness,
+        final TagKey<Item> repairMaterial)
+    {
+        return new ArmorMaterial(BASE_DURABILITY,
+            Map.of(ArmorType.BOOTS, boots, ArmorType.LEGGINGS, leggings, ArmorType.CHESTPLATE, chestplate, ArmorType.HELMET, helmet),
+            enchantmentValue,
+            equipSound,
+            toughness,
+            0,
+            repairMaterial,
+            ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Constants.MOD_ID, asset)));
+    }
+
+    /**
+     * Same as {@link Item.Properties#humanoidArmor}, but keeps the durability of the given properties.
+     */
+    private static Item.Properties armor(final ArmorMaterial material, final ArmorType type, final Item.Properties properties)
+    {
+        if (material.repairIngredient() != NO_REPAIR)
+        {
+            properties.repairable(material.repairIngredient());
+        }
+        return properties.attributes(material.createAttributes(type))
+            .enchantable(material.enchantmentValue())
+            .stacksTo(1)
+            .component(DataComponents.EQUIPPABLE,
+                Equippable.builder(type.getSlot()).setEquipSound(material.equipSound()).setAsset(material.assetId()).build());
+    }
+
+    /**
+     * Item properties for the given registry name, items need to know their id when they are created.
+     */
+    private static Item.Properties properties(final String name)
+    {
+        return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Constants.MOD_ID, name)));
+    }
 }

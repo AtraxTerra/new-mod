@@ -2,12 +2,11 @@ package com.minecolonies.core.items;
 
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ToolMaterial;
-import net.minecraft.world.item.SwordItem;
 
 /**
  * Class handling the Scimitar item.
  */
-public class ItemIronScimitar extends SwordItem
+public class ItemIronScimitar extends Item
 {
     /**
      * Constructor method for the Scimitar Item
@@ -16,6 +15,6 @@ public class ItemIronScimitar extends SwordItem
      */
     public ItemIronScimitar(final Item.Properties properties)
     {
-        super(ToolMaterial.IRON, properties.attributes(SwordItem.createAttributes(ToolMaterial.WOOD, 3, -2.4F)));
+        super(properties.sword(ToolMaterial.IRON, 3 - ToolMaterial.IRON.attackDamageBonus(), -2.4F));
     }
 }

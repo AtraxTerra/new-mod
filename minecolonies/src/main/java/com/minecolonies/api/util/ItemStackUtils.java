@@ -1,5 +1,6 @@
 package com.minecolonies.api.util;
 
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.locale.Language;
 import net.minecraft.core.component.DataComponents;
 import com.ldtteam.common.compat.Ingredients;
@@ -322,7 +323,7 @@ public final class ItemStackUtils
             return value;
         }
 
-        final EquipmentSlot targetEquipmentSlot = Optional.ofNullable(Equipable.get(itemStack)).map(Equipable::getEquipmentSlot).orElse(EquipmentSlot.MAINHAND);
+        final EquipmentSlot targetEquipmentSlot = Optional.ofNullable(itemStack.get(DataComponents.EQUIPPABLE)).map(Equippable::slot).orElse(EquipmentSlot.MAINHAND);
         final List<Item> armorItems = VANILLA_ARMOR_MAPPING.get(targetEquipmentSlot);
         if (armorItems == null)
         {
@@ -333,13 +334,9 @@ public final class ItemStackUtils
 
         for (final Item item : armorItems)
         {
-            if (item instanceof ArmorItem armorItem)
+            if (targetArmorLevel <= getArmorValue(item.getDefaultInstance(), targetEquipmentSlot))
             {
-                final double armorValue = getArmorValue(armorItem.getDefaultInstance(), armorItem.getEquipmentSlot());
-                if (targetArmorLevel <= armorValue)
-                {
-                    return VANILLA_ARMOR_DISTRIBUTION.get(armorItem);
-                }
+                return VANILLA_ARMOR_DISTRIBUTION.get(item);
             }
         }
 
@@ -410,7 +407,7 @@ public final class ItemStackUtils
      */
     public static boolean doesItemServeAsWeapon(@NotNull final ItemStack stack)
     {
-        return stack.getItem() instanceof SwordItem || stack.getItem() instanceof DiggerItem || Compatibility.isTinkersWeapon(stack) || stack.getItem() instanceof ItemSpear;
+        return EquipmentUtils.isSword(stack) || EquipmentUtils.isDigger(stack) || Compatibility.isTinkersWeapon(stack) || stack.getItem() instanceof ItemSpear;
     }
 
     /**

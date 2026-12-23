@@ -13,8 +13,7 @@ public class BlockHutMiner extends AbstractBlockHut<BlockHutMiner>
 {
     public BlockHutMiner()
     {
-        //No different from Abstract parent
-        super();
+        super("blockhutminer");
     }
 
     @NotNull
