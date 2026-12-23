@@ -35,7 +35,7 @@ Les quatre jars à placer dans `mods/` sont `<module>/build/libs/<module>-26.2-0
 Avec un clone local de `ldtteam/minecolonies` au commit ci-dessus, le téléchargement est évité par
 `-Pminecolonies_upstream=<chemin du clone>`.
 
-Lancer le client de développement : `./gradlew :minecolonies:runClient`
+Lancer le client de développement : `./gradlew :minecolonies:runClient`, le serveur : `./gradlew :minecolonies:runServer`
 
 ## État du portage
 
@@ -46,10 +46,17 @@ Vérifié automatiquement par `./gradlew test` :
 - les 9 454 plans de bâtiments sont lus et convertis ;
 - chaque objet a une définition et chaque bloc un `blockstate`.
 
-Vérifié à la main : le client démarre jusqu'à l'écran titre, tous les modèles des objets et blocs enregistrés se chargent.
+Vérifié en jeu, avec un serveur dédié et un client sur la même machine (monde plat, style « Colonial ») :
 
-**Pas encore vérifié** : le jeu dans un monde (colonies, citoyens, construction, interfaces, rendu en jeu, réseau)
-et le serveur dédié. Faites une sauvegarde avant d'ouvrir un monde existant.
+- une colonie se fonde, se sauvegarde et se recharge après redémarrage du serveur ;
+- les 51 types de bâtiments se posent avec leur structure ; les citoyens apparaissent, se déplacent, mangent
+  et prennent chacun des métiers ;
+- un constructeur bâtit la mairie du premier au dernier bloc (matériaux fournis automatiquement pour le test) ;
+- un raid complet, jusqu'à la victoire ;
+- environ 250 fenêtres, les écrans d'inventaire et de recettes, l'affichage de tous les objets et entités.
+
+**Pas encore vérifié** : le son, plusieurs joueurs à la fois, les autres styles de bâtiments posés dans un monde,
+les parties longues et l'ouverture d'un monde créé en 1.21.1. Faites une sauvegarde avant d'ouvrir un monde existant.
 
 Non porté :
 
