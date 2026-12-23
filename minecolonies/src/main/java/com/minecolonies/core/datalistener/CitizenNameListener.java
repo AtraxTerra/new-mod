@@ -7,7 +7,6 @@ import com.minecolonies.api.colony.CitizenNameFile;
 import com.minecolonies.api.util.Log;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.jetbrains.annotations.NotNull;
 
@@ -16,7 +15,7 @@ import java.util.*;
 /**
  * Loads and listens to custom visitor data added
  */
-public class CitizenNameListener extends SimpleJsonResourceReloadListener<JsonElement>
+public class CitizenNameListener extends ItemDataReloadListener
 {
     /**
      * Gson instance
@@ -37,7 +36,7 @@ public class CitizenNameListener extends SimpleJsonResourceReloadListener<JsonEl
     }
 
     @Override
-    protected void apply(final Map<Identifier, JsonElement> jsonElementMap, final @NotNull ResourceManager resourceManager, final @NotNull ProfilerFiller profiler)
+    protected void load(final Map<Identifier, JsonElement> jsonElementMap, final @NotNull ResourceManager resourceManager, final @NotNull ProfilerFiller profiler)
     {
         nameFileMap.clear();
         for (final Map.Entry<Identifier, JsonElement> entry : jsonElementMap.entrySet())

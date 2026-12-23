@@ -1,16 +1,18 @@
 modLoader="javafml"
-loaderVersion="${fmlRange}"
+loaderVersion="${fml_range}"
 license="GPL 3.0"
-issueTrackerURL="https://github.com/ldtteam/structurize/issues/new/choose"
+issueTrackerURL="https://github.com/AtraxTerra/new-mod/issues"
 [[mods]]
 modId="structurize"
 version="${version}" #mandatory
 displayName="Structurize"
 displayURL="https://minecolonies.com/"
-logoFile="structurize.png"
+bannerFile="structurize.png"
 credits="Every coffee anyone ever drank!"
 authors="LDT Team"
 description='''
+Unofficial port to Minecraft 26.2, not supported by the original authors.
+
 An astonishing way to copy & paste structures!
 
 Allows you to:
@@ -22,24 +24,24 @@ Allows you to:
 [[dependencies.structurize]]
     modId="neoforge"
     type="required"
-    versionRange="${forgeRange}"
+    versionRange="${forge_range}"
     ordering="NONE"
     side="BOTH"
 [[dependencies.structurize]]
     modId="minecraft"
     type="required"
-    versionRange="${minecraftRange}"
+    versionRange="${minecraft_range}"
     ordering="NONE"
     side="BOTH"
 [[dependencies.structurize]]
     modId="blockui"
     type="required"
-    versionRange="[${blockUiVersion}, )"
+    versionRange="[${version}, )"
     ordering="AFTER"
     side="BOTH"
 [[dependencies.structurize]]
     modId="domum_ornamentum"
     type="required"
-    versionRange="[${domumOrnamentumVersion}, )"
+    versionRange="[${version}, )"
     ordering="AFTER"
     side="BOTH"

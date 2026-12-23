@@ -1,5 +1,8 @@
 package com.minecolonies.core.event;
 
+import com.minecolonies.api.equipment.ModEquipmentTypes;
+import com.minecolonies.core.datalistener.ItemDataReloadListener;
+import net.neoforged.neoforge.event.DefaultDataComponentsBoundEvent;
 import com.minecolonies.api.util.constant.Constants;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
@@ -51,6 +54,7 @@ public class FMLEventHandler
     @SubscribeEvent
     public static void onAddReloadListenerEvent(@NotNull final AddServerReloadListenersEvent event)
     {
+        ItemDataReloadListener.clearPending();
         addListener(event, "crafter_recipes", new CrafterRecipeListener());
         addListener(event, "researches", new ResearchListener());
         addListener(event, "visitors", new CustomVisitorListener());
@@ -60,6 +64,19 @@ public class FMLEventHandler
         addListener(event, "study_items", StudyItemListener.INSTANCE);
         addListener(event, "diseases", new DiseasesListener());
         addListener(event, "recruitment_items", new RecruitmentItemsListener());
+    }
+
+    @SubscribeEvent
+    public static void onItemComponentsBound(@NotNull final DefaultDataComponentsBoundEvent event)
+    {
+        if (event.shouldUpdateStaticData())
+        {
+            ModEquipmentTypes.initRegisterEquipmentTiers();
+        }
+        if (event.getUpdateCause() == DefaultDataComponentsBoundEvent.UpdateCause.SERVER_DATA_LOAD)
+        {
+            ItemDataReloadListener.loadPending();
+        }
     }
 
     private static void addListener(final AddServerReloadListenersEvent event, final String name, final PreparableReloadListener listener)

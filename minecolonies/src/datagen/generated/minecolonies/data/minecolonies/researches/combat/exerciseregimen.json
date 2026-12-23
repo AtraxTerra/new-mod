@@ -3,11 +3,11 @@
   "costs": [
     {
       "count": 4,
-      "item": "minecraft:golden_apple"
+      "ingredient": "minecraft:golden_apple"
     },
     {
       "count": 4,
-      "item": "minecraft:golden_carrot"
+      "ingredient": "minecraft:golden_carrot"
     }
   ],
   "effects": [

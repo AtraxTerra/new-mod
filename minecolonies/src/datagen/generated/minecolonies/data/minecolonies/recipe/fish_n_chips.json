@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecolonies:garlic"
-    },
-    {
-      "item": "minecolonies:onion"
-    },
-    {
-      "item": "minecolonies:durum"
-    },
-    {
-      "tag": "c:foods/raw_fish"
-    },
-    {
-      "item": "minecraft:potato"
-    }
+    "minecolonies:garlic",
+    "minecolonies:onion",
+    "minecolonies:durum",
+    "#c:foods/raw_fish",
+    "minecraft:potato"
   ],
   "result": {
     "count": 1,

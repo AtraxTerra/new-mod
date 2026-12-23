@@ -3,11 +3,11 @@
   "costs": [
     {
       "count": 1,
-      "item": "minecraft:saddle"
+      "ingredient": "minecraft:saddle"
     },
     {
       "count": 1,
-      "item": "minecraft:lead"
+      "ingredient": "minecraft:lead"
     }
   ],
   "effects": [

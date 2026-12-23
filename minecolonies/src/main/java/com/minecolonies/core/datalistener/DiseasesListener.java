@@ -20,7 +20,6 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -35,7 +34,7 @@ import java.util.Map;
 /**
  * Loads and listens to diseases data.
  */
-public class DiseasesListener extends SimpleJsonResourceReloadListener<JsonElement>
+public class DiseasesListener extends ItemDataReloadListener
 {
     /**
      * Gson instance
@@ -162,7 +161,7 @@ public class DiseasesListener extends SimpleJsonResourceReloadListener<JsonEleme
     }
 
     @Override
-    protected void apply(
+    protected void load(
       final @NotNull Map<Identifier, JsonElement> jsonElementMap,
       final @NotNull ResourceManager resourceManager,
       final @NotNull ProfilerFiller profiler)

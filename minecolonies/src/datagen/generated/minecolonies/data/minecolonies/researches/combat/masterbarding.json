@@ -3,11 +3,11 @@
   "costs": [
     {
       "count": 1,
-      "item": "minecraft:diamond_horse_armor"
+      "ingredient": "minecraft:diamond_horse_armor"
     },
     {
       "count": 5,
-      "item": "minecraft:netherite_ingot"
+      "ingredient": "minecraft:netherite_ingot"
     }
   ],
   "effects": [

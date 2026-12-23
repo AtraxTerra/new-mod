@@ -1,0 +1,142 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+/*
+ * Textures, models, sounds, gui layouts and building blueprints of MineColonies are not part of this repository,
+ * its assets are "All Rights Reserved". They are taken from the official repository at a fixed commit when building.
+ *
+ * Use -Pminecolonies_upstream=<path to a checkout> to build without download.
+ */
+abstract class FetchUpstream extends DefaultTask
+{
+    @Input
+    abstract Property<String> getCommit()
+
+    @Input
+    @Optional
+    abstract Property<String> getCheckout()
+
+    @OutputDirectory
+    abstract DirectoryProperty getTarget()
+
+    @Inject
+    abstract FileSystemOperations getFiles()
+
+    @Inject
+    abstract ArchiveOperations getArchives()
+
+    @TaskAction
+    void fetch()
+    {
+        final wanted = ['src/main/resources/assets/minecolonies/**', 'src/main/resources/assets/minecraft/textures/**', 'src/main/resources/blueprints/**',
+            'src/main/resources/minecolonies.png', 'src/datagen/generated/minecolonies/assets/**']
+        def source
+        if (checkout.present)
+        {
+            source = new File(checkout.get())
+        }
+        else
+        {
+            final zip = new File(temporaryDir, "${commit.get()}.zip")
+            if (!zip.exists())
+            {
+                final part = new File(temporaryDir, 'download.part')
+                final url = "https://codeload.github.com/ldtteam/minecolonies/zip/${commit.get()}"
+                logger.lifecycle("Downloading MineColonies assets from ${url}")
+                new URI(url).toURL().withInputStream { input -> part.withOutputStream { it << input } }
+                part.renameTo(zip)
+            }
+            source = archives.zipTree(zip)
+        }
+
+        files.sync {
+            from(source)
+            include(checkout.present ? wanted : wanted.collect { '*/' + it })
+            eachFile { file ->
+                // drop everything up to the resource root
+                final path = file.path
+                final roots = ['src/main/resources/', 'src/datagen/generated/minecolonies/']
+                final root = roots.find { path.contains(it) }
+                file.path = path.substring(path.indexOf(root) + root.length())
+            }
+            includeEmptyDirs = false
+            duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+            exclude('**/assets/minecolonies/shaders/**', '**/blockstates/scepter*', '**/blockstates/caliper*', '**/blockstates/supply*', '**/blockstates/compost.json')
+            into(target)
+        }
+
+        convert(target.get().asFile)
+    }
+
+    /**
+     * Brings the assets into the layout of the current Minecraft version.
+     */
+    private void convert(final File root)
+    {
+        final assets = new File(root, 'assets/minecolonies')
+
+        // The language file is assembled from several parts
+        final lang = [:]
+        ['manual_en_us', 'default', 'tag.item', 'quests'].each {
+            final part = new File(assets, "lang/${it}.json")
+            lang.putAll(new JsonSlurper().parse(part) as Map)
+            part.delete()
+        }
+        lang.putAll(new JsonSlurper().parse(project.file('src/main/lang/en_us.json')) as Map)
+        new File(assets, 'lang/en_us.json').text = JsonOutput.prettyPrint(JsonOutput.toJson(lang.sort()))
+
+        // Armor textures are sorted by equipment layer
+        new File(assets, 'textures/models/armor').listFiles().each {
+            final layer = it.name.endsWith('_layer_2.png') ? 'humanoid_leggings' : 'humanoid'
+            final moved = new File(assets, "textures/entity/equipment/${layer}/${it.name.replaceAll('_layer_[12]', '')}")
+            moved.parentFile.mkdirs()
+            it.renameTo(moved)
+        }
+
+        // Overrides and loaders of items moved to the item definitions, the ones of blocks to the block states
+        final textured = [] as Set
+        eachJson(new File(assets, 'models')) { file, model ->
+            if (model.loader == 'domum_ornamentum:materially_textured')
+            {
+                textured << 'minecolonies:' + new File(assets, 'models').toPath().relativize(file.toPath()).toString().replace('\\', '/').replace('.json', '')
+            }
+            model.keySet().removeAll(['overrides', 'loader', 'base', 'perspectives', 'render_type'])
+            model.remove('parent', 'builtin/entity')
+            if (model.parent in ['builtin/generated', 'item/template_spawn_egg'])
+            {
+                model.parent = 'minecraft:item/generated'
+            }
+            model.textures?.replaceAll { key, texture -> texture == 'models/armor/leather_layer_1' ? 'minecraft:entity/equipment/humanoid/leather' : texture }
+        }
+        eachJson(new File(assets, 'blockstates')) { file, states ->
+            states.variants?.values()?.flatten()?.each { variant ->
+                if (variant.model in textured)
+                {
+                    variant.type = 'domum_ornamentum:materially_textured'
+                    variant.parent = variant.remove('model')
+                }
+            }
+        }
+    }
+
+    private static void eachJson(final File folder, final Closure change)
+    {
+        folder.eachFileRecurse { file ->
+            if (file.name.endsWith('.json'))
+            {
+                final content = new JsonSlurper().parse(file) as Map
+                change(file, content)
+                file.text = JsonOutput.prettyPrint(JsonOutput.toJson(content))
+            }
+        }
+    }
+}
+
+final fetchUpstream = tasks.register('fetchUpstreamAssets', FetchUpstream) {
+    commit = 'd3c4576e841c518f99ebfa8b4f060ea44f75e060'
+    checkout = project.providers.gradleProperty('minecolonies_upstream')
+    target = layout.buildDirectory.dir('upstream-assets')
+    inputs.file('src/main/lang/en_us.json')
+}
+
+sourceSets.main.resources.srcDir(fetchUpstream)

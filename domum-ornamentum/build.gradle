@@ -1,7 +1,7 @@
 sourceSets.main {
     java.srcDir 'src/api/java'
     java.exclude 'com/ldtteam/domumornamentum/jei/**'
-    resources.srcDir 'src/datagen/generated'
+    resources.srcDirs 'src/datagen/generated/domum_ornamentum/client', 'src/datagen/generated/domum_ornamentum/server'
     resources.exclude '.cache/**'
 }
 

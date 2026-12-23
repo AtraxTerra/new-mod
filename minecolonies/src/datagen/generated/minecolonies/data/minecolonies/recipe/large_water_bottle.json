@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecolonies:large_empty_bottle"
-    },
-    {
-      "tag": "c:buckets/water"
-    }
+    "minecolonies:large_empty_bottle",
+    "#c:buckets/water"
   ],
   "result": {
     "count": 1,

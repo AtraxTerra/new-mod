@@ -7,33 +7,26 @@ import com.google.gson.*;
 import com.minecolonies.api.util.Log;
 import com.minecolonies.core.datalistener.util.*;
 import com.minecolonies.core.util.GsonHelper;
-import com.mojang.datafixers.util.Pair;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.JsonOps;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.neoforged.neoforge.common.conditions.ICondition;
 import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
 
-import static net.neoforged.neoforge.common.conditions.ConditionalOps.DEFAULT_CONDITIONS_KEY;
 
 /**
  * Base json reload listener class that handles part of the heavy lifting across all reload listeners.
  *
  * @param <T> the type of entry.
  */
-public abstract class BaseDataListener<T> extends SimpleJsonResourceReloadListener<JsonElement>
+public abstract class BaseDataListener<T> extends ItemDataReloadListener
 {
     /**
      * JSON keys.
      */
     private static final String KEY_REMOVE     = "remove";
-    private static final String KEY_CONDITIONS = DEFAULT_CONDITIONS_KEY;
 
     /**
      * Gson instance
@@ -62,7 +55,7 @@ public abstract class BaseDataListener<T> extends SimpleJsonResourceReloadListen
     }
 
     @Override
-    protected final void apply(
+    protected final void load(
         @NotNull final Map<Identifier, JsonElement> jsonElementMap,
         @NotNull final ResourceManager resourceManager,
         @NotNull final ProfilerFiller profilerFiller)
@@ -86,18 +79,14 @@ public abstract class BaseDataListener<T> extends SimpleJsonResourceReloadListen
             {
                 toRemove.addAll(getRemovalOrders(key, value));
 
-                final List<ICondition> conditions = getConditions(value);
-                if (conditions.stream().allMatch(a -> a.test(getContext())))
+                final MappingResult<T> result = mapEntry(key, value);
+                if (result.success())
                 {
-                    final MappingResult<T> result = mapEntry(key, value);
-                    if (result.success())
-                    {
-                        newEntries.put(key, result.item());
-                    }
-                    else
-                    {
-                        logWarning(key, result.reason());
-                    }
+                    newEntries.put(key, result.item());
+                }
+                else
+                {
+                    logWarning(key, result.reason());
                 }
             }
             catch (Exception e)
@@ -164,25 +153,6 @@ public abstract class BaseDataListener<T> extends SimpleJsonResourceReloadListen
             }
         }
         return orders;
-    }
-
-    /**
-     * Get the list of conditionals.
-     *
-     * @param object the resource value.
-     * @return the list of condition instances.
-     */
-    private List<ICondition> getConditions(final JsonObject object)
-    {
-        if (object.has(KEY_CONDITIONS))
-        {
-            final DataResult<Pair<List<ICondition>, JsonElement>> parse = ICondition.LIST_CODEC.decode(JsonOps.INSTANCE, object.get(KEY_CONDITIONS));
-            if (parse.isSuccess())
-            {
-                return parse.getOrThrow().getFirst();
-            }
-        }
-        return List.of();
     }
 
     /**

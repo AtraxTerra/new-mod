@@ -1,13 +1,14 @@
 modLoader="javafml" #mandatory
 license="GPL3"
 loaderVersion="[4,)" #mandatory
-issueTrackerURL="https://github.com/ldtteam/Domum-Ornamentum/issues/new/choose"
+issueTrackerURL="https://github.com/AtraxTerra/new-mod/issues"
 [[mods]] #mandatory
 modId="domum_ornamentum" #mandatory
 version="${version}" #mandatory
 displayName="Domum Ornamentum" #mandatory
 authors="LDTTeam, OrionDevelopment" #optional
 description='''
+Unofficial port to Minecraft 26.2, not supported by the original authors.
+
 Home decorations made easy. Out of several materials
 '''
-

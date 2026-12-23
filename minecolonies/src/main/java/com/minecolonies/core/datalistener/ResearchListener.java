@@ -13,7 +13,6 @@ import com.minecolonies.core.util.GsonHelper;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import com.ldtteam.common.compat.Tuple;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
@@ -29,7 +28,7 @@ import static com.minecolonies.core.research.GlobalResearchBranch.*;
 /**
  * Loader for Json-based researches
  */
-public class ResearchListener extends SimpleJsonResourceReloadListener<JsonElement>
+public class ResearchListener extends ItemDataReloadListener
 {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
@@ -160,7 +159,7 @@ public class ResearchListener extends SimpleJsonResourceReloadListener<JsonEleme
     }
 
     @Override
-    protected void apply(@NotNull final Map<Identifier, JsonElement> object, @NotNull final ResourceManager resourceManagerIn, @NotNull final ProfilerFiller profilerIn)
+    protected void load(@NotNull final Map<Identifier, JsonElement> object, @NotNull final ResourceManager resourceManagerIn, @NotNull final ProfilerFiller profilerIn)
     {
         Log.getLogger().info("Research loading...");
 

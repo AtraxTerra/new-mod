@@ -17,7 +17,6 @@ import com.minecolonies.core.colony.interactionhandling.RecruitmentInteraction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.ItemStack;
 
@@ -28,7 +27,7 @@ import java.util.UUID;
 /**
  * Loads and listens to custom visitor data added
  */
-public class CustomVisitorListener extends SimpleJsonResourceReloadListener<JsonElement>
+public class CustomVisitorListener extends ItemDataReloadListener
 {
     /**
      * Gson instance
@@ -66,7 +65,7 @@ public class CustomVisitorListener extends SimpleJsonResourceReloadListener<Json
     }
 
     @Override
-    protected void apply(
+    protected void load(
       final Map<Identifier, JsonElement> jsonElementMap, final ResourceManager resourceManager, final ProfilerFiller profiler)
     {
         visitorDataPack = ImmutableList.of();

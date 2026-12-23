@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecolonies:rice"
-    },
-    {
-      "item": "minecraft:bowl"
-    }
+    "minecolonies:rice",
+    "minecraft:bowl"
   ],
   "result": {
     "count": 1,

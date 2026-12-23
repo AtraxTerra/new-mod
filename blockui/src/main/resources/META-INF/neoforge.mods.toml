@@ -1,7 +1,7 @@
 modLoader="javafml"
 loaderVersion="${fml_range}"
 license="GPL3"
-issueTrackerURL="https://github.com/ldtteam/BlockUI/issues/new/choose"
+issueTrackerURL="https://github.com/AtraxTerra/new-mod/issues"
 
 [[mods]]
 modId="blockui"
@@ -10,6 +10,8 @@ displayName="UI Library Mod"
 credits="LDT Team"
 authors="LDT Team"
 description='''
+Unofficial port to Minecraft 26.2, not supported by the original authors.
+
 UI Library mod, use ctrl+alt+shift+x to open a test-ui
 '''
 

@@ -6,6 +6,26 @@ dependencies {
 
 neoForge {
     mods { minecolonies { sourceSet sourceSets.main } }
+    unitTest {
+        enable()
+        testedMod = mods.minecolonies
+    }
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    maxHeapSize = '3g'
+    systemProperty 'minecolonies.root', rootDir.path
+}
+
+sourceSets.main.resources {
+    srcDir 'src/datagen/generated/minecolonies'
+    exclude '.cache/**'
 }
 
 // Not ported, their dependencies or the api they need are not available for this Minecraft version:
@@ -17,3 +37,5 @@ sourceSets.main.java {
     exclude { !it.directory && it.path.startsWith('com/minecolonies/core/generation/') && it.name != 'DataGeneratorConstants.java' }
     exclude 'com/minecolonies/core/event/GatherDataHandler.java'
 }
+
+apply from: 'upstream-assets.gradle'

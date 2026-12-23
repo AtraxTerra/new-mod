@@ -3,11 +3,11 @@
   "costs": [
     {
       "count": 8,
-      "item": "minecraft:leather_horse_armor"
+      "ingredient": "minecraft:leather_horse_armor"
     },
     {
       "count": 5,
-      "item": "minecraft:iron_ingot"
+      "ingredient": "minecraft:iron_ingot"
     }
   ],
   "effects": [

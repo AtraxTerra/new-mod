@@ -2,12 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "structurize:sceptergold"
-    },
-    "W": {
-      "tag": "minecraft:wool"
-    }
+    "B": "structurize:sceptergold",
+    "W": "#minecraft:wool"
   },
   "pattern": [
     " W ",

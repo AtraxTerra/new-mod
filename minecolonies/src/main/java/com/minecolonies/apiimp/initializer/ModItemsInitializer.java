@@ -237,6 +237,8 @@ public final class ModItemsInitializer
         ModItems.soysauce = new Item(properties("soysauce"));
 
         ModItems.large_empty_bottle = new ItemLargeBottle(properties("large_empty_bottle"));
+        // has to be known before it can be a crafting remainder
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "large_empty_bottle"), ModItems.large_empty_bottle);
         ModItems.large_milk_bottle = new ItemLargeBottle((properties("large_milk_bottle").craftRemainder(ModItems.large_empty_bottle)));
         ModItems.large_water_bottle = new ItemLargeBottle((properties("large_water_bottle").craftRemainder(ModItems.large_empty_bottle)));
         ModItems.large_soy_milk_bottle = new ItemLargeBottle((properties("large_soy_milk_bottle").craftRemainder(ModItems.large_empty_bottle)));
@@ -376,7 +378,6 @@ public final class ModItemsInitializer
         Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "mintchoco_cheesecake"), ModItems.mintchoco_cheesecake);
         Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "spicy_eggplant"), ModItems.spicy_eggplant);
 
-        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "large_empty_bottle"), ModItems.large_empty_bottle);
         Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "large_water_bottle"), ModItems.large_water_bottle);
         Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "large_milk_bottle"), ModItems.large_milk_bottle);
         Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "large_soy_milk_bottle"), ModItems.large_soy_milk_bottle);

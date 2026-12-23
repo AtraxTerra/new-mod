@@ -10,7 +10,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.jetbrains.annotations.NotNull;
 
@@ -19,7 +18,7 @@ import java.util.*;
 /**
  * Loads and listens to get custom nbt matching rules.
  */
-public class ItemNbtListener extends SimpleJsonResourceReloadListener<JsonElement>
+public class ItemNbtListener extends ItemDataReloadListener
 {
     /**
      * Gson instance
@@ -35,7 +34,7 @@ public class ItemNbtListener extends SimpleJsonResourceReloadListener<JsonElemen
     }
 
     @Override
-    protected void apply(final Map<Identifier, JsonElement> jsonElementMap, final @NotNull ResourceManager resourceManager, final @NotNull ProfilerFiller profiler)
+    protected void load(final Map<Identifier, JsonElement> jsonElementMap, final @NotNull ResourceManager resourceManager, final @NotNull ProfilerFiller profiler)
     {
         ItemStackUtils.CHECKED_NBT_KEYS.clear();
         for (final Map.Entry<Identifier, JsonElement> entry : jsonElementMap.entrySet())
@@ -78,6 +77,6 @@ public class ItemNbtListener extends SimpleJsonResourceReloadListener<JsonElemen
                 Log.getLogger().warn("Could not nbt comparator for:" + entry.getKey(), e);
             }
         }
-        Log.getLogger().warn("Read " + ItemStackUtils.CHECKED_NBT_KEYS.size() + " items with their nbt keys for compatibility.");
+        Log.getLogger().info("Read " + ItemStackUtils.CHECKED_NBT_KEYS.size() + " items with their nbt keys for compatibility.");
     }
 }

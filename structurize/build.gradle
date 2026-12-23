@@ -1,5 +1,5 @@
 sourceSets.main {
-    resources.srcDir 'src/datagen/generated'
+    resources.srcDir 'src/datagen/generated/structurize'
     resources.exclude '.cache/**'
 }
 
