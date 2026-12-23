@@ -12,17 +12,10 @@ import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.WorldDataConfiguration;
-import org.apache.logging.log4j.Level;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.core.LogEvent;
-import org.apache.logging.log4j.core.Logger;
-import org.apache.logging.log4j.core.appender.AbstractAppender;
-import org.apache.logging.log4j.core.config.Property;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -32,29 +25,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class DataPackTest
 {
-    private static final List<String> PROBLEMS = new CopyOnWriteArrayList<>();
-
+    private static List<String>                            problems;
     private static ReloadableServerResources                resources;
     private static LayeredRegistryAccess<RegistryLayer> registries;
 
     @BeforeAll
     static void load()
     {
-        final AbstractAppender appender = new AbstractAppender("problems", null, null, true, Property.EMPTY_ARRAY)
-        {
-            @Override
-            public void append(final LogEvent event)
-            {
-                if (event.getLevel().isMoreSpecificThan(Level.WARN))
-                {
-                    PROBLEMS.add(event.getLevel() + " " + event.getLoggerName() + ": " + event.getMessage().getFormattedMessage()
-                        + (event.getThrown() == null ? "" : " / " + event.getThrown()));
-                }
-            }
-        };
-        appender.start();
-        ((Logger) LogManager.getRootLogger()).addAppender(appender);
-
+        final LogProblems log = new LogProblems();
         final PackRepository packs = ServerPacksSource.createVanillaTrustedRepository();
         final WorldLoader.InitConfig config = new WorldLoader.InitConfig(
             new WorldLoader.PackConfig(packs, WorldDataConfiguration.DEFAULT, false, true),
@@ -71,13 +49,13 @@ class DataPackTest
             executor)).join();
         resources = result.getFirst();
         registries = result.getSecond();
-        ((Logger) LogManager.getRootLogger()).removeAppender(appender);
+        problems = log.finish();
     }
 
     @Test
     void loadsWithoutProblems()
     {
-        assertEquals("", String.join("\n", PROBLEMS));
+        assertEquals("", String.join("\n", problems));
     }
 
     @Test

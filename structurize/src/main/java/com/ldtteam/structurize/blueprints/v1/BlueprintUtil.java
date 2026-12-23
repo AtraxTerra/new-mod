@@ -378,6 +378,11 @@ public class BlueprintUtil
                     tileEntities[i] = nbt;
                     continue;
                 }
+                // no longer a block entity, the color is part of the block
+                if (id.equals("minecraft:bed") && oldDataVersion != DEFAULT_FIXER_IF_NOT_FOUND)
+                {
+                    continue;
+                }
                 // no longer a block entity, fixed in #fixCross1343()
                 if (id.equals("minecraft:flower_pot") || id.equals("minecraft:noteblock"))
                 {
