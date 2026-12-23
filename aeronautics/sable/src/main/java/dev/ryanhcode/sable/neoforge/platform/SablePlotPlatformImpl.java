@@ -1,0 +1,60 @@
+package dev.ryanhcode.sable.neoforge.platform;
+
+import net.minecraft.world.level.chunk.storage.SerializableChunkData;
+import net.minecraft.server.level.ServerLevel;
+import com.mojang.logging.LogUtils;
+import dev.ryanhcode.sable.platform.SablePlotPlatform;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.neoforged.neoforge.attachment.AttachmentHolder;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.world.LevelChunkAuxiliaryLightManager;
+import net.neoforged.neoforge.event.level.ChunkDataEvent;
+import org.slf4j.Logger;
+
+@SuppressWarnings("UnstableApiUsage")
+public class SablePlotPlatformImpl implements SablePlotPlatform {
+
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    @Override
+    public void readLightData(final CompoundTag tag, final RegistryAccess registryAccess, final LevelChunk chunk) {
+        if (tag.contains(LevelChunkAuxiliaryLightManager.LIGHT_NBT_KEY)) {
+            chunk.getAuxLightManager(chunk.getPos()).deserializeNBT(tag.getListOrEmpty(LevelChunkAuxiliaryLightManager.LIGHT_NBT_KEY));
+        }
+    }
+
+    @Override
+    public void readChunkAttachments(final CompoundTag tag, final RegistryAccess registryAccess, final LevelChunk chunk) {
+        if (tag.contains(AttachmentHolder.ATTACHMENTS_NBT_KEY)) {
+            chunk.readAttachmentsFromNBT(registryAccess, tag.getCompoundOrEmpty(AttachmentHolder.ATTACHMENTS_NBT_KEY));
+        }
+    }
+
+    @Override
+    public void postLoad(final CompoundTag tag, final LevelChunk chunk) {
+        NeoForge.EVENT_BUS.post(new ChunkDataEvent.Load(chunk, SerializableChunkData.copyOf((ServerLevel) chunk.getLevel(), chunk)));
+    }
+
+    @Override
+    public void writeLightData(final CompoundTag tag, final RegistryAccess registryAccess, final LevelChunk chunk) {
+        final Tag lightTag = chunk.getAuxLightManager(chunk.getPos()).serializeNBT();
+        if (lightTag != null) {
+            tag.put(LevelChunkAuxiliaryLightManager.LIGHT_NBT_KEY, lightTag);
+        }
+    }
+
+    @Override
+    public void writeChunkAttachments(final CompoundTag tag, final RegistryAccess registryAccess, final LevelChunk chunk) {
+        try {
+            final CompoundTag capTag = chunk.writeAttachmentsToNBT(registryAccess);
+            if (capTag != null) {
+                tag.put(AttachmentHolder.ATTACHMENTS_NBT_KEY, capTag);
+            }
+        } catch (final Exception e) {
+            LOGGER.error("Failed to write chunk attachments. An attachment has likely thrown an exception trying to write state. It will not persist. Report this to the mod author", e);
+        }
+    }
+}

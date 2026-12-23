@@ -1,0 +1,20 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "LGPL-3.0-only"
+
+[[mods]]
+modId = "veil"
+version = "${version}"
+displayName = "Veil (26.2 subset)"
+authors = "FoundryMC"
+description = '''Unofficial 26.2 subset of Veil: only the networking, registration and rendering parts used by Sable and Create Aeronautics.'''
+
+[[mixins]]
+config = "veil.mixins.json"
+
+[[dependencies.veil]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.2,26.3)"
+ordering = "NONE"
+side = "BOTH"

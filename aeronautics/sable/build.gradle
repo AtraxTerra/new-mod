@@ -1,0 +1,21 @@
+version = '2.0.7'
+group = 'dev.ryanhcode.sable'
+base.archivesName = 'sable-26.2'
+
+neoForge {
+    // the fields of the record ChunkPos exist in the jar only, not in the sources the validation reads
+    validateAccessTransformers = false
+    mods { sable { sourceSet sourceSets.main } }
+}
+
+dependencies {
+    api project(':veil')
+    api files('libs/sable-companion-common-1.21.1-1.6.0.jar')
+}
+
+sourceSets.main.java {
+    // integrations with other mods, ported one by one
+    exclude '**/mixin/compatibility/**', '**/mixinhelper/compatibility/**', '**/mixinhelpers/compatibility/**', '**/mixinterface/compatibility/**', '**/neoforge/compatibility/**'
+}
+
+tasks.named('jar') { from(project.file('LICENSE.md')) }

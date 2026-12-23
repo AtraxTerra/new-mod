@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "foundry.veil.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "network.NetworkMinecraftServerMixin",
+    "network.NetworkServerLevelMixin",
+    "network.NetworkServerPlayerMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

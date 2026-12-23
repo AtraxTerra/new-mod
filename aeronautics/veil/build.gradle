@@ -1,0 +1,7 @@
+version = '4.6.0-lite.1'
+group = 'foundry.veil'
+base.archivesName = 'veil-lite-26.2'
+
+neoForge { mods { veil { sourceSet sourceSets.main } } }
+
+tasks.named('jar') { from(project.file('LICENSE')) }
