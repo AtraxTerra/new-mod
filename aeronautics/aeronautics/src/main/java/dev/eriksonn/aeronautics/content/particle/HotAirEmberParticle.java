@@ -1,20 +1,20 @@
 
 package dev.eriksonn.aeronautics.content.particle;
 
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.LightCoordsUtil;
 import dev.ryanhcode.sable.api.particle.ParticleSubLevelKickable;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 
-public class HotAirEmberParticle extends TextureSheetParticle implements ParticleSubLevelKickable {
+public class HotAirEmberParticle extends SingleQuadParticle implements ParticleSubLevelKickable {
     private final boolean isSoul;
 
-    protected HotAirEmberParticle(final ClientLevel level, final double x, final double y, final double z, final double xSpeed, final double ySpeed, final double zSpeed, final boolean isSoul) {
-        super(level, x, y, z, xSpeed, ySpeed, zSpeed);
+    protected HotAirEmberParticle(final ClientLevel level, final double x, final double y, final double z, final double xSpeed, final double ySpeed, final double zSpeed, final boolean isSoul, final TextureAtlasSprite sprite) {
+        super(level, x, y, z, xSpeed, ySpeed, zSpeed, sprite);
         this.isSoul = isSoul;
         this.quadSize = 1.0f / 16.0f / 2.0f;
         this.lifetime = 18;
@@ -105,9 +105,7 @@ public class HotAirEmberParticle extends TextureSheetParticle implements Particl
 
         public Particle createParticle(final HotAirEmberParticleData data, final ClientLevel worldIn, final double x, final double y, final double z,
                                        final double xSpeed, final double ySpeed, final double zSpeed, final RandomSource random) {
-            final HotAirEmberParticle particle = new HotAirEmberParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, data.isSoul);
-            particle.setSprite(this.spriteSet.get(0, 1));
-            return particle;
+            return new HotAirEmberParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, data.isSoul, this.spriteSet.get(0, 1));
         }
     }
 }

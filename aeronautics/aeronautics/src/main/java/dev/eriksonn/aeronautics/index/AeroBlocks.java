@@ -2,14 +2,8 @@ package dev.eriksonn.aeronautics.index;
 
 import dev.simulated_team.simulated.registrate.core.Registrate;
 import java.util.function.UnaryOperator;
-import com.zurrtum.create.AllBlocks;
-import com.zurrtum.create.AllItems;
-import com.zurrtum.create.api.behaviour.display.DisplaySource;
-import com.zurrtum.create.content.decoration.encasing.EncasingRegistry;
 import dev.simulated_team.simulated.registrate.core.DyedBlockList;
-import com.zurrtum.create.client.foundation.block.connected.SimpleCTBehaviour;
 import dev.simulated_team.simulated.registrate.core.SharedProperties;
-import com.zurrtum.create.client.foundation.utility.DyeHelper;
 import dev.simulated_team.simulated.registrate.core.BlockBuilder;
 import dev.simulated_team.simulated.registrate.core.BlockEntry;
 import dev.eriksonn.aeronautics.Aeronautics;
@@ -25,24 +19,15 @@ import dev.eriksonn.aeronautics.content.blocks.propeller.small.andesite.Andesite
 import dev.eriksonn.aeronautics.content.blocks.propeller.small.smart_propeller.SmartPropellerBlock;
 import dev.eriksonn.aeronautics.content.blocks.propeller.small.wooden.WoodenPropellerBlock;
 import dev.eriksonn.aeronautics.content.components.Levitating;
-import dev.eriksonn.aeronautics.data.AeroBlockStateGen;
-import dev.ryanhcode.sable.index.SableTags;
-import dev.simulated_team.simulated.Simulated;
-import dev.simulated_team.simulated.data.SimBlockStateGen;
-import dev.simulated_team.simulated.index.SimItems;
-import dev.simulated_team.simulated.index.SimTags;
 import dev.simulated_team.simulated.index.sounds.SimLazySoundType;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
 import dev.simulated_team.simulated.registrate.simulated_tab.CreativeTabItemTransforms;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -50,11 +35,6 @@ import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.storage.loot.LootPool;
-import net.minecraft.world.level.storage.loot.entries.LootItem;
-import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
-import net.neoforged.neoforge.common.Tags;
 
 
 public class AeroBlocks {
@@ -119,8 +99,6 @@ public class AeroBlocks {
                                 AeroSoundEvents.ENVELOPE_HIT::event,
                                 () -> SoundEvents.WOOL_FALL)))
                 .properties(p -> p.mapColor(color))
-                .transform(b -> b.transform(EncasingRegistry.addVariantTo(AllBlocks.SHAFT)))
-                .transform(EncasingRegistry.addVariantTo(AllBlocks.SHAFT))
                 .transform(CreativeTabItemTransforms.VisibilityType.INVISIBLE.applyBlock())
                 .item()
                 .transform(b -> b.build())

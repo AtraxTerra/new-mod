@@ -9,11 +9,11 @@ public class NeoForgeAeroLevititeService implements AeroLevititeService {
 
     @Override
     public Item getBucket() {
-        return AeroFluidsNeoForge.LEVITITE_BLEND.getBucket().orElseThrow();
+        return AeroFluidsNeoForge.LEVITITE_BLEND_BUCKET.get();
     }
 
     @Override
     public Fluid getFluid() {
-        return AeroFluidsNeoForge.LEVITITE_BLEND.getSource();
+        return AeroFluidsNeoForge.LEVITITE_BLEND.get();
     }
 }

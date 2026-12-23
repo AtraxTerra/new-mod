@@ -1,7 +1,6 @@
 package dev.eriksonn.aeronautics.content.blocks.hot_air.hot_air_burner;
 
 import dev.simulated_team.simulated.client.render.SimSheets;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
 import dev.simulated_team.simulated.client.render.SmartBlockEntityRenderer;
@@ -10,8 +9,6 @@ import dev.eriksonn.aeronautics.index.AeroPartialModels;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.simulated_team.simulated.util.SimColors;
-import foundry.veil.api.client.render.VeilRenderSystem;
-import foundry.veil.api.client.render.shader.program.ShaderProgram;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import com.zurrtum.create.client.ponder.api.level.PonderLevel;
@@ -21,12 +18,17 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import dev.eriksonn.aeronautics.client.render.AeroRenderPipelines;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
 
 public class HotAirBurnerRenderer extends SmartBlockEntityRenderer<HotAirBurnerBlockEntity> {
-    private static final Identifier BURNER_FLAME_SHADER = Aeronautics.path("burner_flame");
+    private static final float FLAME_SIZE = 2.0f;
+    /**
+     * How often the animation repeats
+     */
+    private static final double FLAME_SPEED = 0.3;
 
     public HotAirBurnerRenderer(final BlockEntityRendererProvider.Context context) {
         super(context);
@@ -49,10 +51,10 @@ public class HotAirBurnerRenderer extends SmartBlockEntityRenderer<HotAirBurnerB
         ms.translate(-0.5, 0.35, 0.5);
 
         final BlockPos pos = be.getBlockPos();
-        final Vec3 center = pos.getCenter();
+        final Vec3 center = Vec3.atCenterOf(pos);
 
         final Minecraft minecraft = Minecraft.getInstance();
-        Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
+        Vec3 camera = minecraft.gameRenderer.mainCamera().position();
 
         if (be.getLevel() instanceof PonderLevel) {
             camera = minecraft.getCameraEntity().getPosition(partialTicks);
@@ -68,39 +70,27 @@ public class HotAirBurnerRenderer extends SmartBlockEntityRenderer<HotAirBurnerB
         final HotAirBurnerBlock.Variant variant = be.getBlockState().getValue(HotAirBurnerBlock.VARIANT);
         final float palette = variant == HotAirBurnerBlock.Variant.FIRE ? 0.25f : 0.75f;
 
-        final ShaderProgram shader = VeilRenderSystem.setShader(BURNER_FLAME_SHADER);
-        if (shader != null) {
-            final float flameRenderTime = (float) Mth.lerp(partialTicks, be.lastRenderTime, be.renderTime) + be.getTimeOffset();
-            shader.getUniformSafe("FlameRenderTime").setFloat(flameRenderTime);
-            shader.getUniformSafe("Intensity").setFloat(be.getFlameIntensity(partialTicks));
-            shader.getUniformSafe("Palette").setFloat(palette);
+        final double flameTime = Mth.lerp(partialTicks, be.lastRenderTime, be.renderTime) + be.getTimeOffset();
 
-            ms.rotateAround(Axis.YP.rotation((float) (-angle + Math.PI * 0.5f)), 1.0f, 0.0f, 0.0f);
-            renderFlame(ms);
-            ms.popPose();
-        }
+        ms.rotateAround(Axis.YP.rotation((float) (-angle + Math.PI * 0.5f)), 1.0f, 0.0f, 0.0f);
+        renderFlame(ms.last(), buffer.getBuffer(AeroRenderPipelines.burnerFlame()), flameTime, be.getFlameIntensity(partialTicks), palette);
+        ms.popPose();
 
         super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
     }
 
-    private static void renderFlame(final PoseStack poseStack) {
-        final float size = 2.0f;
+    private static void renderFlame(final PoseStack.Pose pose, final VertexConsumer consumer, final double time, final float intensity, final float palette) {
+        final int color = ARGB.colorFromFloat(1.0f, Mth.clamp(intensity, 0.0f, 1.0f), palette, 0.0f);
+        final int progress = (int) (Mth.positiveModulo(time * FLAME_SPEED, 1.0) * 32000.0);
 
-        final BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
+        for (int corner = 0; corner < 4; corner++) {
+            final int right = corner == 1 || corner == 2 ? 1 : 0;
+            final int top = corner >= 2 ? 1 : 0;
 
-        RenderSystem.enableDepthTest();
-        RenderSystem.disableCull();
-
-        final Matrix4f pose = poseStack.last().pose();
-        builder.addVertex(pose, 0.0f, 0.0f, 0.0f).setUv(0.0f, 1.0f);
-        builder.addVertex(pose, size, 0.0f, 0.0f).setUv(1.0f, 1.0f);
-        builder.addVertex(pose, size, size, 0.0f).setUv(1.0f, 0.0f);
-        builder.addVertex(pose, 0.0f, size, 0.0f).setUv(0.0f, 0.0f);
-
-        BufferUploader.drawWithShader(builder.buildOrThrow());
-
-        RenderSystem.disableDepthTest();
-        RenderSystem.enableCull();
-
+            consumer.addVertex(pose, right * FLAME_SIZE, top * FLAME_SIZE, 0.0f)
+                    .setColor(color)
+                    .setUv(right, 1 - top)
+                    .setUv2(progress, 0);
+        }
     }
 }

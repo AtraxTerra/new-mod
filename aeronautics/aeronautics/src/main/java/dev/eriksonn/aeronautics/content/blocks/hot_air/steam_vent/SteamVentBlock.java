@@ -1,5 +1,8 @@
 package dev.eriksonn.aeronautics.content.blocks.hot_air.steam_vent;
 
+import net.minecraft.server.level.ServerLevel;
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.redstone.Orientation;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.content.fluids.tank.FluidTankBlock;
 import com.zurrtum.create.content.kinetics.steamEngine.SteamEngineBlock;
@@ -92,10 +95,7 @@ public class SteamVentBlock extends Block implements IBE<SteamVentBlockEntity>, 
     }
 
     @Override
-    public void onRemove(final BlockState pState, final @NotNull Level level, final @NotNull BlockPos pos, final @NotNull BlockState newState, final boolean pIsMoving) {
-        this.withBlockEntityDo(level, pos, x -> x.rawSignalStrength = 0);
-        if (pState.hasBlockEntity() && (!pState.is(newState.getBlock()) || !newState.hasBlockEntity()))
-            level.removeBlockEntity(pos);
+    protected void affectNeighborsAfterRemoval(final @NotNull BlockState pState, final @NotNull ServerLevel level, final @NotNull BlockPos pos, final boolean pIsMoving) {
 
         for (Direction dir : Iterate.directions) {
             if (level.getBlockEntity(pos.relative(dir)) instanceof SteamVentBlockEntity vent) {
@@ -118,7 +118,7 @@ public class SteamVentBlock extends Block implements IBE<SteamVentBlockEntity>, 
     }
 
     @Override
-    public void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block blockIn, final BlockPos fromPos, final boolean isMoving) {
+    public void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block blockIn, final @Nullable Orientation orientation, final boolean isMoving) {
         if (level.isClientSide())
             return;
 

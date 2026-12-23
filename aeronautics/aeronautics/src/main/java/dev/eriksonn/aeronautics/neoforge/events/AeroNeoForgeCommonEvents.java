@@ -1,10 +1,12 @@
 package dev.eriksonn.aeronautics.neoforge.events;
 
 import dev.eriksonn.aeronautics.Aeronautics;
+import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.content.decoration.encasing.EncasingRegistry;
+import dev.eriksonn.aeronautics.index.AeroBlocks;
 import dev.simulated_team.simulated.data.advancements.SimAdvancementTriggers;
 import dev.eriksonn.aeronautics.events.AeronauticsCommonEvents;
 import dev.eriksonn.aeronautics.index.*;
-import dev.eriksonn.aeronautics.neoforge.data.recipe.AeroProcessingRecipeGen;
 import dev.eriksonn.aeronautics.neoforge.index.AeroFluidsNeoForge;
 import dev.eriksonn.aeronautics.neoforge.service.NeoForgeAeroConfigService;
 import dev.simulated_team.simulated.api.config.ConfigBase;
@@ -59,7 +61,10 @@ public class AeroNeoForgeCommonEvents {
 
 		@SubscribeEvent
 		public static void commonSetup(FMLCommonSetupEvent event) {
-			AeroFluidsNeoForge.registerFluidInteractions();
+			event.enqueueWork(() -> {
+				AeroFluidsNeoForge.registerFluidInteractions();
+				AeroBlocks.ENVELOPE_ENCASED_SHAFTS.forEach(shaft -> EncasingRegistry.addVariant(AllBlocks.SHAFT, shaft.get()));
+			});
 		}
 
 		@SubscribeEvent

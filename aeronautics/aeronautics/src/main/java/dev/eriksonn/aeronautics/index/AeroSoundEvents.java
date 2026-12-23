@@ -1,6 +1,6 @@
 package dev.eriksonn.aeronautics.index;
 
-import com.zurrtum.create.AllSoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import dev.simulated_team.simulated.api.sound.SimSoundEntry;
 import dev.simulated_team.simulated.api.sound.SoundEventRegistry;
 import dev.eriksonn.aeronautics.Aeronautics;
@@ -79,7 +79,7 @@ public class AeroSoundEvents {
 
         STEAM_VENT_CLOSE = REGISTRY.create("block.steam_vent.close", definition -> definition
                 .subtitle("Steam Vent shuts")
-                .addEventVariant(AllSoundEvents.FROGPORT_CLOSE)),
+                .addEventVariant(SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("create", "frogport_close")))),
 
         // Item Sounds
 

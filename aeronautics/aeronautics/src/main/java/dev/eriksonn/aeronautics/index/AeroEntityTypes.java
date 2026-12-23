@@ -1,12 +1,14 @@
 package dev.eriksonn.aeronautics.index;
 
-import com.zurrtum.create.client.content.contraptions.render.ContraptionEntityRenderer;
-import com.zurrtum.create.client.content.contraptions.render.ContraptionVisual;
+import dev.eriksonn.aeronautics.client.PropellerContraptionRenderer;
+import dev.eriksonn.aeronautics.client.PropellerContraptionVisual;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
 import dev.simulated_team.simulated.registrate.core.EntityEntry;
 import dev.eriksonn.aeronautics.Aeronautics;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.gust.GustEntity;
 import dev.eriksonn.aeronautics.content.blocks.propeller.bearing.contraption.PropellerBearingContraptionEntity;
+import com.zurrtum.create.content.contraptions.ControlledContraptionEntity;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.world.entity.MobCategory;
 
@@ -15,8 +17,8 @@ public class AeroEntityTypes {
 
 	public static final EntityEntry<PropellerBearingContraptionEntity> PROPELLER_CONTROLLED_CONTRAPTION =
 			REGISTRATE.entity("propeller_bearing_contraption", PropellerBearingContraptionEntity::new, MobCategory.MISC)
-					.visual(() -> ContraptionVisual::new)
-					.renderer(() -> ContraptionEntityRenderer::new)
+					.visual(() -> PropellerContraptionVisual::new)
+					.renderer(() -> (EntityRendererProvider<ControlledContraptionEntity>) PropellerContraptionRenderer::new)
 					.transform((builder) -> builder.properties(b -> b
 										.clientTrackingRange(20)
 										.updateInterval(40)

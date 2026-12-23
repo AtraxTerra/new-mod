@@ -1,10 +1,10 @@
 package dev.eriksonn.aeronautics.content.particle;
 
+import com.zurrtum.create.AllBlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -21,7 +21,7 @@ public class PropellerAirParticle extends SimpleAnimatedParticle {
 
     protected PropellerAirParticle(final ClientLevel world, final double x, final double y, final double z, final double dx, final double dy,
                                    final double dz, final SpriteSet sprite, final boolean enableCollision, final boolean isVirtual) {
-        super(world, x, y, z, sprite, world.random.nextFloat() * .5f);
+        super(world, x, y, z, sprite, world.getRandom().nextFloat() * .5f);
         this.quadSize *= 0.75F;
         this.lifetime = lifeTime;
         this.bbWidth = this.bbHeight = 0.01f;
@@ -80,8 +80,8 @@ public class PropellerAirParticle extends SimpleAnimatedParticle {
                 this.stoppedByCollision = true;
             }
             if (this.hasPhysics && (pX != 0.0D || pY != 0.0D || pZ != 0.0D)) {
-                if (!this.level.getBlockState(new BlockPos((int) (Math.floor(this.x + pX)), (int) (Math.floor(this.y + pY)), (int) (Math.floor(this.z + pZ)))).is(AllTags.AllBlockTags.FAN_TRANSPARENT.tag)) {
-                    final Vec3 vec3 = Entity.collideBoundingBox(null, new Vec3(pX, pY, pZ), this.getBoundingBox(), this.level, List.of());
+                if (!this.level.getBlockState(new BlockPos((int) (Math.floor(this.x + pX)), (int) (Math.floor(this.y + pY)), (int) (Math.floor(this.z + pZ)))).is(AllBlockTags.FAN_TRANSPARENT)) {
+                    final Vec3 vec3 = Entity.collideBoundingBox((Entity) null, new Vec3(pX, pY, pZ), this.getBoundingBox(), this.level, List.of());
                     //Vec3 Vec3 = Entity.collideBoundingBox((Entity) null, new Vec3(pX, pY, pZ), this.getBoundingBox(), this.level, ISelectionContext.empty(), new ReuseableStream<>(Stream.empty()));
                     pX = vec3.x;
                     pY = vec3.y;

@@ -1,25 +1,20 @@
 package dev.eriksonn.aeronautics.content.blocks.mounted_potato_cannon;
 
+import dev.simulated_team.simulated.client.render.SmartBlockEntityRenderer;
 import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.content.kinetics.base.DirectionalAxisKineticBlock;
 import dev.simulated_team.simulated.client.render.KineticBlockEntityRenderer;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
-import dev.simulated_team.simulated.client.render.SafeBlockEntityRenderer;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import com.zurrtum.create.client.flywheel.lib.transform.PoseTransformStack;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.eriksonn.aeronautics.index.AeroPartialModels;
-import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
-import net.minecraft.client.Minecraft;
 import dev.simulated_team.simulated.client.render.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
@@ -28,14 +23,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.joml.Quaternionf;
 
-public class MountedPotatoCannonRenderer extends SafeBlockEntityRenderer<MountedPotatoCannonBlockEntity> {
+public class MountedPotatoCannonRenderer extends SmartBlockEntityRenderer<MountedPotatoCannonBlockEntity> {
 
 	public MountedPotatoCannonRenderer(final BlockEntityRendererProvider.Context context) {
+		super(context);
 	}
 
 	@Override
 	protected void renderSafe(final MountedPotatoCannonBlockEntity be, final float partialTicks, final PoseStack ms, final MultiBufferSource buffer, final int light, final int overlay) {
-		FilteringRenderer.renderOnBlockEntity(be, partialTicks, ms, buffer, light, overlay);
+		super.renderSafe(be, partialTicks, ms, buffer, light, overlay);
 		this.renderComponents(be, partialTicks, ms, buffer, light, overlay);
 		this.renderItem(be, partialTicks, ms, buffer, light, overlay);
 	}
@@ -107,13 +103,12 @@ public class MountedPotatoCannonRenderer extends SafeBlockEntityRenderer<Mounted
 			return;
 		}
 
-		final ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
 		final TransformStack<PoseTransformStack> msr = TransformStack.of(ms);
 		ms.pushPose();
 		msr.center();
 
 		final Direction facing = be.getBlockState().getValue(BlockStateProperties.FACING);
-		final Vec3i facingVec = facing.getNormal();
+		final Vec3i facingVec = facing.getUnitVec3i();
 
 		final float itemScale = 0.35f;
 		final float normalizedTimer = be.getItemTime(partialTicks);

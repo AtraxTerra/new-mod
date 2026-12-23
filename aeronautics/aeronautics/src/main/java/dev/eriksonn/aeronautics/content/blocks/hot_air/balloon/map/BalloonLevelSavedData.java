@@ -1,61 +1,55 @@
 package dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.map;
 
-import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
+import dev.eriksonn.aeronautics.Aeronautics;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.Balloon;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.ServerBalloon;
+import dev.ryanhcode.sable.compat.TagSavedData;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedData;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.List;
 
 public class BalloonLevelSavedData extends SavedData {
-    public static final String ID = "aeronautics_unloaded_balloons";
-    public static Codec<List<SavedBalloon>> CODEC = Codec.list(SavedBalloon.CODEC);
 
-    private Level level;
+    private static final String BALLOONS = "aeronautics_unloaded_balloons";
+    public static final Codec<List<SavedBalloon>> CODEC = Codec.list(SavedBalloon.CODEC);
+    public static final SavedDataType<BalloonLevelSavedData> TYPE = TagSavedData.type(
+            Aeronautics.path("unloaded_balloons"), BalloonLevelSavedData::new, BalloonLevelSavedData::load, BalloonLevelSavedData::save);
 
-    private static BalloonLevelSavedData create(final ServerLevel level, final CompoundTag tag, final HolderLookup.Provider registries) {
-        final BalloonLevelSavedData sd = new BalloonLevelSavedData();
+    private final ServerLevel level;
 
-        if (tag.contains(ID)) {
-            final DataResult<Pair<List<SavedBalloon>, Tag>> result = CODEC.decode(NbtOps.INSTANCE, tag.getListOrEmpty(ID));
+    private BalloonLevelSavedData(final ServerLevel level) {
+        this.level = level;
+    }
 
-            final BalloonMap map = BalloonMap.MAP.get(level);
-            result.ifSuccess(x -> map.getUnloadedBalloons().addAll(x.getFirst()));
+    private static BalloonLevelSavedData load(final ServerLevel level, final CompoundTag tag) {
+        if (tag.contains(BALLOONS)) {
+            CODEC.parse(NbtOps.INSTANCE, tag.getListOrEmpty(BALLOONS))
+                    .ifSuccess(BalloonMap.MAP.get(level).getUnloadedBalloons()::addAll);
         }
-        return sd;
+
+        return new BalloonLevelSavedData(level);
     }
 
     public static BalloonLevelSavedData get(final ServerLevel level) {
-        final BalloonLevelSavedData data = level.getChunkSource().getDataStorage().computeIfAbsent(
-                new Factory<>(BalloonLevelSavedData::new, (nbt, lookup) -> create(level, nbt, lookup), null),
-                BalloonLevelSavedData.ID);
-        data.level = level;
-
-        return data;
+        return level.getChunkSource().getDataStorage().computeIfAbsent(TYPE);
     }
 
-    @Override
-    public @NotNull CompoundTag save(final CompoundTag tag, final HolderLookup.@NotNull Provider provider) {
+    private CompoundTag save() {
         final BalloonMap map = BalloonMap.MAP.get(this.level);
-        final ObjectArrayList<SavedBalloon> list = new ObjectArrayList<>(map.getUnloadedBalloons());
 
+        final List<SavedBalloon> list = new ObjectArrayList<>(map.getUnloadedBalloons());
         for (final Balloon balloon : map.getBalloons()) {
             list.add(BalloonMap.saveBalloon((ServerBalloon) balloon));
         }
 
-        final DataResult<Tag> result = CODEC.encodeStart(NbtOps.INSTANCE, list);
-        result.ifSuccess(data -> tag.put(ID, data));
-
+        final CompoundTag tag = new CompoundTag();
+        CODEC.encodeStart(NbtOps.INSTANCE, list).ifSuccess(data -> tag.put(BALLOONS, data));
         return tag;
     }
 }

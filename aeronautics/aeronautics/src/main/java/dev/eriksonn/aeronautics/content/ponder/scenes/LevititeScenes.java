@@ -1,11 +1,10 @@
 package dev.eriksonn.aeronautics.content.ponder.scenes;
 
+import net.minecraft.client.Minecraft;
 import com.zurrtum.create.AllItems;
-import com.zurrtum.create.Create;
 import com.zurrtum.create.client.foundation.ponder.CreateSceneBuilder;
 import dev.eriksonn.aeronautics.content.ponder.instructions.ChangePropellerRotateInstruction;
 import dev.eriksonn.aeronautics.content.ponder.instructions.PropellerRotateInstruction;
-import dev.simulated_team.simulated.index.SimBlocks;
 import dev.simulated_team.simulated.ponder.SmoothMovementUtils;
 import dev.simulated_team.simulated.ponder.instructions.*;
 import dev.eriksonn.aeronautics.config.AeroConfig;
@@ -18,15 +17,12 @@ import com.zurrtum.create.client.ponder.api.PonderPalette;
 import com.zurrtum.create.client.ponder.api.element.ElementLink;
 import com.zurrtum.create.client.ponder.api.element.WorldSectionElement;
 import com.zurrtum.create.client.ponder.api.scene.*;
-import com.zurrtum.create.client.ponder.foundation.SelectionImpl;
-import com.zurrtum.create.client.ponder.foundation.element.InputWindowElement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -275,7 +271,7 @@ public class LevititeScenes {
                                 || x < 4 && source[x + 1 + 5 * y] == -1
                                 || y > 0 && source[x + 5 * y - 5] == -1
                                 || y < 4 && source[x + 5 * y + 5] == -1) {
-                            target[i] = this.level.getRandom().nextInt(minDelay, maxDelay);
+                            target[i] = Minecraft.getInstance().level.getRandom().nextInt(minDelay, maxDelay);
                             scene.effects().emitParticles(new Vec3(1.5 + x, 1.5, 1.5 + y), withinBlockSpace(ParticleTypes.SMOKE, 1.5f), 10, 1);
                         }
                     }
@@ -288,7 +284,7 @@ public class LevititeScenes {
                     if((bit & clayIndex) > 0) {
                         boolean remove = true;
                         for (int i = 0; i < 4; i++) {
-                            Vec3i dir = Direction.from2DDataValue(i).getNormal();
+                            Vec3i dir = Direction.from2DDataValue(i).getUnitVec3i();
                             int x2 = x + dir.getX() - 1;
                             int y2 = y + dir.getZ() - 1;
                             if (x2 >= 0 && y2 >= 0 && x2 < 5 && y2 < 5 && source[x2 + y2 * 5] >= 0) {
@@ -321,9 +317,9 @@ public class LevititeScenes {
 
     public static <T extends ParticleOptions> ParticleEmitter withinBlockSpace(final T data, final float range) {
         return (w, x, y, z) -> w.addParticle(data,
-                Math.floor(x) + 0.5 + (this.level.getRandom().nextFloat() - 0.5) * range,
-                Math.floor(y) + 0.5 + (this.level.getRandom().nextFloat() - 0.5) * range,
-                Math.floor(z) + 0.5 + (this.level.getRandom().nextFloat() - 0.5) * range,
+                Math.floor(x) + 0.5 + (w.getRandom().nextFloat() - 0.5) * range,
+                Math.floor(y) + 0.5 + (w.getRandom().nextFloat() - 0.5) * range,
+                Math.floor(z) + 0.5 + (w.getRandom().nextFloat() - 0.5) * range,
                 0, 0, 0);
     }
 
@@ -380,10 +376,10 @@ public class LevititeScenes {
         for (int i = 0; i < 3; i++) {
             BlockPos p = propellerPos.offset(3-i,0,2);
             world.replaceBlocks(util.select().position(p),state , false);
-            scene.effects().emitParticles(p.getCenter(), withinBlockSpace(particle, 1.5f), 10, 2);
+            scene.effects().emitParticles(Vec3.atCenterOf(p), withinBlockSpace(particle, 1.5f), 10, 2);
             p = propellerPos.offset(3-i,0,-2);
             world.replaceBlocks(util.select().position(p), state, false);
-            scene.effects().emitParticles(p.getCenter(), withinBlockSpace(particle, 1.5f), 10, 2);
+            scene.effects().emitParticles(Vec3.atCenterOf(p), withinBlockSpace(particle, 1.5f), 10, 2);
             scene.idle(5);
         }
 

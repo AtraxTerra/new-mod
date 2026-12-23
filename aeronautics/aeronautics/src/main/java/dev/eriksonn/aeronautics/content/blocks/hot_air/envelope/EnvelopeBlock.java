@@ -1,6 +1,5 @@
 package dev.eriksonn.aeronautics.content.blocks.hot_air.envelope;
 
-import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.api.schematic.requirement.SpecialBlockItemRequirement;
 import com.zurrtum.create.content.decoration.encasing.CasingBlock;
 import com.zurrtum.create.content.kinetics.base.RotatedPillarKineticBlock;
@@ -18,17 +17,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -39,7 +35,7 @@ public class EnvelopeBlock extends CasingBlock implements Envelope, SpecialBlock
     protected final DyeColor color;
 
     public EnvelopeBlock(final Properties properties, final DyeColor color) {
-        super(properties);
+        super(properties.bounceRestitution(0.65f));
         this.color = color;
     }
 
@@ -130,7 +126,7 @@ public class EnvelopeBlock extends CasingBlock implements Envelope, SpecialBlock
     }
 
     @Override
-    protected int getLightBlock(final BlockState state, final BlockGetter level, final BlockPos pos) {
+    protected int getLightDampening(final BlockState state) {
         return 1;
     }
 
@@ -140,7 +136,7 @@ public class EnvelopeBlock extends CasingBlock implements Envelope, SpecialBlock
 
         if (color != null) {
             if (!level.isClientSide())
-                level.playSound(null, blockPos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0f, 1.1f - level.random.nextFloat() * .2f);
+                level.playSound(null, blockPos, SoundEvents.DYE_USE, SoundSource.BLOCKS, 1.0f, 1.1f - level.getRandom().nextFloat() * .2f);
 
             EnvelopeBlock.applyDye(blockState, level, blockPos, color);
             return InteractionResult.SUCCESS;
@@ -150,7 +146,7 @@ public class EnvelopeBlock extends CasingBlock implements Envelope, SpecialBlock
     }
 
     @Override
-    public ItemStack getCloneItemStack(final LevelReader levelReader, final BlockPos blockPos, final BlockState blockState) {
+    public ItemStack getCloneItemStack(final LevelReader levelReader, final BlockPos blockPos, final BlockState blockState, final boolean includeData) {
         return AeroBlocks.DYED_ENVELOPE_BLOCKS.get(this.color).asStack();
     }
 
@@ -159,30 +155,13 @@ public class EnvelopeBlock extends CasingBlock implements Envelope, SpecialBlock
     }
 
     @Override
-    public void fallOn(final Level pLevel, final BlockState pState, final BlockPos pPos, final Entity pEntity, final float pFallDistance) {
+    public void fallOn(final Level pLevel, final BlockState pState, final BlockPos pPos, final Entity pEntity, final double pFallDistance) {
         if (pEntity.isSuppressingBounce()) {
             super.fallOn(pLevel, pState, pPos, pEntity, pFallDistance);
         } else {
             pEntity.causeFallDamage(pFallDistance, 0.0F, pLevel.damageSources().fall());
         }
 
-    }
-
-    @Override
-    public void updateEntityAfterFallOn(final BlockGetter pLevel, final Entity pEntity) {
-        if (pEntity.isSuppressingBounce()) {
-            super.updateEntityAfterFallOn(pLevel, pEntity);
-        } else {
-            this.bounceUp(pEntity);
-        }
-    }
-
-    private void bounceUp(final Entity entity) {
-        final Vec3 vec3 = entity.getDeltaMovement();
-        if (vec3.y < 0.0) {
-            final double scale = 0.65 * (entity instanceof LivingEntity ? 1.0 : 0.8);
-            entity.setDeltaMovement(vec3.x, -vec3.y * scale, vec3.z);
-        }
     }
 
     @Override

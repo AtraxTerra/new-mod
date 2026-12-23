@@ -1,9 +1,10 @@
 package dev.eriksonn.aeronautics.content.display_sources;
 
+import java.util.List;
+import dev.simulated_team.simulated.content.display_sources.SelectableDisplaySource;
 import com.zurrtum.create.content.redstone.displayLink.DisplayLinkContext;
 import com.zurrtum.create.content.redstone.displayLink.source.NumericSingleLineDisplaySource;
 import com.zurrtum.create.content.redstone.displayLink.target.DisplayTargetStats;
-import com.zurrtum.create.client.foundation.gui.ModularGuiLineBuilder;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.ServerBalloon;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.BlockEntityLiftingGasProvider;
 import dev.eriksonn.aeronautics.data.AeroLang;
@@ -14,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 
-public class GasDisplaySource extends NumericSingleLineDisplaySource {
+public class GasDisplaySource extends NumericSingleLineDisplaySource implements SelectableDisplaySource {
 
     @Override
     protected MutableComponent provideLine(final DisplayLinkContext displayLinkContext, final DisplayTargetStats displayTargetStats) {
@@ -26,7 +27,7 @@ public class GasDisplaySource extends NumericSingleLineDisplaySource {
             return noBalloon();
         }
 
-        switch (displayLinkContext.sourceConfig().getInt("GasDataSelection")) {
+        switch (displayLinkContext.sourceConfig().getIntOr("GasDataSelection", 0)) {
             case 0 -> { // volume
                 final int totalBar = 15;
                 final int capacity = info.getCapacity();
@@ -67,15 +68,18 @@ public class GasDisplaySource extends NumericSingleLineDisplaySource {
     }
 
     @Override
-    public void initConfigurationWidgets(final DisplayLinkContext context, final ModularGuiLineBuilder builder, final boolean isFirstLine) {
-        super.initConfigurationWidgets(context, builder, isFirstLine);
-        if (isFirstLine) {
-            return;
-        }
+    public int getWidth() {
+        return 60;
+    }
 
-        builder.addSelectionScrollInput(0, 60, (selectionScrollInput, label) -> {
-            selectionScrollInput.forOptions(AeroLang.translatedOptions("display_source.lifting_gas", "volume", "total_lift"));
-        }, "GasDataSelection");
+    @Override
+    public List<Component> getOptions() {
+        return AeroLang.translatedOptions("display_source.lifting_gas", "volume", "total_lift");
+    }
+
+    @Override
+    public String getSelectionKey() {
+        return "GasDataSelection";
     }
 
     @Override

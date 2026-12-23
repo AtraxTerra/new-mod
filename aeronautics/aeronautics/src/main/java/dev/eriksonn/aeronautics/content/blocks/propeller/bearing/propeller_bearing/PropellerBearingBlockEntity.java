@@ -1,5 +1,7 @@
 package dev.eriksonn.aeronautics.content.blocks.propeller.bearing.propeller_bearing;
 
+import com.zurrtum.create.AllClientHandle;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollOptionBehaviour;
 import dev.simulated_team.simulated.api.tooltip.GoggleInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
@@ -14,16 +16,10 @@ import com.zurrtum.create.content.contraptions.bearing.BearingBlock;
 import com.zurrtum.create.content.contraptions.bearing.BearingContraption;
 import com.zurrtum.create.content.contraptions.bearing.MechanicalBearingBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
-import com.zurrtum.create.client.foundation.gui.AllIcons;
-import com.zurrtum.create.foundation.utility.ServerSpeedProvider;
-import dev.eriksonn.aeronautics.Aeronautics;
 import dev.eriksonn.aeronautics.config.AeroConfig;
 import dev.eriksonn.aeronautics.content.blocks.propeller.bearing.contraption.PropellerBearingContraptionEntity;
 import dev.eriksonn.aeronautics.content.blocks.propeller.bearing.sound.PropellerBearingSoundHolder;
 import dev.eriksonn.aeronautics.content.blocks.propeller.behaviour.PropellerActorBehaviour;
-import dev.eriksonn.aeronautics.data.AeroLang;
 import dev.eriksonn.aeronautics.index.AeroAdvancements;
 import dev.eriksonn.aeronautics.util.AeroSoundDistUtil;
 import dev.ryanhcode.sable.api.block.propeller.BlockEntityPropeller;
@@ -31,12 +27,10 @@ import dev.ryanhcode.sable.api.block.propeller.BlockEntitySubLevelPropellerActor
 import dev.simulated_team.simulated.api.BearingSlowdownController;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import dev.ryanhcode.sable.compat.Tuple;
@@ -54,7 +48,6 @@ import java.util.List;
 import java.util.Map;
 
 public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity implements MechanicalBearingTileEntityExtension, BlockEntitySubLevelPropellerActor, GoggleInformation, BlockEntityPropeller {
-    private static final MutableComponent SCROLL_OPTION_TITLE = AeroLang.translate("scroll_option.thrust_direction").component();
     public final Vector3d thrustDirection;
     public final Vector3d facingDirection = new Vector3d();
     public float totalSailPower;
@@ -74,7 +67,7 @@ public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity im
      * last generated speed for server client syncing
      */
     protected float lastGeneratedSpeed;
-    private ScrollOptionBehaviour<ThrustDirection> thrustDirectionOption;
+    private ServerScrollOptionBehaviour<ThrustDirection> thrustDirectionOption;
     /**
      * client smoothed rotation speed
      */
@@ -128,7 +121,7 @@ public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity im
         this.movementMode.setValue(2);
         behaviours.remove(this.movementMode);
 
-        this.thrustDirectionOption = new ScrollOptionBehaviour<>(ThrustDirection.class, SCROLL_OPTION_TITLE, this, this.getMovementModeSlot());
+        this.thrustDirectionOption = new ServerScrollOptionBehaviour<>(ThrustDirection.class, this);
 
         this.getThrustDirectionOption().withCallback($ -> this.onDirectionChanged());
         behaviours.add(this.getThrustDirectionOption());
@@ -170,7 +163,7 @@ public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity im
 
     public float getDirectionIndependentSpeed() {
         /*rotation speed is multiplied by direction, so we need to multiply by the direction again*/
-        return this.getBlockState().getValue(BlockStateProperties.FACING).getAxisDirection().getStep() * this.getClampedRotationRate() * (10f / 3) * (this.getThrustDirectionOption().value == 1 ? -1 : 1);
+        return this.getBlockState().getValue(BlockStateProperties.FACING).getAxisDirection().getStep() * this.getClampedRotationRate() * (10f / 3) * (this.getThrustDirectionOption().getValue() == 1 ? -1 : 1);
     }
 
     @Override
@@ -181,7 +174,7 @@ public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity im
     @Override
     public void tick() {
         this.prevAngle = this.angle;
-        final Vec3i normal = this.getBlockState().getValue(BlockStateProperties.FACING).getNormal();
+        final Vec3i normal = this.getBlockState().getValue(BlockStateProperties.FACING).getUnitVec3i();
         this.facingDirection.set(normal.getX(), normal.getY(), normal.getZ());
 
 //        SubLevelHelper.getContaining(this.level, this.getBlockPos());
@@ -286,7 +279,7 @@ public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity im
         }
 
         if (this.level.isClientSide()) {
-            speed *= ServerSpeedProvider.get();
+            speed *= AllClientHandle.INSTANCE.getServerSpeed();
             speed += this.clientAngleDiff / 3f;
         }
 
@@ -432,7 +425,7 @@ public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity im
 
         if (this.movedContraption != null) {
             final Map<BlockPos, StructureTemplate.StructureBlockInfo> Blocks = this.movedContraption.getContraption().getBlocks();
-            final Vec3i direction = this.getBlockState().getValue(PropellerBearingBlock.FACING).getNormal();
+            final Vec3i direction = this.getBlockState().getValue(PropellerBearingBlock.FACING).getUnitVec3i();
             final HashMap<Integer, Tuple<Integer, Integer>> layerHashMap = new HashMap<>();
 
             for (final Map.Entry<BlockPos, StructureTemplate.StructureBlockInfo> entry : Blocks.entrySet()) {
@@ -514,7 +507,7 @@ public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity im
         this.rotationSpeed = rotationSpeed;
     }
 
-    public ScrollOptionBehaviour<ThrustDirection> getThrustDirectionOption() {
+    public ServerScrollOptionBehaviour<ThrustDirection> getThrustDirectionOption() {
         return this.thrustDirectionOption;
     }
 
@@ -533,25 +526,8 @@ public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity im
         return null;
     }
 
-    public enum ThrustDirection implements INamedIconOptions {
-        RIGHT_HANDED(AllIcons.I_REFRESH, "pull_when_clockwise"), LEFT_HANDED(AllIcons.I_ROTATE_CCW, "push_when_clockwise");
-
-        private final String translationKey;
-        private final AllIcons icon;
-
-        ThrustDirection(final AllIcons icon, final String name) {
-            this.icon = icon;
-            this.translationKey = Aeronautics.MOD_ID + ".generic." + name;
-        }
-
-        @Override
-        public AllIcons getIcon() {
-            return this.icon;
-        }
-
-        @Override
-        public String getTranslationKey() {
-            return this.translationKey;
-        }
+    public enum ThrustDirection {
+        RIGHT_HANDED,
+        LEFT_HANDED
     }
 }

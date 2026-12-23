@@ -11,7 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -43,15 +42,22 @@ public class AeroArmInteractionPoints {
         }
 
         @Override
-        public ItemStack insert(final ArmBlockEntity armBlockEntity, final ItemStack stack, final boolean simulate) {
-            if (this.cachedState.hasBlockEntity()) {
-                final BlockEntity be = this.level.getBlockEntity(this.pos);
-                if (be instanceof final MountedPotatoCannonBlockEntity sbe) {
-                    return sbe.getInventory().insertSlot(stack, 0, simulate);
-                }
+        public int countSpace(final ArmBlockEntity armBlockEntity, final ItemStack stack, final int limit) {
+            return this.insert(stack, limit, true);
+        }
+
+        @Override
+        public int insert(final ArmBlockEntity armBlockEntity, final ItemStack stack, final int limit) {
+            return this.insert(stack, limit, false);
+        }
+
+        private int insert(final ItemStack stack, final int limit, final boolean simulate) {
+            if (this.level.getBlockEntity(this.pos) instanceof final MountedPotatoCannonBlockEntity cannon) {
+                final int count = Math.min(stack.getCount(), limit);
+                return count - cannon.getInventory().insertSlot(stack.copyWithCount(count), 0, simulate).getCount();
             }
 
-            return super.insert(armBlockEntity, stack, simulate);
+            return 0;
         }
     }
 

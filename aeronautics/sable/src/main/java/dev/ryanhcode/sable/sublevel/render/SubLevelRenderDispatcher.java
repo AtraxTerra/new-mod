@@ -332,6 +332,13 @@ public final class SubLevelRenderDispatcher {
         this.prepared.render(group, target.getColorTextureView(), target.getDepthTextureView(), Minecraft.getInstance().levelRenderer.chunkLayerSampler);
     }
 
+    /**
+     * What is drawn of the sub-levels in the current frame of the level
+     */
+    public List<SubLevelRenderState> getVisibleSubLevels() {
+        return this.states;
+    }
+
     public void addDebugInfo(final Consumer<String> consumer) {
         consumer.accept("Sub-level sections: %d/%d".formatted(this.visibleSections, this.totalSections));
     }

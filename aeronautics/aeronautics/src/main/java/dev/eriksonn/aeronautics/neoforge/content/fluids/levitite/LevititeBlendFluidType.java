@@ -1,24 +1,21 @@
 package dev.eriksonn.aeronautics.neoforge.content.fluids.levitite;
 
-import dev.eriksonn.aeronautics.neoforge.content.fluids.AeroFluidType;
-import dev.eriksonn.aeronautics.neoforge.index.AeroFluidsNeoForge;
-import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.fluids.FluidType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 
-public class LevititeBlendFluidType extends AeroFluidType {
-	public LevititeBlendFluidType(Properties properties, Identifier stillTexture, Identifier flowingTexture) {
-		super(properties, stillTexture, flowingTexture);
+public class LevititeBlendFluidType extends FluidType {
+	public LevititeBlendFluidType(final Properties properties) {
+		super(properties);
 	}
 
 	@Override
-	public boolean move(FluidState state, LivingEntity entity, Vec3 movementVector, double gravity) {
+	public boolean move(LivingEntity entity, Vec3 movementVector, double gravity) {
 		// this is effectively the lava movement code
 		final double originalY = entity.getY();
 		final boolean falling = entity.getDeltaMovement().y < 0;
-		final double fluidHeight = entity.getFluidTypeHeight(AeroFluidsNeoForge.LEVITITE_BLEND.getType());
+		final double fluidHeight = entity.getFluidTypeHeight(this);
 		if (!entity.isCrouching()) { // if not crouching, reduce effective gravity based on immersion in fluid down to 0
 			gravity = Math.clamp(gravity * (1f - fluidHeight),
 					0, gravity);

@@ -4,15 +4,9 @@ import dev.simulated_team.simulated.api.tooltip.GoggleInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.client.content.contraptions.DirectionalExtenderScrollOptionSlot;
 import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
-import com.zurrtum.create.content.kinetics.base.IRotate;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
-import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.eriksonn.aeronautics.config.AeroConfig;
 import dev.eriksonn.aeronautics.config.server.AeroBlockConfigs;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.BlockEntityLiftingGasProvider;
@@ -27,24 +21,15 @@ import dev.eriksonn.aeronautics.index.AeroSoundEvents;
 import dev.eriksonn.aeronautics.util.AeroSoundDistUtil;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
 import com.zurrtum.create.catnip.data.Iterate;
-import com.zurrtum.create.catnip.math.AngleHelper;
-import com.zurrtum.create.catnip.math.VecHelper;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -57,11 +42,9 @@ import java.util.Set;
 public class SteamVentBlockEntity extends SmartBlockEntity implements BlockEntityLiftingGasProvider, GoggleInformation {
     // Steam vents can only be placed on top of fluid tanks, so this is valid
     public static final Direction CHECKING_DIR = Direction.DOWN;
-    private static final MutableComponent SCROLL_OPTION_TITLE = AeroLang.translate("scroll_option.hot_air_amount").component();
-    private static final String VALUE_FORMAT = "%s m³";
     public int signalStrength = 0;
     public int rawSignalStrength = 0;
-    protected ScrollValueBehaviour steamAmountBehaviour;
+    protected HotAirBurnerValueBehaviour steamAmountBehaviour;
     private GasEmitterRenderHandler renderHandler;
     private Balloon currentBalloon;
     private ClientBalloonInfo clientBalloonInfo;
@@ -83,11 +66,7 @@ public class SteamVentBlockEntity extends SmartBlockEntity implements BlockEntit
     public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         final AeroBlockConfigs config = AeroConfig.server().blocks;
         this.setMaxCapacity(config.steamVentMaxHotAir.get());
-        this.steamAmountBehaviour = new SteamVentValueBehaviour(SCROLL_OPTION_TITLE, this,
-                new SteamVentValueBoxTransform())
-                .between(() -> 50, config.steamVentMaxHotAir::get)
-                .withFormatter(VALUE_FORMAT::formatted);
-        this.steamAmountBehaviour.value = this.maxCapacity;
+        this.steamAmountBehaviour = new HotAirBurnerValueBehaviour(this, this.maxCapacity, () -> 50, config.steamVentMaxHotAir::get);
 
         behaviours.add(this.steamAmountBehaviour);
     }
@@ -208,10 +187,10 @@ public class SteamVentBlockEntity extends SmartBlockEntity implements BlockEntit
 
             if (this.signalStrength == 0 && signal != 0) {
                 this.level.playSound(null, this.worldPosition, AeroSoundEvents.STEAM_VENT_OPEN.event(),  SoundSource.BLOCKS,
-                        .25f, 1.1f - this.level.random.nextFloat() * .2f);
+                        .25f, 1.1f - this.level.getRandom().nextFloat() * .2f);
             } else if (signal == 0) {
                 this.level.playSound(null, this.worldPosition, AeroSoundEvents.STEAM_VENT_CLOSE.event(), SoundSource.BLOCKS,
-                        .5f, 0.7f - this.level.random.nextFloat() * .2f);
+                        .5f, 0.7f - this.level.getRandom().nextFloat() * .2f);
             }
             this.signalStrength = signal;
             this.sendData();
@@ -359,95 +338,5 @@ public class SteamVentBlockEntity extends SmartBlockEntity implements BlockEntit
             return this.renderHandler = new GasEmitterRenderHandler();
         }
         return this.renderHandler;
-    }
-
-    public static class SteamVentValueBoxTransform extends ValueBoxTransform.Sided {
-        BlockEntity be;
-
-        @Override
-        public Sided fromSide(final Direction direction) {
-            this.direction = direction;
-
-            Level level = this.be.getLevel();
-            if (level != null && level.isClientSide() && direction == Direction.UP) {
-                final Minecraft mc = Minecraft.getInstance();
-                final HitResult target = mc.hitResult;
-                if (target instanceof BlockHitResult) {
-                    final Vec3 hit = target.getLocation();
-                    final Vec3 localHit = hit.subtract(Vec3.atCenterOf(this.be.getBlockPos()));
-                    if (localHit.y < 0.4) {
-                        this.direction = Direction.getNearest(localHit.x, 0, localHit.z);
-                    }
-                }
-            }
-            return this;
-        }
-
-        @Override
-        protected Vec3 getSouthLocation() {
-            return VecHelper.voxelSpace(8, 8f, 12);
-        }
-
-        @Override
-        public float getScale() {
-            return 0.45f;
-        }
-
-        protected ValueBoxTransform getMovementModeSlot() {
-            return new DirectionalExtenderScrollOptionSlot((state, d) -> {
-                final Direction.Axis axis = d.getAxis();
-
-                final Direction.Axis shaftAxis = ((IRotate) state.getBlock()).getRotationAxis(state);
-
-                return shaftAxis != axis;
-            });
-        }
-
-        @Override
-        public void rotate(final LevelAccessor level, final BlockPos pos, final BlockState state, final PoseStack ms) {
-            final float yRot = AngleHelper.horizontalAngle(this.getSide()) + 180;
-            float xRot = this.getSide() == Direction.UP ? 90 : this.getSide() == Direction.DOWN ? 270 : 0;
-            xRot += 22.5f;
-            TransformStack.of(ms)
-                    .rotateYDegrees(yRot)
-                    .rotateXDegrees(xRot);
-        }
-
-        @Override
-        protected boolean isSideActive(final BlockState state, final Direction direction) {
-            Level level = this.be.getLevel();
-            if (level != null && level.isClientSide() && direction == Direction.UP) {
-                final Minecraft mc = Minecraft.getInstance();
-                final HitResult target = mc.hitResult;
-                if (target instanceof BlockHitResult) {
-                    final Vec3 hit = target.getLocation();
-                    final Vec3 localHit = hit.subtract(Vec3.atCenterOf(this.be.getBlockPos()));
-                    return localHit.y < 0.4;
-                }
-            }
-            return true;
-        }
-
-        @Override
-        public Vec3 getLocalOffset(final LevelAccessor level, final BlockPos pos, final BlockState state) {
-            if (this.getSide() == Direction.DOWN) {
-                return VecHelper.voxelSpace(8, 0, 8);
-            }
-
-            Vec3 location = this.getSouthLocation();
-
-            location = location.add(VecHelper.voxelSpace(0, -3, 1.75));
-            location = VecHelper.rotateCentered(location, AngleHelper.horizontalAngle(this.getSide()), Direction.Axis.Y);
-
-            return location;
-        }
-    }
-
-    public static class SteamVentValueBehaviour extends HotAirBurnerValueBehaviour {
-
-        public SteamVentValueBehaviour(final Component label, final SmartBlockEntity be, final SteamVentValueBoxTransform slot) {
-            super(label, be, slot);
-            slot.be = be;
-        }
     }
 }

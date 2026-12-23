@@ -33,7 +33,7 @@ public record LevititeCatalystCrystallizationPacket(BlockPos pos, InteractionHan
 
 	public void handle(final ServerPacketContext context) {
 		final ServerPlayer player = context.player();
-		final ServerLevel level = player.serverLevel();
+		final ServerLevel level = player.level();
 
 		final ItemStack item = player.getItemInHand(this.hand);
 

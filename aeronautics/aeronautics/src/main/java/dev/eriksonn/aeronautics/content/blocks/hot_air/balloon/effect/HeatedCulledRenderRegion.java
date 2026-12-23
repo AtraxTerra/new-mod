@@ -1,149 +1,123 @@
 package dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.effect;
 
+import com.mojang.blaze3d.PrimitiveTopology;
+import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.Balloon;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.graph.BalloonLayerData;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.graph.BalloonLayerGraph;
-import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
-import dev.ryanhcode.sable.render.region.SimpleCulledRenderRegionBuilder;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
+import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.util.LevelAccelerator;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
-import org.joml.Vector3i;
-import org.lwjgl.system.NativeResource;
 
 import java.util.Iterator;
-import java.util.List;
 
-public class HeatedCulledRenderRegion implements NativeResource {
-    private Balloon balloon;
-    private boolean built = false;
-    private VertexBuffer buffer;
-    private Vec3 origin;
+/**
+ * The inner faces of a balloon
+ */
+public class HeatedCulledRenderRegion {
+
     private final LevelAccelerator accelerator;
+    private @Nullable Balloon balloon;
+    private @Nullable GpuBuffer buffer;
+    private int indexCount;
+    private Vec3 origin;
 
     public HeatedCulledRenderRegion(final LevelAccelerator accelerator, final Balloon balloon) {
         this.accelerator = accelerator;
         this.balloon = balloon;
     }
 
-    public void render(final Matrix4f modelView, final Matrix4f projectionMatrix) {
-        if (!this.built) {
-            this.build();
-        }
+    /**
+     * Builds the mesh once
+     */
+    private void build(final Balloon balloon) {
+        final BoundingBox3ic bounds = balloon.getBounds();
+        final BlockPos originBlock = new BlockPos(bounds.minX(), bounds.minY(), bounds.minZ());
+        final int gridSize = Math.max(bounds.maxX() - bounds.minX(), Math.max(bounds.maxY() - bounds.minY(), bounds.maxZ() - bounds.minZ())) + 1;
+        final HeatedCulledRenderRegionBuilder builder = new HeatedCulledRenderRegionBuilder(originBlock, this.accelerator, gridSize);
+        final BalloonLayerGraph graph = balloon.getGraph();
 
-        if (this.buffer == null) {
-            return;
-        }
-
-
-        final ShaderInstance shader = RenderSystem.getShader();
-        assert shader != null;
-
-        final Minecraft client = Minecraft.getInstance();
-        final ClientSubLevel subLevel = Sable.HELPER.getContainingClient(this.origin);
-
-        Vec3 globalOrigin = this.origin;
-        final Quaternionf globalOrientation = new Quaternionf();
-
-        if (subLevel != null) {
-            final Pose3dc renderPose = subLevel.renderPose();
-            globalOrigin = renderPose.transformPosition(globalOrigin);
-            globalOrientation.set(renderPose.orientation());
-        }
-
-        final Vec3 relativePos = globalOrigin.subtract(client.gameRenderer.getMainCamera().getPosition());
-
-        final Matrix4f modelViewMatrix = new Matrix4f(modelView)
-                .setTranslation(0.0f, 0.0f, 0.0f)
-                .translate((float) relativePos.x, (float) relativePos.y, (float) relativePos.z)
-                .rotate(globalOrientation);
-
-        shader.setDefaultUniforms(VertexFormat.Mode.QUADS, modelViewMatrix, projectionMatrix, client.getWindow());
-        shader.apply();
-
-        this.buffer.bind();
-        this.buffer.draw();
-
-        VertexBuffer.unbind();
-    }
-
-    public void build() {
-        final BoundingBox3ic bounds = this.balloon.getBounds();
-        final Vector3i minBlock = new Vector3i(bounds.minX(), bounds.minY(), bounds.minZ());
-        final Vector3i maxBlock = new Vector3i(bounds.maxX(), bounds.maxY(), bounds.maxZ());
-
-        int gridSize = maxBlock.x() - minBlock.x() + 1;
-        gridSize = Math.max(gridSize, maxBlock.y() - minBlock.y() + 1);
-        gridSize = Math.max(gridSize, maxBlock.z() - minBlock.z() + 1);
-
-        final BlockPos originBlock = new BlockPos(minBlock.x(), minBlock.y(), minBlock.z());
         this.origin = Vec3.atLowerCornerOf(originBlock);
 
-        final SimpleCulledRenderRegionBuilder builder = this.createMeshBuilder(gridSize);
-
-        final BalloonLayerGraph graph = this.balloon.getGraph();
-
-
         for (int y = graph.getMinY(); y <= graph.getMaxY(); y++) {
-            final List<BalloonLayerData> layers = graph.getLayersAtY(y);
+            for (final BalloonLayerData layer : graph.getLayersAtY(y)) {
+                final Iterator<BlockPos> blocks = layer.blockIterator();
 
-            for (final BalloonLayerData layer : layers) {
-                final Iterator<BlockPos> layerBlocks = layer.blockIterator();
-
-                while (layerBlocks.hasNext()) {
-                    final BlockPos blockPos = layerBlocks.next();
-
-                    builder.add(blockPos.getX() - originBlock.getX(),
-                            blockPos.getY() - originBlock.getY(),
-                            blockPos.getZ() - originBlock.getZ());
+                while (blocks.hasNext()) {
+                    final BlockPos pos = blocks.next();
+                    builder.add(pos.getX() - originBlock.getX(), pos.getY() - originBlock.getY(), pos.getZ() - originBlock.getZ());
                 }
             }
         }
 
         builder.buildNoGreedy();
 
-        final BufferBuilder bufferBuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, this.getVertexFormat());
-        builder.render(new Matrix4f(), bufferBuilder);
+        try (final ByteBufferBuilder memory = new ByteBufferBuilder(1024)) {
+            final BufferBuilder vertices = new BufferBuilder(memory, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
+            builder.render(new Matrix4f(), vertices);
 
-        this.balloon = null;
-        final MeshData builtData = bufferBuilder.build();
+            try (final MeshData mesh = vertices.build()) {
+                if (mesh != null) {
+                    this.indexCount = mesh.drawState().indexCount();
+                    this.buffer = RenderSystem.getDevice().createBuffer(() -> "Balloon", GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer());
+                }
+            }
+        }
+    }
 
-        if (builtData != null) {
-            this.buffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
-            this.buffer.bind();
-            this.buffer.upload(builtData);
-        } else {
-            this.buffer = null;
+    /**
+     * @return the vertices, as quads around the origin, or null for none
+     */
+    @Nullable
+    public GpuBuffer getBuffer() {
+        if (this.balloon != null) {
+            this.build(this.balloon);
+            this.balloon = null;
         }
 
-        this.built = true;
+        return this.buffer;
     }
 
-    public Vec3 getOrigin() {
-        return this.origin;
+    public int getIndexCount() {
+        return this.indexCount;
     }
 
-    public SimpleCulledRenderRegionBuilder createMeshBuilder(final int gridSize) {
-        return new HeatedCulledRenderRegionBuilder(BlockPos.containing(this.getOrigin()), this.accelerator, gridSize);
+    /**
+     * @return transforms the vertices to the view
+     */
+    public Matrix4f getTransform(final Matrix4fc view, final Vec3 camera) {
+        final ClientSubLevel subLevel = Sable.HELPER.getContainingClient(this.origin);
+        Vec3 position = this.origin;
+        final Quaternionf orientation = new Quaternionf();
+
+        if (subLevel != null) {
+            final Pose3dc pose = subLevel.renderPose();
+            position = pose.transformPosition(position);
+            orientation.set(pose.orientation());
+        }
+
+        return new Matrix4f(view)
+                .translate((float) (position.x - camera.x), (float) (position.y - camera.y), (float) (position.z - camera.z))
+                .rotate(orientation);
     }
 
-    public VertexFormat getVertexFormat() {
-        return DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL;
-    }
-
-    @Override
     public void free() {
-        if (this.built && this.buffer != null) {
+        if (this.buffer != null) {
             this.buffer.close();
+            this.buffer = null;
         }
     }
 }

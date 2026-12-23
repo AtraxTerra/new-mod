@@ -3,16 +3,12 @@ package dev.eriksonn.aeronautics.content.blocks.propeller.bearing.gyroscopic_pro
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
-import com.zurrtum.create.client.content.contraptions.DirectionalExtenderScrollOptionSlot;
-import com.zurrtum.create.content.contraptions.bearing.BearingBlock;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
 import dev.ryanhcode.sable.Sable;
 import dev.simulated_team.simulated.util.SimMathUtils;
 import dev.eriksonn.aeronautics.content.blocks.propeller.bearing.contraption.PropellerBearingContraptionEntity;
 import dev.eriksonn.aeronautics.content.blocks.propeller.bearing.propeller_bearing.PropellerBearingBlock;
 import dev.eriksonn.aeronautics.content.blocks.propeller.bearing.propeller_bearing.PropellerBearingBlockEntity;
 import dev.eriksonn.aeronautics.content.blocks.propeller.behaviour.PropellerActorBehaviour;
-import dev.ryanhcode.sable.api.SubLevelHelper;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
 import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
@@ -20,14 +16,11 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
@@ -211,27 +204,6 @@ public class GyroscopicPropellerBearingBlockEntity extends PropellerBearingBlock
 
         if (this.isActive()) {
             super.applyForces(subLevel, JOMLConversion.toMojang(this.thrustDirection), timeStep);
-        }
-    }
-
-    @Override
-    public ValueBoxTransform getMovementModeSlot() {
-        return new GyroscopicPropellerValueBoxTransform();
-    }
-
-    private static class GyroscopicPropellerValueBoxTransform extends DirectionalExtenderScrollOptionSlot {
-
-        public GyroscopicPropellerValueBoxTransform() {
-            super((state, d) -> {
-                final Direction.Axis axis = d.getAxis();
-                final Direction.Axis bearingAxis = state.getValue(BearingBlock.FACING).getAxis();
-                return bearingAxis != axis;
-            });
-        }
-
-        @Override
-        public Vec3 getLocalOffset(final LevelAccessor level, final BlockPos pos, final BlockState state) {
-            return super.getLocalOffset(level, pos, state).add(Vec3.atLowerCornerOf((state.getValue(BlockStateProperties.FACING)).getNormal()).scale(-0.125));
         }
     }
 }

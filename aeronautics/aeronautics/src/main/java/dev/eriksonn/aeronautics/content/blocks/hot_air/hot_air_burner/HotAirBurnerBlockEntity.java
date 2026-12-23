@@ -7,8 +7,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import dev.eriksonn.aeronautics.config.AeroConfig;
 import dev.eriksonn.aeronautics.config.server.AeroBlockConfigs;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.GasEmitterRenderHandler;
@@ -21,19 +19,13 @@ import dev.eriksonn.aeronautics.data.AeroLang;
 import dev.eriksonn.aeronautics.index.AeroLiftingGasTypes;
 import dev.eriksonn.aeronautics.util.AeroSoundDistUtil;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
-import com.zurrtum.create.catnip.math.AngleHelper;
-import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -44,14 +36,12 @@ import java.util.List;
 
 public class HotAirBurnerBlockEntity extends SmartBlockEntity
         implements BlockEntityLiftingGasProvider, GoggleInformation, HoverInformation {
-    private static final MutableComponent SCROLL_OPTION_TITLE = AeroLang.translate("scroll_option.hot_air_amount").component();
-    private static final String VALUE_FORMAT = "%s m³";
 
     public GasEmitterRenderHandler renderHandler = new GasEmitterRenderHandler();
     protected ClientBalloonInfo clientBalloonInfo;
     protected boolean powered;
     protected int signalStrength;
-    protected ScrollValueBehaviour hotAirAmountBehaviour;
+    protected HotAirBurnerValueBehaviour hotAirAmountBehaviour;
     protected double lastRenderTime;
     protected double renderTime;
     protected LerpedFloat intensity = LerpedFloat.linear();
@@ -91,11 +81,8 @@ public class HotAirBurnerBlockEntity extends SmartBlockEntity
     public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         this.setMaxCapacity(AeroConfig.server().blocks.hotAirBurnerMaxHotAir.get());
 
-        this.hotAirAmountBehaviour = new HotAirBurnerValueBehaviour(SCROLL_OPTION_TITLE, this,
-                new HotAirBurnerValueBoxTransform())
-                .between(() -> 5, () -> AeroConfig.server().blocks.hotAirBurnerMaxHotAir.get())
-                .withFormatter(VALUE_FORMAT::formatted);
-        this.hotAirAmountBehaviour.value = this.maxCapacity;
+        this.hotAirAmountBehaviour = new HotAirBurnerValueBehaviour(this, this.maxCapacity,
+                () -> 5, AeroConfig.server().blocks.hotAirBurnerMaxHotAir::get);
 
         behaviours.add(this.hotAirAmountBehaviour);
     }
@@ -106,10 +93,10 @@ public class HotAirBurnerBlockEntity extends SmartBlockEntity
         if (newSignalStrength != this.signalStrength) {
             if (this.signalStrength == 0 && newSignalStrength != 0) {
                 this.level.playSound(null, this.worldPosition, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS,
-                        .125f + this.level.random.nextFloat() * .125f, .75f - this.level.random.nextFloat() * .25f);
+                        .125f + this.level.getRandom().nextFloat() * .125f, .75f - this.level.getRandom().nextFloat() * .25f);
             } else if (newSignalStrength == 0) {
                 this.level.playSound(null, this.worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS,
-                        .125f + this.level.random.nextFloat() * .125f, 1.1f - this.level.random.nextFloat() * .2f);
+                        .125f + this.level.getRandom().nextFloat() * .125f, 1.1f - this.level.getRandom().nextFloat() * .2f);
             }
             this.signalStrength = newSignalStrength;
             this.powered = shouldPower;
@@ -273,7 +260,7 @@ public class HotAirBurnerBlockEntity extends SmartBlockEntity
 
     @Override
     public double getGasOutput() {
-        return (this.hotAirAmountBehaviour.value * this.signalStrength) / 15.0;
+        return (this.hotAirAmountBehaviour.getValue() * this.signalStrength) / 15.0;
     }
 
     @Override
@@ -321,37 +308,5 @@ public class HotAirBurnerBlockEntity extends SmartBlockEntity
         return this.intensity;
     }
 
-
-    private static class HotAirBurnerValueBoxTransform extends ValueBoxTransform.Sided {
-
-        @Override
-        protected Vec3 getSouthLocation() {
-            return VecHelper.voxelSpace(8, 8f, 14);
-        }
-
-        @Override
-        public float getScale() {
-            return 0.45f;
-        }
-
-        @Override
-        protected boolean isSideActive(final BlockState state, final Direction direction) {
-            return direction.getAxis() != Direction.Axis.Y || direction.equals(Direction.DOWN);
-        }
-
-        @Override
-        public Vec3 getLocalOffset(final LevelAccessor level, final BlockPos pos, final BlockState state) {
-            if (this.getSide() == Direction.DOWN) {
-                return VecHelper.voxelSpace(8, 0, 8);
-            }
-
-            Vec3 location = this.getSouthLocation();
-
-            location = location.add(VecHelper.voxelSpace(0, -3, 1.75));
-            location = VecHelper.rotateCentered(location, AngleHelper.horizontalAngle(this.getSide()), Direction.Axis.Y);
-
-            return location;
-        }
-    }
 
 }

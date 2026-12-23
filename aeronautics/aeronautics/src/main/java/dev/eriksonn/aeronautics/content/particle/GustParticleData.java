@@ -1,5 +1,6 @@
 package dev.eriksonn.aeronautics.content.particle;
 
+import org.joml.Quaternionfc;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.simulated_team.simulated.content.particle.ICustomParticleDataWithSprite;
@@ -14,7 +15,7 @@ import net.minecraft.util.ExtraCodecs;
 import org.joml.Quaternionf;
 
 public record GustParticleData(
-        Quaternionf orientation) implements ParticleOptions, ICustomParticleDataWithSprite<GustParticleData> {
+        Quaternionfc orientation) implements ParticleOptions, ICustomParticleDataWithSprite<GustParticleData> {
 
     private static final MapCodec<GustParticleData> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             ExtraCodecs.QUATERNIONF.fieldOf("orientation").forGetter(o -> o.orientation)

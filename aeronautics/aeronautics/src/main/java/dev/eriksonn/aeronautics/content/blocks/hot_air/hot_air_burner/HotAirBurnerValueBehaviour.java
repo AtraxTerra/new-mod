@@ -1,80 +1,63 @@
 package dev.eriksonn.aeronautics.content.blocks.hot_air.hot_air_burner;
 
-import com.google.common.collect.ImmutableList;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
-import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
-import dev.eriksonn.aeronautics.data.AeroLang;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
+import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.BlockHitResult;
 
 import java.util.function.Supplier;
 
-public class HotAirBurnerValueBehaviour extends ScrollValueBehaviour {
-    private static final MutableComponent TITLE = AeroLang.translate("generic.hot_air").component();
+/**
+ * The volume of gas a block makes, set in steps
+ */
+public class HotAirBurnerValueBehaviour extends ServerScrollValueBehaviour {
 
-    private int interval = 5;
+    private final Supplier<Integer> minSupplier, maxSupplier;
 
-    private Supplier<Integer> minSupplier, maxSupplier;
-
-    public HotAirBurnerValueBehaviour(final Component label, final SmartBlockEntity be, final ValueBoxTransform slot) {
-        super(label, be, slot);
+    public HotAirBurnerValueBehaviour(final SmartBlockEntity be, final int initial, final Supplier<Integer> min, final Supplier<Integer> max) {
+        super(be);
+        this.minSupplier = min;
+        this.maxSupplier = max;
+        this.value = initial;
+        this.between(min.get(), max.get());
     }
-    private void updateInterval()
-    {
-        this.interval = (this.maxSupplier.get()- this.minSupplier.get()+250)/500;
-        this.interval *=5;
-        this.interval = Math.max(1, this.interval);
+
+    public int getInterval() {
+        return Math.max(1, (this.maxSupplier.get() - this.minSupplier.get() + 250) / 500 * 5);
     }
+
     @Override
-    public ValueSettingsBoard createBoard(final Player player, final BlockHitResult hitResult) {
-        this.updateInterval();
-        return new ValueSettingsBoard(this.label, this.maxSupplier.get()/ this.interval, 10, ImmutableList.of(TITLE),
-                new ValueSettingsFormatter(this::format));
+    public int getMax() {
+        return this.maxSupplier.get();
     }
 
-    private MutableComponent format(final ValueSettings valueSettings) {
-        this.updateInterval();
-        int value = Mth.clamp(valueSettings.value() * this.interval, this.minSupplier.get(), this.maxSupplier.get());
-        return AeroLang.translate("unit.meter_cubed", value).component();
+    /**
+     * @param step a position on the value board
+     * @return the volume it stands for
+     */
+    public int getValueAt(final int step) {
+        return Mth.clamp(step * this.getInterval(), this.minSupplier.get(), this.maxSupplier.get());
     }
 
     @Override
     public ValueSettings getValueSettings() {
-        return new ValueSettings(0, this.value / this.interval);
+        return new ValueSettings(0, this.value / this.getInterval());
     }
 
     @Override
     public void setValueSettings(final Player player, final ValueSettings valueSetting, final boolean ctrlDown) {
-        if (!valueSetting.equals(this.getValueSettings()))
+        if (!valueSetting.equals(this.getValueSettings())) {
             this.playFeedbackSound(this);
-        this.updateInterval();
-        this.setValue(valueSetting.value() * this.interval);
-    }
+        }
 
-    public ScrollValueBehaviour between(final Supplier<Integer> min, final Supplier<Integer> max) {
-        this.minSupplier = min;
-        this.maxSupplier = max;
-
-        this.between(min.get(), max.get());
-        return this;
+        this.setValue(this.getValueAt(valueSetting.value()));
     }
 
     @Override
-    public void setValue(int value) {
-        value = Mth.clamp(value, this.minSupplier.get(), this.maxSupplier.get());
-        if (value == this.value)
-            return;
-
-        this.value = value;
-
-        this.blockEntity.setChanged();
-        this.blockEntity.sendData();
+    public void setValue(final int value) {
+        this.between(this.minSupplier.get(), this.maxSupplier.get());
+        super.setValue(value);
     }
 
     @Override

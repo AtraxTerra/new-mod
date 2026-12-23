@@ -1,5 +1,7 @@
 package dev.eriksonn.aeronautics.content.blocks.hot_air.gust;
 
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import dev.ryanhcode.sable.compat.TagIO;
 import net.minecraft.world.level.storage.ValueInput;
@@ -41,7 +43,7 @@ public class GustEntity extends Entity implements IEntityWithComplexSpawn {
         final Quaterniond orientation = new Quaterniond(direction.getRotation());
 
         final GustEntity gust = new GustEntity(AeroEntityTypes.GUST.get(), level, orientation);
-        gust.setPos(pos.getCenter());
+        gust.setPos(Vec3.atCenterOf(pos));
 
         level.addFreshEntity(gust);
     }
@@ -92,7 +94,7 @@ public class GustEntity extends Entity implements IEntityWithComplexSpawn {
 
             for (int i = 0; i < 3; i++) {
                 // 10% chance no gustuous action
-                if (level.random.nextFloat() < 0.1) {
+                if (level.getRandom().nextFloat() < 0.1) {
                     continue;
                 }
 
@@ -135,13 +137,18 @@ public class GustEntity extends Entity implements IEntityWithComplexSpawn {
     }
 
     @Override
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage) {
+        return false;
+    }
+
+    @Override
     public @NotNull PushReaction getPistonPushReaction() {
         return PushReaction.IGNORE;
     }
 
     @Override
-    protected @NotNull AABB makeBoundingBox() {
-        final AABB boundingBox = this.getDimensions(this.getPose()).makeBoundingBox(this.position());
+    protected @NotNull AABB makeBoundingBox(final Vec3 position) {
+        final AABB boundingBox = this.getDimensions(this.getPose()).makeBoundingBox(position);
         return boundingBox.move(0, -boundingBox.getYsize() / 2.0, 0);
     }
 
@@ -152,14 +159,13 @@ public class GustEntity extends Entity implements IEntityWithComplexSpawn {
 
     @Override
     protected void readAdditionalSaveData(final ValueInput input) {
-        final CompoundTag compoundTag = TagIO.read(input);
-        compoundTag.put("GustOrientation", SableNBTUtils.writeQuaternion(this.orientation));
+        this.orientation.set(SableNBTUtils.readQuaternion(TagIO.read(input).getCompoundOrEmpty("GustOrientation")));
     }
 
     @Override
     protected void addAdditionalSaveData(final ValueOutput output) {
         final CompoundTag compoundTag = new CompoundTag();
-        this.orientation.set(SableNBTUtils.readQuaternion(compoundTag));
+        compoundTag.put("GustOrientation", SableNBTUtils.writeQuaternion(this.orientation));
         TagIO.write(output, compoundTag);
     }
 
