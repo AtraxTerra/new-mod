@@ -1,118 +1,83 @@
 package dev.simulated_team.simulated.index;
 
-import dev.simulated_team.simulated.client.render.SimSheets;
+import dev.simulated_team.simulated.content.end_sea.EndSeaShadowRenderer;
+import dev.simulated_team.simulated.content.end_sea.EndSeaRenderer;
+import dev.simulated_team.simulated.content.entities.diagram.screen.DiagramPicture;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import com.mojang.blaze3d.vertex.VertexFormatElement;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
+import com.zurrtum.create.client.foundation.render.CreateRenderTypes;
 import dev.simulated_team.simulated.Simulated;
-import foundry.veil.api.client.render.VeilRenderBridge;
-import net.minecraft.util.Util;
-import net.minecraft.client.renderer.RenderStateShard;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+
+import com.mojang.blaze3d.pipeline.DepthStencilState;
 import java.util.function.Function;
 
-public final class SimRenderTypes extends RenderType {
+public final class SimRenderTypes {
 
-    private static final RenderType STAFF_OVERLAY = create(
-            Simulated.MOD_ID + ":staff_overlay/staff_overlay",
-            DefaultVertexFormat.POSITION_COLOR,
-            VertexFormat.Mode.TRIANGLE_STRIP,
-            TRANSIENT_BUFFER_SIZE,
-            false,
-            true,
-            RenderType.CompositeState.builder()
-                    .setShaderState(VeilRenderBridge.shaderState(Simulated.path("staff_overlay/staff_overlay")))
-                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
-                    .setDepthTestState(RenderStateShard.NO_DEPTH_TEST)
-                    .setCullState(CULL)
-                    .createCompositeState(false)
-    );
-    private static final RenderType LASER = create(
-            Simulated.MOD_ID + ":laser",
-            DefaultVertexFormat.POSITION_TEX_COLOR,
-            VertexFormat.Mode.QUADS,
-            TRANSIENT_BUFFER_SIZE,
-            false,
-            true,
-            RenderType.CompositeState.builder()
-                    .setShaderState(VeilRenderBridge.shaderState(Simulated.path("laser/laser")))
-                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                    .setCullState(NO_CULL)
-                    .createCompositeState(false)
-    );
-    private static final RenderType LENS = create(
-            Simulated.MOD_ID + ":laser_pointer_lens",
-            DefaultVertexFormat.BLOCK,
-            VertexFormat.Mode.QUADS,
-            TRANSIENT_BUFFER_SIZE,
-            true,
-            true,
-            RenderType.CompositeState.builder()
-                    .setLightmapState(LIGHTMAP)
-                    .setShaderState(RENDERTYPE_CUTOUT_SHADER)
-                    .setTextureState(BLOCK_SHEET_MIPPED)
-                    .setShaderState(VeilRenderBridge.shaderState(Simulated.path("laser_pointer/lens")))
-                    .createCompositeState(true));
-
-    private static final VertexFormat SPRING_FORMAT = VertexFormat.builder()
-            .add("Position", VertexFormatElement.POSITION)
-            .add("Stress", VertexFormatElement.COLOR)
-            .add("UV0", VertexFormatElement.UV0)
-            .add("UV2", VertexFormatElement.UV2)
-            .add("Normal", VertexFormatElement.NORMAL)
-            .padding(1)
+    private static final RenderPipeline LASER_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+            .withLocation(Simulated.path("pipeline/laser"))
+            .withVertexShader(Simulated.path("core/laser"))
+            .withFragmentShader(Simulated.path("core/laser"))
+            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+            .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+            .withDepthStencilState(DepthStencilState.DEFAULT)
+            .withCull(false)
             .build();
 
-    private static final RenderType LOCK = create(
-            Simulated.MOD_ID + ":lock",
-            DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
-            VertexFormat.Mode.QUADS,
-            TRANSIENT_BUFFER_SIZE,
-            true,
-            false,
-            RenderType.CompositeState.builder()
-                    .setShaderState(RenderStateShard.POSITION_COLOR_TEX_LIGHTMAP_SHADER)
-                    .setDepthTestState(RenderStateShard.NO_DEPTH_TEST)
-                    .setCullState(RenderStateShard.NO_CULL)
-                    .setTextureState(new RenderStateShard.TextureStateShard(Simulated.path("textures/gui/lock.png"), false, false))
-                    .createCompositeState(true));
+    private static final RenderPipeline LENS_PIPELINE = RenderPipeline.builder(RenderPipelines.BLOCK_SNIPPET)
+            .withLocation(Simulated.path("pipeline/laser_pointer_lens"))
+            .withFragmentShader(Simulated.path("core/lens"))
+            .build();
 
-    private static final RenderType ROPE = create(
-            Simulated.MOD_ID + ":rope",
-            DefaultVertexFormat.BLOCK,
-            VertexFormat.Mode.QUADS,
-            TRANSIENT_BUFFER_SIZE,
-            true,
-            false,
-            RenderType.CompositeState.builder()
-                    .setShaderState(VeilRenderBridge.shaderState(Simulated.path("rope/rope")))
-                    .setTextureState(new RenderStateShard.TextureStateShard(Simulated.path("textures/block/rope_particle.png"), false, false))
-                    .setLightmapState(LIGHTMAP)
-                    .setCullState(CULL)
-                    .createCompositeState(false));
+    private static final RenderPipeline DIODE_PIPELINE = RenderPipeline.builder(RenderPipelines.BLOCK_SNIPPET)
+            .withLocation(Simulated.path("pipeline/redstone_accumulator_diode"))
+            .withVertexShader(Simulated.path("core/diode"))
+            .withFragmentShader(Simulated.path("core/diode"))
+            .build();
 
-    private static final Function<Identifier, RenderType> SPRING = Util.memoize((Identifier texture) -> {
-        CompositeState state = RenderType.CompositeState.builder()
-                .setShaderState(VeilRenderBridge.shaderState(Simulated.path("spring/spring")))
-                .setTextureState(new RenderStateShard.TextureStateShard(texture, false, false))
-                .setTransparencyState(NO_TRANSPARENCY)
-                .setLightmapState(LIGHTMAP)
-                .setOverlayState(OVERLAY)
-                .createCompositeState(true);
-        return create("spring", SPRING_FORMAT, VertexFormat.Mode.QUADS, TRANSIENT_BUFFER_SIZE, true, false, state);
-    });
+    private static final RenderPipeline SPRING_PIPELINE = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+            .withLocation(Simulated.path("pipeline/spring"))
+            .withVertexShader(Simulated.path("core/spring"))
+            .withFragmentShader(Simulated.path("core/spring"))
+            .build();
 
-    private SimRenderTypes(final String name, final VertexFormat format, final VertexFormat.Mode mode, final int bufferSize, final boolean affectsCrumbling, final boolean sortOnUpload,
-                           final Runnable setupState, final Runnable clearState) {
-        super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setupState, clearState);
+    private static final RenderType LASER = RenderType.create(Simulated.MOD_ID + ":laser",
+            RenderSetup.builder(LASER_PIPELINE).sortOnUpload().createRenderSetup());
+
+    private static final RenderType LENS = RenderType.create(Simulated.MOD_ID + ":laser_pointer_lens",
+            RenderSetup.builder(LENS_PIPELINE).withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS).useLightmap().affectsCrumbling().createRenderSetup());
+
+    private static final RenderType DIODE = RenderType.create(Simulated.MOD_ID + ":redstone_accumulator_diode",
+            RenderSetup.builder(DIODE_PIPELINE).withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS).useLightmap().affectsCrumbling().createRenderSetup());
+
+    private static final Function<Identifier, RenderType> SPRING = Util.memoize((Identifier texture) -> RenderType.create(Simulated.MOD_ID + ":spring",
+            RenderSetup.builder(SPRING_PIPELINE).withTexture("Sampler0", texture).useLightmap().affectsCrumbling().createRenderSetup()));
+
+    private static final Identifier LOCK_TEXTURE = Simulated.path("textures/gui/lock.png");
+    private static final Identifier ROPE_TEXTURE = Simulated.path("textures/block/rope_particle.png");
+
+    private SimRenderTypes() {
     }
 
-    public static RenderType staffOverlay() {
-        return STAFF_OVERLAY;
+    public static void registerPipelines(final RegisterRenderPipelinesEvent event) {
+        event.registerPipeline(LASER_PIPELINE);
+        event.registerPipeline(LENS_PIPELINE);
+        event.registerPipeline(DIODE_PIPELINE);
+        event.registerPipeline(SPRING_PIPELINE);
+        event.registerPipeline(DiagramPicture.PIPELINE);
+        event.registerPipeline(EndSeaRenderer.PIPELINE);
+        event.registerPipeline(EndSeaShadowRenderer.SPREAD_PIPELINE);
     }
 
     public static RenderType laser() {
@@ -123,22 +88,32 @@ public final class SimRenderTypes extends RenderType {
         return LENS;
     }
 
+    /**
+     * The alpha of the vertices goes from the lit half of the texture (0) to the unlit one (1)
+     */
+    public static RenderType diode() {
+        return DIODE;
+    }
+
     public static RenderType lock() {
-        return LOCK;
+        return RenderTypes.textSeeThrough(LOCK_TEXTURE);
     }
 
     public static RenderType rope() {
-        return ROPE;
+        return RenderTypes.entityCutoutCull(ROPE_TEXTURE);
     }
 
-    public static RenderType itemGlowingSolid(boolean shadersActive) {
-        return shadersActive ? SimSheets.solid() : RenderTypes.itemGlowingSolid();
+    public static RenderType itemGlowingSolid() {
+        return CreateRenderTypes.itemGlowingSolid();
     }
 
-    public static RenderType itemGlowingTranslucent(boolean shadersActive) {
-        return shadersActive ? SimSheets.translucent() : RenderTypes.itemGlowingTranslucent();
+    public static RenderType itemGlowingTranslucent() {
+        return CreateRenderTypes.itemGlowingTranslucent();
     }
 
+    /**
+     * The color of the vertices is laid over the texture according to its alpha
+     */
     public static RenderType spring(final Identifier texture) {
         return SPRING.apply(texture);
     }

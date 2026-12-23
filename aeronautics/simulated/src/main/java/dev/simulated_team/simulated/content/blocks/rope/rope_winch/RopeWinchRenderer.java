@@ -1,15 +1,12 @@
 package dev.simulated_team.simulated.content.blocks.rope.rope_winch;
 
 
+import com.zurrtum.create.client.content.contraptions.pulley.AbstractPulleyRenderer;
 import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.zurrtum.create.client.AllSpriteShifts;
-import com.zurrtum.create.client.content.contraptions.pulley.AbstractPulleyRenderer;
-import com.zurrtum.create.content.kinetics.base.DirectionalKineticBlock;
 import dev.simulated_team.simulated.client.render.KineticBlockEntityRenderer;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
-import dev.simulated_team.simulated.client.render.SafeBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.SmartBlockEntityRenderer;
 import dev.simulated_team.simulated.content.blocks.rope.strand.client.RopeStrandRenderer;
 import dev.simulated_team.simulated.index.SimPartialModels;
 import dev.simulated_team.simulated.index.SimSpriteShifts;
@@ -17,11 +14,8 @@ import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SpriteShiftEntry;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
-import net.minecraft.client.Minecraft;
 import dev.simulated_team.simulated.client.render.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -29,10 +23,10 @@ import net.minecraft.world.phys.Vec3;
 import static com.zurrtum.create.content.kinetics.base.DirectionalAxisKineticBlock.AXIS_ALONG_FIRST_COORDINATE;
 import static com.zurrtum.create.content.kinetics.base.DirectionalKineticBlock.FACING;
 
-public class RopeWinchRenderer extends SafeBlockEntityRenderer<RopeWinchBlockEntity> {
+public class RopeWinchRenderer extends SmartBlockEntityRenderer<RopeWinchBlockEntity> {
 
     public RopeWinchRenderer(final BlockEntityRendererProvider.Context context) {
-
+        super(context);
     }
 
     private static SuperByteBuffer transform(final SuperByteBuffer buffer, final BlockState state, final boolean axisDirectionMatters) {
@@ -52,7 +46,7 @@ public class RopeWinchRenderer extends SafeBlockEntityRenderer<RopeWinchBlockEnt
     }
 
     @Override
-    public boolean shouldRenderOffScreen(final RopeWinchBlockEntity be) {
+    public boolean shouldRenderOffScreen() {
         return true;
     }
 
@@ -61,8 +55,8 @@ public class RopeWinchRenderer extends SafeBlockEntityRenderer<RopeWinchBlockEnt
         return true;
     }
 
+    @Override
     protected void renderSafe(final RopeWinchBlockEntity be, final float partialTicks, final PoseStack ms, final MultiBufferSource buffer, final int light, final int overlay) {
-        FilteringRenderer.renderOnBlockEntity(be, partialTicks, ms, buffer, light, overlay);
         this.renderComponents(be, partialTicks, ms, buffer, light, overlay);
     }
 
@@ -91,7 +85,10 @@ public class RopeWinchRenderer extends SafeBlockEntityRenderer<RopeWinchBlockEnt
                 speed = facing.getAxisDirection() == Direction.AxisDirection.NEGATIVE == (state.getValue(AXIS_ALONG_FIRST_COORDINATE)) ? 1.0f : -1.0f;
             }
 
-            AbstractPulleyRenderer.scrollCoil(ropeCoil, this.getCoilShift(), be.clientAngle.getValue(partialTicks), speed);
+            final float scroll = AbstractPulleyRenderer.getCoilVScroll(this.getCoilShift(), be.clientAngle.getValue(partialTicks), speed);
+            if (scroll != 0) {
+                ropeCoil.shiftUVScrolling(this.getCoilShift(), scroll);
+            }
 
             transform(ropeCoil, state, true).renderInto(ms.last(), vb);
         }

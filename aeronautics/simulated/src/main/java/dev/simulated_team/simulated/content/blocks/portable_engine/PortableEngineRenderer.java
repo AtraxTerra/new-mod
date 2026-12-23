@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.client.AllPartialModels;
 import dev.simulated_team.simulated.client.render.KineticBlockEntityRenderer;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
 import dev.simulated_team.simulated.index.SimPartialModels;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.catnip.math.AngleHelper;
@@ -39,7 +38,6 @@ public class PortableEngineRenderer extends KineticBlockEntityRenderer<PortableE
         final RenderType type = this.getRenderType(be, state);
         renderRotatingBuffer(be, this.getRotatedModel(be, state), ms, buffer.getBuffer(type), light);
 
-        FilteringRenderer.renderOnBlockEntity(be, partialTicks, ms, buffer, light, overlay);
         final VertexConsumer cutout = buffer.getBuffer(SimSheets.cutout());
 
         final Direction direction = be.getBlockState()

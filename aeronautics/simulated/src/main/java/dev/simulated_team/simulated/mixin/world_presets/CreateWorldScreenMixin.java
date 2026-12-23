@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.mixin.world_presets;
 
+import net.minecraft.world.level.storage.LevelDataAndDimensions;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.simulated_team.simulated.content.worldgen.SimulatedWorldPreset;
 import dev.simulated_team.simulated.index.SimWorldPresets;
@@ -10,16 +12,12 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.dimension.end.EndDragonFight;
 import net.minecraft.world.level.levelgen.presets.WorldPreset;
-import net.minecraft.world.level.storage.WorldData;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.Optional;
 
 @Mixin(CreateWorldScreen.class)
@@ -30,7 +28,7 @@ public abstract class CreateWorldScreenMixin {
     WorldCreationUiState uiState;
 
     @Inject(method = "createNewWorld", at = @At("HEAD"))
-    private void simulated$createNewWorld(final CallbackInfo ci) {
+    private void simulated$createNewWorld(final CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) final Optional<GameRules> gameRules) {
         final Holder<WorldPreset> holder = this.uiState.getWorldType().preset();
         if (holder == null) {
             return;
@@ -45,13 +43,12 @@ public abstract class CreateWorldScreenMixin {
         final SimulatedWorldPreset simPreset = SimWorldPresets.PRESETS.get(location);
 
         if (simPreset != null) {
-            final GameRules gameRules = this.uiState.getGameRules();
-            simPreset.modifyGameRules(gameRules);
+            gameRules.ifPresent(simPreset::modifyGameRules);
         }
     }
 
     @Inject(method = "createNewWorld", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;createWorldOpenFlows()Lnet/minecraft/client/gui/screens/worldselection/WorldOpenFlows;", shift = At.Shift.BEFORE))
-    private void simulated$createNewWorld2(final CallbackInfo ci, @Local final WorldData worldData) {
+    private void simulated$createNewWorld2(final CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) final LevelDataAndDimensions.WorldDataAndGenSettings worldDataAndGenSettings) {
         final Holder<WorldPreset> holder = this.uiState.getWorldType().preset();
         if (holder == null) {
             return;
@@ -62,9 +59,6 @@ public abstract class CreateWorldScreenMixin {
             return;
         }
 
-        ((PrimaryLevelDataExtension) worldData).setPreset(key.get().identifier());
-        if (holder.is(SimWorldPresets.END_SEA.id())) {
-            ((PrimaryLevelDataExtension) worldData).setEndDragonFight(new EndDragonFight.Data(false, true, true, false, Optional.empty(), Optional.empty(), Optional.empty()));
-        }
+        ((PrimaryLevelDataExtension) worldDataAndGenSettings.data()).setPreset(key.get().identifier());
     }
 }

@@ -1,15 +1,9 @@
 package dev.simulated_team.simulated.ponder.scenes;
 
-import com.zurrtum.create.AllBlocks;
-import com.zurrtum.create.content.fluids.drain.ItemDrainBlockEntity;
 import com.zurrtum.create.content.fluids.tank.FluidTankBlockEntity;
-import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
-import com.zurrtum.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.zurrtum.create.client.foundation.ponder.CreateSceneBuilder;
-import dev.simulated_team.simulated.ponder.SceneScheduler;
 import dev.simulated_team.simulated.ponder.SmoothMovementUtils;
 import dev.simulated_team.simulated.ponder.instructions.*;
-import com.zurrtum.create.catnip.animation.LerpedFloat;
 import com.zurrtum.create.client.ponder.api.PonderPalette;
 import com.zurrtum.create.client.ponder.api.element.ElementLink;
 import com.zurrtum.create.client.ponder.api.element.WorldSectionElement;
@@ -19,12 +13,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import com.zurrtum.create.infrastructure.fluids.BucketFluidInventory;
+import com.zurrtum.create.infrastructure.fluids.FluidStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -157,7 +148,7 @@ public class DockingConnectorScenes {
         world.showSection(mainBeltSelection,Direction.DOWN);
 
         scene.world().modifyBlockEntity(new BlockPos(11,1,4), FluidTankBlockEntity.class, be -> be.getTankInventory()
-                .fill(new FluidStack(Fluids.LAVA,12000), IFluidHandler.FluidAction.EXECUTE));
+                .insert(new FluidStack(Fluids.LAVA, 12 * BucketFluidInventory.CAPACITY)));
         scene.idle(10);
 
         BlockPos entryBeltCart = new BlockPos(3,2,4);
@@ -245,7 +236,7 @@ public class DockingConnectorScenes {
         effects.indicateRedstone(new BlockPos(10,3,5));
         scene.idle(10);
         overlay.showText(80)
-                .pointAt(new Vec3.atCenterOf(BlockPos(9,3,5)))
+                .pointAt(Vec3.atCenterOf(new BlockPos(9,3,5)))
                 .attachKeyFrame()
                 .placeNearTarget()
                 .text("Redstone Comparators can be used to read the Docking progress");

@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.ponder.scenes;
 
+import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.redstone.analogLever.AnalogLeverBlockEntity;
 import com.zurrtum.create.content.redstone.nixieTube.NixieTubeBlockEntity;
@@ -291,8 +292,8 @@ public class RedstoneScenes {
             final BlockEntity blockEntity = level.getBlockEntity(modulatingLink);
             final RegistryAccess registryAccess = level.registryAccess();
             final CompoundTag tag = blockEntity.saveWithFullMetadata(registryAccess);
-            tag.put(FrequencyLast, iron.save(registryAccess, new CompoundTag()));
-            blockEntity.loadWithComponents(tag, registryAccess);
+            tag.put(FrequencyLast, TagIO.writeItem(registryAccess, iron));
+            blockEntity.loadWithComponents(TagIO.input(registryAccess, tag));
         });
     }
 

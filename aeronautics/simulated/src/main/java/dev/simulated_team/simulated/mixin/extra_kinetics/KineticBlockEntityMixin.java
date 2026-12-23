@@ -1,5 +1,8 @@
 package dev.simulated_team.simulated.mixin.extra_kinetics;
 
+import dev.simulated_team.simulated.mixin.accessor.SmartBlockEntityAccessor;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.zurrtum.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
@@ -8,8 +11,6 @@ import dev.simulated_team.simulated.mixin_interface.extra_kinetics.KineticBlockE
 import dev.simulated_team.simulated.util.extra_kinetics.ExtraBlockPos;
 import dev.simulated_team.simulated.util.extra_kinetics.ExtraKinetics;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -142,43 +143,39 @@ public abstract class KineticBlockEntityMixin extends SmartBlockEntity implement
     }
 
     @Inject(method = "write", at = @At("TAIL"), remap = false)
-    public void simulated$saveConnected(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket, final CallbackInfo ci) {
+    public void simulated$saveConnected(final ValueOutput output, final boolean clientPacket, final CallbackInfo ci) {
         if (this instanceof final ExtraKinetics ek) {
             final KineticBlockEntity extraKinetics = ek.getExtraKinetics();
             if (extraKinetics != null) {
-                final CompoundTag internalTag = new CompoundTag();
+                final ValueOutput internalOutput = output.child(ek.getExtraKineticsSaveName());
                 if (clientPacket) {
-                    extraKinetics.writeClient(internalTag, registries);
+                    extraKinetics.writeClient(internalOutput);
                 } else {
-                    extraKinetics.saveAdditional(internalTag, registries);
+                    ((SmartBlockEntityAccessor) extraKinetics).invokeSaveAdditional(internalOutput);
                 }
-
-                compound.put(ek.getExtraKineticsSaveName(), internalTag);
             }
         }
 
         if (this.hasSource()) {
-            compound.putBoolean("ConnectedToExtraKinetics", this.simulated$extraKineticsConnected);
+            output.putBoolean("ConnectedToExtraKinetics", this.simulated$extraKineticsConnected);
         }
     }
 
     @Inject(method = "read", at = @At("TAIL"), remap = false)
-    public void simulated$readConnected(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket, final CallbackInfo ci) {
+    public void simulated$readConnected(final ValueInput input, final boolean clientPacket, final CallbackInfo ci) {
         if (this instanceof final ExtraKinetics ek) {
             final KineticBlockEntity extraKinetics = ek.getExtraKinetics();
             if (extraKinetics != null) {
-                final CompoundTag extraKineticsTag = compound.getCompoundOrEmpty(ek.getExtraKineticsSaveName());
+                final ValueInput extraKineticsInput = input.childOrEmpty(ek.getExtraKineticsSaveName());
                 if (clientPacket) {
-                    extraKinetics.readClient(extraKineticsTag, registries);
+                    extraKinetics.readClient(extraKineticsInput);
                 } else {
-                    extraKinetics.loadCustomOnly(extraKineticsTag, registries);
+                    extraKinetics.loadCustomOnly(extraKineticsInput);
                 }
             }
         }
 
-        if (compound.contains("ConnectedToExtraKinetics")) {
-            this.simulated$extraKineticsConnected = compound.getBooleanOr("ConnectedToExtraKinetics", false);
-        }
+        this.simulated$extraKineticsConnected = input.getBooleanOr("ConnectedToExtraKinetics", this.simulated$extraKineticsConnected);
     }
 
     @Override

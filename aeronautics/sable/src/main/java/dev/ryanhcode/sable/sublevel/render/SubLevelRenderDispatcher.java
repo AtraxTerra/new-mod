@@ -73,6 +73,7 @@ public final class SubLevelRenderDispatcher {
     private final Queue<Runnable> uploads = new ConcurrentLinkedQueue<>();
     private @Nullable SubLevelSectionCompiler compiler;
     private @Nullable DynamicUniformStorage<SubLevelRenderState> uniforms;
+    private DepthTint.@Nullable Provider depthTint;
     private List<SubLevelRenderState> states = List.of();
     private @Nullable PreparedTerrain prepared;
     private int visibleSections;
@@ -83,6 +84,13 @@ public final class SubLevelRenderDispatcher {
 
     public static SubLevelRenderDispatcher get() {
         return INSTANCE;
+    }
+
+    /**
+     * Sets what tints the sub-levels in the level by their height.
+     */
+    public void setDepthTint(final DepthTint.@Nullable Provider provider) {
+        this.depthTint = provider;
     }
 
     /**
@@ -176,7 +184,7 @@ public final class SubLevelRenderDispatcher {
      * Compiles the dirty sections of sub-levels and collects what is visible.
      *
      * @param frustum        the frustum to test, or null to take all sections
-     * @param dynamicShading if the faces are shaded by their direction in the world
+     * @param dynamicShading if the effects of the world apply: the shading of the faces by their direction, and the tint
      */
     public List<SubLevelRenderState> extract(final Iterable<ClientSubLevel> subLevels, final Vec3 camera, @Nullable final Frustum frustum, final boolean dynamicShading) {
         final Minecraft minecraft = Minecraft.getInstance();
@@ -221,7 +229,7 @@ public final class SubLevelRenderDispatcher {
                     }
                 }
 
-                if (resorts < MAX_RESORTS_PER_FRAME && section.resort(localCamera)) {
+                if (frustum != null && resorts < MAX_RESORTS_PER_FRAME && section.resort(localCamera)) {
                     resorts++;
                 }
                 sections.add(section);
@@ -234,6 +242,7 @@ public final class SubLevelRenderDispatcher {
             this.visibleSections += sections.size();
             sections.sort(Comparator.comparingDouble(section -> localCamera.distanceSquared(section.pos().minBlockX() + 8, section.pos().minBlockY() + 8, section.pos().minBlockZ() + 8)));
 
+            final DepthTint tint = dynamicShading && this.depthTint != null ? this.depthTint.get(subLevel.getLevel()) : null;
             final Vector3dc rotationPoint = pose.rotationPoint();
             final int originX = Mth.floor(rotationPoint.x());
             final int originY = Mth.floor(rotationPoint.y());
@@ -246,6 +255,8 @@ public final class SubLevelRenderDispatcher {
                     dynamicShading ? subLevel.getLevel().cardinalLighting() : net.minecraft.world.level.CardinalLighting.DEFAULT,
                     subLevel.getLatestSkyLightScale() / 15.0f,
                     isCameraInHull(subLevel, camera),
+                    tint == null ? 0.0f : (float) (tint.startY() - camera.y),
+                    tint,
                     sections));
         }
 

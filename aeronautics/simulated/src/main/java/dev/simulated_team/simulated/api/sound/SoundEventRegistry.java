@@ -1,6 +1,5 @@
 package dev.simulated_team.simulated.api.sound;
 
-import com.zurrtum.create.AllSoundEvents;
 import foundry.veil.platform.registry.RegistrationProvider;
 import foundry.veil.platform.registry.RegistryObject;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -110,24 +109,12 @@ public class SoundEventRegistry {
 			return this;
 		}
 
-		public DefinitionBuilder addEventVariant(final AllSoundEvents.SoundEntry soundEntry, final UnaryOperator<SoundBuilder> operator) {
-			final SoundBuilder builder = SoundEventRegistry.this.new SoundBuilder(soundEntry.sounds()[0].event().location())
-					.setType(SoundFile.Type.EVENT);
-			operator.apply(builder);
-			this.sounds.add(builder.build());
-			return this;
-		}
-
 		public DefinitionBuilder addEventVariant(final SoundEvent event) {
 			return this.addEventVariant(event, UnaryOperator.identity());
 		}
 
 		public DefinitionBuilder addEventVariant(final SimSoundEntry entry) {
 			return this.addEventVariant(entry, UnaryOperator.identity());
-		}
-
-		public DefinitionBuilder addEventVariant(final AllSoundEvents.SoundEntry soundEntry) {
-			return this.addEventVariant(soundEntry, UnaryOperator.identity());
 		}
 
 		public SoundDefinition build() {

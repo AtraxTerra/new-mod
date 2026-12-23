@@ -1,6 +1,6 @@
 package dev.simulated_team.simulated.content.entities.honey_glue;
 
-import com.zurrtum.create.client.AllKeys;
+import net.minecraft.client.Minecraft;
 import com.zurrtum.create.client.foundation.utility.CreateLang;
 import com.zurrtum.create.client.foundation.utility.RaycastHelper;
 import dev.ryanhcode.sable.Sable;
@@ -93,7 +93,7 @@ public class HoneyGlueClientHandler implements InteractCallback {
             }
 
             final BlockHitResult bhr = this.getHitResult();
-            if (AllKeys.altDown() && bhr.getType() == HitResult.Type.MISS) {
+            if (Minecraft.getInstance().hasAltDown() && bhr.getType() == HitResult.Type.MISS) {
                 final boolean success = this.selectPos(bhr.getBlockPos(), player, player.getItemInHand(hand));
                 if (success) {
                     player.swing(InteractionHand.MAIN_HAND);
@@ -134,7 +134,7 @@ public class HoneyGlueClientHandler implements InteractCallback {
 
         final InteractionHand hand = this.getHoneyGlueHand(player);
 
-        if (hand == null || !AllKeys.ctrlDown()) {
+        if (hand == null || !Minecraft.getInstance().hasControlDown()) {
             return Result.empty();
         } else if (this.currentState == State.UNBOUND && this.hoveredGlue != null) {
             this.hoveredGlue.updateClientBounds();
@@ -181,17 +181,17 @@ public class HoneyGlueClientHandler implements InteractCallback {
         this.renderSelection(bhr, player.isShiftKeyDown() ? SimColors.DISCARDABLE_ORANGE : SimColors.ACTIVE_YELLOW);
         this.updateHovered();
         this.renderHoneyGlue();
-        this.checkBBValidity(player, player.getItemInHand(hand), bhr.getBlockPos(), AllKeys.altDown() || bhr.getType() != HitResult.Type.MISS);
+        this.checkBBValidity(player, player.getItemInHand(hand), bhr.getBlockPos(), Minecraft.getInstance().hasAltDown() || bhr.getType() != HitResult.Type.MISS);
     }
 
     private void renderSelection(final BlockHitResult bhr, final int color) {
-        if (AllKeys.altDown() && !AllKeys.shiftDown() && this.currentState == State.UNBOUND) {
+        if (Minecraft.getInstance().hasAltDown() && !Minecraft.getInstance().hasShiftDown() && this.currentState == State.UNBOUND) {
             Outliner.getInstance().showAABB("HoneyGlue", new AABB(bhr.getBlockPos()))
                     .colored(color)
                     .withFaceTexture(SimSpecialTextures.HONEY_GLUE)
                     .disableLineNormals()
                     .lineWidth(1 / 16f);
-        } else if ((AllKeys.altDown() || bhr.getType() != HitResult.Type.MISS) && this.currentState == State.BINDING) {
+        } else if ((Minecraft.getInstance().hasAltDown() || bhr.getType() != HitResult.Type.MISS) && this.currentState == State.BINDING) {
             if (Sable.HELPER.getContainingClient(bhr.getBlockPos()) != Sable.HELPER.getContainingClient(this.selectedPos)) {
                 return;
             }

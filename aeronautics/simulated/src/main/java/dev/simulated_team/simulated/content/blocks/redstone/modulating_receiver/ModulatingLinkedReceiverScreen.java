@@ -157,17 +157,17 @@ public class ModulatingLinkedReceiverScreen extends AbstractSimiScreen {
         final int cornerX = x + this.background.width + 4;
         final int cornerY = y + this.background.height + 4;
         SimGui.geometry(graphics, cornerX - 60, cornerY - 80, cornerX + 80, cornerY + 60, (ms, buffer) -> {
-            ms.translate((float) (cornerX), (float) (cornerY));
-            ms.scale(40, 40);
+            ms.translate(cornerX, cornerY, 0);
+            ms.scale(40, 40, 40);
             ms.mulPose(Axis.XP.rotationDegrees(-22));
             ms.mulPose(Axis.YP.rotationDegrees(63));
 
             for (final boolean bottom : Iterate.trueAndFalse) {
-                ms.pushMatrix();
+                ms.pushPose();
                 // the height is inverted on screens
-                ms.translate(0, (float) (-(bottom ? minPos2 : maxPos2 + 0.5) / 16.0));
+                ms.translate(0, -(bottom ? minPos2 : maxPos2 + 0.5) / 16.0, 0);
                 SimGui.partial(ms, buffer, SimPartialModels.MODULATING_RECEIVER_PLATE);
-                ms.popMatrix();
+                ms.popPose();
             }
 
             SimGui.block(ms, buffer, this.be.getBlockState().setValue(ModulatingLinkedReceiverBlock.FACING, Direction.UP));

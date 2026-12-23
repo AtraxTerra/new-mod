@@ -1,7 +1,6 @@
 package dev.simulated_team.simulated.ponder.elements;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import org.joml.Matrix3x2fStack;
 import com.zurrtum.create.client.catnip.gui.element.GuiGameElement;
 import com.zurrtum.create.client.catnip.gui.element.ScreenElement;
 import com.zurrtum.create.catnip.math.Pointing;
@@ -132,36 +131,33 @@ public class KeybindWindowElement extends InputWindowElement {
             height = 24;
         }
 
-        final PoseStack poseStack = graphics.pose();
-        poseStack.pushPose();
-        poseStack.translate(sceneToScreen.x + xFade, sceneToScreen.y + yFade, 400);
+        final Matrix3x2fStack poseStack = graphics.pose();
+        poseStack.pushMatrix();
+        poseStack.translate(sceneToScreen.x + xFade, sceneToScreen.y + yFade);
 
         PonderUI.renderSpeechBox(graphics, 0, 0, width, height, false, this.direction, true);
 
-        poseStack.translate(0, 0, 100);
-
         if (hasText) {
-            graphics.drawString(font, text, 2, (int) ((height - font.lineHeight) / 2f + 2),
+            graphics.text(font, text, 2, (int) ((height - font.lineHeight) / 2f + 2),
                     PonderPalette.WHITE.getColorObject().scaleAlpha(fade).getRGB(), false);
         }
 
         if (hasIcon) {
-            poseStack.pushPose();
-            poseStack.translate(keyWidth, 0, 0);
-            poseStack.scale(1.5f, 1.5f, 1.5f);
+            poseStack.pushMatrix();
+            poseStack.translate(keyWidth, 0);
+            poseStack.scale(1.5f, 1.5f);
             this.icon.render(graphics, 0, 0);
-            poseStack.popPose();
+            poseStack.popMatrix();
         }
 
         if (hasItem) {
             GuiGameElement.of(this.item)
-                    .<GuiGameElement.GuiRenderBuilder>at(keyWidth + (hasIcon ? 24 : 0), 0)
-                    .scale(1.5)
+                    .scale(1.5f)
+                    .at(keyWidth + (hasIcon ? 24 : 0), 0)
                     .render(graphics);
-            RenderSystem.disableDepthTest();
         }
 
-        poseStack.popPose();
+        poseStack.popMatrix();
     }
 
 }

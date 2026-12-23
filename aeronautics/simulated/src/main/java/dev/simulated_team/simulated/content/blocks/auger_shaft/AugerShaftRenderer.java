@@ -59,14 +59,14 @@ public class AugerShaftRenderer extends KineticBlockEntityRenderer<AugerShaftBlo
         final Direction facing = Direction.get(Direction.AxisDirection.POSITIVE, state.getValue(AugerShaftBlock.AXIS));
         return CachedBuffers.partialDirectional(
                 SimPartialModels.AUGER_COG, state,
-                facing, () -> {
+                facing, direction -> {
                     final PoseStack poseStack = new PoseStack();
                     TransformStack.of(poseStack)
                             .center()
                             .rotateToFace(facing)
                             .rotate(Axis.XN.rotationDegrees(90))
                             .uncenter();
-                    return poseStack;
+                    return poseStack.last();
                 });
     }
 

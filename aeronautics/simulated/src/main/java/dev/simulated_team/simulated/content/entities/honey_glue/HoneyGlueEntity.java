@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.entities.honey_glue;
 
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.ValueOutput;
 import dev.ryanhcode.sable.compat.TagIO;
 import net.minecraft.world.level.storage.ValueInput;
@@ -18,7 +19,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -26,10 +26,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
@@ -66,7 +64,6 @@ public class HoneyGlueEntity extends Entity implements SpecialEntityItemRequirem
     public void tick() {
         this.xRotO = this.getXRot();
         this.yRotO = this.getYRot();
-        this.walkDistO = this.walkDist;
         this.xo = this.getX();
         this.yo = this.getY();
         this.zo = this.getZ();
@@ -129,7 +126,7 @@ public class HoneyGlueEntity extends Entity implements SpecialEntityItemRequirem
                                         .add(normal3.scale(max3 * o2));
 
                                 serverLevel.sendParticles(
-                                        new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Blocks.HONEY_BLOCK)), v.x,
+                                        new ItemParticleOption(ParticleTypes.ITEM, Items.HONEY_BLOCK), v.x,
                                         v.y, v.z, 1, 0, 0, 0, 0);
 
                             }
@@ -250,7 +247,7 @@ public class HoneyGlueEntity extends Entity implements SpecialEntityItemRequirem
     }
 
     @Override
-    public InteractionResult interact(final Player player, final InteractionHand hand) {
+    public InteractionResult interact(final Player player, final InteractionHand hand, final Vec3 location) {
         return InteractionResult.PASS;
     }
 
@@ -259,7 +256,7 @@ public class HoneyGlueEntity extends Entity implements SpecialEntityItemRequirem
     }
 
     @Override
-    public boolean hurt(final DamageSource source, final float amount) {
+    public boolean hurtServer(final ServerLevel level, final DamageSource source, final float amount) {
         return false;
     }
 

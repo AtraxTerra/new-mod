@@ -12,7 +12,6 @@ import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import dev.simulated_team.simulated.client.render.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -25,7 +24,7 @@ public class RopeConnectorRenderer extends SafeBlockEntityRenderer<RopeConnector
     }
 
     @Override
-    public boolean shouldRenderOffScreen(final RopeConnectorBlockEntity blockEntity) {
+    public boolean shouldRenderOffScreen() {
         return true;
     }
 

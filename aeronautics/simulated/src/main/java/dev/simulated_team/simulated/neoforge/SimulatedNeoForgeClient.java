@@ -19,7 +19,6 @@ public class SimulatedNeoForgeClient {
 
 		NeoForge.EVENT_BUS.register(SimNeoForgeClientEvents.class);
 		modEventBus.register(SimNeoForgeClientEvents.ModBusEvents.class);
-		SimulatedClient.PLUNGER_LAUNCHER_RENDER_HANDLER.registerListeners(NeoForge.EVENT_BUS);
 
 		SimulatedClient.init();
 	}

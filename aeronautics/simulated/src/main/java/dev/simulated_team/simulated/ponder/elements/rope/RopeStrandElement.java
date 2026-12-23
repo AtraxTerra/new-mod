@@ -1,5 +1,10 @@
 package dev.simulated_team.simulated.ponder.elements.rope;
 
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import dev.simulated_team.simulated.client.render.RecordedGeometry;
 import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -17,10 +22,7 @@ import com.zurrtum.create.client.ponder.api.element.AnimatedSceneElement;
 import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import com.zurrtum.create.client.ponder.foundation.PonderScene;
 import com.zurrtum.create.client.ponder.foundation.element.AnimatedSceneElementBase;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.LightCoordsUtil;
-import dev.simulated_team.simulated.client.render.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -76,11 +78,11 @@ public class RopeStrandElement extends AnimatedSceneElementBase implements Anima
     }
 
     @Override
-    protected void renderLast(final PonderLevel world, final MultiBufferSource buffer, final GuiGraphicsExtractor graphics, final float fade, final float pt) {
+    protected void renderLast(final EntityRenderDispatcher entityRenderManager, final ItemModelResolver itemModelManager, final PonderLevel world, final SubmitNodeCollector collector, final CameraRenderState camera, final PoseStack ps, final float fade, final float pt) {
+        final RecordedGeometry buffer = new RecordedGeometry();
         final SuperByteBuffer middle = CachedBuffers.partialFacing(SimPartialModels.ROPE, AllBlocks.ROPE.defaultBlockState(), Direction.NORTH);
         final SuperByteBuffer knot = CachedBuffers.partialFacing(SimPartialModels.ROPE_KNOT, AllBlocks.ROPE.defaultBlockState(), Direction.NORTH);
         final VertexConsumer vb = buffer.getBuffer(SimSheets.solid());
-        final PoseStack ps = graphics.pose();
 
         final PonderRopePose currentPose = new PonderRopePose();
         currentPose.set(this.lastPose);
@@ -108,7 +110,6 @@ public class RopeStrandElement extends AnimatedSceneElementBase implements Anima
         final ObjectArrayList<RopeStrandRenderer.RopeRenderPoint> renderPoints = buildRenderPoints(pt, points);
 
         ps.pushPose();
-        this.applyFade(ps, pt);
         ps.translate(currentPose.start.x, currentPose.start.y, currentPose.start.z);
         for (int i = 1; i < renderPoints.size(); i++) {
             final RopeStrandRenderer.RopeRenderPoint renderPoint0 = renderPoints.get(i - 1);
@@ -124,7 +125,7 @@ public class RopeStrandElement extends AnimatedSceneElementBase implements Anima
             ps.mulPose(orientation);
             ps.translate(-0.5, -0.5, -0.5);
             final BlockPos pos = BlockPos.containing(globalRenderPos.x, globalRenderPos.y, globalRenderPos.z);
-            final int worldLight = LightCoordsUtil.FULL_BLOCK;
+            final int worldLight = LightCoordsUtil.pack(15, 0);
 
             knot.light(worldLight)
                     .renderInto(ps.last(), vb);
@@ -147,6 +148,7 @@ public class RopeStrandElement extends AnimatedSceneElementBase implements Anima
         }
         ps.popPose();
 
+        buffer.submit(new PoseStack(), collector);
     }
 
     private static @NotNull ObjectArrayList<RopeStrandRenderer.RopeRenderPoint> buildRenderPoints(final float partialTick, final List<Vector3d> inputPoints) {

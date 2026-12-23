@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.mixin.extra_kinetics.goggle_tooltips;
 
+import dev.simulated_team.simulated.client.behaviour.KineticTooltips;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.tooltip.KineticTooltipBehaviour;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import dev.simulated_team.simulated.data.SimLang;
 import dev.simulated_team.simulated.util.extra_kinetics.ExtraKinetics;
@@ -13,16 +15,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.ArrayList;
 import java.util.List;
 
-@Mixin(KineticBlockEntity.class)
-public class KineticBlockEntityMixin {
+@Mixin(KineticTooltipBehaviour.class)
+public abstract class KineticTooltipBehaviourMixin {
 
     @Inject(method = "addToGoggleTooltip", at = @At("RETURN"), cancellable = true)
     public void simulated$addExtraKineticsInfo(final List<Component> tooltip, final boolean isPlayerSneaking, final CallbackInfoReturnable<Boolean> cir) {
-            if (this instanceof final ExtraKinetics ek) {
+            if (((KineticTooltipBehaviour<?>) (Object) this).blockEntity instanceof final ExtraKinetics ek) {
                 final KineticBlockEntity extraKinetics = ek.getExtraKinetics();
                 if (extraKinetics instanceof final ExtraKinetics.ExtraKineticsBlockEntity ekb) {
                     final ArrayList<Component> extraKineticsTooltips = new ArrayList<>();
-                    final boolean applied = extraKinetics.addToGoggleTooltip(extraKineticsTooltips, isPlayerSneaking);
+                    final boolean applied = KineticTooltips.goggles(extraKinetics, extraKineticsTooltips, isPlayerSneaking);
 
                     if (applied) {
                         if (cir.getReturnValue()) {

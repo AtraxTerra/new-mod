@@ -9,7 +9,6 @@ import com.zurrtum.create.client.foundation.ponder.CreateSceneBuilder;
 import dev.simulated_team.simulated.content.blocks.analog_transmission.AnalogTransmissionBlockEntity;
 import dev.simulated_team.simulated.content.blocks.directional_gearshift.DirectionalGearshiftBlock;
 import dev.simulated_team.simulated.content.blocks.portable_engine.PortableEngineBlockEntity;
-import dev.simulated_team.simulated.content.blocks.rope.rope_winch.RopeWinchBlockEntity;
 import dev.simulated_team.simulated.content.blocks.steering_wheel.SteeringWheelBlockEntity;
 import dev.simulated_team.simulated.content.blocks.torsion_spring.TorsionSpringBlockEntity;
 import dev.simulated_team.simulated.ponder.SmoothMovementUtils;
@@ -835,7 +834,7 @@ public class KineticScenes {
 
         scene.idle(20);
 
-        final ElementLink<ParrotElement> birb = scene.special().createBirb(steeringWheelPos.north().getBottomCenter().subtract(0, 2, 0.25), ParrotPose.FacePointOfInterestPose::new);
+        final ElementLink<ParrotElement> birb = scene.special().createBirb(Vec3.atBottomCenterOf(steeringWheelPos.north()).subtract(0, 2, 0.25), ParrotPose.FacePointOfInterestPose::new);
 
         scene.idle(4);
 

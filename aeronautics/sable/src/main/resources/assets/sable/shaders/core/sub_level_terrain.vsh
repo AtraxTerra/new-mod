@@ -20,7 +20,8 @@ layout(std140) uniform SubLevel {
     mat4 SubLevelMat;    // sub-level -> camera-relative world
     vec4 NegativeFaces;  // brightness of the west, down and north faces
     vec4 PositiveFaces;  // brightness of the east, up and south faces
-    vec4 SubLevelParams; // x: sky light scale, y: 1 to disable fog
+    vec4 SubLevelParams; // x: sky light scale, y: 1 to disable fog, z: height of the tint, camera-relative
+    vec4 DepthTint;      // rgb: color, a: 1 / distance, or 0 for no tint
 };
 
 out float sphericalVertexDistance;
@@ -61,5 +62,6 @@ void main() {
     ivec2 light = ivec2(UV2.x & 0xFF, int(float(UV2.y & 0xFF) * SubLevelParams.x));
     vertexColor = Color * sample_lightmap(Sampler2, light);
     vertexColor.rgb *= face_brightness(UV2.x >> 8);
+    vertexColor.rgb = mix(vertexColor.rgb, DepthTint.rgb, clamp((SubLevelParams.z - pos.y) * DepthTint.a, 0.0, 1.0));
     texCoord0 = UV0;
 }

@@ -304,7 +304,7 @@ public class HoneyGlueScenes {
                 .pointAt(Vec3.atCenterOf(carFull.getCenter()));
         scene.idle(20);
         overlay.showControls(vector.centerOf(carMinCorner), Pointing.RIGHT, 10).withItem(SimItems.HONEY_GLUE.asStack()).rightClick();
-        effects.emitParticles(vector.centerOf(carMinCorner), effects.particleEmitterWithinBlockSpace(new DustParticleOptions((new Color(255, 232, 142)).asVectorF(), 1.0F), Vec3.ZERO), 10.0f, 2);
+        effects.emitParticles(vector.centerOf(carMinCorner), effects.particleEmitterWithinBlockSpace(new DustParticleOptions(0xFFE88E, 1.0F), Vec3.ZERO), 10.0f, 2);
         scene.idle(25);
         overlay.showControls(vector.centerOf(carMaxCorner), Pointing.RIGHT, 10).withItem(SimItems.HONEY_GLUE.asStack()).rightClick();
         overlay.chaseBoundingBoxOutline(PonderPalette.OUTPUT, carGlueCorner, carGlueCorner, 5);

@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.blocks.nav_table;
 
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -15,9 +16,7 @@ import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import net.minecraft.client.Minecraft;
 import dev.simulated_team.simulated.client.render.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -50,7 +49,7 @@ public class NavTableRenderer extends SmartBlockEntityRenderer<NavTableBlockEnti
             final Vector3f logicalDirectionF = new Vector3f();
             for (final Direction direction : SimDirectionUtil.Y_AXIS_PLANE) {
                 facing.getRotation().transform(direction.getStepX(), direction.getStepY(), direction.getStepZ(), logicalDirectionF);
-                final Direction logicalDirection = Direction.getNearest(logicalDirectionF.x, logicalDirectionF.y, logicalDirectionF.z);
+                final Direction logicalDirection = Direction.getApproximateNearest(logicalDirectionF.x, logicalDirectionF.y, logicalDirectionF.z);
 
                 ms.pushPose();
                 final SuperByteBuffer indicator = CachedBuffers.partial(SimPartialModels.NAV_TABLE_INDICATOR, navState);
@@ -81,8 +80,9 @@ public class NavTableRenderer extends SmartBlockEntityRenderer<NavTableBlockEnti
         // Render Nav table's item
         ms.pushPose();
         ms.translate(0, 0.3, 0);
-        final ItemRenderer itemRenderer = Minecraft.getInstance().getItemRenderer();
-        final boolean blockItem = itemRenderer.getModel(heldItem, null, null, 0).isGui3d();
+        final ItemStackRenderState itemState = new ItemStackRenderState();
+        Minecraft.getInstance().getItemModelResolver().updateForTopItem(itemState, heldItem, ItemDisplayContext.FIXED, navBE.getLevel(), null, 0);
+        final boolean blockItem = itemState.usesBlockLight();
         TransformStack.of(ms)
                 .translate(0, blockItem ? 0.25f : 0.15f, 0)
                 .rotate((float) Math.toRadians(90f), Direction.WEST)

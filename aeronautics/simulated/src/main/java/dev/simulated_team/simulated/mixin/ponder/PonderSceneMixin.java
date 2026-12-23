@@ -1,11 +1,12 @@
 package dev.simulated_team.simulated.mixin.ponder;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.sugar.Local;
+import org.spongepowered.asm.mixin.Final;
 import dev.simulated_team.simulated.mixin_interface.ponder.PonderSceneExtension;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
-import net.createmod.catnip.render.SuperRenderTypeBuffer;
 import com.zurrtum.create.client.ponder.foundation.PonderScene;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,7 +14,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PonderScene.class)
@@ -101,12 +101,15 @@ public class PonderSceneMixin implements PonderSceneExtension {
         this.simulated$oldScaleFactor = this.scaleFactor;
     }
 
-    //todo: pr this to ponder
     @Shadow
+    @Final
     private PonderScene.SceneTransform transform;
-    @Redirect(remap=false,method="renderScene",at = @At(value="INVOKE",target="Lcom/zurrtum/create/client/ponder/foundation/PonderScene$SceneCamera;set(FF)V"))
-    public void onCameraSet(PonderScene.SceneCamera instance, float xRotation, float yRotation, SuperRenderTypeBuffer buffer, GuiGraphicsExtractor graphics, float pt)
-    {
-        instance.set( -transform.xRotation.getValue(pt), transform.yRotation.getValue(pt) + 180);
+
+    /**
+     * Billboards have to face the camera
+     */
+    @WrapOperation(method = "renderScene", at = @At(value = "INVOKE", target = "Lcom/zurrtum/create/client/ponder/foundation/PonderScene$SceneCamera;set(FF)V"))
+    private void simulated$fixCamera(final PonderScene.SceneCamera instance, final float xRotation, final float yRotation, final Operation<Void> original, @Local(argsOnly = true) final float pt) {
+        original.call(instance, -this.transform.xRotation.getValue(pt), this.transform.yRotation.getValue(pt) + 180);
     }
 }

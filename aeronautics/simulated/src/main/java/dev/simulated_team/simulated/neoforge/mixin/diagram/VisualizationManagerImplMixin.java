@@ -1,29 +1,23 @@
 package dev.simulated_team.simulated.neoforge.mixin.diagram;
 
 import com.zurrtum.create.client.flywheel.impl.visualization.VisualizationManagerImpl;
-import dev.simulated_team.simulated.mixin_interface.diagram.VisualizationManagerExtension;
 import net.minecraft.world.level.LevelAccessor;
+import dev.simulated_team.simulated.util.SimpleSubLevelGroupRenderer;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(VisualizationManagerImpl.class)
-public class VisualizationManagerImplMixin implements VisualizationManagerExtension {
+public abstract class VisualizationManagerImplMixin {
 
-    @Unique
-    private static boolean sable$drawingDiagram = false;
-
+    /**
+     * What Flywheel draws is only in the level, so that everything has to be rendered normally elsewhere
+     */
     @Inject(method = "supportsVisualization", at = @At("HEAD"), cancellable = true)
     private static void simulated$supportsVisualization(final LevelAccessor level, final CallbackInfoReturnable<Boolean> cir) {
-        if (sable$drawingDiagram) {
+        if (SimpleSubLevelGroupRenderer.isRendering()) {
             cir.setReturnValue(false);
         }
-    }
-
-    @Override
-    public void sable$setDrawingDiagram(final boolean drawing) {
-        sable$drawingDiagram = drawing;
     }
 }

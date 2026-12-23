@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.entities.diagram.screen;
 
+import net.minecraft.client.input.MouseButtonEvent;
 import dev.simulated_team.simulated.index.SimGUITextures;
 import dev.simulated_team.simulated.index.SimSoundEvents;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -12,7 +13,6 @@ import net.minecraft.network.chat.FormattedText;
 
 import java.util.List;
 import java.util.function.BooleanSupplier;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public class DiagramButton extends AbstractWidget {
@@ -31,8 +31,8 @@ public class DiagramButton extends AbstractWidget {
     }
 
     @Override
-    public void onClick(final double mouseX, final double mouseY) {
-        super.onClick(mouseX, mouseY);
+    public void onClick(final MouseButtonEvent event, final boolean doubled) {
+        super.onClick(event, doubled);
         this.onClick.run();
     }
 
@@ -45,7 +45,7 @@ public class DiagramButton extends AbstractWidget {
     }
 
     @Override
-    protected void renderWidget(final GuiGraphicsExtractor guiGraphics, final int mouseX, final int mouseY, final float partialTicks) {
+    protected void extractWidgetRenderState(final GuiGraphicsExtractor guiGraphics, final int mouseX, final int mouseY, final float partialTicks) {
         this.texture.render(guiGraphics, this.getX() - 1, this.getY() - 1, this.isHovered() || this.iconSwitch.getAsBoolean() ? DiagramScreen.BUTTON_COLOR : DiagramScreen.DULL_BUTTON_COLOR);
 
         if (this.diagramTooltip != null && this.isHovered()) {

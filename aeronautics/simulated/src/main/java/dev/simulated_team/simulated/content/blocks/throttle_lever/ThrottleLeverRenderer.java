@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.content.blocks.throttle_lever;
 
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import com.zurrtum.create.client.flywheel.lib.transform.Transform;
 import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -10,14 +12,12 @@ import com.zurrtum.create.client.flywheel.lib.transform.PoseTransformStack;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.simulated_team.simulated.index.SimBlocks;
 import dev.simulated_team.simulated.index.SimPartialModels;
-import dev.simulated_team.simulated.mixin.accessor.LevelRendererAccessor;
 import dev.simulated_team.simulated.util.SimColors;
 import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import net.minecraft.client.Minecraft;
 import dev.simulated_team.simulated.client.render.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.FaceAttachedHorizontalDirectionalBlock;
@@ -104,7 +104,6 @@ public class ThrottleLeverRenderer extends SafeBlockEntityRenderer<ThrottleLever
     }
 
     private static void renderOutline(final ThrottleLeverBlockEntity be, final PoseStack ms, final MultiBufferSource bufferSource, final float angle) {
-        final VertexConsumer consumer = bufferSource.getBuffer(RenderType.lines());
         final VoxelShape leverShape = SimBlocks.THROTTLE_LEVER.get().getHandleShape(SimBlocks.THROTTLE_LEVER.getDefaultState());
 
         ms.pushPose();
@@ -114,11 +113,12 @@ public class ThrottleLeverRenderer extends SafeBlockEntityRenderer<ThrottleLever
                 .translate(1 / 2f, 3.0 / 16.0, 1 / 2f)
                 .rotateX(angle)
                 .translateBack(1 / 2f, 3.0 / 16.0, 1 / 2f);
-        LevelRendererAccessor.invokeRenderShape(ms, consumer, leverShape, 0.0, 0.0, 0.0, 0.0f, 0.0f, 0.0f, 0.4F);
+        final float width = Minecraft.getInstance().getWindow().getAppropriateLineWidth();
+        bufferSource.submit(ms, (pose, collector) -> collector.submitShapeOutline(pose, leverShape, RenderTypes.lines(), 0x66000000, width, false));
         ms.popPose();
     }
 
-    private <T extends TransformStack<T>> TransformStack<T> transformHandleExternal(final TransformStack<T> buffer, final float angle, final AttachFace face) {
+    private <T extends Transform<T>> T transformHandleExternal(final T buffer, final float angle, final AttachFace face) {
         return buffer
                 .translate(1 / 2f, 3 / 16f, 1 / 2f)
                 .rotateX(angle)
@@ -126,7 +126,7 @@ public class ThrottleLeverRenderer extends SafeBlockEntityRenderer<ThrottleLever
                 .rotateCentered(face == AttachFace.WALL ? (float) Math.PI : 0.0f, Direction.UP);
     }
 
-    private static  <T extends TransformStack<T>> TransformStack<T> transform(final TransformStack<T> buffer, final BlockState leverState) {
+    private static <T extends Transform<T>> T transform(final T buffer, final BlockState leverState) {
         final AttachFace attached = leverState.getValue(AnalogLeverBlock.FACE);
         final Direction facing = leverState.getValue(AnalogLeverBlock.FACING);
 

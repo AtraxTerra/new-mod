@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.util;
 
+import dev.simulated_team.simulated.mixin.accessor.HangingEntityAccessor;
 import com.zurrtum.create.content.contraptions.AssemblyException;
 import com.zurrtum.create.content.contraptions.Contraption;
 import com.zurrtum.create.content.contraptions.ControlledContraptionEntity;
@@ -115,7 +116,7 @@ public class SimAssemblyHelper {
                     entity.yRotO = entity.getYRot();
 
                     if (entity instanceof final HangingEntity hangingEntity) {
-                        hangingEntity.recalculateBoundingBox();
+                        ((HangingEntityAccessor) hangingEntity).invokeRecalculateBoundingBox();
                     }
 
                     entity.levelCallback.onRemove(Entity.RemovalReason.CHANGED_DIMENSION);

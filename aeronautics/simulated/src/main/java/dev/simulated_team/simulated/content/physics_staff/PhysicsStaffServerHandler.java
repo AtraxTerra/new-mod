@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.content.physics_staff;
 
+import net.minecraft.nbt.IntArrayTag;
+import dev.simulated_team.simulated.Simulated;
 import dev.ryanhcode.sable.compat.TagSavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.core.UUIDUtil;
@@ -25,7 +27,6 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import com.zurrtum.create.catnip.data.Pair;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -199,7 +200,7 @@ public class PhysicsStaffServerHandler extends SavedData {
     }
 
     private void saveLocks(final ListTag list) {
-        list.addAll(this.locks.keySet().stream().map(NbtUtils::createUUID).toList());
+        list.addAll(this.locks.keySet().stream().map(uuid -> new IntArrayTag(UUIDUtil.uuidToIntArray(uuid))).toList());
     }
 
     public boolean isLocked(final SubLevel subLevel) {

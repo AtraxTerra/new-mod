@@ -6,11 +6,9 @@ import com.mojang.math.Axis;
 import dev.simulated_team.simulated.client.render.SmartBlockEntityRenderer;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.api.SubLevelHelper;
 import dev.ryanhcode.sable.util.SableDistUtil;
 import dev.simulated_team.simulated.index.SimRenderTypes;
 import com.zurrtum.create.catnip.data.Couple;
-import net.createmod.catnip.render.SuperRenderTypeBuffer;
 import net.minecraft.util.LightCoordsUtil;
 import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -18,7 +16,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector4f;
@@ -95,12 +92,7 @@ public abstract class AbstractLaserRenderer<T extends AbstractLaserBlockEntity> 
     }
 
     protected void createLaser(final Vector4f color, final PoseStack pose, final MultiBufferSource buffer, final float maxLength, final float length) {
-        final VertexConsumer builder;
-        if (buffer instanceof final SuperRenderTypeBuffer superRenderTypeBuffer) {
-            builder = superRenderTypeBuffer.getLateBuffer(SimRenderTypes.laser());
-        } else {
-            builder = buffer.getBuffer(SimRenderTypes.laser());
-        }
+        final VertexConsumer builder = buffer.getBuffer(SimRenderTypes.laser());
 
         final float lengthFrac = length / maxLength;
         final float offset = lengthFrac / 10;
@@ -131,7 +123,7 @@ public abstract class AbstractLaserRenderer<T extends AbstractLaserBlockEntity> 
     }
 
     @Override
-    public boolean shouldRenderOffScreen(final @NotNull T blockEntity) {
+    public boolean shouldRenderOffScreen() {
         return true;
     }
 

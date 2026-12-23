@@ -1,16 +1,15 @@
 package dev.simulated_team.simulated.content.blocks.spring;
 
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.simulated_team.simulated.client.render.SmartBlockEntityRenderer;
 import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.api.SubLevelHelper;
 import dev.ryanhcode.sable.api.math.OrientedBoundingBox3d;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.api.sublevel.ClientSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
-import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.index.SimRenderTypes;
@@ -266,7 +265,7 @@ public class SpringRenderer extends SmartBlockEntityRenderer<SpringBlockEntity> 
             return facing.getAxis().isHorizontal() ? new Vec3(0, 1, 0) : new Vec3(0, 0, -1);
         }
 
-        return Vec3.atLowerCornerOf(Direction.getApproximateNearest(dir.x, dir.y, dir.z).getOpposite().getNormal());
+        return Vec3.atLowerCornerOf(Direction.getApproximateNearest(dir.x, dir.y, dir.z).getOpposite().getUnitVec3i());
     }
 
     /**
@@ -366,6 +365,7 @@ public class SpringRenderer extends SmartBlockEntityRenderer<SpringBlockEntity> 
         a.addVertex(ms.last().pose(), (float) pos.x(), (float) pos.y(), (float) pos.z())
                 .setColor(color)
                 .setUv(u1, v1)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(light)
                 .setNormal(ms.last(), (float) this.normalizedNormal.x(), (float) this.normalizedNormal.y(), (float) this.normalizedNormal.z());
     }
@@ -373,11 +373,6 @@ public class SpringRenderer extends SmartBlockEntityRenderer<SpringBlockEntity> 
     @Override
     public boolean shouldRender(final SpringBlockEntity blockEntity, final Vec3 vec3) {
         return true;
-    }
-
-    @Override
-    public boolean shouldRenderOffScreen(final SpringBlockEntity blockEntity) {
-        return super.shouldRenderOffScreen(blockEntity);
     }
 
     record SplinePoint(Vector3dc point, Vector3dc normal) {

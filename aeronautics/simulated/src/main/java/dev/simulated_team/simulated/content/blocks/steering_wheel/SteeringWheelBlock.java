@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.blocks.steering_wheel;
 
+import dev.simulated_team.simulated.client.behaviour.AngleLimitScrollBehaviour;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import com.mojang.serialization.MapCodec;
@@ -145,7 +146,7 @@ public class SteeringWheelBlock extends HorizontalDirectionalBlock
             return this.getBlockEntityOptional(player.level(), pos).map( be -> {
                 if (!be.held &&
                         !be.isMaterialValid(player.getItemInHand(hand)) &&
-                        !be.angleInput.testHit(this.getPlayerHitLocation())
+                        !AngleLimitScrollBehaviour.isHit(be, this.getPlayerHitLocation())
                 ) {
                     SimClickInteractions.STEERING_WHEEL_MANAGER.startHold(player.level(), player, pos);
                     return InteractionResult.SUCCESS;

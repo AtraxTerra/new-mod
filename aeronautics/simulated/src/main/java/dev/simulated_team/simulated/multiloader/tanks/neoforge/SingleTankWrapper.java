@@ -2,7 +2,7 @@ package dev.simulated_team.simulated.multiloader.tanks.neoforge;
 
 import dev.simulated_team.simulated.multiloader.tanks.CFluidType;
 import dev.simulated_team.simulated.multiloader.tanks.SingleTank;
-import net.minecraft.util.Tuple;
+import dev.ryanhcode.sable.compat.Tuple;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;

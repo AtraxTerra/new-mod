@@ -33,7 +33,7 @@ public class NameplateRenderer extends SafeBlockEntityRenderer<NameplateBlockEnt
 
     @Override
     public void renderSafe(final NameplateBlockEntity be, final float pPartialTick, final PoseStack ps, final MultiBufferSource pBuffer, int packedLight, final int pPackedOverlay) {
-        final Font font = this.context.getFont();
+        final Font font = this.context.font();
 
         final BlockState state = be.getBlockState();
         final Direction facing = state.getValue(NameplateBlock.FACING);
@@ -94,9 +94,9 @@ public class NameplateRenderer extends SafeBlockEntityRenderer<NameplateBlockEnt
 
         for (final FormattedCharSequence sequence : sequences) {
             if (glowing) {
-                font.drawInBatch8xOutline(sequence, 0, 0, textColor, be.getDarkColor(be.getTextColor()), ps.last().pose(), pBuffer, packedLight);
+                pBuffer.text(sequence, 0, 0, textColor | 0xFF000000, false, ps, Font.DisplayMode.NORMAL, 0, packedLight, be.getDarkColor(be.getTextColor()) | 0xFF000000);
             } else {
-                font.drawInBatch(sequence, 0f /*x offset*/, 0f /*y offset*/, textColor, false, ps.last().pose(), pBuffer, Font.DisplayMode.NORMAL, 0x000000, packedLight);
+                pBuffer.text(sequence, 0, 0, textColor | 0xFF000000, false, ps, Font.DisplayMode.NORMAL, 0, packedLight, 0);
             }
         }
 

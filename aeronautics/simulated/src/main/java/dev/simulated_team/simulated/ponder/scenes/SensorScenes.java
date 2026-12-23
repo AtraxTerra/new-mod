@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.ponder.scenes;
 
+import net.minecraft.world.item.DyeColor;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
@@ -39,7 +41,6 @@ import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
-import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.LodestoneTracker;
@@ -387,14 +388,14 @@ public class SensorScenes {
         world.toggleRedstonePower(util.select().position(3, 1, 3));
 
         world.modifyBlockEntityNBT(util.select().position(3, 1, 3), OpticalSensorBlockEntity.class,
-                nbt -> nbt.put("Filter", gold.saveOptional(world.getHolderLookupProvider())));
+                nbt -> nbt.put("Filter", TagIO.writeItem(world.getHolderLookupProvider(), gold)));
 
         scene.idle(20);
 
         scene.overlay().showControls(rightSlot, Pointing.DOWN, 40).withItem(iron);
 
         world.modifyBlockEntityNBT(util.select().position(1, 1, 3), OpticalSensorBlockEntity.class,
-                nbt -> nbt.put("Filter", iron.saveOptional(world.getHolderLookupProvider())));
+                nbt -> nbt.put("Filter", TagIO.writeItem(world.getHolderLookupProvider(), iron)));
 
         scene.idle(60);
 
@@ -528,11 +529,11 @@ public class SensorScenes {
 
         scene.overlay().showFilterSlotInput(sensorFilterPos, Direction.UP, 45);
 
-        final ItemStack dye = new ItemStack(Items.RED_DYE);
+        final ItemStack dye = new ItemStack(Items.DYE.pick(DyeColor.RED));
 
         scene.overlay().showControls(sensorFilterPos, Pointing.DOWN, 40).withItem(dye);
 
-        world.modifyBlockEntityNBT(laserSensor, LaserSensorBlockEntity.class, nbt -> nbt.put("Filter", dye.saveOptional(world.getHolderLookupProvider())));
+        world.modifyBlockEntityNBT(laserSensor, LaserSensorBlockEntity.class, nbt -> nbt.put("Filter", TagIO.writeItem(world.getHolderLookupProvider(), dye)));
         world.toggleRedstonePower(laserSensor);
         laserSetRedstone(0, world, laserNixiePos, laserRedstonePos);
 
@@ -545,7 +546,7 @@ public class SensorScenes {
         scene.idle(50);
 
         scene.overlay().showControls(util.vector().topOf(laserPointerPos), Pointing.DOWN, 20).withItem(dye);
-        world.modifyBlockEntityNBT(laserPointer, LaserPointerBlockEntity.class, nbt -> nbt.putInt("LaserColor", ((DyeItem) dye.getItem()).getDyeColor().getTextColor()));
+        world.modifyBlockEntityNBT(laserPointer, LaserPointerBlockEntity.class, nbt -> nbt.putInt("LaserColor", DyeColor.RED.getTextColor()));
 
         world.toggleRedstonePower(laserSensor);
         laserSetRedstone(6, world, laserNixiePos, laserRedstonePos);
@@ -1131,7 +1132,7 @@ public class SensorScenes {
         scene.overlay().showControls(util.vector().blockSurface(navigationTable2, Direction.UP), Pointing.DOWN, 50).withItem(lodestoneCompass);
         scene.idle(5);
         world.modifyBlockEntityNBT(util.select().position(navigationTable2), NavTableBlockEntity.class,
-                tag -> tag.put("CurrentStack", lodestoneCompass.saveOptional(world.getHolderLookupProvider())), true);
+                tag -> tag.put("CurrentStack", TagIO.writeItem(world.getHolderLookupProvider(), lodestoneCompass)), true);
         world.showSection(lodestone, Direction.SOUTH);
 
         world.toggleRedstonePower(navTable2Left);
@@ -1440,7 +1441,7 @@ public class SensorScenes {
                     loopingPlatform2, new Vec3(0, 0, -20), 200, SmoothMovementUtils.quadraticRiseOut()));
             for (int i = 0; i < 3; i++) {
                 scene.world().setBlock(new BlockPos(1 + i, 0, 42),
-                        (i == 1 ? Blocks.WHITE_CONCRETE : Blocks.SNOW_BLOCK).defaultBlockState(), false);
+                        (i == 1 ? Blocks.CONCRETE.pick(DyeColor.WHITE) : Blocks.SNOW_BLOCK).defaultBlockState(), false);
             }
 
             final ParrotElement dangerParrot = ExpandedParrotElement.create(new Vec3(2.5, 1, 26.5), ParrotPose.DancePose::new);

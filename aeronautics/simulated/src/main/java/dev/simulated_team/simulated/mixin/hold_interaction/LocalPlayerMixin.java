@@ -1,12 +1,11 @@
 package dev.simulated_team.simulated.mixin.hold_interaction;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import net.minecraft.world.entity.player.Input;
 import com.mojang.authlib.GameProfile;
 import dev.simulated_team.simulated.util.hold_interaction.HoldInteractionManager;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.player.Input;
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,8 +25,12 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer {
         }
     }
 
-    @WrapOperation(method = "tick", at = @At(value = "FIELD", target = "Lnet/minecraft/client/player/Input;shiftKeyDown:Z"))
-    private boolean simulated$shhhhDontTellTheServer(final Input instance, final Operation<Boolean> original) {
-        return original.call(instance) && HoldInteractionManager.canCrouch();
+    @ModifyExpressionValue(method = "tick", at = @At(value = "FIELD", target = "Lnet/minecraft/client/player/ClientInput;keyPresses:Lnet/minecraft/world/entity/player/Input;"))
+    private Input simulated$shhhhDontTellTheServer(final Input keys) {
+        if (!keys.shift() || HoldInteractionManager.canCrouch()) {
+            return keys;
+        }
+
+        return new Input(keys.forward(), keys.backward(), keys.left(), keys.right(), keys.jump(), false, keys.sprint());
     }
 }

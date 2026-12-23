@@ -2,7 +2,6 @@ package dev.simulated_team.simulated.content.items.plunger_launcher;
 
 import com.zurrtum.create.content.equipment.armor.BacktankUtil;
 import com.zurrtum.create.content.equipment.zapper.ShootableGadgetItemMethods;
-import com.simibubi.create.foundation.item.CustomArmPoseItem;
 import com.zurrtum.create.client.foundation.utility.RaycastHelper;
 import dev.ryanhcode.sable.Sable;
 import dev.simulated_team.simulated.SimulatedClient;
@@ -16,8 +15,6 @@ import dev.simulated_team.simulated.network.packets.PlungerLauncherShootPacket;
 import dev.simulated_team.simulated.service.SimConfigService;
 import dev.simulated_team.simulated.service.SimEntityService;
 import foundry.veil.api.network.VeilPacketManager;
-import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -37,14 +34,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
-public class PlungerLauncherItem extends Item implements CustomArmPoseItem {
+public class PlungerLauncherItem extends Item {
 
     public static boolean reloadCooldown = false;
 
     public PlungerLauncherItem(final Properties properties) {
-        super(properties);
+        super(properties.enchantable(1));
     }
 
     @Override
@@ -108,7 +104,7 @@ public class PlungerLauncherItem extends Item implements CustomArmPoseItem {
 //            VeilPacketManager.tracking(player).sendPacket(new PlungerLauncherShootPacket(interactionHand));
 
             if (!BacktankUtil.canAbsorbDamage(player, maxUses()))
-                heldStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
+                heldStack.hurtAndBreak(1, player, interactionHand.asEquipmentSlot());
         } else {
             SimulatedClient.PLUNGER_LAUNCHER_RENDER_HANDLER.dontAnimateItem(interactionHand);
         }
@@ -167,18 +163,8 @@ public class PlungerLauncherItem extends Item implements CustomArmPoseItem {
     }
 
     @Override
-    public HumanoidModel.@Nullable ArmPose getArmPose(final ItemStack stack, final AbstractClientPlayer player, final InteractionHand hand) {
-        return HumanoidModel.ArmPose.CROSSBOW_HOLD;
-    }
-
-    @Override
-    public boolean canAttackBlock(final BlockState state, final Level level, final BlockPos pos, final Player player) {
+    public boolean canDestroyBlock(final ItemStack stack, final BlockState state, final Level level, final BlockPos pos, final LivingEntity user) {
         return false;
-    }
-
-    @Override
-    public int getEnchantmentValue() {
-        return 1;
     }
 
     public record BarrelAndCorrectionInfo(Vec3 barrelPos, Vec3 motion) {

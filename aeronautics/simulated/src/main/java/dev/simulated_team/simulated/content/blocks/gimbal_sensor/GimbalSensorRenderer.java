@@ -3,8 +3,7 @@ package dev.simulated_team.simulated.content.blocks.gimbal_sensor;
 import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
-import dev.simulated_team.simulated.client.render.SafeBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.SmartBlockEntityRenderer;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import dev.simulated_team.simulated.index.SimPartialModels;
@@ -13,20 +12,17 @@ import dev.simulated_team.simulated.util.SimDirectionUtil;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import dev.simulated_team.simulated.client.render.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import org.joml.Quaternionf;
 
-public class GimbalSensorRenderer extends SafeBlockEntityRenderer<GimbalSensorBlockEntity> {
+public class GimbalSensorRenderer extends SmartBlockEntityRenderer<GimbalSensorBlockEntity> {
     public GimbalSensorRenderer(final BlockEntityRendererProvider.Context context) {
-
+        super(context);
     }
 
     @Override
     protected void renderSafe(final GimbalSensorBlockEntity be, final float partialTicks, final PoseStack ms, final MultiBufferSource buffer, final int light, final int overlay) {
-        FilteringRenderer.renderOnBlockEntity(be, partialTicks, ms, buffer, light, overlay);
-
         if (VisualizationManager.supportsVisualization(be.getLevel())) {
             return;
         }

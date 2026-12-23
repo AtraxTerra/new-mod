@@ -48,6 +48,8 @@ public class SimPartialModels {
             LINKED_TYPEWRITER_KEY_SPACEBAR = block("linked_typewriter/key_spacebar"),
             LASER_POINTER_LENS_OFF = block("laser_pointer/lens_off"),
             LASER_POINTER_LENS_ON = block("laser_pointer/lens_on"),
+            PHYSICS_STAFF = item("creative_physics_staff/item"),
+            PLUNGER_LAUNCHER = item("plunger_launcher/item"),
             PHYSICS_STAFF_CORE_GLOW = item("creative_physics_staff/core_glow"),
             PHYSICS_STAFF_CORE = item("creative_physics_staff/core"),
             PHYSICS_STAFF_RING = item("creative_physics_staff/ring"),

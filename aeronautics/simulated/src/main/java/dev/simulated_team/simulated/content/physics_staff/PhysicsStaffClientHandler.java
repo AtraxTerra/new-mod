@@ -1,8 +1,8 @@
 package dev.simulated_team.simulated.content.physics_staff;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.zurrtum.create.client.Create;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.simibubi.create.CreateClient;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
@@ -23,8 +23,6 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.catnip.data.Pair;
 import com.zurrtum.create.client.catnip.outliner.LineOutline;
-import net.createmod.catnip.render.DefaultSuperRenderTypeBuffer;
-import net.createmod.catnip.render.SuperRenderTypeBuffer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -85,7 +83,7 @@ public class PhysicsStaffClientHandler {
         final Camera camera = minecraft.gameRenderer.mainCamera();
 
         if (player.isLocalPlayer() && !camera.isDetached()) {
-            final Vec3 savedPos = PhysicsStaffItemRenderer.getFirstPersonFocusPos(pt)
+            final Vec3 savedPos = PhysicsStaffItemRenderer.getFirstPersonFocusPos()
                     .add(player.getPosition(pt)).add(0, Mth.lerp(pt, camera.eyeHeightOld, camera.eyeHeight), 0);
 
             return savedPos;
@@ -97,7 +95,7 @@ public class PhysicsStaffClientHandler {
     }
 
     private static void spawnParticles(final InteractionHand hand, final SubLevel subLevel, final Vec3 hitLocation, final Level level) {
-        CreateClient.ZAPPER_RENDER_HANDLER.shoot(hand, subLevel.logicalPose().transformPosition(hitLocation));
+        Create.ZAPPER_RENDER_HANDLER.shoot(hand, subLevel.logicalPose().transformPosition(hitLocation));
 
         final RandomSource random = level.getRandom();
         final Supplier<Double> randomSpeed = () -> (random.nextDouble() - .5d) * .2f;
@@ -354,11 +352,9 @@ public class PhysicsStaffClientHandler {
         }
     }
 
-    public void onRender(final PoseStack ms) {
-        final SuperRenderTypeBuffer buffer = DefaultSuperRenderTypeBuffer.getInstance();
+    public void onRender(final PoseStack ms, final SubmitNodeCollector collector, final Vec3 camera) {
         final float pt = AnimationTickHolder.getPartialTicks();
         final Minecraft client = Minecraft.getInstance();
-        final Vec3 camera = client.gameRenderer.mainCamera().getPosition();
 
         this.beams.forEach((uuid, beam) -> {
             final Player player = client.level.getPlayerByUUID(uuid);
@@ -381,12 +377,9 @@ public class PhysicsStaffClientHandler {
 
                 interpolatedBeamEnd = subLevel.renderPose(pt).transformPosition(interpolatedBeamEnd);
 
-                beam.render(focusPos, interpolatedBeamEnd, ms, buffer, camera, pt);
+                beam.render(focusPos, interpolatedBeamEnd, ms, collector, camera, pt);
             }
         });
-
-        buffer.draw();
-        RenderSystem.enableCull();
     }
 
     public void updateBeam(final Level level, final UUID uuid, final Vec3 start, final Vec3 end) {
@@ -500,7 +493,7 @@ public class PhysicsStaffClientHandler {
             this.cubeScale = this.extension;
         }
 
-        private void render(final Vec3 start, final Vec3 end, final PoseStack ms, final SuperRenderTypeBuffer buffer, final Vec3 camera, final float pt) {
+        private void render(final Vec3 start, final Vec3 end, final PoseStack ms, final SubmitNodeCollector collector, final Vec3 camera, final float pt) {
             final Vec3 relative = end.subtract(start);
             this.length = relative.length();
 
@@ -509,7 +502,7 @@ public class PhysicsStaffClientHandler {
             for (int i = 1; i < this.nodes.size(); i++) {
                 final Vec3 offset = this.nodes.get(i).previousPosition.lerp(this.nodes.get(i).position, pt);
                 final Vec3 currentPos = start.add(relative.scale(i / (float) this.nodes.size()).add(offset.scale(this.currentNodeRadius)));
-                this.line.set(lastPos, currentPos).render(ms, buffer, camera, pt);
+                this.line.set(lastPos, currentPos).submit(Minecraft.getInstance(), ms, collector, camera, pt);
                 lastPos = currentPos;
             }
         }

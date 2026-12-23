@@ -1,6 +1,8 @@
 package dev.simulated_team.simulated.content.entities.diagram.screen;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.input.MouseButtonEvent;
+import org.joml.Matrix3x2fStack;
+import dev.simulated_team.simulated.client.render.SimGui;
 import dev.ryanhcode.sable.api.physics.force.ForceGroup;
 import dev.ryanhcode.sable.api.physics.force.ForceGroups;
 import dev.ryanhcode.sable.api.physics.force.QueuedForceGroup;
@@ -60,8 +62,8 @@ public class DiagramForceGroupToggle extends AbstractWidget {
     }
 
     @Override
-    public void onClick(final double mouseX, final double mouseY) {
-        super.onClick(mouseX, mouseY);
+    public void onClick(final MouseButtonEvent event, final boolean doubled) {
+        super.onClick(event, doubled);
         this.toggleActive();
     }
 
@@ -69,11 +71,11 @@ public class DiagramForceGroupToggle extends AbstractWidget {
         final boolean isEnabled = this.isEnabled();
 
         final int groupColor = this.isEnabled() ? (255 << 24) | this.group.color() : 0xffaaaaaa;
-        final PoseStack ps = guiGraphics.pose();
+        final Matrix3x2fStack ps = guiGraphics.pose();
 
-        ps.pushPose();
+        ps.pushMatrix();
         final float paperOffset = this.diagramScreen.getPaperOffset(partialTicks);
-        ps.translate(DiagramScreen.MAX_PAPER_OFFSET - paperOffset, 1, 0);
+        ps.translate((float) (DiagramScreen.MAX_PAPER_OFFSET - paperOffset), 1);
 
         float tabHide = 1.0f - this.diagramScreen.getTabOffset(partialTicks);
         tabHide *= 9;
@@ -81,35 +83,35 @@ public class DiagramForceGroupToggle extends AbstractWidget {
         if (!isEnabled)
             tabHide = Math.max(tabHide, 3);
 
-        ps.translate(tabHide, 0, 0);
+        ps.translate((float) (tabHide), 0);
         SimGUITextures.DIAGRAM_TAB.render(guiGraphics, this.getX() - 1, this.getY() - 1, new Color(groupColor));
-        ps.popPose();
+        ps.popMatrix();
     }
 
     @Override
-    protected void renderWidget(final GuiGraphicsExtractor guiGraphics, final int mouseX, final int mouseY, final float partialTicks) {
+    protected void extractWidgetRenderState(final GuiGraphicsExtractor guiGraphics, final int mouseX, final int mouseY, final float partialTicks) {
         final Font font = Minecraft.getInstance().font;
         final boolean isEnabled = this.isEnabled();
         final int groupColor = (255 << 24) | this.group.color();
 
-        final PoseStack ps = guiGraphics.pose();
+        final Matrix3x2fStack ps = guiGraphics.pose();
 
-        ps.pushPose();
+        ps.pushMatrix();
         final float paperOffset = this.diagramScreen.getPaperOffset(partialTicks);
-        ps.translate(DiagramScreen.MAX_PAPER_OFFSET - paperOffset, 1, 0);
+        ps.translate((float) (DiagramScreen.MAX_PAPER_OFFSET - paperOffset), 1);
 
         // NO Z SCALE!!! STRIKETHROUGH MY BEHATED
-        ps.translate(this.getX() + 18, this.getY() + 1, 0.0);
-        ps.scale(0.75F, 0.75F, 0.0f);
+        ps.translate((float) (this.getX() + 18), (float) (this.getY() + 1));
+        ps.scale(0.75F, 0.75F);
 
         final MutableComponent name = MutableComponent.create(this.group.name().getContents());
 
         if (isEnabled) {
-            guiGraphics.drawString(font, name, 1, 1, 0xffe2d9c3, false);
-            guiGraphics.drawString(font, name, 0, 0, groupColor, false);
+            SimGui.text(guiGraphics, font, name, 1, 1, 0xffe2d9c3, false);
+            SimGui.text(guiGraphics, font, name, 0, 0, groupColor, false);
         } else {
             name.withStyle(ChatFormatting.STRIKETHROUGH);
-            guiGraphics.drawString(font, name, 0, 0, 0xaaaaaaaa, false);
+            SimGui.text(guiGraphics, font, name, 0, 0, 0xaaaaaaaa, false);
         }
 
         if (this.forceCount > 0) {
@@ -117,14 +119,14 @@ public class DiagramForceGroupToggle extends AbstractWidget {
             final int x = 95 - font.width(forceCountText);
 
             if (isEnabled) {
-                guiGraphics.drawString(font, forceCountText, x + 1, 1, 0xffe2d9c3, false);
-                guiGraphics.drawString(font, forceCountText, x, 0, groupColor, false);
+                SimGui.text(guiGraphics, font, forceCountText, x + 1, 1, 0xffe2d9c3, false);
+                SimGui.text(guiGraphics, font, forceCountText, x, 0, groupColor, false);
             } else {
-                guiGraphics.drawString(font, forceCountText, x, 0, 0xaaaaaaaa, false);
+                SimGui.text(guiGraphics, font, forceCountText, x, 0, 0xaaaaaaaa, false);
             }
         }
 
-        ps.popPose();
+        ps.popMatrix();
     }
 
     @Override

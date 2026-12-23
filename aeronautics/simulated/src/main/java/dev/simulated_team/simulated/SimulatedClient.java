@@ -1,21 +1,26 @@
 package dev.simulated_team.simulated;
 
+import dev.simulated_team.simulated.content.end_sea.EndSeaPhysicsData;
+import dev.simulated_team.simulated.content.end_sea.EndSeaPhysics;
+import dev.ryanhcode.sable.sublevel.render.SubLevelRenderDispatcher;
+import dev.ryanhcode.sable.sublevel.render.DepthTint;
+import dev.simulated_team.simulated.client.behaviour.SimBlockEntityBehaviours;
+import dev.simulated_team.simulated.client.behaviour.SelectableDisplaySourceRender;
+import dev.simulated_team.simulated.content.blocks.altitude_sensor.AltitudeSensorMovementRender;
+import com.zurrtum.create.client.foundation.item.ItemDescription;
+import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
+import com.zurrtum.create.client.AllExtensions;
+import com.zurrtum.create.api.registry.CreateRegistryKeys;
 import com.zurrtum.create.client.content.contraptions.wrench.RadialWrenchMenu;
 import dev.simulated_team.simulated.client.BlockPropertiesTooltip;
 import dev.simulated_team.simulated.content.blocks.steering_wheel.SteeringWheelRenderer;
-import dev.simulated_team.simulated.content.end_sea.EndSeaFadeTransformer;
-import dev.simulated_team.simulated.content.end_sea.EndSeaShadowRenderer;
 import dev.simulated_team.simulated.content.items.merging_glue.MergingGlueItemHandler;
 import dev.simulated_team.simulated.content.items.plunger_launcher.PlungerLauncherItemRenderer;
 import dev.simulated_team.simulated.content.physics_staff.PhysicsStaffClientHandler;
-import dev.simulated_team.simulated.events.SimulatedCommonClientEvents;
 import dev.simulated_team.simulated.index.SimBlocks;
 import dev.simulated_team.simulated.index.SimPartialModels;
-import dev.simulated_team.simulated.index.SimRenderTypes;
 import dev.simulated_team.simulated.index.SimResourceManagers;
 import dev.simulated_team.simulated.index.ponder.SimPonderPlugin;
-import foundry.veil.api.event.VeilRenderLevelStageEvent;
-import foundry.veil.platform.VeilEventPlatform;
 import com.zurrtum.create.client.catnip.render.SuperByteBufferCache;
 import com.zurrtum.create.client.ponder.foundation.PonderIndex;
 
@@ -33,20 +38,29 @@ public class SimulatedClient {
 
         PonderIndex.addPlugin(new SimPonderPlugin());
 
-        VeilEventPlatform.INSTANCE.onVeilRenderLevelStage(EndSeaShadowRenderer::renderShadowMap);
-
-        VeilEventPlatform.INSTANCE.onVeilAddShaderProcessors((provider, registry) -> {
-            registry.addPreprocessor(new EndSeaFadeTransformer(), false);
-        });
-        VeilEventPlatform.INSTANCE.onVeilRegisterFixedBuffers(registry -> {
-            registry.registerFixedBuffer(VeilRenderLevelStageEvent.Stage.AFTER_PARTICLES, SimRenderTypes.laser());
-            registry.registerFixedBuffer(VeilRenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS, SimRenderTypes.lens());
-            registry.registerFixedBuffer(VeilRenderLevelStageEvent.Stage.AFTER_LEVEL, SimRenderTypes.staffOverlay());
-        });
-
-        VeilEventPlatform.INSTANCE.onVeilRenderLevelStage(SimulatedCommonClientEvents::onRenderLevelStage);
-
         SuperByteBufferCache.getInstance().registerCompartment(SteeringWheelRenderer.STEERING_WHEEL);
+    }
+
+    /**
+     * What needs the registered objects
+     */
+    public static void setup() {
+        SimBlockEntityBehaviours.register();
+
+        // Sub-levels get dark in the end sea
+        SubLevelRenderDispatcher.get().setDepthTint(level -> {
+            final EndSeaPhysics physics = EndSeaPhysicsData.of(level);
+            return physics == null ? null : new DepthTint(physics.startY(), 30.0f, 0.172f, 0.156f, 0.218f);
+        });
+
+        Simulated.getRegistrate().getAll(CreateRegistryKeys.DISPLAY_SOURCE).forEach(source -> SelectableDisplaySourceRender.attach(source.get()));
+        MovementBehaviour.REGISTRY.get(SimBlocks.ALTITUDE_SENSOR.get()).attachRender = new AltitudeSensorMovementRender();
+        AllExtensions.BIG_OUTLINE.add(SimBlocks.STEERING_WHEEL.get());
+
+        SimBlocks.NAMEPLATES.forEach(block -> ItemDescription.useKey(block.get(), "block.simulated.nameplate"));
+        ItemDescription.useKey(SimBlocks.IRON_HANDLE.get(), "block.simulated.handle");
+        ItemDescription.useKey(SimBlocks.COPPER_HANDLE.get(), "block.simulated.handle");
+        SimBlocks.DYED_HANDLES.forEach(block -> ItemDescription.useKey(block.get(), "block.simulated.handle"));
     }
 
     private static void registerRadialWrenchMenuBlacklist() {

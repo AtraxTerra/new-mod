@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.ponder.instructions;
 
+import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.content.redstone.analogLever.AnalogLeverBlockEntity;
 import com.zurrtum.create.content.redstone.nixieTube.NixieTubeBlockEntity;
 import com.zurrtum.create.client.ponder.api.level.PonderLevel;
@@ -35,10 +36,9 @@ public class RedstoneSignalInstruction extends WorldModifyInstruction {
                 nixie.updateDisplayedStrings();
             }
             if (BE instanceof final AnalogLeverBlockEntity lever) {
-                final CompoundTag tag = new CompoundTag();
-                lever.write(tag, level.registryAccess(), false);
+                final CompoundTag tag = TagIO.collect(level.registryAccess(), output -> lever.write(output, false));
                 tag.putInt("State", this.signal);
-                lever.readClient(tag, level.registryAccess());
+                lever.readClient(TagIO.input(level.registryAccess(), tag));
             }
             final BlockState state = level.getBlockState(pos);
             BlockState newState = null;

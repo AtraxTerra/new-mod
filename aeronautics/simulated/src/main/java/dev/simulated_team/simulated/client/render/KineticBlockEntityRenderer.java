@@ -38,7 +38,8 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> extends co
     @Override
     public void extractRenderState(final T be, final State state, final float partialTicks, final Vec3 camera, @Nullable final ModelFeatureRenderer.CrumblingOverlay crumbling) {
         BlockEntityRenderState.extractBase(be, state, crumbling);
-        state.filter = FilteringRenderer.getFilterRenderState(be, state.blockState, this.items, be.isVirtual() ? -1 : camera.distanceToSqr(Vec3.atCenterOf(state.blockPos)));
+        state.block = be.getBlockState();
+        state.filter = FilteringRenderer.getFilterRenderState(be, state.block, this.items, be.isVirtual() ? -1 : camera.distanceToSqr(Vec3.atCenterOf(state.blockPos)));
         state.geometry.clear();
 
         if (be.hasLevel() && be.getBlockState().getBlock() != Blocks.AIR) {
@@ -58,7 +59,7 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> extends co
     @Override
     public void submit(final State state, final PoseStack ms, final SubmitNodeCollector collector, final CameraRenderState camera) {
         if (state.filter != null) {
-            state.filter.submit(state.blockState, collector, ms, state.lightCoords);
+            state.filter.submit(state.block, collector, ms, state.lightCoords);
         }
 
         state.geometry.submit(ms, collector);
@@ -93,6 +94,7 @@ public class KineticBlockEntityRenderer<T extends KineticBlockEntity> extends co
 
     public static class State extends KineticRenderState {
         public final RecordedGeometry geometry = new RecordedGeometry();
+        public BlockState block;
         public FilteringRenderer.@Nullable FilterRenderState filter;
     }
 }

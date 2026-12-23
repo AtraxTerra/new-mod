@@ -10,7 +10,6 @@ import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import dev.simulated_team.simulated.client.render.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -30,7 +29,7 @@ public class RedstoneInductorRenderer extends ColoredOverlayBlockEntityRenderer<
         final SuperByteBuffer render = render(this.getOverlayBuffer(be), this.getColor(be, partialTicks), light);
         final Direction facing = be.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         render.translate(0.5, 0, 0.5);
-        render.rotateYDegrees(AngleHelper.horizontalAngle(facing)).pushPose();
+        render.rotateYDegrees(AngleHelper.horizontalAngle(facing));
         render.renderInto(ms.last(), buffer.getBuffer(SimSheets.cutout()));
     }
 

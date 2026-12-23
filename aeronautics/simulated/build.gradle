@@ -17,5 +17,5 @@ tasks.named('jar') { from(project.file('LICENSE.md')) }
 sourceSets.main.java {
     // these mods have no build for this version
     exclude '**/compat/computercraft/**', '**/compat/jei/**', '**/compat/explorerscompass/**', '**/compat/naturescompass/**', '**/compat/iris/**'
-    exclude '**/gametest/**'
+    exclude '**/gametest/**', '**/mixin/harvesters/SableHarvesterTickerMixin.java'
 }

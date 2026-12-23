@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.ponder.scenes;
 
+import net.minecraft.world.item.DyeColor;
 import com.zurrtum.create.client.foundation.ponder.CreateSceneBuilder;
 import com.zurrtum.create.client.infrastructure.ponder.scenes.highLogistics.FrogAndConveyorScenes;
 import dev.simulated_team.simulated.content.blocks.rope.rope_connector.RopeConnectorBlockEntity;
@@ -173,7 +174,7 @@ public class RopeScenes {
         scene.idle(5);
 
         for (int i = 0; i < 8; i++) {
-            scene.addInstruction(new OffsetBreakParticlesInstruction(AABB.ofSize(vector.of(1.6 + ((double) i / 3),1.5 + ((double) i / 3.5),5.5), 0.5, 0.5,0.5), Blocks.BROWN_WOOL.defaultBlockState()));
+            scene.addInstruction(new OffsetBreakParticlesInstruction(AABB.ofSize(vector.of(1.6 + ((double) i / 3),1.5 + ((double) i / 3.5),5.5), 0.5, 0.5,0.5), Blocks.WOOL.pick(DyeColor.BROWN).defaultBlockState()));
         }
         scene.addInstruction(new RemoveRopeStrandInstruction(initialRope, scene));
         scene.world().modifyBlockEntity(winch, RopeWinchBlockEntity.class, be -> be.getRopeHolder().renderAttached = false);

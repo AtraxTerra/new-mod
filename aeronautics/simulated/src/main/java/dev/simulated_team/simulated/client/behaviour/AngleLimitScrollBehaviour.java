@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.client.behaviour;
 
+import net.minecraft.world.phys.Vec3;
 import com.google.common.collect.ImmutableList;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
@@ -35,5 +36,13 @@ public class AngleLimitScrollBehaviour extends ScrollValueBehaviour<SmartBlockEn
         return SimLang.number(Math.max(1, Math.abs(settings.value())))
                 .add(CreateLang.translateDirect("generic.unit.degrees"))
                 .component();
+    }
+
+    /**
+     * @return if a position in the world is on the value box of a block entity
+     */
+    public static boolean isHit(final SmartBlockEntity blockEntity, final Vec3 location) {
+        final ScrollValueBehaviour<?, ?> behaviour = blockEntity.getBehaviour(TYPE);
+        return behaviour != null && behaviour.testHit(location);
     }
 }

@@ -1,39 +1,60 @@
 package dev.simulated_team.simulated.content.end_sea;
 
-import com.mojang.blaze3d.opengl.GlStateManager;
+import com.mojang.blaze3d.PrimitiveTopology;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.pipeline.BindGroupLayout;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.CompareOp;
+import com.mojang.blaze3d.platform.BlendFactor;
+import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
+import com.mojang.blaze3d.textures.FilterMode;
+import com.mojang.blaze3d.textures.GpuSampler;
+import com.mojang.blaze3d.vertex.BufferBuilder;
+import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.MeshData;
 import dev.simulated_team.simulated.Simulated;
-import foundry.veil.api.client.render.VeilRenderSystem;
-import foundry.veil.api.client.render.ext.VeilMultiBind;
-import foundry.veil.api.client.render.framebuffer.AdvancedFbo;
-import foundry.veil.api.client.render.shader.program.ShaderProgram;
-import foundry.veil.api.client.render.shader.uniform.ShaderUniform;
-import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3dc;
-import org.lwjgl.opengl.GL30;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
 
-// todo good rendering for negative physics depthGradient?
+import java.util.Optional;
+import java.util.OptionalDouble;
+
 /**
- * Renders the end-sea effect
+ * Renders the end-sea effect: layers of stars, which only appear close to what is in the sea
  */
 public class EndSeaRenderer {
 
-    private static final Identifier SHADER = Simulated.path("end_sea");
-
+    private static final Identifier SKY = Identifier.withDefaultNamespace("textures/entity/end_portal.png");
     private static final int LAYER_COUNT = 48;
-    private static final VertexFormat FORMAT = VertexFormat.builder()
-            .add("Position", VertexFormatElement.POSITION)
-            .add("Color", VertexFormatElement.COLOR)
-            .add("UV0", VertexFormatElement.UV0)
-            .add("UV2", VertexFormatElement.UV2)
+
+    /**
+     * The overlay coordinates are those of the shadow map, the first light coordinate is the index of the layer
+     */
+    public static final RenderPipeline PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+            .withLocation(Simulated.path("pipeline/end_sea"))
+            .withVertexShader(Simulated.path("core/end_sea"))
+            .withFragmentShader(Simulated.path("core/end_sea"))
+            .withBindGroupLayout(BindGroupLayout.builder().withSampler("SkySampler").withSampler("ShadowDepthSampler").withSampler("ShadowStrengthSampler").build())
+            .withShaderDefine("SHADOW_VOLUME_SIZE", EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS)
+            .withVertexBinding(0, DefaultVertexFormat.ENTITY)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+            .withColorTargetState(new ColorTargetState(new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE, BlendFactor.ONE, BlendFactor.ONE)))
+            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+            .withCull(false)
             .build();
 
     private static final Vec3[] LAYER_COLORS = new Vec3[]{
@@ -55,112 +76,75 @@ public class EndSeaRenderer {
             new Vec3(0.080955, 0.314821, 0.661491)
     };
 
-    public static void tick() {
-
+    static {
+        for (int i = 0; i < LAYER_COLORS.length; i++) {
+            LAYER_COLORS[i] = LAYER_COLORS[i].normalize();
+        }
     }
 
-    public static void render(final Camera camera, final GameRenderer gameRenderer) {
+    /**
+     * Draws the sea over the level, with the shadows of the last frame
+     */
+    public static void render(final Vec3 camera, final Matrix4f view) {
         final Minecraft minecraft = Minecraft.getInstance();
         final EndSeaPhysics physics = EndSeaPhysicsData.of(minecraft.level);
-        if (physics == null) {
+        final RenderTarget shadows = EndSeaShadowRenderer.getShadows();
+
+        if (physics == null || shadows == null || minecraft.player == null) {
             return;
         }
 
-        if (EndSeaShadowRenderer.renderingShadowMap()) {
-            return;
-        }
+        try (final ByteBufferBuilder memory = ByteBufferBuilder.exactlySized(LAYER_COUNT * 4 * DefaultVertexFormat.ENTITY.getVertexSize());
+             final MeshData mesh = buildLayers(memory, physics, camera, minecraft.player.tickCount + minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+             final GpuBuffer vertices = RenderSystem.getDevice().createBuffer(() -> "End sea vertices", GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer())) {
+            final int indexCount = mesh.drawState().indexCount();
+            final RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
+            final GpuBuffer indexBuffer = indices.getBuffer(indexCount);
+            final var transforms = RenderSystem.getDynamicUniforms().writeTransform(view, new Vector4f(1.0f), new Vector3f(), new Matrix4f());
+            final AbstractTexture sky = minecraft.getTextureManager().getTexture(SKY);
+            final GpuSampler nearest = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+            final RenderTarget target = minecraft.gameRenderer.mainRenderTarget();
 
-//        final VeilDebug debug = VeilDebug.get();
-//        debug.pushDebugGroup("end_sea");
-        renderLayers(physics, camera);
-//        debug.popDebugGroup();
+            try (final RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
+                    .createRenderPass(() -> "End sea", target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+                pass.setPipeline(PIPELINE);
+                RenderSystem.bindDefaultUniforms(pass);
+                pass.setUniform("DynamicTransforms", transforms);
+                pass.bindTexture("SkySampler", sky.getTextureView(), RenderSystem.getSamplerCache().getRepeat(FilterMode.NEAREST));
+                pass.bindTexture("ShadowDepthSampler", shadows.getDepthTextureView(), nearest);
+                pass.bindTexture("ShadowStrengthSampler", shadows.getColorTextureView(), nearest);
+                pass.setVertexBuffer(0, vertices.slice());
+                pass.setIndexBuffer(indexBuffer, indices.type());
+                pass.drawIndexed(indexCount, 1, 0, 0, 0);
+            }
+        }
     }
 
-    private static void renderLayers(final EndSeaPhysics physics, final Camera camera) {
-        final Minecraft minecraft = Minecraft.getInstance();
-
-        final ShaderProgram shader = VeilRenderSystem.setShader(SHADER);
-        shader.bind();
-        shader.setDefaultUniforms(VertexFormat.Mode.QUADS);
-        final AdvancedFbo shadowBuffer = EndSeaShadowRenderer.getShadowsFramebuffer();
-
-        shader.setTexture("ShadowDepthSampler", GL30.GL_TEXTURE_2D, shadowBuffer.getDepthTextureAttachment().getId());
-        shader.setTexture("ShadowStrengthSampler", GL30.GL_TEXTURE_2D, shadowBuffer.getColorTextureAttachment(0).getId());
-
-        final BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, FORMAT);
-
-        for (int i = 0; i < LAYER_COLORS.length; i++) {
-            LAYER_COLORS[i] = LAYER_COLORS[i].lerp(LAYER_COLORS[i].normalize(), 1.0);
-        }
-
-        final Vector3dc renderOrigin = EndSeaShadowRenderer.getLastRenderOrigin();
-
-        final PoseStack poseStack = new PoseStack();
-        poseStack.translate(renderOrigin.x() - camera.position().x, 0.0, renderOrigin.z() - camera.position().z);
-        poseStack.scale(EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS, 1.0f, EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS);
-        poseStack.translate(0.0, physics.startY() - camera.position().y, 0.0);
-
-        final ShaderUniform volumeSize = shader.getUniform("ShadowVolumeSize");
-        if (volumeSize != null) {
-            volumeSize.setFloat(EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS);
-        }
-
-        final ShaderUniform startY = shader.getUniform("StartY");
-
-        if (startY != null) {
-            startY.setFloat((float) physics.startY());
-        }
-
-        final LocalPlayer player = minecraft.player;
-        final float renderTime = player.tickCount + minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+    private static MeshData buildLayers(final ByteBufferBuilder memory, final EndSeaPhysics physics, final Vec3 camera, final float renderTime) {
+        final BufferBuilder builder = new BufferBuilder(memory, PrimitiveTopology.QUADS, DefaultVertexFormat.ENTITY);
+        final Vector3dc origin = EndSeaShadowRenderer.getLastRenderOrigin();
+        final float radius = EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS;
+        final float uvScale = radius * 2.0f / 25.0f;
 
         for (int i = 0; i < LAYER_COUNT; i++) {
-            final Vec3 layer = LAYER_COLORS[i % LAYER_COLORS.length];
-            final float yCoord = -i / 2f;
-            final float uvScale = EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS * 2.0f / 25.0f;
-            final float uvShift = (float) Mth.frac(renderTime / 2000.0) + (float) (renderOrigin.z() / EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS * uvScale / 2f);
-            final float parallelUVShift = (float) ((float) (layer.x + layer.y) + (renderOrigin.x() / EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS * uvScale / 2f));
-            final float alpha = 1.0f;
+            final Vec3 color = LAYER_COLORS[i % LAYER_COLORS.length];
+            final float y = (float) (physics.startY() - camera.y) - i / 2.0f;
+            final float u = (float) (color.x + color.y + origin.x() / radius * uvScale / 2.0f);
+            final float v = (float) (Mth.frac(renderTime / 2000.0) + origin.z() / radius * uvScale / 2.0f);
 
-            final Matrix4f pose = poseStack.last().pose();
+            for (int corner = 0; corner < 4; corner++) {
+                final int right = corner == 1 || corner == 2 ? 1 : 0;
+                final int bottom = corner >= 2 ? 1 : 0;
 
-            builder.addVertex(pose, -1.0f, yCoord, -1.0f)
-                    .setColor((float) layer.x, (float) layer.y, (float) layer.z, alpha)
-                    .setUv(0.0f + parallelUVShift, 0.0f + uvShift)
-                    .setUv2(0, 0);
-
-            builder.addVertex(pose, 1.0f, yCoord, -1.0f)
-                    .setColor((float) layer.x, (float) layer.y, (float) layer.z, alpha)
-                    .setUv(uvScale + parallelUVShift, 0.0f + uvShift)
-                    .setUv2(1, 0);
-
-            builder.addVertex(pose, 1.0f, yCoord, 1.0f)
-                    .setColor((float) layer.x, (float) layer.y, (float) layer.z, alpha)
-                    .setUv(uvScale + parallelUVShift, uvScale + uvShift)
-                    .setUv2(1, 1);
-
-            builder.addVertex(pose, -1.0f, yCoord, 1.0f)
-                    .setColor((float) layer.x, (float) layer.y, (float) layer.z, alpha)
-                    .setUv(0.0f + parallelUVShift, uvScale + uvShift)
-                    .setUv2(0, 1);
+                builder.addVertex((float) (origin.x() - camera.x) + (right * 2 - 1) * radius, y, (float) (origin.z() - camera.z) + (bottom * 2 - 1) * radius)
+                        .setColor((float) color.x, (float) color.y, (float) color.z, 1.0f)
+                        .setUv(u + right * uvScale, v + bottom * uvScale)
+                        .setUv1(right, bottom)
+                        .setUv2(i, 0)
+                        .setNormal(0.0f, 1.0f, 0.0f);
+            }
         }
 
-        RenderSystem.disableCull();
-        RenderSystem.enableDepthTest();
-        RenderSystem.depthMask(false);
-
-        // additive
-        RenderSystem.enableBlend();
-        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
-
-        BufferUploader.drawWithShader(builder.buildOrThrow());
-        ShaderProgram.unbind();
-
-        RenderSystem.disableBlend();
-        RenderSystem.defaultBlendFunc();
-
-        RenderSystem.disableDepthTest();
-        RenderSystem.enableCull();
-        RenderSystem.depthMask(true);
+        return builder.buildOrThrow();
     }
 }

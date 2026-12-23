@@ -1,12 +1,10 @@
 package dev.simulated_team.simulated.content.items.plunger_launcher;
 
+import dev.simulated_team.simulated.client.render.HeldItemModel;
+import dev.simulated_team.simulated.client.render.HeldItemFocus;
 import dev.simulated_team.simulated.client.render.SimSheets;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.content.equipment.zapper.ShootableGadgetRenderHandler;
-import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
-import com.simibubi.create.foundation.item.render.CustomRenderedItemModelRenderer;
-import com.simibubi.create.foundation.item.render.PartialItemModelRenderer;
 import com.zurrtum.create.infrastructure.particle.AirParticleData;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.simulated_team.simulated.content.entities.launched_plunger.LaunchedPlungerEntity;
@@ -21,7 +19,6 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import dev.simulated_team.simulated.client.render.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -30,20 +27,22 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
-import org.joml.Vector3d;
-import org.joml.Vector3f;
 
-public class PlungerLauncherItemRenderer extends CustomRenderedItemModelRenderer {
+public class PlungerLauncherItemRenderer {
 
-    public static final Vector3d focusPos = new Vector3d();
-    public static final Matrix4f itemProjMat = new Matrix4f();
+    private static final HeldItemFocus FOCUS = new HeldItemFocus();
 
-    @Override
-    protected void render(final ItemStack stack, final CustomRenderedItemModel model, final PartialItemModelRenderer renderer, final ItemDisplayContext transformType, final PoseStack ms, final MultiBufferSource buffer, final int light, final int overlay) {
+    /**
+     * Relative to the camera
+     */
+    public static Vec3 getFirstPersonFocusPos() {
+        return FOCUS.relativeToCamera();
+    }
+
+    public static void render(final ItemStack stack, final ItemDisplayContext transformType, final PoseStack ms, final MultiBufferSource buffer, final int light) {
         ms.scale(0.8f, 0.8f, 0.8f);
         ms.translate(0, 0, 0.15f);
-        renderer.render(model.getOriginalModel(), light);
+        HeldItemModel.partial(SimPartialModels.PLUNGER_LAUNCHER, SimSheets.cutout(), ms, buffer, light);
 
         final LocalPlayer player = Minecraft.getInstance().player;
         final DeltaTracker timer = Minecraft.getInstance().getDeltaTracker();
@@ -52,27 +51,23 @@ public class PlungerLauncherItemRenderer extends CustomRenderedItemModelRenderer
         final PlayerLaunchedPlungerExtension duck = (PlayerLaunchedPlungerExtension) player;
 
         final LaunchedPlungerEntity plunger = duck.simulated$getLaunchedPlunger();
-        if (player.getCooldowns().getCooldownPercent(stack.getItem(), partialTicks) <= 0.6f || (plunger != null && plunger.getOther() == null)) {
-            if ((plunger == null || plunger.isRemoved() || plunger.getOther() != null) && player.getCooldowns().getCooldownPercent(stack.getItem(), partialTicks) <= 0.4f) {
-                this.renderPlunger(ms, buffer, light, true);
+        if (player.getCooldowns().getCooldownPercent(stack, partialTicks) <= 0.6f || (plunger != null && plunger.getOther() == null)) {
+            if ((plunger == null || plunger.isRemoved() || plunger.getOther() != null) && player.getCooldowns().getCooldownPercent(stack, partialTicks) <= 0.4f) {
+                renderPlunger(ms, buffer, light, true);
             }
 
-            this.renderPlunger(ms, buffer, light, false);
+            renderPlunger(ms, buffer, light, false);
         }
 
         ms.translate(2 / 16f, -1 / 16f, -5 / 16f);
         ms.translate(0, 0, 1 / 16f);
 
         if (transformType.firstPerson()) {
-            final Vector3f focusPoint = new Vector3f();
-            ms.last().pose().transformPosition(focusPoint);
-
-            itemProjMat.set(RenderSystem.getProjectionMatrix());
-            focusPos.set(focusPoint.x, focusPoint.y, focusPoint.z);
+            FOCUS.capture(ms);
         }
     }
 
-    private void renderPlunger(final PoseStack ms, final MultiBufferSource buffer, final int light, final boolean first) {
+    private static void renderPlunger(final PoseStack ms, final MultiBufferSource buffer, final int light, final boolean first) {
         ms.pushPose();
         final SuperByteBuffer body = CachedBuffers.partial(SimPartialModels.LAUNCHED_PLUNGER_BODY, Blocks.AIR.defaultBlockState());
         final SuperByteBuffer spool = CachedBuffers.partial(SimPartialModels.LAUNCHED_PLUNGER_SPOOL, Blocks.AIR.defaultBlockState());
@@ -84,7 +79,7 @@ public class PlungerLauncherItemRenderer extends CustomRenderedItemModelRenderer
         final float partialTicks = timer.getGameTimeDeltaPartialTick(false);
 
         final ItemCooldowns cooldowns = Minecraft.getInstance().player.getCooldowns();
-        final float cooldown = cooldowns.getCooldownPercent(SimItems.PLUNGER_LAUNCHER.asItem(), partialTicks);
+        final float cooldown = cooldowns.getCooldownPercent(SimItems.PLUNGER_LAUNCHER.asStack(), partialTicks);
         if (cooldown > 0 && PlungerLauncherItem.reloadCooldown) {
             if (!first) {
                 float slideIn = Mth.clamp(Mth.map(cooldown, 0.3f, 0.6f, 0, 1), 0, 1);
@@ -120,7 +115,7 @@ public class PlungerLauncherItemRenderer extends CustomRenderedItemModelRenderer
                     this.dontReequipLeft = false;
                 }
 
-                final Vec3 focusPos1 = LaunchedPlungerEntityRenderer.getFirstPersonFocusPos(0f);
+                final Vec3 focusPos1 = LaunchedPlungerEntityRenderer.getFirstPersonFocusPos();
                 for (int i = 0; i < Math.random() * 4; i++) {
                     final Vec3 m2 = VecHelper.offsetRandomly(player.getViewVector(0), player.level().getRandom(), 0.5f);
                     player.level().addParticle(new AirParticleData(1, 1 / 4f), focusPos1.x, focusPos1.y, focusPos1.z, m2.x, m2.y, m2.z);

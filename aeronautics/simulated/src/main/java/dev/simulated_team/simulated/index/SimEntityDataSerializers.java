@@ -1,5 +1,9 @@
 package dev.simulated_team.simulated.index;
 
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.core.UUIDUtil;
+import java.util.UUID;
+import java.util.Optional;
 import dev.simulated_team.simulated.service.SimEntityDataSerialization;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -20,7 +24,10 @@ public class SimEntityDataSerializers {
         }
     };
 
+    public static final EntityDataSerializer<Optional<UUID>> OPTIONAL_UUID = EntityDataSerializer.forValueType(ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC));
+
     public static void register() {
+        SimEntityDataSerialization.INSTANCE.registerDataSerializer("optional_uuid", OPTIONAL_UUID);
         SimEntityDataSerialization.INSTANCE.registerDataSerializer("vec3", VEC3);
     }
 }

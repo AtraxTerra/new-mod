@@ -5,7 +5,6 @@ import dev.ryanhcode.sable.compat.TagIO;
 import net.minecraft.world.level.storage.ValueInput;
 import com.zurrtum.create.api.schematic.requirement.SpecialEntityItemRequirement;
 import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
-import com.simibubi.create.foundation.networking.ISyncPersistentData;
 import com.zurrtum.create.foundation.utility.IInteractionChecker;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.physics.force.ForceGroup;
@@ -34,8 +33,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -56,8 +53,6 @@ import net.minecraft.world.level.block.DiodeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
@@ -67,7 +62,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.WeakHashMap;
 
-public class DiagramEntity extends HangingEntity implements ISyncPersistentData, IInteractionChecker, SpecialEntityItemRequirement {
+public class DiagramEntity extends HangingEntity implements IInteractionChecker, SpecialEntityItemRequirement {
     private static final Map<ResourceKey<Level>, Map<ServerSubLevel, DiagramRecordingTicket>> queuedDiagramRecordings = new WeakHashMap<>();
 
     protected int size;
@@ -199,7 +194,7 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
     @Override
     public void addAdditionalSaveData(final ValueOutput output) {
         final CompoundTag tag = new CompoundTag();
-        tag.putByte("Facing", (byte) this.direction.get3DDataValue());
+        tag.putByte("Facing", (byte) this.getDirection().get3DDataValue());
         tag.putByte("Orientation", (byte) this.verticalOrientation.get3DDataValue());
         tag.putInt("Size", this.size);
 
@@ -215,11 +210,11 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
     public void readAdditionalSaveData(final ValueInput input) {
         final CompoundTag tag = TagIO.read(input);
         if (tag.contains("Facing")) {
-            this.direction = Direction.from3DDataValue(tag.getByteOr("Facing", (byte) 0));
+            this.setDirectionRaw(Direction.from3DDataValue(tag.getByteOr("Facing", (byte) 0)));
             this.verticalOrientation = Direction.from3DDataValue(tag.getByteOr("Orientation", (byte) 0));
             this.size = tag.getIntOr("Size", 0);
         } else {
-            this.direction = Direction.SOUTH;
+            this.setDirectionRaw(Direction.SOUTH);
             this.verticalOrientation = Direction.DOWN;
             this.size = 1;
         }
@@ -232,17 +227,17 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
         }
 
         super.readAdditionalSaveData(input);
-        this.updateFacingWithBoundingBox(this.direction, this.verticalOrientation);
+        this.updateFacingWithBoundingBox(this.getDirection(), this.verticalOrientation);
     }
 
     protected void updateFacingWithBoundingBox(final Direction facing, final Direction verticalOrientation) {
         Objects.requireNonNull(facing);
-        this.direction = facing;
+        this.setDirectionRaw(facing);
         this.verticalOrientation = verticalOrientation;
         if (facing.getAxis()
                 .isHorizontal()) {
             this.setXRot(0.0F);
-            this.setYRot(this.direction.get2DDataValue() * 90);
+            this.setYRot(this.getDirection().get2DDataValue() * 90);
         } else {
             this.setXRot(-90 * facing.getAxisDirection()
                     .getStep());
@@ -292,7 +287,7 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
         double d4 = this.getWidth();
         double d5 = this.getHeight();
         double d6 = this.getWidth();
-        final Axis direction$axis = this.direction.getAxis();
+        final Axis direction$axis = this.getDirection().getAxis();
         switch (direction$axis) {
             case X:
                 d4 = 1.0D;
@@ -313,8 +308,8 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
 
     @Override
     public void recalculateBoundingBox() {
-        if (this.direction != null && this.verticalOrientation != null) {
-            this.setBoundingBox(this.calculateBoundingBox(this.pos, this.direction));
+        if (this.getDirection() != null && this.verticalOrientation != null) {
+            this.setBoundingBox(this.calculateBoundingBox(this.pos, this.getDirection()));
         }
     }
 
@@ -330,12 +325,12 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
         }
         final int i = Math.max(1, this.getWidth() / 16);
         final int j = Math.max(1, this.getHeight() / 16);
-        final BlockPos blockpos = this.pos.relative(this.direction.getOpposite());
-        final Direction upDirection = this.direction.getAxis()
+        final BlockPos blockpos = this.pos.relative(this.getDirection().getOpposite());
+        final Direction upDirection = this.getDirection().getAxis()
                 .isHorizontal() ? Direction.UP
-                : this.direction == Direction.UP ? this.verticalOrientation : this.verticalOrientation.getOpposite();
-        final Direction newDirection = this.direction.getAxis()
-                .isVertical() ? this.verticalOrientation.getClockWise() : this.direction.getCounterClockWise();
+                : this.getDirection() == Direction.UP ? this.verticalOrientation : this.verticalOrientation.getOpposite();
+        final Direction newDirection = this.getDirection().getAxis()
+                .isVertical() ? this.verticalOrientation.getClockWise() : this.getDirection().getCounterClockWise();
         final BlockPos.MutableBlockPos blockpos$mutable = new BlockPos.MutableBlockPos();
 
         for (int k = 0; k < i; ++k) {
@@ -346,7 +341,7 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
                         .move(newDirection, k + i1)
                         .move(upDirection, l + j1);
                 final BlockState blockstate = this.level().getBlockState(blockpos$mutable);
-                if (Block.canSupportCenter(this.level(), blockpos$mutable, this.direction)) {
+                if (Block.canSupportCenter(this.level(), blockpos$mutable, this.getDirection())) {
                     continue;
                 }
                 if (!blockstate.isSolid() && !DiodeBlock.isDiode(blockstate)) {
@@ -355,8 +350,7 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
             }
         }
 
-        return this.level().getEntities(this, this.getBoundingBox(), HANGING_ENTITY)
-                .isEmpty();
+        return this.canCoexist(false);
     }
 
     public int getWidth() {
@@ -368,9 +362,8 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
     }
 
     @Override
-    public void dropItem(@Nullable final Entity p_110128_1_) {
-        if (!this.level().getGameRules()
-                .getBooleanOr(GameRules.RULE_DOENTITYDROPS, false)) {
+    public void dropItem(final ServerLevel level, @Nullable final Entity p_110128_1_) {
+        if (!level.getGameRules().get(GameRules.ENTITY_DROPS)) {
             return;
         }
 
@@ -381,7 +374,7 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
             }
         }
 
-        this.spawnAtLocation(SimItems.CONTRAPTION_DIAGRAM.asStack());
+        this.spawnAtLocation(level, SimItems.CONTRAPTION_DIAGRAM.asStack());
     }
 
     @Override
@@ -395,21 +388,8 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
     }
 
     @Override
-    protected void defineSynchedData(final SynchedEntityData.Builder builder) {
-
-    }
-
-    @Override
-    public void moveTo(final double x, final double y, final double z, final float p_70012_7_, final float p_70012_8_) {
+    public void snapTo(final double x, final double y, final double z, final float p_70012_7_, final float p_70012_8_) {
         this.setPos(x, y, z);
-    }
-
-    @Override
-    @OnlyIn(Dist.CLIENT)
-    public void lerpTo(final double pX, final double pY, final double pZ, final float pYRot, final float pXRot, final int pSteps) {
-        final BlockPos blockpos =
-                this.pos.offset(BlockPos.containing(pX - this.getX(), pY - this.getY(), pZ - this.getZ()));
-        this.setPos(blockpos.getX(), blockpos.getY(), blockpos.getZ());
     }
 
     @Override
@@ -419,7 +399,7 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
     }
 
     @Override
-    public InteractionResult interactAt(final Player player, final Vec3 vec, final InteractionHand hand) {
+    public InteractionResult interact(final Player player, final InteractionHand hand, final Vec3 location) {
 
         if (this.level().isClientSide()) {
             final SubLevel subLevel = Sable.HELPER.getContaining(this);
@@ -441,11 +421,6 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
         return InteractionResult.SUCCESS;
     }
 
-
-    @Override
-    public void onPersistentDataUpdated() {
-
-    }
 
     @Override
     public boolean canPlayerUse(final Player player) {

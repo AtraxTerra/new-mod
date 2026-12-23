@@ -6,7 +6,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.simulated_team.simulated.content.particle.ICustomParticleDataWithSprite;
 import dev.simulated_team.simulated.index.SimParticleTypes;
 import io.netty.buffer.ByteBuf;
-import com.zurrtum.create.catnip.codecs.stream.CatnipStreamCodecs;
 import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
@@ -64,8 +63,8 @@ public class MagnetFieldParticleData2 implements ParticleOptions, ICustomParticl
 
     static {
         STREAM_CODEC = StreamCodec.composite(
-                CatnipStreamCodecs.VEC3, p -> p.previousOffset,
-                CatnipStreamCodecs.VEC3, p -> p.nextOffset,
+                Vec3.STREAM_CODEC, p -> p.previousOffset,
+                Vec3.STREAM_CODEC, p -> p.nextOffset,
                 ByteBufCodecs.BOOL, p -> p.negative,
                 ByteBufCodecs.INT,p -> p.timeUntilEnd,
                 MagnetFieldParticleData2::new);

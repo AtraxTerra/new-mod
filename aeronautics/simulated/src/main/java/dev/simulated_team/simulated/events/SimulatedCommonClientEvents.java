@@ -1,5 +1,10 @@
 package dev.simulated_team.simulated.events;
 
+import dev.simulated_team.simulated.content.end_sea.EndSeaShadowRenderer;
+import org.joml.Matrix4f;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.mojang.blaze3d.vertex.PoseStack;
 import dev.ryanhcode.sable.util.SableDistUtil;
 import dev.simulated_team.simulated.SimulatedClient;
 import dev.simulated_team.simulated.client.BlockPropertiesTooltip;
@@ -17,16 +22,9 @@ import dev.simulated_team.simulated.util.click_interactions.InteractCallback;
 import dev.simulated_team.simulated.util.click_interactions.InteractCallback.Result;
 import dev.simulated_team.simulated.util.hold_interaction.HoldInteractionManager;
 import dev.simulated_team.simulated.util.hold_interaction.HoldTipManager;
-import foundry.veil.api.client.render.MatrixStack;
-import foundry.veil.api.event.VeilRenderLevelStageEvent;
-import net.minecraft.client.Camera;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.LevelRenderer;
-import dev.simulated_team.simulated.client.render.MultiBufferSource;
-import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -37,7 +35,6 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4fc;
 
 import java.util.List;
 
@@ -103,8 +100,22 @@ public class SimulatedCommonClientEvents {
         return Result.empty();
     }
 
-    public static void onRenderLevelStage(final VeilRenderLevelStageEvent.Stage stage, final LevelRenderer levelRenderer, final MultiBufferSource.BufferSource bufferSource, final MatrixStack matrixStack, final Matrix4fc matrix4fc, final Matrix4fc matrix4fc1, final int i, final DeltaTracker deltaTracker, final Camera camera, final Frustum frustum) {
-        PhysicsStaffRenderHandler.renderSelectionBox(stage, levelRenderer, bufferSource, matrixStack, matrix4fc, matrix4fc1, i, deltaTracker, camera, frustum);
+    /**
+     * Called once per frame to draw in the level
+     *
+     * @param ps moved so that the camera is at the origin
+     */
+    public static void onSubmitLevelGeometry(final PoseStack ps, final SubmitNodeCollector collector, final Vec3 camera) {
+        PhysicsStaffRenderHandler.renderSelectionBox(ps, collector, camera);
+        EndSeaShadowRenderer.submitVoidAnchors(ps, collector, camera);
+    }
+
+    /**
+     * Called when the level is drawn, without the hand
+     */
+    public static void afterLevelRendered(final Vec3 camera, final Matrix4f view) {
+        EndSeaShadowRenderer.renderShadowMap(camera);
+        EndSeaRenderer.render(camera, view);
     }
 
     public static void onAfterKeyPress(final int key, final int scanCode, final int action, final int modifiers) {
@@ -188,7 +199,6 @@ public class SimulatedCommonClientEvents {
 
         HoldInteractionManager.tick(level, player);
         HoldTipManager.tick();
-        EndSeaRenderer.tick();
 
         SimulatedClient.PLUNGER_LAUNCHER_RENDER_HANDLER.tick();
     }
