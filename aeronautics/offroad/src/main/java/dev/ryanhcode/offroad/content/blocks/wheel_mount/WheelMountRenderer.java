@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.zurrtum.create.client.AllPartialModels;
 import dev.simulated_team.simulated.client.render.KineticBlockEntityRenderer;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.ryanhcode.offroad.content.components.TireLike;
@@ -16,7 +15,6 @@ import dev.simulated_team.simulated.util.SimColors;
 import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
-import net.minecraft.client.Minecraft;
 import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -41,7 +39,6 @@ public class WheelMountRenderer extends KineticBlockEntityRenderer<WheelMountBlo
         final RenderType type = this.getRenderType(be, state);
         renderRotatingBuffer(be, this.getRotatedModel(be, state), ms, buffer.getBuffer(type), light);
 
-        FilteringRenderer.renderOnBlockEntity(be, partialTicks, ms, buffer, light, overlay);
         final VertexConsumer vb = buffer.getBuffer(SimSheets.cutout());
 
         final Direction direction = be.getBlockState()
@@ -131,17 +128,7 @@ public class WheelMountRenderer extends KineticBlockEntityRenderer<WheelMountBlo
                         .renderInto(ms.last(), vb);
             } else {
                 ms.translate(tireLike.offset().x, tireLike.offset().y, tireLike.offset().z);
-                Minecraft.getInstance().getItemRenderer()
-                        .renderStatic(
-                                itemStack,
-                                ItemDisplayContext.NONE,
-                                light,
-                                overlay,
-                                ms,
-                                buffer,
-                                be.getLevel(),
-                                0
-                        );
+                buffer.item(itemStack, ItemDisplayContext.NONE, light, overlay, ms, be.getLevel());
             }
         }
 

@@ -38,6 +38,12 @@ public class BlockEntityTooltipBehaviour<T extends SmartBlockEntity> extends Too
     }
 
     @Override
+    public boolean addExceptionToTooltip(final List<Component> tooltip) {
+        return IDisplayAssemblyExceptions.super.addExceptionToTooltip(tooltip)
+                || this.blockEntity instanceof final AssemblyExceptionHolder holder && holder.addProblemToTooltip(tooltip);
+    }
+
+    @Override
     @Nullable
     public AssemblyException getLastAssemblyException() {
         return this.blockEntity instanceof final AssemblyExceptionHolder holder ? holder.getLastAssemblyException() : null;

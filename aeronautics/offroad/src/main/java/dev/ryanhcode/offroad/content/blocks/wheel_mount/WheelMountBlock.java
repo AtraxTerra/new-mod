@@ -13,7 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -44,27 +43,6 @@ public class WheelMountBlock extends HorizontalKineticBlock implements IBE<Wheel
     @Override
     protected void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-    }
-
-    @Override
-    public void onRemove(final BlockState state, final Level level, final BlockPos pos, final BlockState newState, final boolean isMoving) {
-        if (state.hasBlockEntity() && state.getBlock() != newState.getBlock()) {
-            final WheelMountBlockEntity be = (WheelMountBlockEntity) level.getBlockEntity(pos);
-
-            if (be != null && !be.getHeldItem().isEmpty()) {
-                final Direction facing = state.getValue(WheelMountBlock.HORIZONTAL_FACING);
-
-                BlockPos dropPos = pos;
-
-                if (facing != null) {
-                    dropPos = dropPos.relative(facing);
-                }
-
-                Containers.dropItemStack(level, dropPos.getX(), dropPos.getY(), dropPos.getZ(), be.getHeldItem());
-            }
-
-            level.removeBlockEntity(pos);
-        }
     }
 
     @Override
@@ -142,7 +120,7 @@ public class WheelMountBlock extends HorizontalKineticBlock implements IBE<Wheel
                 mount.sendData();
                 passed[0] = true;
 
-                final float pitch = 0.8f + level.random.nextFloat() * 0.4f;
+                final float pitch = 0.8f + level.getRandom().nextFloat() * 0.4f;
                 final float volume = .75f;
 
                 if (oldSlotItem.isEmpty() && !newSlotItem.isEmpty()) {

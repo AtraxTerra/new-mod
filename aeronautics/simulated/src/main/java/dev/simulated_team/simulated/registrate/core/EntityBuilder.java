@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.registrate.core;
 
+import com.zurrtum.create.client.flywheel.lib.visualization.SimpleEntityVisualizer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.Entity;
@@ -17,6 +18,7 @@ public class EntityBuilder<T extends Entity, P> extends Builder<EntityType<?>, E
     private Consumer<EntityType.Builder<T>> properties = builder -> {};
     /* only read on the client */
     @Nullable Supplier<?> renderer;
+    @Nullable Supplier<?> visual;
 
     public EntityBuilder(final Registrate owner, final P parent, final String name, final EntityType.EntityFactory<T> factory, final MobCategory category) {
         super(owner, parent, name, Registries.ENTITY_TYPE, EntityEntry::new);
@@ -31,6 +33,14 @@ public class EntityBuilder<T extends Entity, P> extends Builder<EntityType<?>, E
 
     public EntityBuilder<T, P> renderer(final Supplier<EntityRendererProvider<? super T>> renderer) {
         this.renderer = renderer;
+        return this;
+    }
+
+    /**
+     * The vanilla renderer is still called, for what the visual doesn't draw
+     */
+    public EntityBuilder<T, P> visual(final Supplier<SimpleEntityVisualizer.Factory<? super T>> visual) {
+        this.visual = visual;
         return this;
     }
 

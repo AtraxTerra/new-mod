@@ -13,3 +13,8 @@ dependencies {
 }
 
 tasks.named('jar') { from(project.file('LICENSE.md')) }
+
+sourceSets.main.java {
+    // these mods have no build for this version
+    exclude '**/compat/jei/**', '**/mixin/render/iris/**', '**/mixin/render/sodium/**'
+}

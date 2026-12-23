@@ -1,12 +1,14 @@
 package dev.ryanhcode.offroad.neoforge.service;
 
+import java.util.function.Predicate;
+import org.jspecify.annotations.Nullable;
+import net.minecraft.core.Direction;
 import com.zurrtum.create.api.contraption.storage.item.MountedItemStorageWrapper;
 import com.zurrtum.create.content.contraptions.MountedStorageManager;
 import dev.ryanhcode.offroad.content.blocks.borehead_bearing.BoreheadBearingBlockEntity;
 import dev.ryanhcode.offroad.content.blocks.borehead_bearing.BoreheadAttachedStorage;
 import dev.ryanhcode.offroad.service.OffroadMountedStorageService;
 import net.minecraft.world.item.ItemStack;
-import org.jetbrains.annotations.NotNull;
 
 import java.lang.ref.WeakReference;
 
@@ -58,32 +60,77 @@ public class NeoForgeOffroadMountedStorageService implements OffroadMountedStora
                 super(wrapped.storages);
             }
 
-            @Override
-            public @NotNull ItemStack insertItem(final int slot, final @NotNull ItemStack stack, final boolean simulate) {
-                if (NeoforgeBoreheadBearingMountedStorage.this.insertAllowed) {
-                    return super.insertItem(slot, stack, simulate);
-                } else {
-                    return stack;
+            /**
+             * @return the bearing that keeps what is in the storage, or null if nothing can be taken out
+             */
+            private @Nullable BoreheadBearingBlockEntity bearing() {
+                return NeoforgeBoreheadBearingMountedStorage.this.attachedBoreheadBearing.get();
+            }
+
+            private int extracted(final int count) {
+                if (count > 0) {
+                    this.bearing().startUnstalling();
                 }
+                return count;
+            }
+
+            private ItemStack extracted(final ItemStack stack) {
+                this.extracted(stack.getCount());
+                return stack;
             }
 
             @Override
-            public @NotNull ItemStack extractItem(final int slot, final int amount, final boolean simulate) {
-                final BoreheadBearingBlockEntity bbe = NeoforgeBoreheadBearingMountedStorage.this.attachedBoreheadBearing.get();
-                if (bbe != null) {
-                    final ItemStack extracted = super.extractItem(slot, amount, simulate);
-                    if (!extracted.isEmpty()) {
-                        bbe.startUnstalling();
-                        return extracted;
-                    }
-                }
-
-                return ItemStack.EMPTY;
+            public boolean canPlaceItem(final int slot, final ItemStack stack) {
+                return NeoforgeBoreheadBearingMountedStorage.this.insertAllowed && super.canPlaceItem(slot, stack);
             }
 
             @Override
-            public void setStackInSlot(final int slot, final @NotNull ItemStack stack) {
-                super.setStackInSlot(slot, stack);
+            public boolean canPlaceItemThroughFace(final int slot, final ItemStack stack, @Nullable final Direction side) {
+                return NeoforgeBoreheadBearingMountedStorage.this.insertAllowed && super.canPlaceItemThroughFace(slot, stack, side);
+            }
+
+            @Override
+            public boolean canTakeItemThroughFace(final int slot, final ItemStack stack, final Direction side) {
+                return this.bearing() != null && super.canTakeItemThroughFace(slot, stack, side);
+            }
+
+            @Override
+            public int insert(final ItemStack stack, final int maxAmount, @Nullable final Direction side) {
+                return NeoforgeBoreheadBearingMountedStorage.this.insertAllowed ? super.insert(stack, maxAmount, side) : 0;
+            }
+
+            @Override
+            public int extract(final ItemStack stack, final int maxAmount, @Nullable final Direction side) {
+                return this.bearing() == null ? 0 : this.extracted(super.extract(stack, maxAmount, side));
+            }
+
+            @Override
+            public ItemStack extract(final Predicate<ItemStack> predicate, final int maxAmount, @Nullable final Direction side) {
+                return this.bearing() == null ? ItemStack.EMPTY : this.extracted(super.extract(predicate, maxAmount, side));
+            }
+
+            @Override
+            public ItemStack preciseExtract(final Predicate<ItemStack> predicate, final int maxAmount, @Nullable final Direction side) {
+                return this.bearing() == null ? ItemStack.EMPTY : this.extracted(super.preciseExtract(predicate, maxAmount, side));
+            }
+
+            @Override
+            public int extractAll(final Predicate<ItemStack> predicate, final int maxAmount, @Nullable final Direction side) {
+                return this.bearing() == null ? 0 : this.extracted(super.extractAll(predicate, maxAmount, side));
+            }
+
+            @Override
+            public ItemStack removeItem(final int slot, final int amount) {
+                return this.bearing() == null ? ItemStack.EMPTY : this.extracted(super.removeItem(slot, amount));
+            }
+
+            @Override
+            public void setItem(final int slot, final ItemStack stack) {
+                // This is how the item handlers of other mods take items out
+                if (this.bearing() != null && stack.getCount() < this.getItem(slot).getCount()) {
+                    this.bearing().startUnstalling();
+                }
+                super.setItem(slot, stack);
             }
         }
     }

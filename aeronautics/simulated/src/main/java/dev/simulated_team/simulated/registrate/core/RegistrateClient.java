@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.registrate.core;
 
+import com.zurrtum.create.client.flywheel.lib.visualization.SimpleEntityVisualizer;
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.foundation.item.TooltipModifier;
@@ -30,6 +31,7 @@ final class RegistrateClient {
         modBus.addListener(RegisterMenuScreensEvent.class, event -> registrate.menus.forEach(builder -> registerScreen(event, builder)));
         modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(() -> {
             registrate.blockEntities.forEach(RegistrateClient::registerVisual);
+            registrate.entities.forEach(RegistrateClient::registerVisual);
             registrate.blockEntities.forEach(RegistrateClient::registerBehaviours);
 
             if (registrate.tooltipModifierFactory != null) {
@@ -63,6 +65,16 @@ final class RegistrateClient {
             SimpleBlockEntityVisualizer.builder(builder.getEntry())
                     .factory((SimpleBlockEntityVisualizer.Factory<T>) builder.visual.get())
                     .skipVanillaRender(blockEntity -> !builder.renderNormally.test(blockEntity))
+                    .apply();
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends Entity> void registerVisual(final EntityBuilder<T, ?> builder) {
+        if (builder.visual != null) {
+            SimpleEntityVisualizer.builder(builder.getEntry())
+                    .factory((SimpleEntityVisualizer.Factory<T>) builder.visual.get())
+                    .skipVanillaRender(entity -> false)
                     .apply();
         }
     }

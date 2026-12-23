@@ -2,14 +2,12 @@ package dev.ryanhcode.offroad.content.components;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.zurrtum.create.Create;
 import dev.ryanhcode.offroad.Offroad;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
-import java.util.function.Function;
 
 public record TireLike(float radius, Vec3 rotation, Vec3 offset, Optional<Identifier> model, float minimumFriction) {
     public static final Codec<TireLike> CODEC = RecordCodecBuilder.create(
@@ -52,5 +50,5 @@ public record TireLike(float radius, Vec3 rotation, Vec3 offset, Optional<Identi
     public static final TireLike FLYWHEEL = new TireLike(1.0f + 6.0f / 16.0f);
     public static final TireLike LARGE_WATER_WHEEL = new TireLike(2.0f + 7.0f / 16.0f);
     public static final TireLike ROCKCUTTING_WHEEL = new TireLike(0.8f, new Vec3(90, 0, 0), Vec3.ZERO, Offroad.path("block/rockcutting_wheel/wheel"), 0.0f);
-    public static final TireLike MECHANICAL_ROLLER = new TireLike(0.7f, Vec3.ZERO, new Vec3(0, -0.5f, 0), Create.asResource("block/mechanical_roller/wheel"), 0.0f);
+    public static final TireLike MECHANICAL_ROLLER = new TireLike(0.7f, Vec3.ZERO, new Vec3(0, -0.5f, 0), Identifier.fromNamespaceAndPath("create", "block/mechanical_roller/wheel"), 0.0f);
 }

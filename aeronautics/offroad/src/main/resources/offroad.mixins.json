@@ -2,16 +2,14 @@
   "required": true,
   "minVersion": "0.8",
   "package": "dev.ryanhcode.offroad.mixin",
-  "refmap": "${mod_id}.refmap.json",
-  "compatibilityLevel": "JAVA_18",
+  "compatibilityLevel": "JAVA_25",
   "mixins": [
     "MountedStorageAccessor",
     "RotationPropagatorMixin",
     "borehead_collision.BoreheadContraptionEntityMixin"
   ],
   "client": [
-    "client.multimining_destruction_progress.LevelRenderMixin",
-    "client.multimining_destruction_progress.ClientLevelAccessor"
+    "client.multimining_destruction_progress.ClientLevelMixin"
   ],
   "server": [],
   "injectors": {

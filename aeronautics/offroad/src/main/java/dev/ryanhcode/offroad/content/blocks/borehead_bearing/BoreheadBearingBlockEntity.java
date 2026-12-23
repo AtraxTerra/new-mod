@@ -1,5 +1,6 @@
 package dev.ryanhcode.offroad.content.blocks.borehead_bearing;
 
+import dev.simulated_team.simulated.api.tooltip.AssemblyExceptionHolder;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
@@ -12,7 +13,7 @@ import com.zurrtum.create.content.kinetics.KineticNetwork;
 import com.zurrtum.create.content.kinetics.base.BlockBreakingKineticBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.foundation.item.TooltipHelper;
-import com.zurrtum.create.foundation.utility.ServerSpeedProvider;
+import com.zurrtum.create.AllClientHandle;
 import com.zurrtum.create.infrastructure.config.AllConfigs;
 import dev.ryanhcode.offroad.config.OffroadConfig;
 import dev.ryanhcode.offroad.content.blocks.rock_cutting_wheel.RockCuttingWheelBlock;
@@ -34,7 +35,6 @@ import com.zurrtum.create.client.catnip.lang.FontHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -56,9 +56,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
 
-public class BoreheadBearingBlockEntity extends MechanicalBearingBlockEntity implements MultiMiningSupplier {
+public class BoreheadBearingBlockEntity extends MechanicalBearingBlockEntity implements MultiMiningSupplier, AssemblyExceptionHolder {
 
     private static final Vector3dc IMMUT_ZERO = new Vector3d();
 
@@ -351,7 +350,7 @@ public class BoreheadBearingBlockEntity extends MechanicalBearingBlockEntity imp
             float slowDownSpeed = this.slowdownController.getSpeed(1);
 
             if (this.level.isClientSide()) {
-                slowDownSpeed *= ServerSpeedProvider.get();
+                slowDownSpeed *= AllClientHandle.INSTANCE.getServerSpeed();
                 slowDownSpeed += this.clientAngleDiff / 3f;
             }
 
@@ -655,10 +654,8 @@ public class BoreheadBearingBlockEntity extends MechanicalBearingBlockEntity imp
     }
 
     @Override
-    public boolean addExceptionToTooltip(final List<Component> tooltip) {
-        final boolean original = super.addExceptionToTooltip(tooltip);
-
-        if (!original && this.isStalled()) {
+    public boolean addProblemToTooltip(final List<Component> tooltip) {
+        if (this.isStalled()) {
             if (!tooltip.isEmpty()) {
                 tooltip.add(CommonComponents.EMPTY);
             }
@@ -674,6 +671,6 @@ public class BoreheadBearingBlockEntity extends MechanicalBearingBlockEntity imp
             return true;
         }
 
-        return original;
+        return false;
     }
 }

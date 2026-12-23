@@ -1,6 +1,5 @@
 package dev.ryanhcode.offroad.content.entities;
 
-import com.zurrtum.create.AllContraptionTypes;
 import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
 import com.zurrtum.create.content.contraptions.Contraption;
 import com.zurrtum.create.content.contraptions.ControlledContraptionEntity;
@@ -11,13 +10,9 @@ import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
 import dev.ryanhcode.offroad.content.blocks.borehead_bearing.BoreheadBearingBlockEntity;
 import dev.ryanhcode.offroad.content.blocks.rock_cutting_wheel.RockCuttingWheelActor;
 import dev.ryanhcode.offroad.content.contraptions.borehead_contraption.BoreheadBearingContraption;
-import dev.ryanhcode.offroad.index.OffroadContraptionTypes;
 import dev.ryanhcode.offroad.index.OffroadEntityTypes;
-import dev.ryanhcode.sable.api.sublevel.KinematicContraption;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Mirror;
@@ -29,7 +24,7 @@ import static com.zurrtum.create.catnip.math.AngleHelper.angleLerp;
 
 public class BoreheadContraptionEntity extends ControlledContraptionEntity {
 
-    public BoreheadContraptionEntity(final EntityType<?> type, final Level world) {
+    public BoreheadContraptionEntity(final EntityType<? extends ControlledContraptionEntity> type, final Level world) {
         super(type, world);
     }
 
@@ -93,20 +88,6 @@ public class BoreheadContraptionEntity extends ControlledContraptionEntity {
 
     public float getAngleDelta() {
         return this.angleDelta;
-    }
-
-    @Override
-    protected void readAdditional(final CompoundTag compound, final boolean spawnPacket) {
-        //this is so previous saved worlds can still load, as before this change if you had a borehead bearing it was not saved under the correct type
-        if (compound.contains("Contraption")) {
-            final CompoundTag contTag = compound.getCompoundOrEmpty("Contraption");
-            if (contTag.contains("Type") && contTag.getStringOr("Type", "").equals(AllContraptionTypes.BEARING.key().location().toString())) {
-                compound.getCompoundOrEmpty("Contraption")
-                        .putString("Type", OffroadContraptionTypes.BOREHEAD_CONTRAPTION_TYPE.get().holder.key().location().toString());
-            }
-        }
-
-        super.readAdditional(compound, spawnPacket);
     }
 
     //make sure no matter what we disassembly in the same position we started

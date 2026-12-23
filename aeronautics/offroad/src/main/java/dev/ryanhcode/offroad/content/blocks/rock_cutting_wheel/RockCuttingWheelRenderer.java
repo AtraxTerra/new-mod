@@ -1,10 +1,10 @@
 package dev.ryanhcode.offroad.content.blocks.rock_cutting_wheel;
 
+import org.joml.Matrix4f;
 import net.minecraft.util.LightCoordsUtil;
 import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
-import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
 import dev.simulated_team.simulated.client.render.SafeBlockEntityRenderer;
 import com.zurrtum.create.client.foundation.virtualWorld.VirtualRenderWorld;
 import dev.simulated_team.simulated.content.blocks.util.AbstractDirectionalAxisBlock;
@@ -13,9 +13,7 @@ import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.LevelRenderer;
 import dev.simulated_team.simulated.client.render.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,19 +39,20 @@ public class RockCuttingWheelRenderer extends SafeBlockEntityRenderer<RockCuttin
         }
     }
 
-    public static void renderInContraption(final MovementContext context, final VirtualRenderWorld renderWorld, final ContraptionMatrices matrices, final MultiBufferSource buffer) {
+    public static void renderInContraption(final MovementContext context, final VirtualRenderWorld renderWorld, final PoseStack.Pose transform, final Matrix4f worldMatrix, final MultiBufferSource buffer) {
         final BlockState state = context.state;
         final Direction facing = state.getValue(FACING);
         final SuperByteBuffer wheel = CachedBuffers.partial(OffroadPartialModels.ROCK_CUTTING_WHEEL_WHEEL, state);
 
-        wheel.transform(matrices.getModel());
+        wheel.transform(transform);
+        wheel.translate(context.localPos.getX(), context.localPos.getY(), context.localPos.getZ());
 
         transformBuffer(facing, state.getValue(AbstractDirectionalAxisBlock.AXIS_ALONG_FIRST_COORDINATE), wheel);
         wheel.rotateYCenteredDegrees(((LerpedFloat) context.temporaryData).getValue(AnimationTickHolder.getPartialTicks(context.world)));
 
         wheel.light(LightCoordsUtil.getLightCoords(renderWorld, context.localPos))
-                .useLevelLight(context.world, matrices.getWorld())
-                .renderInto(matrices.getViewProjection(), buffer.getBuffer(SimSheets.solid()));
+                .useLevelLight(context.world, worldMatrix)
+                .renderInto(new PoseStack().last(), buffer.getBuffer(SimSheets.solid()));
     }
 
     @Override

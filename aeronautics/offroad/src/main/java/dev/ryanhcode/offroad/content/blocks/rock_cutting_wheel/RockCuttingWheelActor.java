@@ -2,16 +2,10 @@ package dev.ryanhcode.offroad.content.blocks.rock_cutting_wheel;
 
 import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
 import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
-import com.zurrtum.create.client.content.contraptions.render.ActorVisual;
-import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
-import com.zurrtum.create.client.foundation.virtualWorld.VirtualRenderWorld;
-import com.zurrtum.create.client.flywheel.api.visualization.VisualizationContext;
 import dev.ryanhcode.offroad.content.blocks.borehead_bearing.BoreheadBearingBlockEntity;
 import dev.ryanhcode.offroad.content.entities.BoreheadContraptionEntity;
 import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.api.SubLevelHelper;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
-import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -19,11 +13,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
 
-public class RockCuttingWheelActor implements MovementBehaviour {
+public class RockCuttingWheelActor extends MovementBehaviour {
 
     public static final double SEARCH_ORIGIN_OFFSET = 1;
 
@@ -114,14 +107,14 @@ public class RockCuttingWheelActor implements MovementBehaviour {
                     final BlockPos pos = context.localPos;
                     final BlockState state = context.state;
 
-                    Vec3 centerPos = pos.getCenter();
-                    final Vec3i facingNormal = state.getValue(BlockStateProperties.FACING).getNormal();
+                    Vec3 centerPos = Vec3.atCenterOf(pos);
+                    final Vec3i facingNormal = state.getValue(BlockStateProperties.FACING).getUnitVec3i();
                     centerPos = centerPos.add(facingNormal.getX() * SEARCH_ORIGIN_OFFSET, facingNormal.getY() * SEARCH_ORIGIN_OFFSET, facingNormal.getZ() * SEARCH_ORIGIN_OFFSET);
 
                     final Vec3 contraptionProjectedPos = context.contraption.entity.toGlobalVector(centerPos, 1);
                     final Vec3 sublevelProjected = Sable.HELPER.projectOutOfSubLevel(context.world, contraptionProjectedPos);
 
-                    bhbe.updatePosition(context.data.getInt("Index"), sublevelProjected);
+                    bhbe.updatePosition(context.data.getIntOr("Index", 0), sublevelProjected);
                 }
             } else {
                 final LerpedFloat lerpingObject = (LerpedFloat) context.temporaryData;
@@ -150,33 +143,6 @@ public class RockCuttingWheelActor implements MovementBehaviour {
                 }
             }
         }
-    }
-
-    @Override
-    public boolean disableBlockEntityRendering() {
-        return true;
-    }
-
-    @Override
-    public void renderInContraption(final MovementContext context, final VirtualRenderWorld renderWorld, final ContraptionMatrices matrices, final MultiBufferSource buffer) {
-        if (renderWorld.supportsVisualization()) {
-            return;
-        }
-
-        if (context.temporaryData == null) {
-            context.temporaryData = LerpedFloat.angular();
-        }
-
-        RockCuttingWheelRenderer.renderInContraption(context, renderWorld, matrices, buffer);
-    }
-
-    @Override
-    public @Nullable ActorVisual createVisual(final VisualizationContext visualizationContext, final VirtualRenderWorld simulationWorld, final MovementContext context) {
-        if (context.temporaryData == null) {
-            context.temporaryData = LerpedFloat.angular();
-        }
-
-        return new RockCuttingWheelActorVisual(visualizationContext, simulationWorld, context);
     }
 
     @Override

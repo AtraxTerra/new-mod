@@ -7,7 +7,7 @@ import com.zurrtum.create.content.contraptions.Contraption;
 import dev.ryanhcode.offroad.content.contraptions.borehead_contraption.BoreheadBearingContraption;
 import dev.ryanhcode.offroad.neoforge.mixin_helpers.WrappedWrappedMountedItemStorage;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
-import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.minecraft.world.Container;
 import org.spongepowered.asm.mixin.Mixin;
 
 import java.lang.ref.WeakReference;
@@ -16,8 +16,8 @@ import java.lang.ref.WeakReference;
 public class MountedItemStorageMixin {
 
     @WrapMethod(method = "getHandlerForMenu")
-    public IItemHandlerModifiable offroad$wrapHandler(final StructureTemplate.StructureBlockInfo info, final Contraption contraption, final Operation<IItemHandlerModifiable> original) {
-        final IItemHandlerModifiable originalCall = original.call(info, contraption);
+    public Container offroad$wrapHandler(final StructureTemplate.StructureBlockInfo info, final Contraption contraption, final Operation<Container> original) {
+        final Container originalCall = original.call(info, contraption);
         if (contraption instanceof BoreheadBearingContraption && originalCall != null) {
             return new WrappedWrappedMountedItemStorage(new WeakReference<>(contraption), originalCall);
         }

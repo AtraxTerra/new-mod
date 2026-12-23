@@ -1,6 +1,5 @@
 package dev.ryanhcode.offroad.index;
 
-import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.content.contraptions.actors.roller.RollerBlockItem;
 import dev.simulated_team.simulated.registrate.core.SharedProperties;
 import dev.simulated_team.simulated.registrate.core.BlockEntry;
@@ -11,16 +10,12 @@ import dev.ryanhcode.offroad.content.blocks.rock_cutting_wheel.RockCuttingWheelA
 import dev.ryanhcode.offroad.content.blocks.rock_cutting_wheel.RockCuttingWheelBlock;
 import dev.ryanhcode.offroad.content.blocks.wheel_mount.WheelMountBlock;
 import dev.ryanhcode.offroad.content.components.TireLike;
-import dev.simulated_team.simulated.data.SimBlockStateGen;
-import dev.simulated_team.simulated.index.SimItems;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
-import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
-import static com.zurrtum.create.api.behaviour.movement.MovementBehaviour.movementBehaviour;
+import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
 
 public class OffroadBlocks {
     private static final SimulatedRegistrate REGISTRATE = Offroad.getRegistrate();
@@ -47,7 +42,7 @@ public class OffroadBlocks {
                             .sound(SoundType.NETHERITE_BLOCK)
                             .requiresCorrectToolForDrops()
                             .noOcclusion())
-                    .onRegister(movementBehaviour(new RockCuttingWheelActor()))
+                    .onRegister(block -> MovementBehaviour.REGISTRY.register(block, new RockCuttingWheelActor()))
                     .properties(BlockBehaviour.Properties::noOcclusion)
                     .item()
                     .properties(x -> x.component(OffroadDataComponents.TIRE, TireLike.ROCKCUTTING_WHEEL))

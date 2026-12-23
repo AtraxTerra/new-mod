@@ -1,24 +1,15 @@
 package dev.ryanhcode.offroad.content.blocks.wheel_mount;
 
+import net.minecraft.world.Containers;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
-import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.api.schematic.requirement.SpecialBlockEntityItemRequirement;
-import com.zurrtum.create.content.contraptions.actors.roller.RollerBlock;
 import com.zurrtum.create.content.equipment.clipboard.ClipboardCloneable;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
-import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
-import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
-import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.ryanhcode.offroad.content.components.TireLike;
-import dev.ryanhcode.offroad.data.OffroadLang;
 import dev.ryanhcode.offroad.index.OffroadDataComponents;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.block.BlockEntitySubLevelActor;
@@ -35,22 +26,17 @@ import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.simulated_team.simulated.multiloader.inventory.SingleSlotContainer;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
-import com.zurrtum.create.catnip.math.AngleHelper;
-import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -67,13 +53,14 @@ import java.util.Collection;
 import java.util.List;
 
 public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEntitySubLevelActor, Clearable, ClipboardCloneable {
-    private static final MutableComponent SCROLL_OPTION_TITLE = OffroadLang.translate("scroll_option.suspension_strength").component();
     private static final double MAX_ALLOWED_EXTENSION = 0.65;
     private static final double NO_WHEEL_EXTENSION = 0.5;
 
     private static final Collection<WheelMountBlockEntity> queuedWheelMounts = new ObjectOpenHashSet<>();
     private final WheelMountInventory inventory;
-    private SuspensionStrengthValueBehaviour strength;
+    public static final int MAX_SUSPENSION_STRENGTH = 180;
+
+    private ServerScrollValueBehaviour strength;
 
     private int clientSteeringSignal;
     protected int clientSteeringSignalLeft;
@@ -111,8 +98,9 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
 
     @Override
     public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
-        behaviours.add(this.strength = new SuspensionStrengthValueBehaviour(SCROLL_OPTION_TITLE, this, new SuspensionStrengthValueBox(0)));
-        this.strength.value = 10;
+        behaviours.add(this.strength = new ServerScrollValueBehaviour(this));
+        this.strength.between(5, MAX_SUSPENSION_STRENGTH);
+        this.strength.setValue(10);
     }
 
     @Override
@@ -151,7 +139,7 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
         final MassData massData = subLevel.getMassTracker();
 
         final Direction facing = this.getBlockState().getValue(WheelMountBlock.HORIZONTAL_FACING);
-        final Vec3 localPos = blockPos.relative(facing).getCenter();
+        final Vec3 localPos = Vec3.atCenterOf(blockPos.relative(facing));
         this.queuedForcePos.set(localPos.x, localPos.y, localPos.z);
         final double normalMass = 1.0 / massData.getInverseNormalMass(this.queuedForcePos, OrientedBoundingBox3d.UP);
 
@@ -165,7 +153,7 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
         final Pose3d pose = subLevel.logicalPose();
 
         final Direction.Axis axis = facing.getAxis();
-        Vec3i normal = Direction.get(Direction.AxisDirection.POSITIVE, axis).getNormal();
+        Vec3i normal = Direction.get(Direction.AxisDirection.POSITIVE, axis).getUnitVec3i();
         final Vector3dc sideD = this.getRotatedWheelAxis(normal);
         normal = new Vec3i(normal.getZ(), 0, normal.getX());
         final Vector3dc normalD = this.getRotatedWheelAxis(normal);
@@ -190,7 +178,7 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
 
         final double springForce = ((suspensionRestDistance - springLength) * springStrength + dampingForce) * timeStep;
 
-        final Vec3i rayHitNormal = extensionToTerrain.normal().getNormal();
+        final Vec3i rayHitNormal = extensionToTerrain.normal().getUnitVec3i();
 
         Vec3 localForce = new Vec3(springForce * rayHitNormal.getX(), springForce * rayHitNormal.getY(), springForce * rayHitNormal.getZ());
         if (extensionToTerrain.subLevel() != null) {
@@ -283,7 +271,7 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
         final Vector3d localVelocity = subLevel.logicalPose().transformNormalInverse(velocity).div(20.0);
         final Direction.Axis axis = facing.getAxis();
 
-        Vec3i normal = Direction.get(Direction.AxisDirection.POSITIVE, axis).getNormal();
+        Vec3i normal = Direction.get(Direction.AxisDirection.POSITIVE, axis).getUnitVec3i();
         normal = new Vec3i(normal.getZ(), 0, normal.getX());
         final Vector3dc normalD = this.getRotatedWheelAxis(normal);
 
@@ -314,7 +302,7 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
         final Pose3dc pose = subLevel.logicalPose();
 
         final Direction.Axis axis = facing.getAxis();
-        Vec3i normal = Direction.get(Direction.AxisDirection.POSITIVE, axis).getNormal();
+        Vec3i normal = Direction.get(Direction.AxisDirection.POSITIVE, axis).getUnitVec3i();
         normal = new Vec3i(normal.getZ(), 0, normal.getX());
         final Vector3dc rotatedAxis = this.getRotatedWheelAxis(normal);
 
@@ -365,7 +353,7 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
 
     private TerrainCastResult computeMaxExtensionToTerrain(final Vector3dc normalD, final Pose3dc pose) {
         final Direction facing = this.getBlockState().getValue(WheelMountBlock.HORIZONTAL_FACING);
-        final Vec3 wheelPosCenter = this.getBlockPos().relative(facing).getCenter();
+        final Vec3 wheelPosCenter = Vec3.atCenterOf(this.getBlockPos().relative(facing));
         double minExtension = 5.0;
         Direction minNormal = Direction.UP;
         SubLevel minHitSubLevel = null;
@@ -533,6 +521,16 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
     }
 
     @Override
+    public void preRemoveSideEffects(final BlockPos pos, final BlockState oldState) {
+        super.preRemoveSideEffects(pos, oldState);
+
+        if (this.level != null && !this.getHeldItem().isEmpty()) {
+            final BlockPos dropPos = pos.relative(oldState.getValue(WheelMountBlock.HORIZONTAL_FACING));
+            Containers.dropItemStack(this.level, dropPos.getX(), dropPos.getY(), dropPos.getZ(), this.getHeldItem());
+        }
+    }
+
+    @Override
     protected AABB createRenderBoundingBox() {
         AABB aabb = new AABB(this.getBlockPos());
         if(this.getHeldItem() != null && this.getHeldItem().has(OffroadDataComponents.TIRE)) {
@@ -540,51 +538,5 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
             aabb = aabb.inflate(tire.radius() + 1);
         }
         return aabb;
-    }
-
-    private static class SuspensionStrengthValueBehaviour extends ScrollValueBehaviour {
-        private static final int MAX_SUSPENSION_STRENGTH = 180;
-
-        public SuspensionStrengthValueBehaviour(final Component label, final SmartBlockEntity be, final ValueBoxTransform slot) {
-            super(label, be, slot);
-            this.between(5, MAX_SUSPENSION_STRENGTH);
-        }
-
-        @Override
-        public ValueSettingsBoard createBoard(final Player player, final BlockHitResult hitResult) {
-            return new ValueSettingsBoard(this.label, MAX_SUSPENSION_STRENGTH, 20, ImmutableList.of(OffroadLang.translate("scroll_option.suspension_strength_label").component()),
-                    new ValueSettingsFormatter(ValueSettings::format));
-        }
-    }
-    private static final class SuspensionStrengthValueBox extends ValueBoxTransform {
-        private final int hOffset;
-
-        public SuspensionStrengthValueBox(final int hOffset) {
-            this.hOffset = hOffset;
-        }
-
-        @Override
-        public void rotate(final LevelAccessor level, final BlockPos pos, final BlockState state, final PoseStack ms) {
-            final Direction facing = state.getValue(RollerBlock.FACING);
-            final float yRot = AngleHelper.horizontalAngle(facing) + 180;
-            TransformStack.of(ms)
-                    .rotateYDegrees(yRot)
-                    .rotateXDegrees(90);
-        }
-
-        @Override
-        public boolean testHit(final LevelAccessor level, final BlockPos pos, final BlockState state, final Vec3 localHit) {
-            final Vec3 offset = this.getLocalOffset(level, pos, state);
-            if (offset == null)
-                return false;
-            return localHit.distanceTo(offset) < this.scale / 3;
-        }
-
-        @Override
-        public Vec3 getLocalOffset(final LevelAccessor level, final BlockPos pos, final BlockState state) {
-            final Direction facing = state.getValue(RollerBlock.FACING);
-            final float stateAngle = AngleHelper.horizontalAngle(facing) + 180;
-            return VecHelper.rotateCentered(VecHelper.voxelSpace(8 + this.hOffset, 15.5f, 11), stateAngle, Direction.Axis.Y);
-        }
     }
 }
