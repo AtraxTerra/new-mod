@@ -1,5 +1,6 @@
 package dev.ryanhcode.sable.neoforge.mixin.camera_rotation;
 
+import org.joml.Vector3fc;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -29,13 +30,13 @@ public abstract class CameraMixin {
 
     @Shadow
     @Final
-    private static Vector3f FORWARDS;
+    private static Vector3fc FORWARDS;
     @Shadow
     @Final
-    private static Vector3f UP;
+    private static Vector3fc UP;
     @Shadow
     @Final
-    private static Vector3f LEFT;
+    private static Vector3fc LEFT;
     @Shadow
     @Final
     private Quaternionf rotation;

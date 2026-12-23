@@ -1,15 +1,14 @@
 modLoader = "javafml"
-loaderVersion = "${neoforge_loader_version_range}"
-issueTrackerURL = "${issues}"
-license = "${license}"
+loaderVersion = "[4,)"
+license = "PolyForm Shield License 1.0.0"
 
 [[mods]]
-modId = "${mod_id}"
+modId = "sable"
 version = "${version}"
-displayName = "${mod_name}"
-authors = "${mod_author}"
-credits = "${credits}"
-description = '''${description}'''
+displayName = "Sable (unofficial 26.2 port)"
+authors = "RyanHCode"
+credits = "Ocelot, Eriksonn, Cyvack, Bee, Kyan, Cake, Rhyguy1"
+description = '''Interactive moving block structures with physics. Unofficial port to 26.2: do not report its bugs to the authors of Sable.'''
 logoFile = "icon.png"
 logoBlur = false
 
@@ -28,43 +27,27 @@ config = "sable-neoforge.mixins.json"
 [[dependencies.sable]]
 modId = "neoforge"
 type = "required"
-versionRange = "[${neoforge_version},)"
+versionRange = "[26.2.0.93,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.sable]]
 modId = "minecraft"
 type = "required"
-versionRange = "${minecraft_version_range}"
+versionRange = "[26.2,26.3)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.sable]]
-modId = "flywheel"
-type = "optional"
-versionRange = "[1.0.6,)"
+modId = "veil"
+type = "required"
+versionRange = "[4.6.0-lite,)"
 ordering = "AFTER"
-side = "CLIENT"
+side = "BOTH"
 
 [[dependencies.sable]]
 modId = "create"
 type = "optional"
-versionRange = "${create_version_range}"
+versionRange = "[6.0.9,)"
 ordering = "AFTER"
-side = "CLIENT"
-
-[[dependencies.sable]]
-modId = "sablecompanion"
-type = "incompatible"
-versionRange = "(${sable_companion_version},)"
-reason = "Sable is out of date"
-
-[[dependencies.sable]]
-modId = "sodium"
-type = "incompatible"
-versionRange = "(,${sodium_version})"
-reason = "${mod_name} supports Sodium ${sodium_version} and above"
-
-[[dependencies.sable]]
-modId = "scalablelux"
-type = "incompatible"
+side = "BOTH"

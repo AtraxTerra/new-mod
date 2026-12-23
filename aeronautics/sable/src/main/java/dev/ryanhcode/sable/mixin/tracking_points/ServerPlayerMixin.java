@@ -1,5 +1,7 @@
 package dev.ryanhcode.sable.mixin.tracking_points;
 
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.mixinterface.entity.LoginPointExtension;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueOutput;
 import dev.ryanhcode.sable.sublevel.tracking_points.SubLevelTrackingPointSavedData;
@@ -25,4 +27,14 @@ public abstract class ServerPlayerMixin {
         output.storeNullable("LoginPoint", UUIDUtil.CODEC, loginPointUUID);
     }
 
+
+    /**
+     * Players that logged out in a vehicle on a sub-level come back at their login point
+     */
+    @Inject(method = "loadAndSpawnParentVehicle", at = @At("HEAD"), cancellable = true)
+    private void sable$skipVehicle(final ValueInput input, final CallbackInfo ci) {
+        if (((LoginPointExtension) this).sable$takeUsedLoginPoint()) {
+            ci.cancel();
+        }
+    }
 }

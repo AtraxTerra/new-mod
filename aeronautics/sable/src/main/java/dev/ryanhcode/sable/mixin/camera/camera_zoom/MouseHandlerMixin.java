@@ -1,5 +1,7 @@
 package dev.ryanhcode.sable.mixin.camera.camera_zoom;
 
+import org.joml.Vector2i;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.ryanhcode.sable.SableClientConfig;
@@ -19,16 +21,17 @@ public class MouseHandlerMixin {
 
     @Shadow @Final private Minecraft minecraft;
 
-    @WrapOperation(method = "onScroll", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;swapPaint(D)V"))
-    private void sable$onScroll(final Inventory instance, final double d, final Operation<Void> original) {
+    @WrapOperation(method = "onScroll", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Inventory;setSelectedSlot(I)V"))
+    private void sable$onScroll(final Inventory instance, final int slot, final Operation<Void> original, @Local final Vector2i wheel) {
         final CameraType cameraType = this.minecraft.options.getCameraType();
         if (cameraType == SableCameraTypes.SUB_LEVEL_VIEW || cameraType == SableCameraTypes.SUB_LEVEL_VIEW_UNLOCKED) {
             final CameraZoomExtension extension = ((CameraZoomExtension) this.minecraft.gameRenderer.mainCamera());
 
+            final double d = wheel.y == 0 ? -wheel.x : wheel.y;
             extension.sable$setZoomAmount((float) (extension.sable$getZoomAmount() - d * SableClientConfig.ZOOM_SENSITIVITY.get()));
             return;
         }
 
-        original.call(instance, d);
+        original.call(instance, slot);
     }
 }

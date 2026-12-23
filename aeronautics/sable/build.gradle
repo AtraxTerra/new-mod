@@ -8,9 +8,19 @@ neoForge {
     mods { sable { sourceSet sourceSets.main } }
 }
 
+// jars can only be embedded with a module name, which the published one lacks
+tasks.register('companionJar', Jar) {
+    archiveFileName = 'sable-companion-1.6.0.jar'
+    destinationDirectory = layout.buildDirectory.dir('companion')
+    from(zipTree('libs/sable-companion-common-1.21.1-1.6.0.jar')) { exclude 'META-INF/MANIFEST.MF' }
+    manifest.attributes('Automatic-Module-Name': 'sablecompanion', 'Implementation-Version': '1.6.0')
+}
+
 dependencies {
     api project(':veil')
     api files('libs/sable-companion-common-1.21.1-1.6.0.jar')
+    jarJar project(':veil')
+    jarJar files(tasks.named('companionJar'))
 }
 
 sourceSets.main.java {

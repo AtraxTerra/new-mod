@@ -1,8 +1,10 @@
 package dev.ryanhcode.sable.mixin.entity.arrows_hit_blocks;
 
+import net.minecraft.world.phys.EntityHitResult;
+import java.util.Collection;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.entity.EntitySubLevelUtil;
 import dev.ryanhcode.sable.api.physics.handle.RigidBodyHandle;
@@ -31,65 +33,45 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class AbstractArrowMixin extends Entity {
 
     @Shadow
-    protected boolean inGround;
+    protected abstract boolean isInGround();
 
     public AbstractArrowMixin(final EntityType<?> entityType, final Level level) {
         super(entityType, level);
     }
 
-    @Redirect(method = "onHitBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/AbstractArrow;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V"))
-    private void sable$setDeltaMovement(final AbstractArrow arrow,
-                                        final Vec3 difference,
-                                        @Local(argsOnly = true) final BlockHitResult blockHitResult,
-                                        @Share("difference") final LocalRef<Vec3> differenceRef,
-                                        @Share("subLevel") final LocalRef<SubLevel> subLevelRef) {
-        final SubLevel subLevel = Sable.HELPER.getContaining(this.level(), blockHitResult.getLocation());
+    /**
+     * The arrow has already been moved to the hit location, which is in the plot if a sub-level was hit
+     */
+    @WrapOperation(method = "onHitBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/arrow/AbstractArrow;setPos(Lnet/minecraft/world/phys/Vec3;)V"))
+    private void sable$stickToSubLevel(final AbstractArrow arrow, final Vec3 position, final Operation<Void> original, @Local(argsOnly = true) final BlockHitResult hitResult) {
+        final Vec3 hit = hitResult.getLocation();
+        final SubLevel subLevel = Sable.HELPER.getContaining(this.level(), hit);
 
         if (subLevel == null) {
-            arrow.setDeltaMovement(difference);
+            original.call(arrow, position);
             return;
         }
 
-        final Vec3 localPosition = subLevel.logicalPose().transformPositionInverse(this.position());
-        final Vec3 diff = blockHitResult.getLocation().subtract(localPosition);
+        final Vec3 localMovement = subLevel.logicalPose().transformNormalInverse(this.getDeltaMovement());
 
-        if (!this.level().isClientSide() && !this.inGround) {
-            final Vec3 localImpulse = subLevel.logicalPose().transformNormalInverse(this.getDeltaMovement());
-            RigidBodyHandle.of((ServerSubLevel) subLevel).applyImpulseAtPoint(localPosition, localImpulse);
+        if (!this.level().isClientSide() && !this.isInGround()) {
+            RigidBodyHandle.of((ServerSubLevel) subLevel).applyImpulseAtPoint(hit, localMovement);
         }
 
-        arrow.setDeltaMovement(diff.x, diff.y, diff.z);
-        differenceRef.set(diff);
-        subLevelRef.set(subLevel);
-    }
+        original.call(arrow, hit.subtract(localMovement.normalize().scale(0.05F)));
 
-    @Redirect(method = "onHitBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/AbstractArrow;setPosRaw(DDD)V"))
-    private void sable$setPosRaw(final AbstractArrow instance,
-                                 final double x,
-                                 final double y,
-                                 final double z,
-                                 @Share("subLevel") final LocalRef<SubLevel> subLevelRef,
-                                 @Share("difference") final LocalRef<Vec3> differenceRef) {
-        final Vec3 difference = differenceRef.get();
-
-        if (difference == null) {
-            instance.setPosRaw(x, y, z);
-            return;
-        }
-
-        final Vec3 nudge = difference.normalize().scale(0.05F);
-        final SubLevel subLevel = subLevelRef.get();
-        final Vec3 localPosition = subLevel.logicalPose().transformPositionInverse(this.position());
-
-        instance.setPosRaw(localPosition.x - nudge.x, localPosition.y - nudge.y, localPosition.z - nudge.z);
-
-        final Vec3 vec3 = this.getDeltaMovement();
-        final double d = vec3.horizontalDistance();
-        this.setXRot((float) (Mth.atan2(vec3.y, d) * 57.2957763671875));
-        this.setYRot((float) (Mth.atan2(vec3.x, vec3.z) * 57.2957763671875));
-
+        this.setXRot((float) (Mth.atan2(localMovement.y, localMovement.horizontalDistance()) * 57.2957763671875));
+        this.setYRot((float) (Mth.atan2(localMovement.x, localMovement.z) * 57.2957763671875));
         this.yRotO = this.getYRot();
         this.xRotO = this.getXRot();
+    }
+
+    /**
+     * Entities are searched for between both positions, so they have to be in the same space
+     */
+    @WrapOperation(method = "stepMoveAndHit", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/projectile/arrow/AbstractArrow;findHitEntities(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;)Ljava/util/Collection;"))
+    private Collection<EntityHitResult> sable$findHitEntities(final AbstractArrow arrow, final Vec3 from, final Vec3 to, final Operation<Collection<EntityHitResult>> original) {
+        return original.call(arrow, Sable.HELPER.projectOutOfSubLevel(this.level(), from), Sable.HELPER.projectOutOfSubLevel(this.level(), to));
     }
 
     @Inject(method = "startFalling", at = @At("TAIL"))

@@ -1,5 +1,8 @@
 package dev.ryanhcode.sable.sound;
 
+import net.minecraft.client.sounds.SoundBufferLibrary;
+import net.minecraft.client.sounds.AudioStream;
+import java.util.concurrent.CompletableFuture;
 import com.mojang.blaze3d.audio.Channel;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.SubLevelHelper;
@@ -170,5 +173,10 @@ public class MovingSoundInstanceDelegate implements SoundInstance, TickableSound
         if (this.instance instanceof final TickableSoundInstance tickable) {
             tickable.tick();
         }
+    }
+
+    @Override
+    public CompletableFuture<AudioStream> getStream(final SoundBufferLibrary soundBuffers, final Sound sound, final boolean looping) {
+        return this.instance.getStream(soundBuffers, sound, looping);
     }
 }

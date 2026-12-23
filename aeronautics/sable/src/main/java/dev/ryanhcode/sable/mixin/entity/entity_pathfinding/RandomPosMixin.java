@@ -19,7 +19,7 @@ public class RandomPosMixin {
      * @reason Wandering on sub-levels
      */
     @Overwrite
-    public static BlockPos generateRandomPosTowardDirection(final PathfinderMob mob, final int someInteger, final RandomSource random, final BlockPos pos) {
+    public static BlockPos generateRandomPosTowardDirection(final PathfinderMob mob, final double distance, final RandomSource random, final BlockPos pos) {
         final SubLevel trackingSubLevel = Sable.HELPER.getTrackingSubLevel(mob);
         Vec3 effectiveMobPos = mob.position();
 
@@ -27,25 +27,17 @@ public class RandomPosMixin {
             effectiveMobPos = trackingSubLevel.logicalPose().transformPositionInverse(effectiveMobPos);
         }
 
-        int ox = pos.getX();
-        int oz = pos.getZ();
-
-        if (mob.hasHome() && someInteger > 1) {
-            final BlockPos blockPos = mob.getHomePosition();
-            if (effectiveMobPos.x() > (double) blockPos.getX()) {
-                ox -= random.nextInt(someInteger / 2);
-            } else {
-                ox += random.nextInt(someInteger / 2);
-            }
-
-            if (effectiveMobPos.z() > (double) blockPos.getZ()) {
-                oz -= random.nextInt(someInteger / 2);
-            } else {
-                oz += random.nextInt(someInteger / 2);
-            }
+        double ox = pos.getX();
+        double oz = pos.getZ();
+        if (mob.hasHome() && distance > 1.0) {
+            final BlockPos home = mob.getHomePosition();
+            final double offsetX = random.nextDouble() * distance / 2.0;
+            final double offsetZ = random.nextDouble() * distance / 2.0;
+            ox += effectiveMobPos.x() > home.getX() ? -offsetX : offsetX;
+            oz += effectiveMobPos.z() > home.getZ() ? -offsetZ : offsetZ;
         }
 
-        return BlockPos.containing((double) ox + effectiveMobPos.x(), (double) pos.getY() + effectiveMobPos.y(), (double) oz + effectiveMobPos.z());
+        return BlockPos.containing(ox + effectiveMobPos.x(), pos.getY() + effectiveMobPos.y(), oz + effectiveMobPos.z());
     }
 
 }

@@ -63,7 +63,7 @@ public abstract class ServerLevelMixin extends Level {
     /**
      * high up injection so we're before normal chunk saving
      */
-    @Inject(method = "save", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;saveLevelData()V", shift = At.Shift.BEFORE))
+    @Inject(method = "save", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;saveLevelData(Z)V", shift = At.Shift.BEFORE))
     public void sable$saveSubLevels(final ProgressListener progressListener, final boolean bl, final boolean bl2, final CallbackInfo ci) {
         final ServerLevel self = (ServerLevel) (Object) this;
         if (progressListener != null) {
@@ -102,7 +102,7 @@ public abstract class ServerLevelMixin extends Level {
         return original;
     }
 
-    @ModifyReturnValue(method = "isNaturalSpawningAllowed(Lnet/minecraft/world/level/ChunkPos;)Z", at = @At("RETURN"))
+    @ModifyReturnValue(method = "canSpawnEntitiesInChunk(Lnet/minecraft/world/level/ChunkPos;)Z", at = @At("RETURN"))
     private boolean sable$isNaturalSpawningAllowed(boolean original, final ChunkPos chunkPos) {
         final SubLevelContainer plotContainer = SubLevelContainer.getContainer((ServerLevel) (Object) this);
         assert plotContainer != null;

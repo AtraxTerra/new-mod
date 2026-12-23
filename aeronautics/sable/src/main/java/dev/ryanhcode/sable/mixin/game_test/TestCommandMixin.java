@@ -1,5 +1,6 @@
 package dev.ryanhcode.sable.mixin.game_test;
 
+import net.minecraft.commands.CommandSourceStack;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -15,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class TestCommandMixin {
 
     @Inject(method = "resetGameTestInfo", at = @At("HEAD"))
-    private static void resetGameTestInfo(final GameTestInfo gameTestInfo, final CallbackInfoReturnable<Integer> cir) {
+    private static void resetGameTestInfo(final CommandSourceStack source, final GameTestInfo gameTestInfo, final CallbackInfoReturnable<Integer> cir) {
         final SubLevelContainer container = SubLevelContainer.getContainer(gameTestInfo.getLevel());
         if (container != null) {
             for (final SubLevel subLevel : container.queryIntersecting(new BoundingBox3d(gameTestInfo.getStructureBounds()))) {

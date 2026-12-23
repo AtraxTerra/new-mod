@@ -1,5 +1,9 @@
 package dev.ryanhcode.sable.mixin.explosion;
 
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import java.util.List;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ServerExplosion;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
@@ -22,7 +26,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.AbstractWindCharge;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.ExplosionDamageCalculator;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
@@ -32,31 +35,21 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
 import java.util.Optional;
 import java.util.Set;
 
-@Mixin(Explosion.class)
-public class ExplosionMixin {
+@Mixin(ServerExplosion.class)
+public class ServerExplosionMixin {
 
 
     @Shadow
     @Final
-    private Level level;
+    private ServerLevel level;
 
     @Shadow
     @Final
-    private double x;
-
-    @Shadow
-    @Final
-    private double y;
-
-    @Shadow
-    @Final
-    private double z;
+    private Vec3 center;
 
     @Shadow
     @Final
@@ -64,37 +57,30 @@ public class ExplosionMixin {
 
     @Shadow @Final private @Nullable Entity source;
 
-    @Inject(method = "explode", at = @At("HEAD"))
-    private void sable$preExplode(final CallbackInfo ci, @Share("explodedSet") final LocalRef<Set<BlockPos>> explodedSet) {
+    @Inject(method = "calculateExplodedPositions", at = @At("HEAD"))
+    private void sable$preExplode(final CallbackInfoReturnable<List<BlockPos>> cir, @Share("explodedSet") final LocalRef<Set<BlockPos>> explodedSet) {
         explodedSet.set(new ObjectOpenHashSet<>());
     }
 
-    @Inject(method = "explode", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/ExplosionDamageCalculator;getBlockExplosionResistance(Lnet/minecraft/world/level/Explosion;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)Ljava/util/Optional;"), locals = LocalCapture.CAPTURE_FAILHARD)
-    private void sable$redirectBlockExplosionResistance(final CallbackInfo ci,
-                                                        final Set<BlockPos> set,
-                                                        final int i,
-                                                        final int j,
-                                                        final int k,
-                                                        final int l,
-                                                        final double d0,
-                                                        final double d1,
-                                                        final double d2,
-                                                        final double d3,
-                                                        float f,
-                                                        final double d4,
-                                                        final double d6,
-                                                        final double d8,
-                                                        final float f1,
-                                                        BlockPos blockpos,
-                                                        BlockState blockstate,
-                                                        FluidState fluidstate,
+    @Inject(method = "calculateExplodedPositions", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/ExplosionDamageCalculator;getBlockExplosionResistance(Lnet/minecraft/world/level/Explosion;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)Ljava/util/Optional;"))
+    private void sable$redirectBlockExplosionResistance(final CallbackInfoReturnable<List<BlockPos>> cir,
+                                                        @Local final Set<BlockPos> set,
+                                                        @Local(ordinal = 4) final double d4,
+                                                        @Local(ordinal = 5) final double d6,
+                                                        @Local(ordinal = 6) final double d8,
+                                                        @Local final BlockState worldState,
                                                         @Local(ordinal = 0) final LocalFloatRef fReference,
                                                         @Share("explodedSet") final LocalRef<Set<BlockPos>> explodedSet) {
         final Explosion self = (Explosion) (Object) this;
 
-        if (!blockstate.isAir()) {
+        if (!worldState.isAir()) {
             return;
         }
+
+        float f = fReference.get();
+        BlockPos blockpos = BlockPos.containing(d4, d6, d8);
+        BlockState blockstate;
+        FluidState fluidstate;
 
         final BoundingBox3d globalBounds = new BoundingBox3d(blockpos);
         final Iterable<SubLevel> subLevels = Sable.HELPER.getAllIntersecting(this.level, globalBounds);
@@ -103,7 +89,7 @@ public class ExplosionMixin {
         for (final SubLevel subLevel : subLevels) {
             final Pose3d pose = subLevel.logicalPose();
             final Vec3 localRayPosition = pose.transformPositionInverse(new Vec3(d4, d6, d8));
-            final Vec3 localExplosionPosition = pose.transformPositionInverse(new Vec3(this.x, this.y, this.z));
+            final Vec3 localExplosionPosition = pose.transformPositionInverse(this.center);
 
             blockpos = BlockPos.containing(localRayPosition);
             blockstate = this.level.getBlockState(blockpos);

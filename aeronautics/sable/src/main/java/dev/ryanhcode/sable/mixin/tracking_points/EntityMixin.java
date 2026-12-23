@@ -1,9 +1,13 @@
 package dev.ryanhcode.sable.mixin.tracking_points;
 
+import org.spongepowered.asm.mixin.Unique;
+import java.util.UUID;
+import java.util.Optional;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.mixinterface.entity.LoginPointExtension;
 import net.minecraft.core.UUIDUtil;
 import dev.ryanhcode.sable.mixinterface.player_freezing.PlayerFreezeExtension;
 import dev.ryanhcode.sable.sublevel.tracking_points.SubLevelTrackingPointSavedData;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -15,17 +19,22 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Entity.class)
-public abstract class EntityMixin {
+public abstract class EntityMixin implements LoginPointExtension {
+
+    @Unique
+    private boolean sable$usedLoginPoint;
 
     @Shadow private Level level;
 
     @Shadow public abstract void setPosRaw(double d, double e, double f);
 
     @Inject(method = "load", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;setPosRaw(DDD)V", shift = At.Shift.AFTER))
-    private void sable$load(final CompoundTag compoundTag, final CallbackInfo ci) {
-        if (compoundTag.contains("LoginPoint")) {
+    private void sable$load(final ValueInput input, final CallbackInfo ci) {
+        final Optional<UUID> loginPoint = input.read("LoginPoint", UUIDUtil.CODEC);
+
+        if (loginPoint.isPresent()) {
             final SubLevelTrackingPointSavedData data = SubLevelTrackingPointSavedData.getOrLoad((ServerLevel) this.level);
-            final SubLevelTrackingPointSavedData.TakenLoginPoint point = data.take(compoundTag.read("LoginPoint", UUIDUtil.CODEC).orElseThrow(), true);
+            final SubLevelTrackingPointSavedData.TakenLoginPoint point = data.take(loginPoint.get(), true);
 
             if (point != null) {
                 final Vector3dc position = point.position();
@@ -36,8 +45,15 @@ public abstract class EntityMixin {
                 }
 
                 // kick them out of vehicle
-                compoundTag.remove("RootVehicle");
+                this.sable$usedLoginPoint = true;
             }
         }
+    }
+
+    @Override
+    public boolean sable$takeUsedLoginPoint() {
+        final boolean used = this.sable$usedLoginPoint;
+        this.sable$usedLoginPoint = false;
+        return used;
     }
 }

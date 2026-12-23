@@ -1,5 +1,6 @@
 package dev.ryanhcode.sable.mixin.interaction_distance;
 
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.SubLevelHelper;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -29,7 +30,7 @@ public abstract class PlayerMixin extends LivingEntity {
     @Shadow
     public abstract double blockInteractionRange();
 
-    @Inject(method = "canInteractWithBlock", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "isWithinBlockInteractionRange", at = @At("HEAD"), cancellable = true)
     private void sable$canInteractWithBlock(final BlockPos pos, final double slop, final CallbackInfoReturnable<Boolean> cir) {
         final SubLevel subLevel = Sable.HELPER.getContaining(this.level(), pos);
 
@@ -43,7 +44,7 @@ public abstract class PlayerMixin extends LivingEntity {
         }
     }
 
-    @Inject(method = "canInteractWithEntity(Lnet/minecraft/world/phys/AABB;D)Z", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "isWithinEntityInteractionRange(Lnet/minecraft/world/phys/AABB;D)Z", at = @At("HEAD"), cancellable = true)
     private void sable$canInteractWithEntity(final AABB aabb, final double slop, final CallbackInfoReturnable<Boolean> cir) {
         // should bottom center be assumed here?
         final SubLevel subLevel = Sable.HELPER.getContaining(this.level(), aabb.getBottomCenter());
@@ -58,4 +59,15 @@ public abstract class PlayerMixin extends LivingEntity {
         }
     }
 
+
+    @ModifyVariable(method = "isWithinAttackRange", at = @At("HEAD"), argsOnly = true)
+    private AABB sable$projectAttackedBounds(final AABB aabb) {
+        final Vec3 center = aabb.getCenter();
+
+        if (Sable.HELPER.getContaining(this.level(), center) == null) {
+            return aabb;
+        }
+
+        return aabb.move(Sable.HELPER.projectOutOfSubLevel(this.level(), center).subtract(center));
+    }
 }

@@ -62,7 +62,8 @@ public record DimensionPhysics(Identifier dimension, int priority, Optional<Floa
     public static DimensionPhysics createDefault(final Level level) {
         // constructs a bezier air pressure curve approximating an exponential decay, centered around sea level
         // clamped to at most 1.5 pressure underground, and with a 40-meter smooth drop-off at the build limit
-        final double seaLevel = level.getSeaLevel();
+        // the reference altitude was the same in every dimension, and the generator isn't known while the level is being created
+        final double seaLevel = 63.0;
 
         double currentAltitude = level.dimensionType().minY();
         final double maxAltitude = currentAltitude + level.dimensionType().logicalHeight();

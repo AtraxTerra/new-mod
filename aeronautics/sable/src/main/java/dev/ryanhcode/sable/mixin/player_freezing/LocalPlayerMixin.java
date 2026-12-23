@@ -1,5 +1,6 @@
 package dev.ryanhcode.sable.mixin.player_freezing;
 
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import com.mojang.authlib.GameProfile;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.mixinterface.player_freezing.PlayerFreezeExtension;
@@ -21,8 +22,8 @@ public abstract class LocalPlayerMixin extends Player implements PlayerFreezeExt
         super(level, gameProfile);
     }
 
-    @Redirect(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;hasChunkAt(II)Z"))
-    private boolean sable$freezeTicking(final Level instance, final int x, final int z) {
+    @Redirect(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;hasClientLoaded()Z", ordinal = 0))
+    private boolean sable$freezeTicking(final ClientPacketListener instance) {
         this.sable$tickStopFreezing();
 
         final UUID uuid = this.sable$getFrozenToSubLevel();
@@ -40,6 +41,6 @@ public abstract class LocalPlayerMixin extends Player implements PlayerFreezeExt
             this.sable$freezeTo(null, null);
         }
 
-        return instance.hasChunkAt(x, z);
+        return instance.hasClientLoaded();
     }
 }

@@ -1,5 +1,11 @@
 package dev.ryanhcode.sable.mixin.entity.entity_rotations_and_riding;
 
+import dev.ryanhcode.sable.api.math.OrientedBoundingBox3d;
+import org.joml.Vector3d;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.mojang.serialization.Codec;
 import net.minecraft.core.UUIDUtil;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -13,9 +19,6 @@ import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.tracking_points.SubLevelTrackingPointSavedData;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -27,7 +30,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.UUID;
@@ -55,9 +57,9 @@ public abstract class EntityMixin {
     public abstract Vec3 position();
 
     @Shadow
-    protected abstract ListTag newDoubleList(double... ds);
+    public boolean verticalCollision;
 
-    @Shadow
+@Shadow
     public abstract double getX();
 
     @Shadow
@@ -87,7 +89,7 @@ public abstract class EntityMixin {
 
     @Shadow public abstract Vec3 getDeltaMovement();
 
-    @WrapOperation(method = "move", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;horizontalDistance()D"))
+    @WrapOperation(method = "applyMovementEmissionAndPlaySound", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;horizontalDistance()D"))
     private double sable$fixWalkDistance(final Vec3 vec, final Operation<Double> original) {
         final Quaterniondc orientation = EntitySubLevelUtil.getCustomEntityOrientation((Entity) (Object) this, 1.0f);
         if (orientation == null) return original.call(vec);
@@ -130,31 +132,48 @@ public abstract class EntityMixin {
         entity.setPos(pos);
     }
 
-    @Redirect(method = "saveWithoutId", at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/CompoundTag;put(Ljava/lang/String;Lnet/minecraft/nbt/Tag;)Lnet/minecraft/nbt/Tag;", ordinal = 0))
-    public Tag sable$fixPassengerSaving(final CompoundTag instance, final String string, final Tag tag) {
-        if (!EntitySubLevelUtil.shouldKick((Entity) (Object) this)) {
-            return instance.put(string, tag);
+    @WrapOperation(method = "saveWithoutId", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/storage/ValueOutput;store(Ljava/lang/String;Lcom/mojang/serialization/Codec;Ljava/lang/Object;)V", ordinal = 0))
+    private void sable$fixPassengerSaving(final ValueOutput output, final String name, final Codec<Object> codec, final Object position, final Operation<Void> original) {
+        final SubLevel subLevel = EntitySubLevelUtil.shouldKick((Entity) (Object) this) ? Sable.HELPER.getContaining(this.vehicle) : null;
+
+        if (subLevel == null) {
+            original.call(output, name, codec, position);
+            return;
         }
 
-        final SubLevel subLevel = Sable.HELPER.getContaining(this.vehicle);
-        if (subLevel != null) {
-            final Tag newPositionTag = this.newDoubleList(
-                    this.getX(),
-                    this.getY(),
-                    this.getZ()
-            );
+        if ((Object) this instanceof final ServerPlayer serverPlayer) {
+            final SubLevelTrackingPointSavedData data = SubLevelTrackingPointSavedData.getOrLoad((ServerLevel) this.level());
+            final UUID loginPointUUID = data.generateTrackingPoint(serverPlayer, (ServerSubLevel) subLevel);
 
-            if ((Object)this instanceof final ServerPlayer serverPlayer) {
-                final SubLevelTrackingPointSavedData data = SubLevelTrackingPointSavedData.getOrLoad((ServerLevel) this.level());
-                final UUID loginPointUUID = data.generateTrackingPoint(serverPlayer, (ServerSubLevel) subLevel);
-                if (loginPointUUID != null) {
-                    instance.store("LoginPoint", UUIDUtil.CODEC, loginPointUUID);
-                }
+            if (loginPointUUID != null) {
+                output.store("LoginPoint", UUIDUtil.CODEC, loginPointUUID);
             }
-
-            return instance.put(string, newPositionTag);
         }
 
-        return instance.put(string, tag);
+        original.call(output, name, codec, this.position());
+    }
+
+    /**
+     * Collisions stop or bounce entities along the up axis, which isn't always Y
+     */
+    @Inject(method = "restituteMovementAfterCollisions(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;ZZLnet/minecraft/world/phys/Vec3;)V", at = @At("HEAD"), cancellable = true)
+    private void sable$rotateWithEntity(final BlockPos effectPos, final BlockState effectState, final boolean xCollision, final boolean zCollision, final Vec3 movement, final CallbackInfo ci) {
+        final Quaterniondc orientation = EntitySubLevelUtil.getCustomEntityOrientation((Entity) (Object) this, 1.0f);
+
+        if (orientation == null) {
+            return;
+        }
+
+        Vec3 velocity = this.getDeltaMovement();
+        velocity = new Vec3(xCollision ? 0.0 : velocity.x, velocity.y, zCollision ? 0.0 : velocity.z);
+
+        if (this.verticalCollision) {
+            final Vector3d up = orientation.transform(OrientedBoundingBox3d.UNIT_Y, new Vector3d());
+            final double dot = up.dot(velocity.x, velocity.y, velocity.z);
+            velocity = velocity.subtract(up.x * dot, up.y * dot, up.z * dot);
+        }
+
+        this.setDeltaMovement(velocity);
+        ci.cancel();
     }
 }

@@ -1,5 +1,8 @@
 package dev.ryanhcode.sable.mixin.entity.entity_sublevel_collision;
 
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import java.util.ArrayList;
+import java.util.List;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.ryanhcode.sable.ActiveSableCompanion;
@@ -20,7 +23,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -89,29 +91,53 @@ public abstract class EntityMixin implements EntityMovementExtension {
     @Shadow
     public abstract Level level();
 
-    @WrapOperation(method = "move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;setOnGroundWithMovement(ZLnet/minecraft/world/phys/Vec3;)V"))
-    public void sable$moveInject(final Entity instance, final boolean bl, final Vec3 arg, final Operation<Void> original) {
+    @WrapOperation(method = "move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;setOnGroundWithMovement(ZZLnet/minecraft/world/phys/Vec3;)V"))
+    public void sable$moveInject(final Entity instance, final boolean onGround, final boolean horizontal, final Vec3 arg, final Operation<Void> original) {
         this.horizontalCollision = this.sable$collisionInfo.horizontalCollision;
         this.verticalCollision = this.sable$collisionInfo.verticalCollision;
         this.verticalCollisionBelow = this.sable$collisionInfo.verticalCollisionBelow;
         this.minorHorizontalCollision = this.sable$collisionInfo.minorHorizontalCollision;
 
-        original.call(instance, this.verticalCollisionBelow, arg);
+        original.call(instance, this.verticalCollisionBelow, this.horizontalCollision, arg);
     }
 
-    @WrapOperation(method = "move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;updateEntityAfterFallOn(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;)V"))
-    public void updateEntityAfterFallOn(final Block instance, final BlockGetter arg, final Entity arg2, final Operation<Void> original) {
+    @WrapOperation(method = "move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;restituteMovementAfterCollisions(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;ZZLnet/minecraft/world/phys/Vec3;)V"))
+    private void sable$restituteMovement(final Entity instance, final BlockPos effectPos, final BlockState effectState, final boolean xCollision, final boolean zCollision, final Vec3 movement, final Operation<Void> original) {
+        final boolean vertical = this.verticalCollision;
+
+        // already moving away from what was hit
         if (this.sable$collisionInfo.verticalCollisionBelow && this.getDeltaMovement().y > 0.0) {
-            return;
+            this.verticalCollision = false;
         }
 
         if (this.sable$collisionInfo.verticalCollision && !this.sable$collisionInfo.verticalCollisionBelow && this.getDeltaMovement().y < 0.0) {
-            return;
+            this.verticalCollision = false;
         }
 
-        if (this.verticalCollision) {
-            original.call(instance, arg, arg2);
+        original.call(instance, effectPos, effectState, xCollision, zCollision, movement);
+        this.verticalCollision = vertical;
+    }
+
+    /**
+     * Blocks are visited between both ends of every movement, which must not cross the distance between the level and a plot
+     */
+    @ModifyVariable(method = "applyEffectsFromBlocks(Ljava/util/List;)V", at = @At("HEAD"), argsOnly = true)
+    private List<Entity.Movement> sable$splitMovementsBetweenSpaces(final List<Entity.Movement> movements) {
+        List<Entity.Movement> split = movements;
+
+        for (int i = 0; i < movements.size(); i++) {
+            final Entity.Movement movement = movements.get(i);
+
+            if (movement.from().distanceToSqr(movement.to()) > 1.0E8 && Sable.HELPER.getContaining(this.level, movement.from()) != Sable.HELPER.getContaining(this.level, movement.to())) {
+                if (split == movements) {
+                    split = new ArrayList<>(movements);
+                }
+
+                split.set(i, new Entity.Movement(movement.to(), movement.to()));
+            }
         }
+
+        return split;
     }
 
     @Redirect(method = "move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;collide(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;"))
@@ -222,7 +248,7 @@ public abstract class EntityMixin implements EntityMovementExtension {
     public abstract EntityType<?> getType();
 
     @Shadow
-    public abstract void kill();
+    public abstract void discard();
 
     @Inject(method = "tick", at = @At("TAIL"))
     public void sable$tickInject(final CallbackInfo ci) {
@@ -251,7 +277,7 @@ public abstract class EntityMixin implements EntityMovementExtension {
         // Destroy us if we're in #sable:destroy_when_leaving_plot and we've left the plot
         if (containingSubLevel != null) {
             if (!this.getBoundingBox().intersects(containingSubLevel.getPlot().getBoundingBox().toAABB().inflate(1.0)) && this.getType().builtInRegistryHolder().is(SableTags.DESTROY_WHEN_LEAVING_PLOT)) {
-                this.kill();
+                this.discard();
             }
         }
     }
