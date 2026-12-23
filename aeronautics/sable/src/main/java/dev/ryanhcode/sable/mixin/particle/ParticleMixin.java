@@ -1,8 +1,5 @@
 package dev.ryanhcode.sable.mixin.particle;
 
-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.expression.Expression;
-import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.ryanhcode.sable.Sable;
@@ -109,15 +106,6 @@ public abstract class ParticleMixin implements ParticleExtension {
     @Shadow
     public abstract void tick();
 
-    //#region stupid vanilla velocity
-    @Definition(id = "yd", field = "Lnet/minecraft/client/particle/Particle;yd:D")
-    @Expression("this.yd = @(? + 0.1)")
-    @ModifyExpressionValue(method = "<init>(Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDD)V", at = @At("MIXINEXTRAS:EXPRESSION"))
-    private double sable$removeUpwardsVelocity(final double velocity) {
-        return Sable.HELPER.getContainingClient(new Vec3(this.x, this.y, this.z)) == null ? velocity : velocity - 0.1F;
-    }
-    //#endregion
-
     @Inject(method = "<init>(Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDD)V", at = @At("TAIL"))
     private void sable$addUpwardsVelocity(final ClientLevel clientLevel, final double d, final double e, final double f, final double g, final double h, final double i, final CallbackInfo ci) {
         final Vec3 particlePosition = new Vec3(this.x, this.y, this.z);
@@ -127,7 +115,8 @@ public abstract class ParticleMixin implements ParticleExtension {
             final Vec3 stupidVanillaVelocity = subLevel.logicalPose().transformNormalInverse(new Vec3(0.0, 0.1, 0.0));
 
             this.xd += stupidVanillaVelocity.x;
-            this.yd += stupidVanillaVelocity.y;
+            // replaces the upwards velocity of 0.1 that was just added
+            this.yd += stupidVanillaVelocity.y - 0.1F;
             this.zd += stupidVanillaVelocity.z;
 
             this.sable$setTrackingSubLevel(subLevel, particlePosition);

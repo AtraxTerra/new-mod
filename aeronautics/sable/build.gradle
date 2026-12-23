@@ -6,13 +6,26 @@ neoForge {
     // the fields of the record ChunkPos exist in the jar only, not in the sources the validation reads
     validateAccessTransformers = false
     mods { sable { sourceSet sourceSets.main } }
+    runs {
+        client {
+            client()
+            gameDirectory = file('run')
+            programArguments.addAll('--username', 'Tester', '--width', '1280', '--height', '720')
+            if (project.hasProperty('audit')) systemProperty 'sable.mixinAudit', 'true'
+            if (project.hasProperty('join')) programArguments.addAll('--quickPlayMultiplayer', project.property('join').toString())
+        }
+    }
 }
 
 // jars can only be embedded with a module name, which the published one lacks
 tasks.register('companionJar', Jar) {
     archiveFileName = 'sable-companion-1.6.0.jar'
     destinationDirectory = layout.buildDirectory.dir('companion')
-    from(zipTree('libs/sable-companion-common-1.21.1-1.6.0.jar')) { exclude 'META-INF/MANIFEST.MF' }
+    from(zipTree('libs/sable-companion-common-1.21.1-1.6.0.jar')) {
+        exclude 'META-INF/MANIFEST.MF'
+        // the old property makes the game stop on a warning screen
+        filesMatching('META-INF/neoforge.mods.toml') { filter { it.replace('logoFile=', 'iconFile=') } }
+    }
     manifest.attributes('Automatic-Module-Name': 'sablecompanion', 'Implementation-Version': '1.6.0')
 }
 

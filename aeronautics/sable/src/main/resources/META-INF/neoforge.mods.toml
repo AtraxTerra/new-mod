@@ -9,8 +9,7 @@ displayName = "Sable (unofficial 26.2 port)"
 authors = "RyanHCode"
 credits = "Ocelot, Eriksonn, Cyvack, Bee, Kyan, Cake, Rhyguy1"
 description = '''Interactive moving block structures with physics. Unofficial port to 26.2: do not report its bugs to the authors of Sable.'''
-logoFile = "icon.png"
-logoBlur = false
+iconFile = "icon.png"
 
 ["lithium:options"]
 "mixin.entity.collisions.unpushable_cramming" = false

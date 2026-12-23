@@ -1,5 +1,6 @@
 package dev.ryanhcode.sable.neoforge;
 
+import org.spongepowered.asm.mixin.MixinEnvironment;
 import java.util.List;
 import java.util.ArrayList;
 import org.jetbrains.annotations.Nullable;
@@ -36,6 +37,11 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class SableNeoForgeClient {
 
     public SableNeoForgeClient(final ModContainer modContainer, final IEventBus modBus) {
+        if (Boolean.getBoolean("sable.mixinAudit")) {
+            // applies every mixin now, to find all the broken ones in one run
+            MixinEnvironment.getCurrentEnvironment().audit();
+        }
+
         final IEventBus neoBus = NeoForge.EVENT_BUS;
 
         SableClient.init();
