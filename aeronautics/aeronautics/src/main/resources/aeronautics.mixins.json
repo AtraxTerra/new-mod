@@ -2,7 +2,7 @@
   "required": true,
   "minVersion": "0.8",
   "package": "dev.eriksonn.aeronautics.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "mixins": [
     "balloon.SimAssemblyHelperMixin",
     "balloon.SubLevelAssemblyHelperMixin",
@@ -11,10 +11,6 @@
     "levitite.BlockMixin",
     "levitite.ItemEntityMixin",
     "levitite.WaterWheelBlockEntityMixin",
-    "ponder.DisplayWorldSectionInstructionMixin",
-    "ponder.TickingInstructionAccessor",
-    "ponder.TickingInstructionMixin",
-    "ponder.WorldSectionElementImplAccessor",
     "potato_cannon_projectiles.PotatoProjectileEntityMixin",
     "propeller_bearing.BearingContraptionMixin",
     "propeller_bearing.PropellerBearingContraptionEntityMixin",
@@ -27,11 +23,19 @@
     "balloon.LevelChunkMixin",
     "custom_situational_music.MinecraftMixin",
     "custom_situational_music.MusicManagerAccessor",
+    "levitite.LevelExtractorMixin",
     "levitite.TerrainParticleMixin",
-    "levitite.LevelExtractorMixin"
+    "ponder.DisplayWorldSectionInstructionMixin",
+    "ponder.TickingInstructionAccessor",
+    "ponder.TickingInstructionMixin",
+    "ponder.WorldSectionElementImplAccessor",
+    "steam_vent.FluidTankTooltipBehaviourMixin"
   ],
   "server": [],
   "injectors": {
     "defaultRequire": 1
+  },
+  "mixinextras": {
+    "minVersion": "0.5.0"
   }
 }

@@ -25,7 +25,7 @@ public class LevelChunkMixin {
     private BlockPos simulated$blockSet = null;
 
     @Inject(method = "setBlockState", at = @At("HEAD"))
-    private void simulated$preSetBlockState(final BlockPos pPos, final BlockState pState, final boolean pIsMoving,
+    private void simulated$preSetBlockState(final BlockPos pPos, final BlockState pState, final int flags,
                                             final CallbackInfoReturnable<BlockState> cir) {
         this.simulated$blockSet = pPos;
     }

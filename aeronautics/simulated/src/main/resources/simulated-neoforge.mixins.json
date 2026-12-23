@@ -1,19 +1,15 @@
 {
   "required": true,
   "package": "dev.simulated_team.simulated.neoforge.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_25",
   "minVersion": "0.8",
   "client": [
-    "diagram.VisualizationManagerImplMixin",
-    "diagram.VisualManagerImplMixin",
-    "tooltip_flag.ClientTooltipFlagMixin"
+    "diagram.VisualizationManagerImplMixin"
   ],
   "mixins": [
     "harvesters.BlockBreakingTileEntityMixin",
     "harvesters.SableHarvesterMixin",
-    "harvesters.SableHarvesterTickerMixin",
     "harvesters.SawTileEntityMixin",
-    "item_renderer.PhysicsStaffItemMixin",
     "multiloader.CommonRedstoneBlockMixin",
     "self_mixins.DiagramEntityMixin",
     "self_mixins.HoneyGlueEntityMixin",
@@ -21,5 +17,8 @@
   ],
   "injectors": {
     "defaultRequire": 1
+  },
+  "mixinextras": {
+    "minVersion": "0.5.0"
   }
 }

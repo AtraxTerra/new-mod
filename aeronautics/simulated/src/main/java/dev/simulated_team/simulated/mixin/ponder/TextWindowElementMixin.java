@@ -19,16 +19,16 @@ public class TextWindowElementMixin implements TextWindowElementExtension {
         this.simulated$shouldHidePointer = true;
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fillGradient(IIIIIII)V", ordinal = 0))
-    public void simulated$removePointer(final GuiGraphicsExtractor instance, final int x1, final int y1, final int x2, final int y2, final int z, final int colorFrom, final int colorTo, final Operation<Void> original) {
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fillGradient(IIIIII)V", ordinal = 0))
+    public void simulated$removePointer(final GuiGraphicsExtractor instance, final int x1, final int y1, final int x2, final int y2, final int colorFrom, final int colorTo, final Operation<Void> original) {
         if (this.simulated$shouldHidePointer) return;
-        original.call(instance, x1, y1, x2, y2, z, colorFrom, colorTo);
+        original.call(instance, x1, y1, x2, y2, colorFrom, colorTo);
     }
 
-    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fillGradient(IIIIIII)V", ordinal = 1))
-    public void simulated$removePointerTwoTheSqueakuel(final GuiGraphicsExtractor instance, final int x1, final int y1, final int x2, final int y2, final int z, final int colorFrom, final int colorTo, final Operation<Void> original) {
+    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fillGradient(IIIIII)V", ordinal = 1))
+    public void simulated$removePointerTwoTheSqueakuel(final GuiGraphicsExtractor instance, final int x1, final int y1, final int x2, final int y2, final int colorFrom, final int colorTo, final Operation<Void> original) {
         if (this.simulated$shouldHidePointer) return;
-        original.call(instance, x1, y1, x2, y2, z, colorFrom, colorTo);
+        original.call(instance, x1, y1, x2, y2, colorFrom, colorTo);
     }
 
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Ljava/lang/Math;min(FF)F"))

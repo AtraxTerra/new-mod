@@ -9,9 +9,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,18 +27,16 @@ public abstract class EntityMixin {
 
     @Shadow public abstract Vec3 getPosition(float partialTicks);
 
-    @WrapOperation(method = "move", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;updateEntityAfterFallOn(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;)V"))
-    private void simulated$bouncyItemVelocity(final Block instance, final BlockGetter level, final Entity entity,
-                                              final Operation<Void> original) {
-        if (entity instanceof final ItemEntity item) {
+    @WrapOperation(method = "restituteMovementAfterCollisions(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;ZZLnet/minecraft/world/phys/Vec3;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getBlockBounciness(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)D"))
+    private double simulated$bouncyItemVelocity(final Entity instance, final BlockPos pos, final BlockState state, final Operation<Double> original) {
+        if (instance instanceof final ItemEntity item) {
             final Float bounce = item.getItem().get(SimDataComponents.BOUNCINESS);
             if (bounce != null && bounce > 0) {
-                entity.setDeltaMovement(entity.getDeltaMovement().multiply(1, -bounce, 1));
-                return;
+                return bounce;
             }
         }
 
-        original.call(instance, level, entity);
+        return original.call(instance, pos, state);
     }
 
     @Inject(method = "checkFallDamage", at = @At(value = "HEAD"))
