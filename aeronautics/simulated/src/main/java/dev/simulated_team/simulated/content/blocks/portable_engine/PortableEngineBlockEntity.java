@@ -431,7 +431,7 @@ public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity impl
         final boolean hasByProduct = !currentStack.isEmpty() && SimItemService.INSTANCE.getBurnTime(currentStack) == 0;
 
         final LangBuilder noFuel = SimLang.translate("portable_engine.none").style(ChatFormatting.RED);
-        final LangBuilder stackName = SimLang.builder().add(currentStack.getHoverName())
+        final LangBuilder stackName = SimLang.builder().add(currentStack.getHoverName().copy())
                 .text(" x" + currentStack.getCount())
                 .style(ChatFormatting.GREEN);
 
