@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.registrate.core;
 
+import com.google.common.base.Suppliers;
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleEntityVisualizer;
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -21,6 +22,8 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
+import java.util.function.Supplier;
+
 final class RegistrateClient {
 
     static void init(final Registrate registrate, final IEventBus modBus) {
@@ -35,7 +38,11 @@ final class RegistrateClient {
             registrate.blockEntities.forEach(RegistrateClient::registerBehaviours);
 
             if (registrate.tooltipModifierFactory != null) {
-                registrate.getAll(Registries.ITEM).forEach(item -> TooltipModifier.REGISTRY.register(item.get(), registrate.tooltipModifierFactory.apply(item.get())));
+                /* the factories read the components of the item, which are only known once in a world */
+                registrate.getAll(Registries.ITEM).forEach(item -> {
+                    final Supplier<TooltipModifier> modifier = Suppliers.memoize(() -> registrate.tooltipModifierFactory.apply(item.get()));
+                    TooltipModifier.REGISTRY.register(item.get(), (tooltip, player) -> modifier.get().modify(tooltip, player));
+                });
             }
         }));
     }

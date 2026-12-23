@@ -20,6 +20,7 @@ neoForge {
 // jars can only be embedded with a module name, which the published one lacks
 tasks.register('companionJar', Jar) {
     archiveFileName = 'sable-companion-1.6.0.jar'
+    inputs.property('iconFile', true)
     destinationDirectory = layout.buildDirectory.dir('companion')
     from(zipTree('libs/sable-companion-common-1.21.1-1.6.0.jar')) {
         exclude 'META-INF/MANIFEST.MF'
@@ -31,7 +32,7 @@ tasks.register('companionJar', Jar) {
 
 dependencies {
     api project(':veil')
-    api files('libs/sable-companion-common-1.21.1-1.6.0.jar')
+    api files(tasks.named('companionJar'))
     jarJar project(':veil')
     jarJar files(tasks.named('companionJar'))
 }
