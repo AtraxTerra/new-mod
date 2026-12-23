@@ -1,5 +1,8 @@
 package dev.ryanhcode.sable.mixin.particle;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.expression.Expression;
+import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.ryanhcode.sable.Sable;
@@ -107,13 +110,15 @@ public abstract class ParticleMixin implements ParticleExtension {
     public abstract void tick();
 
     //#region stupid vanilla velocity
-    @ModifyConstant(method = "Lnet/minecraft/client/particle/Particle;<init>(Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDD)V", constant = @Constant(ordinal = 13))
-    private double sable$removeUpwardsVelocity(final double originalBlockDamageDistanceConstant) {
-        return 0.0;
+    @Definition(id = "yd", field = "Lnet/minecraft/client/particle/Particle;yd:D")
+    @Expression("this.yd = @(? + 0.1)")
+    @ModifyExpressionValue(method = "<init>(Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDD)V", at = @At("MIXINEXTRAS:EXPRESSION"))
+    private double sable$removeUpwardsVelocity(final double velocity) {
+        return Sable.HELPER.getContainingClient(new Vec3(this.x, this.y, this.z)) == null ? velocity : velocity - 0.1F;
     }
     //#endregion
 
-    @Inject(method = "Lnet/minecraft/client/particle/Particle;<init>(Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDD)V", at = @At("TAIL"))
+    @Inject(method = "<init>(Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDD)V", at = @At("TAIL"))
     private void sable$addUpwardsVelocity(final ClientLevel clientLevel, final double d, final double e, final double f, final double g, final double h, final double i, final CallbackInfo ci) {
         final Vec3 particlePosition = new Vec3(this.x, this.y, this.z);
         final ClientSubLevel subLevel = Sable.HELPER.getContainingClient(particlePosition);
@@ -465,7 +470,7 @@ public abstract class ParticleMixin implements ParticleExtension {
         }
     }
 
-    @Inject(method = "getLightColor", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getLightCoords", at = @At("HEAD"), cancellable = true)
     private void sable$checkSubLevelLightColor(final float f, final CallbackInfoReturnable<Integer> cir) {
         final BlockPos pos = BlockPos.containing(this.x, this.y, this.z);
         final boolean hasChunk = this.level.hasChunkAt(pos);
@@ -475,7 +480,7 @@ public abstract class ParticleMixin implements ParticleExtension {
         }
 
         final BlockState state = this.level.getBlockState(pos);
-        if (state.emissiveRendering(this.level, pos)) {
+        if (state.emissiveRendering()) {
             cir.setReturnValue(LightCoordsUtil.FULL_BRIGHT);
             return;
         }

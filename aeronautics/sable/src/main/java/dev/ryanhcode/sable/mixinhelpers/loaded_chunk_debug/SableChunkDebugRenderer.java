@@ -1,107 +1,63 @@
 package dev.ryanhcode.sable.mixinhelpers.loaded_chunk_debug;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.ryanhcode.sable.mixinterface.loaded_chunk_debug.DebugChunkProviderAttachments;
 import dev.ryanhcode.sable.mixinterface.loaded_chunk_debug.DebugLevelChunkExtension;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.ApiStatus;
-import org.joml.Matrix4f;
 
 @ApiStatus.Internal
 public class SableChunkDebugRenderer {
 
-    public static void render(final PoseStack poseStack, final MultiBufferSource bufferSource, final double camX, final double camY, final double camZ) {
+    public static void emitGizmos(final double camY) {
         final long time = System.currentTimeMillis();
-
         final Minecraft minecraft = Minecraft.getInstance();
-        final Entity entity = minecraft.gameRenderer.mainCamera().getEntity();
-        final VertexConsumer builder = bufferSource.getBuffer(RenderType.debugLineStrip(1.0F));
-        final Matrix4f pose = poseStack.last().pose();
-
+        final Entity entity = minecraft.getCameraEntity();
         final ClientLevel level = minecraft.level;
+
+        if (entity == null || level == null) {
+            return;
+        }
+
         final int minBuildHeight = level.getMinY();
         final int maxBuildHeight = level.getMaxY() + 1;
 
-        final DebugChunkProviderAttachments attachments = (DebugChunkProviderAttachments) level.getChunkSource();
-        for (final LevelChunk chunk : attachments.sable$loadedChunks()) {
+        for (final LevelChunk chunk : ((DebugChunkProviderAttachments) level.getChunkSource()).sable$loadedChunks()) {
             final ChunkPos pos = chunk.getPos();
-            final float diff = Mth.clamp(time - ((DebugLevelChunkExtension) chunk).sable$getLastUpdate(), 0, 1000) / 1000.0F;
-            final float red = 1.0F - diff;
-            final float blue = 0.0F;
+            final float age = Mth.clamp(time - ((DebugLevelChunkExtension) chunk).sable$getLastUpdate(), 0, 1000) / 1000.0F;
+            final int color = ARGB.colorFromFloat(1.0F, 1.0F - age, age, 0.0F);
+            final double offset = (1 - age) / 10.0;
 
-            final float x = (float) (pos.getMinBlockX() - camX);
-            final float z = (float) (pos.getMinBlockZ() - camZ);
-            float y = (float) (minBuildHeight - camY);
-            if (camY > minBuildHeight) {
-                y += (10 * ((1 - diff) / 100));
-            } else {
-                y -= (10 * ((1 - diff) / 100));
-            }
-            float y1 = (float) (maxBuildHeight - camY);
-            if (camY < maxBuildHeight) {
-                y1 -= (10 * ((1 - diff) / 100));
-            } else {
-                y1 += (10 * ((1 - diff) / 100));
-            }
-            builder.addVertex(pose, x, y, z).setColor(red, diff, blue, 0.0F);
-
-            builder.addVertex(pose, x, y, z).setColor(red, diff, blue, 1.0F);
-            builder.addVertex(pose, x + 16, y, z).setColor(red, diff, blue, 1.0F);
-            builder.addVertex(pose, x + 16, y, z + 16).setColor(red, diff, blue, 1.0F);
-            builder.addVertex(pose, x, y, z + 16).setColor(red, diff, blue, 1.0F);
-
-            builder.addVertex(pose, x, y, z).setColor(red, diff, blue, 0.0F);
-
-            y = y1;
-            builder.addVertex(pose, x, y, z).setColor(red, diff, blue, 0.0F);
-
-            builder.addVertex(pose, x, y, z).setColor(red, diff, blue, 1.0F);
-            builder.addVertex(pose, x + 16, y, z).setColor(red, diff, blue, 1.0F);
-            builder.addVertex(pose, x + 16, y, z + 16).setColor(red, diff, blue, 1.0F);
-            builder.addVertex(pose, x, y, z + 16).setColor(red, diff, blue, 1.0F);
-
-            builder.addVertex(pose, x, y, z).setColor(red, diff, blue, 0.0F);
+            square(pos, minBuildHeight + (camY > minBuildHeight ? offset : -offset), color);
+            square(pos, maxBuildHeight + (camY < maxBuildHeight ? -offset : offset), color);
         }
 
-        final ChunkPos ckPos = entity.chunkPosition();
-        final float x = (float) (ckPos.x() * 16 - camX);
-        float y = (float) (minBuildHeight - camY);
-        float y1 = (float) (maxBuildHeight - camY);
-        final float z = (float) (ckPos.z() * 16 - camZ);
+        final ChunkPos cameraChunk = entity.chunkPosition();
 
-        for (int xO = 0; xO < 2; xO++) {
-            for (int zO = 0; zO < 2; zO++) {
-                builder.addVertex(pose, x + xO * 16, y, z + zO * 16).setColor(1, 1, 0.0F, 0.0F);
-
-                builder.addVertex(pose, x + xO * 16, y, z + zO * 16).setColor(1, 1, 0.0F, 1.0F);
-                builder.addVertex(pose, x + xO * 16, y1, z + zO * 16).setColor(1, 1, 0.0F, 1.0F);
-
-                builder.addVertex(pose, x + xO * 16, y1, z + zO * 16).setColor(1, 1, 0.0F, 0.0F);
+        for (int x = 0; x <= 16; x += 16) {
+            for (int z = 0; z <= 16; z += 16) {
+                final double lineX = cameraChunk.getMinBlockX() + x;
+                final double lineZ = cameraChunk.getMinBlockZ() + z;
+                Gizmos.line(new Vec3(lineX, minBuildHeight, lineZ), new Vec3(lineX, maxBuildHeight, lineZ), 0xFFFFFF00);
             }
         }
 
-        y = minBuildHeight;
-        y = ((int) (y / 16)) * 16;
-        y1 = maxBuildHeight;
-
-        for (int yO = (int) y; yO <= y1 + 1; yO += 16) {
-            builder.addVertex(pose, x, (float) (yO - camY), z).setColor(0, 0, 1.0F, 0.0F);
-
-            builder.addVertex(pose, x, (float) (yO - camY), z).setColor(0, 0, 1.0F, 1.0F);
-            builder.addVertex(pose, x + 16, (float) (yO - camY), z).setColor(0, 0, 1.0F, 1.0F);
-            builder.addVertex(pose, x + 16, (float) (yO - camY), z + 16).setColor(0, 0, 1.0F, 1.0F);
-            builder.addVertex(pose, x, (float) (yO - camY), z + 16).setColor(0, 0, 1.0F, 1.0F);
-            builder.addVertex(pose, x, (float) (yO - camY), z).setColor(0, 0, 1.0F, 1.0F);
-
-            builder.addVertex(pose, x, (float) (yO - camY), z).setColor(0, 0, 1.0F, 0.0F);
+        for (int y = minBuildHeight; y <= maxBuildHeight; y += 16) {
+            square(cameraChunk, y, 0xFF0000FF);
         }
+    }
+
+    private static void square(final ChunkPos pos, final double y, final int color) {
+        final double x = pos.getMinBlockX();
+        final double z = pos.getMinBlockZ();
+        Gizmos.rect(new Vec3(x, y, z), new Vec3(x + 16, y, z), new Vec3(x + 16, y, z + 16), new Vec3(x, y, z + 16), GizmoStyle.stroke(color));
     }
 }

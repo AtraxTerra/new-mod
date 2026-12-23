@@ -1,5 +1,6 @@
 package dev.ryanhcode.sable.debug;
 
+import net.minecraft.client.input.MouseButtonEvent;
 import dev.ryanhcode.sable.SableClient;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
@@ -26,31 +27,31 @@ public class GizmoScreen extends Screen {
     }
 
     @Override
-    public void render(final GuiGraphicsExtractor guiGraphics, final int i, final int j, final float f) {
-//        super.render(guiGraphics, i, j, f);
+    public void extractRenderState(final GuiGraphicsExtractor guiGraphics, final int i, final int j, final float f) {
+        // Nothing covers the level
     }
 
     @Override
-    public boolean mouseClicked(final double d, final double e, final int i) {
+    public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
         final SableClientGizmoHandler gizmoHandler = SableClient.GIZMO_HANDLER;
         if (gizmoHandler.getSelection() != null) {
             this.activeSelection = gizmoHandler.getSelection();
             this.dragging = true;
         }
 
-        return super.mouseClicked(d, e, i);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean mouseReleased(final double d, final double e, final int i) {
+    public boolean mouseReleased(final MouseButtonEvent event) {
         this.dragging = false;
         this.activeSelection = null;
 
-        return super.mouseReleased(d, e, i);
+        return super.mouseReleased(event);
     }
 
     @Override
-    public boolean mouseDragged(final double x, final double y, final int i, final double f, final double g) {
+    public boolean mouseDragged(final MouseButtonEvent event, final double dragX, final double dragY) {
         final SableClientGizmoHandler gizmoHandler = SableClient.GIZMO_HANDLER;
 
         if (this.dragging) {
@@ -63,7 +64,7 @@ public class GizmoScreen extends Screen {
             final SubLevel subLevel = container.getSubLevel(subLevelID);
             if (subLevel == null) {
                 this.cancel();
-                return super.mouseDragged(x, y, i, f, g);
+                return super.mouseDragged(event, dragX, dragY);
             }
 
             final int ordinal = (this.activeSelection.axis().ordinal() + 1) % 3;
@@ -99,7 +100,7 @@ public class GizmoScreen extends Screen {
             }
         }
 
-        return super.mouseDragged(x, y, i, f, g);
+        return super.mouseDragged(event, dragX, dragY);
     }
 
     @Override

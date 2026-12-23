@@ -5,6 +5,8 @@ import net.minecraft.world.phys.Vec3;
 public interface LivingEntityStickExtension extends EntityStickExtension {
     void sable$setupLerp();
 
+    void sable$plotLerpRotationTo(float yRot, float xRot, int lerpSteps);
+
     void sable$applyLerp();
 
     Vec3 sable$getLerpTarget();

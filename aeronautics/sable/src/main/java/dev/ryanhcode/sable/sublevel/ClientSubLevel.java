@@ -12,10 +12,6 @@ import dev.ryanhcode.sable.network.client.SubLevelSnapshotInterpolator;
 import dev.ryanhcode.sable.sublevel.plot.ClientLevelPlot;
 import dev.ryanhcode.sable.sublevel.plot.LevelPlot;
 import dev.ryanhcode.sable.sublevel.render.SubLevelRenderData;
-import dev.ryanhcode.sable.sublevel.render.dispatcher.SubLevelRenderDispatcher;
-import net.minecraft.CrashReport;
-import net.minecraft.CrashReportCategory;
-import net.minecraft.ReportedException;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
@@ -230,7 +226,11 @@ public class ClientSubLevel extends SubLevel implements ClientSubLevelAccess {
      */
     @Override
     public void onPlotBoundsChanged() {
-        this.renderData = SubLevelRenderDispatcher.get().resize(this, this.renderData);
+        if (this.renderData == null) {
+            this.renderData = new SubLevelRenderData(this);
+        } else {
+            this.renderData.resize();
+        }
     }
 
     @Override
@@ -242,24 +242,20 @@ public class ClientSubLevel extends SubLevel implements ClientSubLevelAccess {
         }
 
         super.onRemove();
-        this.renderData.close();
+
+        if (this.renderData != null) {
+            this.renderData.close();
+        }
     }
 
     /**
-     * Re-creates the render data using the current renderer.
+     * Re-creates the render data.
      */
     public void updateRenderData() {
-        try {
-            if (this.renderData != null) {
-                this.renderData.close();
-            }
-            this.renderData = SubLevelRenderDispatcher.get().createRenderData(this);
-        } catch (final Throwable t) {
-            final CrashReport crashreport = CrashReport.forThrowable(t, "Updating render data");
-            final CrashReportCategory crashreportcategory = crashreport.addCategory("Render Dispatcher");
-            crashreportcategory.setDetail("Class", () -> SubLevelRenderDispatcher.get().getClass().getName());
-            throw new ReportedException(crashreport);
+        if (this.renderData != null) {
+            this.renderData.close();
         }
+        this.renderData = new SubLevelRenderData(this);
     }
 
     /**

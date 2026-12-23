@@ -1,7 +1,15 @@
 package dev.ryanhcode.sable.mixinhelpers.entity.entity_rendering.shadows;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.Lightmap;
+import java.util.List;
+import java.util.ArrayList;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.entity.EntitySubLevelUtil;
 import dev.ryanhcode.sable.api.math.OrientedBoundingBox3d;
@@ -38,7 +46,7 @@ public class SubLevelEntityShadowRenderer {
     private static final Vector3d NORMAL = new Vector3d();
     private static final Vector3d LOCAL_POS = new Vector3d();
     private static final Vector3d ENTITY_LOCAL_POS = new Vector3d();
-    private static final Vector3f RENDER_POSITION = new Vector3f();
+    private static final RenderType SHADOW_RENDER_TYPE = RenderTypes.entityShadow(Identifier.withDefaultNamespace("textures/misc/shadow.png"));
     private static final BoundingBox3d BOUNDS = new BoundingBox3d();
     private static final BlockPos.MutableBlockPos TEMP = new BlockPos.MutableBlockPos();
 
@@ -56,20 +64,23 @@ public class SubLevelEntityShadowRenderer {
     };
 
     /**
-     * Renders the shadows of entities on sub-levels.
+     * Collects the shadows of an entity on the blocks of sub-levels.
      */
-    public static void renderEntityShadowOnSubLevels(final Entity entity,
-                                                     final float f,
-                                                     final float partialTick,
-                                                     final float shadowRadius,
-                                                     final VertexConsumer vertexConsumer,
-                                                     final PoseStack.Pose pose) {
+    public static @Nullable List<ShadowQuad> extractShadows(final Entity entity, final EntityRenderState state, final float partialTick) {
+        final float shadowRadius = state.shadowRadius;
+        final float f = (float) (1.0 - state.distanceToCameraSq / 256.0);
+
+        if (f <= 0.0f || entity.level() == null) {
+            return null;
+        }
+
+        List<ShadowQuad> quads = null;
         final Quaterniondc customOrientation = EntitySubLevelUtil.getCustomEntityOrientation(entity, partialTick);
-        final Vec3 entityOrigin = entity.getPosition(partialTick);
+        final Vec3 entityOrigin = new Vec3(state.x, state.y, state.z);
         Vec3 entityFeet = entityOrigin;
         Vector3dc upDir = OrientedBoundingBox3d.UNIT_Y;
 
-        final Vec3 eyePos = entity.getEyePosition(partialTick);
+        final Vec3 eyePos = customOrientation == null ? entityOrigin : Sable.HELPER.getEyePositionInterpolated(entity, partialTick);
         if (customOrientation != null) {
             entityFeet = eyePos.subtract(JOMLConversion.toMojang(customOrientation.transform(new Vector3d(0.0, entity.getEyeHeight(), 0.0))));
             upDir = customOrientation.transform(new Vector3d(upDir));
@@ -124,7 +135,7 @@ public class SubLevelEntityShadowRenderer {
                     continue;
                 }
 
-                final float light = LightCoordsUtil.getBrightness(level.dimensionType(), level.getMaxLocalRawBrightness(entity.blockPosition()));
+                final float light = Lightmap.getBrightness(level.dimensionType(), level.getMaxLocalRawBrightness(entity.blockPosition()));
 
                 // render the shadows for the faces of this voxelshape
                 final BoundingBox3d shapeBounds = BOUNDS.set(voxelShape.bounds()).move(subLevelBlockPos.getX(), subLevelBlockPos.getY(), subLevelBlockPos.getZ(), BOUNDS);
@@ -180,6 +191,8 @@ public class SubLevelEntityShadowRenderer {
                         case NEGATIVE -> REVERSE_CORNERS;
                     };
 
+                    final ShadowVertex[] vertices = new ShadowVertex[4];
+                    int index = 0;
                     for (final Vector3dc corner : corners) {
                         renderPose.transformPosition(corner, LOCAL_POS).sub(entityFeet.x, entityFeet.y, entityFeet.z);
 
@@ -192,8 +205,7 @@ public class SubLevelEntityShadowRenderer {
 
                         LOCAL_POS.add(entityFeet.x - entityOrigin.x, entityFeet.y - entityOrigin.y, entityFeet.z - entityOrigin.z);
 
-                        shadowVertex(pose,
-                                vertexConsumer,
+                        vertices[index++] = new ShadowVertex(
                                 alpha << 24 | 0xFFFFFF,
                                 (float) LOCAL_POS.x,
                                 (float) LOCAL_POS.y,
@@ -201,13 +213,37 @@ public class SubLevelEntityShadowRenderer {
                                 (float) ((entityLocalPos.x + shadowRadius) / (shadowRadius * 2.0F)),
                                 (float) ((entityLocalPos.z + shadowRadius) / (shadowRadius * 2.0F)));
                     }
+
+                    if (quads == null) {
+                        quads = new ArrayList<>();
+                    }
+                    quads.add(new ShadowQuad(vertices));
                 }
             }
         }
+
+        return quads;
     }
 
-    private static void shadowVertex(final PoseStack.Pose pose, final VertexConsumer vertexConsumer, final int i, final float f, final float g, final float h, final float j, final float k) {
-        final Vector3f vector3f = pose.pose().transformPosition(f, g, h, RENDER_POSITION);
-        vertexConsumer.addVertex(vector3f.x(), vector3f.y(), vector3f.z(), i, j, k, OverlayTexture.NO_OVERLAY, LightCoordsUtil.FULL_BRIGHT, 0.0F, 1.0F, 0.0F);
+    public static void submit(@Nullable final List<ShadowQuad> quads, final PoseStack poseStack, final SubmitNodeCollector collector) {
+        if (quads == null) {
+            return;
+        }
+
+        collector.submitCustomGeometry(poseStack, SHADOW_RENDER_TYPE, (pose, buffer) -> {
+            final Vector3f position = new Vector3f();
+            for (final ShadowQuad quad : quads) {
+                for (final ShadowVertex vertex : quad.vertices()) {
+                    pose.pose().transformPosition(vertex.x(), vertex.y(), vertex.z(), position);
+                    buffer.addVertex(position.x(), position.y(), position.z(), vertex.color(), vertex.u(), vertex.v(), OverlayTexture.NO_OVERLAY, LightCoordsUtil.FULL_BRIGHT, 0.0F, 1.0F, 0.0F);
+                }
+            }
+        });
+    }
+
+    public record ShadowQuad(ShadowVertex[] vertices) {
+    }
+
+    public record ShadowVertex(int color, float x, float y, float z, float u, float v) {
     }
 }

@@ -1,5 +1,6 @@
 package dev.ryanhcode.sable.mixin.entity.entities_stick_sublevels;
 
+import net.minecraft.network.protocol.Packet;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Share;
@@ -22,7 +23,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.function.Consumer;
 
 /**
  * If an entity is currently tracking / standing on a {@link SubLevel}, network the position local to that data
@@ -68,9 +68,9 @@ public class ServerEntityMixin {
         }
     }
 
-    @WrapOperation(method = "sendChanges", at = @At(value = "INVOKE", target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V"))
-    private void sable$sendChanges(final Consumer<?> instance, final Object t, final Operation<Void> original, @Share("actuallyInSubLevel") final LocalBooleanRef actuallyInSubLevel) {
-        if (actuallyInSubLevel.get() && t instanceof final PacketActuallyInSubLevelExtension extension) {
+    @WrapOperation(method = "sendChanges", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerEntity$Synchronizer;sendToTrackingPlayers(Lnet/minecraft/network/protocol/Packet;)V"))
+    private void sable$sendChanges(final ServerEntity.Synchronizer instance, final Packet<?> t, final Operation<Void> original, @Share("actuallyInSubLevel") final LocalBooleanRef actuallyInSubLevel) {
+        if (actuallyInSubLevel.get() && (Object) t instanceof final PacketActuallyInSubLevelExtension extension) {
             extension.sable$setActuallyInSubLevel(true);
         }
         original.call(instance, t);

@@ -34,9 +34,13 @@ public class GameRendererMixin {
     @Unique
     private UUID sable$lastSubLevel = null;
 
-    @Inject(method = "renderLevel", at = @At("HEAD"))
+    @Inject(method = "update", at = @At("HEAD"))
     public void renderLevel(final DeltaTracker deltaTracker, final CallbackInfo ci) {
         final LocalPlayer player = this.minecraft.player;
+
+        if (player == null) {
+            return;
+        }
         final SubLevel standingSubLevel = Sable.HELPER.getTrackingSubLevel(player);
 
         if (standingSubLevel != null && player.getVehicle() == null && !standingSubLevel.isRemoved() && !EntitySubLevelUtil.hasCustomEntityOrientation(player)) {

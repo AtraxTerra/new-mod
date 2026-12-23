@@ -31,12 +31,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LivingEntityMixin extends Entity implements LivingEntityStickExtension {
 
 
-    @Shadow
-    protected int lerpSteps;
-    @Shadow
-    protected double lerpYRot;
-    @Shadow
-    protected double lerpXRot;
+    @Unique
+    private float sable$lerpYRot;
+    @Unique
+    private float sable$lerpXRot;
 
     @Shadow protected abstract void updateWalkAnimation(float f);
 
@@ -57,9 +55,8 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntitySt
     @Override
     public void sable$setupLerp() {
         // Prevent vanilla lerp from happening
-        if (this.sable$getPlotPosition() != null && this.lerpSteps > 0) {
-            this.sable$sableRotLerpSteps = this.lerpSteps;
-            this.lerpSteps = 0;
+        if (this.sable$getPlotPosition() != null && this.getInterpolation() != null) {
+            this.getInterpolation().cancel();
         }
     }
 
@@ -77,9 +74,9 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntitySt
             --this.sable$sableLerpSteps;
         }
         if (this.sable$sableRotLerpSteps > 0) {
-            final double difference = Mth.wrapDegrees(this.lerpYRot - (double) this.getYRot());
+            final double difference = Mth.wrapDegrees((double) this.sable$lerpYRot - (double) this.getYRot());
             this.setYRot(this.getYRot() + (float) difference / (float) this.sable$sableRotLerpSteps);
-            this.setXRot(this.getXRot() + (float) (this.lerpXRot - (double) this.getXRot()) / (float) this.sable$sableRotLerpSteps);
+            this.setXRot(this.getXRot() + (float) ((double) this.sable$lerpXRot - (double) this.getXRot()) / (float) this.sable$sableRotLerpSteps);
             --this.sable$sableRotLerpSteps;
             this.setRot(this.getYRot(), this.getXRot());
         }
@@ -106,6 +103,13 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntitySt
     public void sable$plotLerpTo(final Vec3 pos, final int lerpSteps) {
         this.sable$lerpTarget = pos;
         this.sable$sableLerpSteps = lerpSteps;
+    }
+
+    @Override
+    public void sable$plotLerpRotationTo(final float yRot, final float xRot, final int lerpSteps) {
+        this.sable$lerpYRot = yRot;
+        this.sable$lerpXRot = xRot;
+        this.sable$sableRotLerpSteps = lerpSteps;
     }
 
     @ModifyVariable(method = "tick", at = @At("STORE"), ordinal = 0)

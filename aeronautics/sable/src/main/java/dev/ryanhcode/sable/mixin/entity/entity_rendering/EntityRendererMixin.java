@@ -1,5 +1,7 @@
 package dev.ryanhcode.sable.mixin.entity.entity_rendering;
 
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
@@ -29,7 +31,14 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(EntityRenderer.class)
-public abstract class EntityRendererMixin {
+public abstract class EntityRendererMixin<T extends Entity, S extends EntityRenderState> {
+
+    @Shadow
+    protected abstract boolean affectedByCulling(T entity);
+
+    @Shadow
+    protected abstract AABB getBoundingBoxForCulling(T entity);
+
 
     @Shadow
     @Final
@@ -113,8 +122,8 @@ public abstract class EntityRendererMixin {
     }
 
     @Inject(method = "shouldRender", at = @At("HEAD"), cancellable = true)
-    private <E extends Entity> void sable$shouldRender(final E entity, final Frustum frustum, final double pCamX, final double pCamY, final double pCamZ, final CallbackInfoReturnable<Boolean> cir) {
-        if (entity.noCulling) {
+    private void sable$shouldRender(final Entity entity, final Frustum frustum, final double pCamX, final double pCamY, final double pCamZ, final CallbackInfoReturnable<Boolean> cir) {
+        if (!this.affectedByCulling((T) entity)) {
             cir.setReturnValue(true);
             return;
         }
@@ -134,12 +143,12 @@ public abstract class EntityRendererMixin {
         final SubLevel trackingSubLevel = Sable.HELPER.getTrackingSubLevel(entity);
 
         if (trackingSubLevel != null) {
-            final float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
+            final float pt = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
             final Vec3 positionInterpolated = Sable.HELPER.getEyePositionInterpolated(entity, pt)
                     .subtract(0.0, entity.getEyeHeight(), 0.0);
 
 
-            AABB aABB = entity.getBoundingBoxForCulling().inflate(0.5);
+            AABB aABB = this.getBoundingBoxForCulling((T) entity).inflate(0.5);
             if (aABB.hasNaN() || aABB.getSize() == 0.0) {
                 aABB = new AABB(entity.getX() - 2.0, entity.getY() - 2.0, entity.getZ() - 2.0, entity.getX() + 2.0, entity.getY() + 2.0, entity.getZ() + 2.0);
             }
@@ -152,7 +161,7 @@ public abstract class EntityRendererMixin {
                 if (entity instanceof final Leashable leashable) {
                     final Entity entity2 = leashable.getLeashHolder();
                     if (entity2 != null) {
-                        cir.setReturnValue(frustum.isVisible(entity2.getBoundingBoxForCulling()));
+                        cir.setReturnValue(frustum.isVisible(((EntityRendererAccessor) this.entityRenderDispatcher.getRenderer(entity2)).sable$getBoundingBoxForCulling(entity2)));
                         return;
                     }
                 }
@@ -160,5 +169,23 @@ public abstract class EntityRendererMixin {
                 cir.setReturnValue(false);
             }
         }
+    }
+
+    /**
+     * Entities on moving sub-levels are interpolated in the space of the sub-level.
+     */
+    @Inject(method = "extractRenderState", at = @At("TAIL"))
+    private void sable$interpolateOnSubLevel(final T entity, final S state, final float partialTick, final CallbackInfo ci) {
+        if (entity.isPassenger() || Sable.HELPER.getContaining(entity) != null || !(Sable.HELPER.getTrackingSubLevel(entity) instanceof final ClientSubLevel subLevel)) {
+            return;
+        }
+
+        final Vector3d position = subLevel.lastPose().transformPositionInverse(new Vector3d(entity.xOld, entity.yOld, entity.zOld));
+        position.lerp(subLevel.logicalPose().transformPositionInverse(JOMLConversion.toJOML(entity.position())), partialTick);
+        subLevel.renderPose(partialTick).transformPosition(position);
+
+        state.x = position.x;
+        state.y = position.y;
+        state.z = position.z;
     }
 }
