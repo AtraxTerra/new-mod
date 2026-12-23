@@ -121,7 +121,7 @@ public record MateriallyTexturedItemModel(
         }
 
         final ItemModel model = Minecraft.getInstance().getModelManager().getItemModel(rootId);
-        if (model instanceof CuboidItemModelWrapper cuboid && target.originalTintIndex() < cuboid.tints.size()) {
+        if (model instanceof CuboidItemModelWrapper cuboid && target.originalTintIndex() >= 0 && target.originalTintIndex() < cuboid.tints.size()) {
             return cuboid.tints.get(target.originalTintIndex()).calculate(lookupStack, level, owner == null ? null : owner.asLivingEntity());
         }
 
