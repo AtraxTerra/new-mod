@@ -220,7 +220,7 @@ public record PlayMessageType<T extends AbstractUnsidedPlayMessage>(Type<T> id,
     {
         if (client != null && server != null)
         {
-            registry.playBidirectional(id, codec, this::onBidirectional);
+            registry.playBidirectional(id, codec, this::onServer, this::onClient);
         }
         else if (client != null)
         {
@@ -229,15 +229,6 @@ public record PlayMessageType<T extends AbstractUnsidedPlayMessage>(Type<T> id,
         else if (server != null)
         {
             registry.playToServer(id, codec, this::onServer);
-        }
-    }
-
-    private void onBidirectional(final T payload, final IPayloadContext context)
-    {
-        switch (context.flow())
-        {
-            case CLIENTBOUND -> onClient(payload, context);
-            case SERVERBOUND -> onServer(payload, context);
         }
     }
 

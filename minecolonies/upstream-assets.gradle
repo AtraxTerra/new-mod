@@ -61,7 +61,7 @@ abstract class FetchUpstream extends DefaultTask
             }
             includeEmptyDirs = false
             duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-            exclude('**/assets/minecolonies/shaders/**', '**/blockstates/scepter*', '**/blockstates/caliper*', '**/blockstates/supply*', '**/blockstates/compost.json')
+            exclude('**/assets/minecolonies/shaders/**', '**/blockstates/scepter*', '**/blockstates/caliper*', '**/blockstates/supply*', '**/blockstates/compost.json', '**/cartographer_hutblock.png.mcmeta')
             into(target)
         }
 
@@ -71,7 +71,7 @@ abstract class FetchUpstream extends DefaultTask
     /**
      * Brings the assets into the layout of the current Minecraft version.
      */
-    private void convert(final File root)
+    void convert(final File root)
     {
         final assets = new File(root, 'assets/minecolonies')
 
@@ -106,7 +106,22 @@ abstract class FetchUpstream extends DefaultTask
             {
                 model.parent = 'minecraft:item/generated'
             }
-            model.textures?.replaceAll { key, texture -> texture == 'models/armor/leather_layer_1' ? 'minecraft:entity/equipment/humanoid/leather' : texture }
+            if (file.name.startsWith('spear_'))
+            {
+                model.textures = [particle: 'minecolonies:item/spear']
+            }
+            // Blocks can no longer use textures of the item atlas, atlases/blocks.json adds copies of them to the block atlas
+            final block = file.path.contains(File.separator + 'block' + File.separator)
+            model.textures?.replaceAll { key, texture ->
+                texture == 'models/armor/leather_layer_1' ? 'minecraft:entity/equipment/humanoid/leather'
+                    : block ? texture.replaceFirst('^(minecraft:|minecolonies:)?item/', 'minecolonies:block/from_item/') : texture
+            }
+            model.elements?.each { element ->
+                // hidden faces of Blockbench
+                element.faces.values().removeAll { it.texture == '#missing' }
+                element.faces.values().each { it.uv = it.uv == null ? null : insideTexture(it.uv) }
+                element.faces.values().each { it.values().removeAll { value -> value == null } }
+            }
         }
         eachJson(new File(assets, 'blockstates')) { file, states ->
             states.variants?.values()?.flatten()?.each { variant ->
@@ -119,7 +134,25 @@ abstract class FetchUpstream extends DefaultTask
         }
     }
 
-    private static void eachJson(final File folder, final Closure change)
+    /**
+     * Moves the area into the texture, areas outside of it are an error now.
+     */
+    static List insideTexture(final List uv)
+    {
+        final result = new ArrayList(uv)
+        for (final axis in [0, 1])
+        {
+            final outside = Math.max(uv[axis] as double, uv[axis + 2] as double) - 16
+            if (outside > 0)
+            {
+                result[axis] = Math.max((uv[axis] as double) - outside, 0d)
+                result[axis + 2] = Math.max((uv[axis + 2] as double) - outside, 0d)
+            }
+        }
+        return result
+    }
+
+    static void eachJson(final File folder, final Closure change)
     {
         folder.eachFileRecurse { file ->
             if (file.name.endsWith('.json'))

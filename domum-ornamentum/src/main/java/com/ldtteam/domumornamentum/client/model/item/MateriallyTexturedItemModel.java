@@ -30,8 +30,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import org.joml.Matrix4fc;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
@@ -51,7 +49,6 @@ import org.jspecify.annotations.Nullable;
  * (JEI icons), vanilla's fallbacks apply; skins without a matching item tint source render with their
  * baked art colors.
  */
-@OnlyIn(Dist.CLIENT)
 public record MateriallyTexturedItemModel(
         QuadCollection baseQuads,
         ModelRenderProperties properties,
@@ -132,7 +129,6 @@ public record MateriallyTexturedItemModel(
         return WHITE;
     }
 
-    @OnlyIn(Dist.CLIENT)
     public record Unbaked(Identifier parentLocation) implements ItemModel.Unbaked {
 
         @Override

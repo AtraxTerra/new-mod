@@ -25,6 +25,10 @@ def read(kind, location, suffix):
     return (vanilla / file).read_bytes() if (vanilla / file).is_file() else None
 
 
+copies = {source['sprite'] for project in MODS.values() for file in (ROOT / project / 'src/main/resources/assets/minecraft/atlases').glob('*.json')
+          for source in json.loads(file.read_text())['sources'] if 'sprite' in source}
+
+
 def model(location, user, seen=()):
     if location.partition(':')[2].startswith('builtin/') and location != 'minecraft:builtin/generated':
         problems[f'model {location}'].add(user)
@@ -57,7 +61,7 @@ def check_model(location, user):
             name = name.get('sprite')
         if name is None or name.startswith('#'):
             problems[f'unresolved texture of {location}'].add(user)
-        elif read('textures', name, '.png') is None:
+        elif read('textures', name, '.png') is None and name not in copies:
             problems[f'missing texture {name}'].add(location)
 
 

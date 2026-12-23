@@ -52,8 +52,6 @@ import net.minecraft.client.renderer.entity.MinecartRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.TippableArrowRenderer;
 import net.minecraft.resources.Identifier;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
@@ -171,7 +169,6 @@ public class ClientRegistryHandler
 
     public static final ModelLayerLocation CITIZEN = new ModelLayerLocation(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "citizen"), "citizen");
 
-    @OnlyIn(Dist.CLIENT)
     @SubscribeEvent
     public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event)
     {
@@ -279,7 +276,6 @@ public class ClientRegistryHandler
         event.registerLayerDefinition(CITIZEN, CitizenModel::createMesh);
     }
 
-    @OnlyIn(Dist.CLIENT)
     @SubscribeEvent
     public static void onRegisterItemDecorations(final RegisterItemDecorationsEvent event)
     {
@@ -287,7 +283,6 @@ public class ClientRegistryHandler
         event.register(ModItems.clipboard, new ClipBoardDecorator());
     }
 
-    @OnlyIn(Dist.CLIENT)
     @SubscribeEvent
     public static void doClientStuff(final EntityRenderersEvent.RegisterRenderers event)
     {
@@ -393,7 +388,6 @@ public class ClientRegistryHandler
         WorldRenderTypes.registerPipelines(event);
     }
 
-    @OnlyIn(Dist.CLIENT)
     @SubscribeEvent
     public static void registerKeys(final RegisterKeyMappingsEvent event)
     {

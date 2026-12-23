@@ -19,11 +19,51 @@ générées par IA dans son propre dépôt (voir leur `AGENTS.md`).
 Le code est sous GPL-3.0, comme l'original (voir le fichier `LICENSE` de chaque module).
 
 Les assets de MineColonies (`assets/minecolonies` : textures, modèles, sons, interfaces) sont
-**« All Rights Reserved »** en amont. Ils ne sont **pas** inclus dans ce dépôt, et un jar qui les contient
-ne doit pas être redistribué sans l'accord de LDTTeam.
+**« All Rights Reserved »** en amont. Ils ne sont **pas** inclus dans ce dépôt : la compilation les télécharge
+depuis le dépôt officiel (environ 71 Mo) et les convertit au format 26.2 (`minecolonies/upstream-assets.gradle`).
+**Le jar `minecolonies` obtenu contient donc ces assets et ne doit pas être redistribué sans l'accord de LDTTeam.**
 
 ## Compilation
 
 JDK 25 requis.
 
-    ./gradlew :blockui:build :domum-ornamentum:build
+    ./gradlew build
+
+Les quatre jars à placer dans `mods/` sont `<module>/build/libs/<module>-26.2-0.1.0.jar`
+(NeoForge 26.2.0.95 ou plus récent).
+
+Avec un clone local de `ldtteam/minecolonies` au commit ci-dessus, le téléchargement est évité par
+`-Pminecolonies_upstream=<chemin du clone>`.
+
+Lancer le client de développement : `./gradlew :minecolonies:runClient`
+
+## État du portage
+
+Vérifié automatiquement par `./gradlew :minecolonies:test` :
+
+- les quatre mods se chargent et s'enregistrent ;
+- toutes les données (recettes, butins, tags, recherches, quêtes, etc.) se chargent sans erreur ni avertissement ;
+- les 9 454 plans de bâtiments sont lus et convertis ;
+- chaque objet a une définition et chaque bloc un `blockstate`.
+
+Vérifié à la main : le client démarre jusqu'à l'écran titre, tous les modèles des objets et blocs enregistrés se chargent.
+
+**Pas encore vérifié** : le jeu dans un monde (colonies, citoyens, construction, interfaces, rendu en jeu, réseau)
+et le serveur dédié. Faites une sauvegarde avant d'ouvrir un monde existant.
+
+Non porté :
+
+- intégrations JEI, JourneyMap et Dynamic Trees ;
+- générateurs de données de MineColonies : les fichiers JSON générés en amont sont migrés par `tools/migrate_data.py` ;
+- les œufs d'apparition utilisent une texture propre à ce portage, la texture teintable de Minecraft n'existant plus.
+
+Déjà absents en amont : les sons des métiers `marksman` et `huscarl`, et les blocs du mod facultatif MultiPiston
+utilisés par 41 plans.
+
+## Outils
+
+| Script | Rôle |
+|---|---|
+| `tools/migrate_data.py` | met les JSON de données 1.21.1 au format 26.2 |
+| `tools/gen_item_definitions.py` | génère `assets/<mod>/items/*.json` |
+| `tools/check_assets.py` | suit les modèles jusqu'aux textures et liste ce qui manque |

@@ -5,7 +5,9 @@ import json, pathlib, struct, zlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # models without item: remains of old versions and models only used by other models
-SKIP = {'blockbarreldeco_onside', 'blockbarreldeco_standing', 'blocktimberframe', 'multiblock', 'spear_in_hand', 'spear_throwing', 'spear_flat', 'build_goggles_disabled', 'spawn_egg'}
+SKIP = {'buildtoolplusplus', 'blockgrave', 'blockgravedecayed', 'blockhutcartographer', 'blockhutdeclarations', 'blocknamedgrave', 'blockrackempty', 'blockrackemptydouble', 'composteddirt', 'digsite', 'farmland_moist', 'largequarry', 'mercegg',
+        'minecolonies:caliper', 'minecolonies:sceptergold', 'minecolonies:sceptersteel',
+        'blockbarreldeco_onside', 'blockbarreldeco_standing', 'blocktimberframe', 'multiblock', 'spear_in_hand', 'spear_throwing', 'spear_flat', 'build_goggles_disabled', 'spawn_egg'}
 COLORS = {'black': 0x000000, 'green': 0x008000, 'yellow': 0xFFFF00, 'white': 0xFFFFFF, 'orange': 0xFFA500, 'red': 0xFF0000, 'blue': 0x0000FF}
 EGGS = {'barbarianegg': 'orange black', 'barbarcheregg': 'orange green', 'barbchiefegg': 'orange yellow',
         'pirateegg': 'red white', 'piratearcheregg': 'red green', 'piratecaptainegg': 'red yellow',
@@ -83,5 +85,5 @@ write(own / 'models/item/spawn_egg.json', {'parent': 'minecraft:item/generated',
 egg_textures(own / 'textures/item')
 for ns in ('minecolonies', 'structurize'):
     for file in sorted((ROOT / ns / f'build/resources/main/assets/{ns}/models/item').glob('*.json')):
-        if file.stem not in SKIP:
+        if file.stem not in SKIP and f'{ns}:{file.stem}' not in SKIP:
             write(ROOT / ns / f'src/main/resources/assets/{ns}/items/{file.name}', {'model': SPECIAL.get(f'{ns}:{file.stem}', model(f'{ns}:item/{file.stem}'))})

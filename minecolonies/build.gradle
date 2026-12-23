@@ -6,6 +6,12 @@ dependencies {
 
 neoForge {
     mods { minecolonies { sourceSet sourceSets.main } }
+    runs {
+        client {
+            client()
+            gameDirectory = file('run/client')
+        }
+    }
     unitTest {
         enable()
         testedMod = mods.minecolonies

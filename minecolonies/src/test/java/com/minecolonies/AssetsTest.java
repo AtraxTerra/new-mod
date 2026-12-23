@@ -5,11 +5,15 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -41,6 +45,19 @@ class AssetsTest
     void itemsHaveDefinition()
     {
         assertEquals(List.of(), withoutFile(BuiltInRegistries.ITEM, "items", item -> true));
+    }
+
+    @Test
+    void definitionsHaveItem() throws IOException
+    {
+        final Set<String> items = BuiltInRegistries.ITEM.keySet().stream().map(Identifier::toString).collect(Collectors.toSet());
+        for (final String namespace : List.of("minecolonies", "structurize"))
+        {
+            try (Stream<Path> files = Files.list(projectRoot().resolve(namespace + "/build/resources/main/assets/" + namespace + "/items")))
+            {
+                assertEquals(List.of(), files.map(file -> namespace + ":" + file.getFileName().toString().replace(".json", "")).filter(id -> !items.contains(id)).sorted().toList());
+            }
+        }
     }
 
     @Test

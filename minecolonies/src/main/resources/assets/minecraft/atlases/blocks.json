@@ -11,6 +11,56 @@
     {
       "type": "minecraft:single",
       "resource": "minecraft:entity/equipment/humanoid/leather"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:item/iron_axe",
+      "sprite": "minecolonies:block/from_item/iron_axe"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:item/tipped_arrow_base",
+      "sprite": "minecolonies:block/from_item/tipped_arrow_base"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:item/tipped_arrow_head",
+      "sprite": "minecolonies:block/from_item/tipped_arrow_head"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:item/feather",
+      "sprite": "minecolonies:block/from_item/feather"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:item/iron_pickaxe",
+      "sprite": "minecolonies:block/from_item/iron_pickaxe"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:item/diamond_pickaxe",
+      "sprite": "minecolonies:block/from_item/diamond_pickaxe"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:item/stone_pickaxe",
+      "sprite": "minecolonies:block/from_item/stone_pickaxe"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:item/netherite_pickaxe",
+      "sprite": "minecolonies:block/from_item/netherite_pickaxe"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecraft:item/shears",
+      "sprite": "minecolonies:block/from_item/shears"
+    },
+    {
+      "type": "minecraft:single",
+      "resource": "minecolonies:item/scarecrow",
+      "sprite": "minecolonies:block/from_item/scarecrow"
     }
   ]
 }
