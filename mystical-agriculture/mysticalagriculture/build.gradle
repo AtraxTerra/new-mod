@@ -6,6 +6,7 @@ evaluationDependsOn(':cucumber')
 
 dependencies {
     implementation project(':cucumber')
+    runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 }
 
 neoForge {
@@ -38,6 +39,6 @@ sourceSets.main.resources {
 }
 
 sourceSets.main.java {
-    exclude 'com/blakebr0/mysticalagriculture/compat/jei/**'
+    // Jade has no known release for this Minecraft version
     exclude 'com/blakebr0/mysticalagriculture/compat/JadeCompat.java'
 }

@@ -6,6 +6,21 @@ subprojects {
     apply plugin: 'java-library'
     apply plugin: 'net.neoforged.moddev'
 
+    repositories {
+        maven {
+            url = 'https://maven.blamejared.com/'
+            content {
+                includeGroup 'mezz.jei'
+                includeGroup 'net.mezzdev.config'
+            }
+        }
+    }
+
+    dependencies {
+        compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+        compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    }
+
     java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
     neoForge {
