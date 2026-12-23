@@ -8,7 +8,9 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
+import dev.ryanhcode.sable.util.SableDistUtil;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
@@ -40,10 +42,15 @@ public final class TagIO {
     }
 
     /**
-     * @return the registries of the level, or of the running server when there is no level yet
+     * @return the registries of the level, or of the running server or the level of the client when there is no level yet
      */
     public static HolderLookup.Provider registries(@Nullable final Level level) {
-        return level != null ? level.registryAccess() : ServerLifecycleHooks.getCurrentServer().registryAccess();
+        if (level != null) {
+            return level.registryAccess();
+        }
+
+        final MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        return server != null ? server.registryAccess() : SableDistUtil.getClientLevel().registryAccess();
     }
 
     public static Tag writeBlockPos(final BlockPos pos) {
