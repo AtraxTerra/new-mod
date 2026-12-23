@@ -30,6 +30,7 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -355,7 +356,7 @@ public class SouliumSpawnerTileEntity extends BaseInventoryTileEntity implements
     }
 
     public DisplayEntity getDisplayEntity() {
-        if (this.displayEntities == null)
+        if (this.displayEntities == null || this.displayEntities.length == 0)
             return null;
 
         var index = Math.toIntExact((System.currentTimeMillis() / 2000L) % this.displayEntities.length);
@@ -463,13 +464,25 @@ public class SouliumSpawnerTileEntity extends BaseInventoryTileEntity implements
             this.displayEntities = entities
                     .stream()
                     .map(e -> new DisplayEntity(
-                            e.value().create(this.level, EntitySpawnReason.SPAWNER),
+                            createDisplayEntity(e.value(), this.level),
                             ((double) e.weight() / totalWeight) * 100D)
                     )
+                    // entities can't always be created, e.g. hostile mobs in peaceful
+                    .filter(e -> e.entity() != null)
                     .toArray(DisplayEntity[]::new);
         } else {
             this.displayEntities = null;
         }
+    }
+
+    private static @Nullable Entity createDisplayEntity(EntityType<?> type, Level level) {
+        var entity = type.create(level, EntitySpawnReason.SPAWNER);
+
+        // this entity is never added to the level, but the renderers need an id. this is also what BaseSpawner uses
+        if (entity != null)
+            entity.setId(-1);
+
+        return entity;
     }
 
     private void sendRunningParticles() {
@@ -513,5 +526,5 @@ public class SouliumSpawnerTileEntity extends BaseInventoryTileEntity implements
         return false;
     }
 
-    public record DisplayEntity(Entity entity, double chance) {}
+    public record DisplayEntity(@Nullable Entity entity, double chance) {}
 }
