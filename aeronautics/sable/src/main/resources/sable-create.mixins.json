@@ -10,6 +10,7 @@
   "client": [
     "crankshaft.AbstractBlockEntityVisualMixin",
     "crankshaft.BlockEntityStorageMixin",
+    "crankshaft.ClientPacketListenerMixin",
     "crankshaft.RenderDispatcherImplMixin",
     "crankshaft.ShaderLightVisualStorageMixin",
     "crankshaft.SubLevelSectionCompilerMixin",

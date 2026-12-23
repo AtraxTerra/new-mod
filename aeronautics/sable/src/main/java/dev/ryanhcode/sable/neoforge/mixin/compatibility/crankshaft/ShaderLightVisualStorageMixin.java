@@ -38,6 +38,11 @@ public abstract class ShaderLightVisualStorageMixin implements ShaderLightVisual
         }
     }
 
+    @Override
+    public LongSet sable$getSubLevelSections() {
+        return this.sable$subLevelSections;
+    }
+
     @Inject(method = "sections", at = @At(value = "FIELD", target = "Ldev/engine_room/flywheel/impl/visualization/storage/ShaderLightVisualStorage;isDirty:Z", opcode = Opcodes.PUTFIELD))
     private void sable$addSubLevelSections(final CallbackInfoReturnable<LongSet> cir) {
         this.sections.addAll(this.sable$subLevelSections);
