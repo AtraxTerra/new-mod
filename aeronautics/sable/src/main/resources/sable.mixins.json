@@ -135,6 +135,7 @@
     "entity.entity_tracking.TrackedEntityMixin",
     "entity.entity_unloading.PersistentEntitySectionManagerMixin",
     "entity.falling_block.FallingBlockEntityMixin",
+    "entity.projectile.ProjectileImpactMixin",
     "entity.projectile.ProjectileMixin",
     "entity.server_entities_tick.ChunkMapMixin",
     "entity.server_entities_tick.ServerLevelMixin",

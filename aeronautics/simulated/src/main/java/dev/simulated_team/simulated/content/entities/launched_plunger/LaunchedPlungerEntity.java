@@ -320,6 +320,16 @@ public class LaunchedPlungerEntity extends ThrowableProjectile {
         return this.animationOffset;
     }
 
+    /**
+     * Gravity comes before the movement of the tick, plungers would slide down while they are stuck
+     */
+    @Override
+    protected void applyGravity() {
+        if (!this.isPlunged()) {
+            super.applyGravity();
+        }
+    }
+
     @Override
     protected boolean canHitEntity(final Entity entity) {
         return false;
@@ -333,16 +343,14 @@ public class LaunchedPlungerEntity extends ThrowableProjectile {
 
         final SubLevel subLevel = Sable.HELPER.getContaining(this.level(), blockHitResult.getLocation());
 
-        Vec3 selfPos = this.position();
-        Vec3 diff = blockHitResult.getLocation().subtract(this.position());
+        // we are at the hit location already, in the world
+        Vec3 movement = this.getDeltaMovement();
         if (subLevel != null) { // add us to the sublevel
-            selfPos = subLevel.logicalPose().transformPositionInverse(selfPos);
-            diff = blockHitResult.getLocation().subtract(selfPos);
+            movement = subLevel.logicalPose().transformNormalInverse(movement);
         }
 
-        this.setDeltaMovement(diff);
-        final Vec3 nudge = diff.normalize().scale(0.05F);
-        this.setPosRaw(selfPos.x() - nudge.x(), selfPos.y() - nudge.y(), selfPos.z() - nudge.z());
+        this.setPos(blockHitResult.getLocation().subtract(movement.normalize().scale(0.05F)));
+        this.setDeltaMovement(Vec3.ZERO);
 
         this.setData(IS_PLUNGED, true);
         this.setData(PLUNGED_DIRECTION, blockHitResult.getDirection());
