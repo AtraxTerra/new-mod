@@ -8,6 +8,13 @@
   },
   "plugin": "dev.ryanhcode.sable.plugin.SableMixinPlugin",
   "client": [
+    "crankshaft.AbstractBlockEntityVisualMixin",
+    "crankshaft.BlockEntityStorageMixin",
+    "crankshaft.RenderDispatcherImplMixin",
+    "crankshaft.ShaderLightVisualStorageMixin",
+    "crankshaft.SubLevelSectionCompilerMixin",
+    "entityculling.EntityCullingModMixin",
+    "hbm.HbmBlockEntityVisualMixin",
     "create.behaviour_compatibility.harvester_block_entity.HarvesterRendererMixin",
     "create.big_outlines_interaction.BigOutlinesMixin",
     "create.blaze_burner.BlazeBurnerRendererMixin",

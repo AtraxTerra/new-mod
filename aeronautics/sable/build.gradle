@@ -32,6 +32,8 @@ tasks.register('companionJar', Jar) {
 
 dependencies {
     compileOnly 'maven.modrinth:create-fly:26.2-6.0.9-3'
+    // the Flywheel of the mods that do not use the one of Create Fly, 1.7.1+mc26.2 for NeoForge
+    compileOnly('maven.modrinth:crankshaft:G7CQP6da') { transitive = false }
     api project(':veil')
     api files(tasks.named('companionJar'))
     jarJar project(':veil')
