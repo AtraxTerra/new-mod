@@ -102,7 +102,7 @@ public final class SubLevelSectionCompiler {
                         final BlockEntity blockEntity = region.getBlockEntity(pos);
 
                         if (blockEntity != null) {
-                            result.blockEntities.add(blockEntity);
+                            this.addBlockEntity(result, blockEntity);
                         }
                     }
 
@@ -144,6 +144,13 @@ public final class SubLevelSectionCompiler {
         }
 
         result.build(sorting);
+    }
+
+    /**
+     * Flywheel hooks in here to take over the block entities it draws itself.
+     */
+    private void addBlockEntity(final Result result, final BlockEntity blockEntity) {
+        result.blockEntities.add(blockEntity);
     }
 
     private void putQuad(final Result result, final ShadeDirectionVertexConsumer shaded, final ChunkSectionLayer layer, final float x, final float y, final float z, final net.minecraft.client.resources.model.geometry.BakedQuad quad, final com.mojang.blaze3d.vertex.QuadInstance instance) {

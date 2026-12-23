@@ -54,6 +54,7 @@
     "flywheel.AbstractBlockEntityVisualMixin",
     "flywheel.BlockEntityStorageMixin",
     "flywheel.RenderDispatcherImplMixin",
+    "flywheel.SubLevelSectionCompilerMixin",
     "flywheel.VisualManagerImplMixin"
   ],
   "mixins": [
