@@ -1,0 +1,38 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.151' apply false
+}
+
+subprojects {
+    apply plugin: 'java-library'
+    apply plugin: 'net.neoforged.moddev'
+
+    group = 'com.ldtteam'
+    version = rootProject.mod_version
+
+    java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+    neoForge {
+        version = rootProject.neo_version
+        validateAccessTransformers = true
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.compilerArgs += ['-Xmaxerrs', '100000', '-Xmaxwarns', '1', '-nowarn']
+    }
+
+    tasks.withType(ProcessResources).configureEach {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        def props = [
+            version        : project.version.toString(),
+            minecraft_range: rootProject.minecraft_range,
+            forge_range    : rootProject.forge_range,
+            forgeMinVersion: rootProject.neo_version,
+            fml_range      : rootProject.fml_range,
+        ]
+        inputs.properties(props)
+        filesMatching('META-INF/neoforge.mods.toml') { expand(props) }
+    }
+
+    tasks.named('jar') { from(project.file('LICENSE')) }
+}

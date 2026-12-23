@@ -1,0 +1,9 @@
+dependencies {
+    api project(':blockui')
+    api project(':domum-ornamentum')
+    api project(':structurize')
+}
+
+neoForge {
+    mods { minecolonies { sourceSet sourceSets.main } }
+}

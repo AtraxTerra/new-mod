@@ -1,0 +1,9 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven { url = 'https://maven.neoforged.net/releases' }
+    }
+}
+
+rootProject.name = 'minecolonies-26.2'
+include 'blockui', 'domum-ornamentum', 'structurize', 'minecolonies'

@@ -1,0 +1,10 @@
+sourceSets.main {
+    java.srcDir 'src/api/java'
+    java.exclude 'com/ldtteam/domumornamentum/jei/**'
+    resources.srcDir 'src/datagen/generated'
+    resources.exclude '.cache/**'
+}
+
+neoForge {
+    mods { domum_ornamentum { sourceSet sourceSets.main } }
+}
