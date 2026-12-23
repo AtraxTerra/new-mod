@@ -50,6 +50,11 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityMo
      */
     @Inject(method = "travel", at = @At(value = "RETURN"))
     public void sable$beforeAnimation(final Vec3 vec3, final CallbackInfo ci) {
+        this.sable$finishTravel();
+    }
+
+    @Override
+    public void sable$finishTravel() {
         final SubLevelEntityCollision.CollisionInfo info = ((EntityMovementExtension) this).sable$getCollisionInfo();
 
         if (info != null && info.inheritedMotion != null && !this.isSpectator()) {

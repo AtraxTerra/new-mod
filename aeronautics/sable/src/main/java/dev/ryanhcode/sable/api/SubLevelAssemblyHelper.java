@@ -441,7 +441,7 @@ public class SubLevelAssemblyHelper {
 
             try {
                 if (subLevelState.getBlock() instanceof final BlockSubLevelAssemblyListener listener) {
-                    listener.afterAllMoved(level, resultingLevel, subLevelState, block, newPos);
+                    listener.afterAllMoved(level, resultingLevel, subLevelState, block, newPos, transform);
                 }
             } catch (final Exception e) {
                 Sable.LOGGER.error("Failed to notify block {} of its move from {} to {}", subLevelState, block, newPos, e);

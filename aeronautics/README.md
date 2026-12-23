@@ -29,6 +29,11 @@ repository when building. The jars contain them, so do not publish the jars with
   compass mods, Sodium and Iris specific rendering, the sky light shadow option of Sable.
 - HBM's Nuclear Tech Mod works on moving structures: cables, pipes, foundry channels and pneumatic tubes join their
   networks, pipes keep their fluid, and machines that look for players or animals find them where they are.
+- Book of Dragons and its library FAUNA Engine: creatures touch the ground again (with Sable none ever did, and a ridden
+  dragon could not take off), roosts can be assembled, moved, cut in two and disassembled with their creatures, and
+  creatures find the roosts of the structures around. Its attacks break and burn structures if its options allow it.
+- Riding any animal on a moving structure no longer kicks the player for flying when `allow-flight` is off.
+- Lithium: its replacement of explosions is turned off, as explosions ignored moving structures with it.
 - Tickets on chunks of a moving structure (`/forceload`, chunk loaders) are ignored: they made vanilla chunks load
   around it, and the server never stopped.
 - Distant Horizons + CrankShaft stop drawing distant terrain with `Unknown target: 33006`, and a Create mixer can crash

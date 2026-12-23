@@ -66,6 +66,11 @@
     "flywheel.VisualManagerImplMixin"
   ],
   "mixins": [
+    "faunaengine.CommandComponentMixin",
+    "faunaengine.FaunaBaseInvoker",
+    "faunaengine.FaunaBaseMixin",
+    "faunaengine.RoostBlockMixin",
+    "faunaengine.RoostsMixin",
     "hbm.BoundTickingBlockEntityMixin",
     "hbm.ContaminationUtilMixin",
     "hbm.EntityPositionsMixin",

@@ -1,5 +1,6 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.hbm;
 
+import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import dev.ryanhcode.sable.api.block.BlockSubLevelAssemblyListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -32,7 +33,7 @@ public class NetworkBlocksMixin implements BlockSubLevelAssemblyListener {
     }
 
     @Override
-    public void afterAllMoved(final ServerLevel originLevel, final ServerLevel resultingLevel, final BlockState newState, final BlockPos oldPos, final BlockPos newPos) {
+    public void afterAllMoved(final ServerLevel originLevel, final ServerLevel resultingLevel, final BlockState newState, final BlockPos oldPos, final BlockPos newPos, final SubLevelAssemblyHelper.AssemblyTransform transform) {
         newState.onPlace(resultingLevel, newPos, Blocks.AIR.defaultBlockState(), true);
     }
 }

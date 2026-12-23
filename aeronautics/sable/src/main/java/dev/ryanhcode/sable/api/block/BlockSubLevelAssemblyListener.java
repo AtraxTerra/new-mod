@@ -47,8 +47,9 @@ public interface BlockSubLevelAssemblyListener {
      * @param newState the new block state
      * @param oldPos the old block position
      * @param newPos the new block position
+     * @param transform gives the new position of any position of the assembly
      */
-    default void afterAllMoved(final ServerLevel originLevel, final ServerLevel resultingLevel, final BlockState newState, final BlockPos oldPos, final BlockPos newPos) {
+    default void afterAllMoved(final ServerLevel originLevel, final ServerLevel resultingLevel, final BlockState newState, final BlockPos oldPos, final BlockPos newPos, final SubLevelAssemblyHelper.AssemblyTransform transform) {
 
     }
 
