@@ -424,7 +424,7 @@ public class PhysicsAssemblerScenes {
 
         final Class<MechanicalPressBlockEntity> type = MechanicalPressBlockEntity.class;
         final ItemStack iron = new ItemStack(Items.IRON_INGOT);
-        final ItemStack sheet = AllItems.IRON_SHEET.asStack();
+        final ItemStack sheet = AllItems.IRON_SHEET.getDefaultInstance();
 
 //        for (int i = 0; i < 3; i++) {
 //            world.showSection(util.select().position(depot[i]), Direction.DOWN);
@@ -672,7 +672,7 @@ public class PhysicsAssemblerScenes {
         };
 
         if (configValue == BlockPropertiesTooltip.Condition.GOGGLES || configValue == BlockPropertiesTooltip.Condition.SHIFT_GOGGLES) {
-            overlay.showControls(vector.centerOf(2, 2, 2), Pointing.DOWN, 160).withItem(AllItems.GOGGLES.asStack());
+            overlay.showControls(vector.centerOf(2, 2, 2), Pointing.DOWN, 160).withItem(AllItems.GOGGLES.getDefaultInstance());
         }
 
         scene.overlay().showText(160)

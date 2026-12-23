@@ -17,7 +17,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -61,16 +60,12 @@ public class PortableEngineBlock extends HorizontalKineticBlock implements IBE<P
         super.createBlockStateDefinition(builder);
     }
 
+    /**
+     * Dyeing an engine keeps what it does
+     */
     @Override
-    public void onRemove(final BlockState state, final Level level, final BlockPos pos, final BlockState newState, final boolean isMoving) {
-        if (state.hasBlockEntity() && !SimBlocks.PORTABLE_ENGINES.contains(newState.getBlock())) {
-            final PortableEngineBlockEntity be = (PortableEngineBlockEntity) level.getBlockEntity(pos);
-
-            if (be != null && !be.inventory.isEmpty())
-                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), be.inventory.getItem(0));
-
-            level.removeBlockEntity(pos);
-        }
+    public boolean shouldChangedStateKeepBlockEntity(final BlockState oldState) {
+        return SimBlocks.PORTABLE_ENGINES.contains(oldState.getBlock());
     }
 
     @Override
@@ -117,7 +112,7 @@ public class PortableEngineBlock extends HorizontalKineticBlock implements IBE<P
             return InteractionResult.SUCCESS;
         }
 
-        if (AllItems.CREATIVE_BLAZE_CAKE.isIn(heldItem)) {
+        if (heldItem.is(AllItems.CREATIVE_BLAZE_CAKE)) {
             if (!level.isClientSide()) {
                 if (be.isCurrentFuelInfinite()) {
                     if (be.isSuperHeated()) {
@@ -147,7 +142,7 @@ public class PortableEngineBlock extends HorizontalKineticBlock implements IBE<P
                 final int transferAmount = Math.min(targetAmount - currentItemStack.getCount(), heldItem.getCount());
 
                 if (transferAmount <= 0)
-                    return InteractionResult.sidedSuccess(level.isClientSide());
+                    return InteractionResult.SUCCESS;
 
                 slot.shrink(-transferAmount);
                 heldItem.shrink(transferAmount);
@@ -170,7 +165,7 @@ public class PortableEngineBlock extends HorizontalKineticBlock implements IBE<P
 
         be.notifyUpdate();
 
-        return InteractionResult.sidedSuccess(level.isClientSide());
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -186,7 +181,7 @@ public class PortableEngineBlock extends HorizontalKineticBlock implements IBE<P
     }
 
     @Override
-    public int getAnalogOutputSignal(final BlockState pState, final Level pLevel, final BlockPos pPos) {
+    public int getAnalogOutputSignal(final BlockState pState, final Level pLevel, final BlockPos pPos, final Direction side) {
         final PortableEngineBlockEntity be = this.getBlockEntity(pLevel, pPos);
         final int power = 0;
 

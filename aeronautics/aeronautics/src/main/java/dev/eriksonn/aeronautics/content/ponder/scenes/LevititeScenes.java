@@ -275,7 +275,7 @@ public class LevititeScenes {
                                 || x < 4 && source[x + 1 + 5 * y] == -1
                                 || y > 0 && source[x + 5 * y - 5] == -1
                                 || y < 4 && source[x + 5 * y + 5] == -1) {
-                            target[i] = Create.RANDOM.nextInt(minDelay, maxDelay);
+                            target[i] = this.level.getRandom().nextInt(minDelay, maxDelay);
                             scene.effects().emitParticles(new Vec3(1.5 + x, 1.5, 1.5 + y), withinBlockSpace(ParticleTypes.SMOKE, 1.5f), 10, 1);
                         }
                     }
@@ -321,9 +321,9 @@ public class LevititeScenes {
 
     public static <T extends ParticleOptions> ParticleEmitter withinBlockSpace(final T data, final float range) {
         return (w, x, y, z) -> w.addParticle(data,
-                Math.floor(x) + 0.5 + (Create.RANDOM.nextFloat() - 0.5) * range,
-                Math.floor(y) + 0.5 + (Create.RANDOM.nextFloat() - 0.5) * range,
-                Math.floor(z) + 0.5 + (Create.RANDOM.nextFloat() - 0.5) * range,
+                Math.floor(x) + 0.5 + (this.level.getRandom().nextFloat() - 0.5) * range,
+                Math.floor(y) + 0.5 + (this.level.getRandom().nextFloat() - 0.5) * range,
+                Math.floor(z) + 0.5 + (this.level.getRandom().nextFloat() - 0.5) * range,
                 0, 0, 0);
     }
 
@@ -547,7 +547,7 @@ public class LevititeScenes {
         world.hideIndependentSection(ground,null);
         overlay.showControls(
                 util.vector().topOf(gearshiftPos.east()), Pointing.DOWN,
-                10).withItem(new ItemStack(AllItems.BLAZE_CAKE.asItem()));
+                10).withItem(new ItemStack(AllItems.BLAZE_CAKE));
         scene.idle(4);
         world.multiplyKineticSpeed(util.select().everywhere(),2);
 

@@ -1,7 +1,7 @@
 package dev.ryanhcode.offroad.config.server;
 
 import java.util.function.UnaryOperator;
-import com.zurrtum.create.infrastructure.config.CStress;
+import dev.simulated_team.simulated.api.config.StressConfig;
 import dev.simulated_team.simulated.registrate.core.BlockBuilder;
 import dev.ryanhcode.offroad.Offroad;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-public class OffroadStress extends CStress {
+public class OffroadStress extends StressConfig {
 
 	private static final Object2DoubleMap<Identifier> DEFAULT_IMPACTS = new Object2DoubleOpenHashMap<>();
 	private static final Object2DoubleMap<Identifier> DEFAULT_CAPACITIES = new Object2DoubleOpenHashMap<>();

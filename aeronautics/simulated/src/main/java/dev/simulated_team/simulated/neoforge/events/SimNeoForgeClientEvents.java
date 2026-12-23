@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.neoforge.events;
 
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.LinkedTypewriterItemBindHandler;
 import dev.simulated_team.simulated.events.SimulatedCommonClientEvents;
@@ -8,7 +9,6 @@ import dev.simulated_team.simulated.index.SimItems;
 import dev.simulated_team.simulated.index.SimKeys;
 import dev.simulated_team.simulated.neoforge.service.SimpleResourceManagerRegistryService;
 import net.minecraft.client.Minecraft;
-import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.world.InteractionResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -59,7 +59,7 @@ public class SimNeoForgeClientEvents {
 			}
 		}
 
-		if (event.getItemStack().is(SimItems.HONEY_GLUE)) {
+		if (event.getItemStack().is(SimItems.HONEY_GLUE.get())) {
 			event.setUseBlock(TriState.FALSE);
 			if (event.getLevel().isClientSide()) {
 				SimClickInteractions.HONEY_GLUE_MANAGER.selectPos(event.getPos(), event.getEntity(), event.getItemStack());
@@ -74,7 +74,7 @@ public class SimNeoForgeClientEvents {
 		SimulatedCommonClientEvents.appendTooltip(event.getItemStack(), event.getFlags(), event.getEntity(), event.getToolTip());
 	}
 
-	@EventBusSubscriber(modid = Simulated.MOD_ID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
+	@EventBusSubscriber(modid = Simulated.MOD_ID, value = Dist.CLIENT)
 	public static class ModBusEvents {
 
 		@SubscribeEvent
@@ -88,10 +88,8 @@ public class SimNeoForgeClientEvents {
 		}
 
 		@SubscribeEvent
-		public static void addReloadListener(final RegisterClientReloadListenersEvent event) {
-			for (final PreparableReloadListener listener : SimpleResourceManagerRegistryService.LISTENERS) {
-				event.registerReloadListener(listener);
-			}
+		public static void addReloadListener(final AddClientReloadListenersEvent event) {
+			SimpleResourceManagerRegistryService.LISTENERS.forEach(event::addListener);
 		}
 	}
 }

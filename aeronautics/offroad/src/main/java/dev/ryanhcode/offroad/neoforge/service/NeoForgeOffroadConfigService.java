@@ -1,11 +1,11 @@
 package dev.ryanhcode.offroad.neoforge.service;
 
 import com.zurrtum.create.api.stress.BlockStressValues;
-import com.zurrtum.create.infrastructure.config.CStress;
+import dev.simulated_team.simulated.api.config.StressConfig;
 import dev.ryanhcode.offroad.config.client.OffroadClientConfig;
 import dev.ryanhcode.offroad.config.server.OffroadServer;
 import dev.ryanhcode.offroad.config.OffroadConfig;
-import com.zurrtum.create.catnip.config.ConfigBase;
+import dev.simulated_team.simulated.api.config.ConfigBase;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -57,7 +57,7 @@ public class NeoForgeOffroadConfigService implements OffroadConfig {
 			container.registerConfig(typeConfigBaseEntry.getKey(), typeConfigBaseEntry.getValue().specification);
 		}
 
-		CStress stress = server.kinetics.stressValues;
+		StressConfig stress = server.kinetics.stressValues;
 		BlockStressValues.IMPACTS.registerProvider(stress::getImpact);
 		BlockStressValues.CAPACITIES.registerProvider(stress::getCapacity);
 	}

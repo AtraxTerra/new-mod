@@ -1,12 +1,12 @@
 package dev.eriksonn.aeronautics.content.blocks.propeller.bearing.propeller_bearing;
 
+import dev.simulated_team.simulated.api.tooltip.GoggleInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.AllBlockTags;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllSoundEvents;
-import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.api.stress.BlockStressValues;
 import com.zurrtum.create.content.contraptions.AssemblyException;
 import com.zurrtum.create.content.contraptions.ControlledContraptionEntity;
@@ -53,7 +53,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity implements MechanicalBearingTileEntityExtension, BlockEntitySubLevelPropellerActor, IHaveGoggleInformation, BlockEntityPropeller {
+public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity implements MechanicalBearingTileEntityExtension, BlockEntitySubLevelPropellerActor, GoggleInformation, BlockEntityPropeller {
     private static final MutableComponent SCROLL_OPTION_TITLE = AeroLang.translate("scroll_option.thrust_direction").component();
     public final Vector3d thrustDirection;
     public final Vector3d facingDirection = new Vector3d();
@@ -409,7 +409,7 @@ public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity im
 
     public float getSailPower(final StructureTemplate.StructureBlockInfo info) {
         BlockState state = info.state();
-        if (AllBlocks.COPYCAT_PANEL.has(state)) {
+        if (state.is(AllBlocks.COPYCAT_PANEL)) {
             final BlockState newState = NbtUtils.readBlockState(this.blockHolderGetter(), info.nbt().getCompoundOrEmpty("Material"));
             if (!newState.isAir()) {
                 state = newState;
@@ -520,7 +520,7 @@ public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity im
 
     @Override
     public boolean addToGoggleTooltip(final List<Component> tooltip, final boolean isPlayerSneaking) {
-        if (!super.addToGoggleTooltip(tooltip, isPlayerSneaking)) {
+        if (!GoggleInformation.super.addToGoggleTooltip(tooltip, isPlayerSneaking)) {
             return false;
         }
 

@@ -3,11 +3,11 @@ package dev.simulated_team.simulated.content.particle;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.simibubi.create.foundation.particle.ICustomParticleDataWithSprite;
+import dev.simulated_team.simulated.content.particle.ICustomParticleDataWithSprite;
 import dev.simulated_team.simulated.index.SimParticleTypes;
 import io.netty.buffer.ByteBuf;
 import com.zurrtum.create.catnip.codecs.stream.CatnipStreamCodecs;
-import net.minecraft.client.particle.ParticleEngine;
+import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -54,7 +54,7 @@ public class MagnetFieldParticleData2 implements ParticleOptions, ICustomParticl
         return CODEC;
     }
 
-    public ParticleEngine.SpriteParticleRegistration<MagnetFieldParticleData2> getMetaFactory() {
+    public ParticleResources.SpriteParticleRegistration<MagnetFieldParticleData2> getMetaFactory() {
         return MagnetFieldParticle2.Factory::new;
     }
 

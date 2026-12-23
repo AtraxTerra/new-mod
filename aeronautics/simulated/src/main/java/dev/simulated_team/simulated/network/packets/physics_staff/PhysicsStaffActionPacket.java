@@ -82,8 +82,8 @@ public class PhysicsStaffActionPacket implements CustomPacketPayload {
     }
 
     public static boolean validateWorthyness(final PacketContext context, final Player player) {
-        if (!player.getMainHandItem().is(SimItems.PHYSICS_STAFF) &&
-                !player.getOffhandItem().is(SimItems.PHYSICS_STAFF)) {
+        if (!player.getMainHandItem().is(SimItems.PHYSICS_STAFF.get()) &&
+                !player.getOffhandItem().is(SimItems.PHYSICS_STAFF.get())) {
             context.disconnect(Component.literal("Invalid packet"));
             return false;
         }

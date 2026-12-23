@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.command;
 
+import net.neoforged.fml.loading.FMLEnvironment;
 import dev.ryanhcode.sable.compat.PermissionLevels;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
@@ -12,7 +13,6 @@ import dev.ryanhcode.sable.api.command.SubLevelArgumentType;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.simulated_team.simulated.content.entities.honey_glue.HoneyGlueEntity;
 import dev.simulated_team.simulated.content.physics_staff.PhysicsStaffServerHandler;
-import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -27,7 +27,7 @@ public class SimCommand {
     public static void register(final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext buildContext) {
         final LiteralArgumentBuilder<CommandSourceStack> cmd = Commands.literal("simulated");
 
-        if(CatnipServices.PLATFORM.isDevelopmentEnvironment()) {
+        if(!FMLEnvironment.isProduction()) {
             cmd.then(Commands.literal("debugthing")
                     .requires(command -> PermissionLevels.has(command, 2))
                     .then(Commands.literal("start")

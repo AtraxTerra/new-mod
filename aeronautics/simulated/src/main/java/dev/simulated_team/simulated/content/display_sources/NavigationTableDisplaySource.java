@@ -71,7 +71,7 @@ public class NavigationTableDisplaySource extends SingleLineDisplaySource {
 	}
 
 	@Override
-	protected boolean allowsLabeling(final DisplayLinkContext context) {
+	public boolean allowsLabeling(final DisplayLinkContext context) {
 		return true;
 	}
 }

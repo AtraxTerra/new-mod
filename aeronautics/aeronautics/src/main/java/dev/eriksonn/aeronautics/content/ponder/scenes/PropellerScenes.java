@@ -382,7 +382,7 @@ public class PropellerScenes {
                     .attachKeyFrame()
                     .text("The Thrust can also be reversed using a wrench");
             scene.idle(20);
-            overlay.showControls(pos.add(-0.5,-0.5,-4), Pointing.LEFT, 20).withItem(AllItems.WRENCH.asStack());
+            overlay.showControls(pos.add(-0.5,-0.5,-4), Pointing.LEFT, 20).withItem(AllItems.WRENCH.getDefaultInstance());
             scene.idle(10);
             scene.addInstruction(new TickingStoppingInstruction(propParticles1));
             propParticles1 = new PropellerParticleSpawningInstruction(airshipSmall,new BlockPos(2,4,0),Direction.WEST,1000,1,5,1,false);
@@ -481,7 +481,7 @@ public class PropellerScenes {
         movementDuration -= 70;
 
 
-        overlay.showControls(pointingPos, Pointing.DOWN, 60).withItem(AllItems.GOGGLES.asStack());
+        overlay.showControls(pointingPos, Pointing.DOWN, 60).withItem(AllItems.GOGGLES.getDefaultInstance());
         scene.idle(6);
         movementDuration -= 6;
         overlay.showText(80)

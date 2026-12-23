@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.content.blocks.torsion_spring;
 
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
+import dev.simulated_team.simulated.api.tooltip.GoggleInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
@@ -13,10 +15,6 @@ import com.zurrtum.create.content.kinetics.transmission.sequencer.SequencedGears
 import com.zurrtum.create.content.kinetics.transmission.sequencer.SequencerInstructions;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
-import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.zurrtum.create.client.foundation.utility.CreateLang;
 import com.zurrtum.create.infrastructure.config.AllConfigs;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
@@ -46,9 +44,9 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-public class TorsionSpringBlockEntity extends KineticBlockEntity implements ExtraKinetics {
+public class TorsionSpringBlockEntity extends KineticBlockEntity implements GoggleInformation, ExtraKinetics {
     private final Output springOutput;
-    public ScrollValueBehaviour angleInput;
+    public ServerScrollValueBehaviour angleInput;
     protected double sequencedAngleLimit;
 
     public TorsionSpringBlockEntity(final BlockEntityType<?> blockEntityType, final BlockPos blockPos, final BlockState blockState) {
@@ -59,7 +57,7 @@ public class TorsionSpringBlockEntity extends KineticBlockEntity implements Extr
 
     @Override
     public boolean addToGoggleTooltip(final List<Component> tooltip, final boolean isPlayerSneaking) {
-        return super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+        return GoggleInformation.super.addToGoggleTooltip(tooltip, isPlayerSneaking);
     }
 
     public boolean isSpringStatic() {
@@ -85,8 +83,7 @@ public class TorsionSpringBlockEntity extends KineticBlockEntity implements Extr
     @Override
     public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
-        behaviours.add(this.angleInput = new TorsionSpringScrollValueBehaviour(this).between(1, 360));
-        this.angleInput.onlyActiveWhen(this::showValue);
+        behaviours.add(this.angleInput = new ServerScrollValueBehaviour(this).between(1, 360));
         this.angleInput.setValue(90);
     }
 
@@ -405,59 +402,4 @@ public class TorsionSpringBlockEntity extends KineticBlockEntity implements Extr
         }
     }
 
-    public static class TorsionSpringScrollValueBehaviour extends ScrollValueBehaviour {
-
-        public TorsionSpringScrollValueBehaviour(final SmartBlockEntity be) {
-            super(SimLang.translate("torsion_spring.angle_limit").component(), be, new TorsionSpringValueBox());
-            this.withFormatter(v -> Math.max(1, v) + CreateLang.translateDirect("generic.unit.degrees")
-                    .getString());
-        }
-
-        @Override
-        public ValueSettingsBoard createBoard(final Player player, final BlockHitResult hitResult) {
-            return new ValueSettingsBoard(this.label, 360, 45, ImmutableList.of(Component.literal("\u27f3").withStyle(ChatFormatting.BOLD)), new ValueSettingsFormatter(this::formatValue));
-        }
-
-        public MutableComponent formatValue(final ValueSettings settings) {
-            return SimLang.number(Math.max(1, settings.value()))
-                    .add(CreateLang.translateDirect("generic.unit.degrees"))
-                    .component();
-        }
     }
-
-    public static class TorsionSpringValueBox extends ValueBoxTransform.Sided {
-        @Override
-        protected Vec3 getSouthLocation() {
-            return VecHelper.voxelSpace(8, 8, 15.5);
-        }
-
-        @Override
-        public Vec3 getLocalOffset(final LevelAccessor level, final BlockPos pos, final BlockState state) {
-            return super.getLocalOffset(level, pos, state)
-                    .add(Vec3.atLowerCornerOf(state.getValue(TorsionSpringBlock.FACING).getUnitVec3i()).scale(-5 / 16f));
-        }
-
-        @Override
-        public void rotate(final LevelAccessor level, final BlockPos pos, final BlockState state, final PoseStack ms) {
-            if (!this.getSide().getAxis().isHorizontal()) {
-                TransformStack.of(ms)
-                        .rotateY((AngleHelper.horizontalAngle(state.getValue(TorsionSpringBlock.FACING)) + 180) * (float) Math.PI / 180);
-            }
-            super.rotate(level, pos, state, ms);
-        }
-
-        @Override
-        public boolean testHit(final LevelAccessor level, final BlockPos pos, final BlockState state, final Vec3 localHit) {
-            final Vec3 offset = this.getLocalOffset(level, pos, state);
-            if (offset == null) {
-                return false;
-            }
-            return localHit.distanceTo(offset) < this.scale / 1.5f;
-        }
-
-        @Override
-        protected boolean isSideActive(final BlockState state, final Direction direction) {
-            return direction.getAxis() != state.getValue(TorsionSpringBlock.FACING).getAxis();
-        }
-    }
-}

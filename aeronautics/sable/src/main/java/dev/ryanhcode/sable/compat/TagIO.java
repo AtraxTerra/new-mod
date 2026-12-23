@@ -1,9 +1,13 @@
 package dev.ryanhcode.sable.compat;
 
 import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -12,6 +16,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
@@ -39,6 +44,28 @@ public final class TagIO {
      */
     public static HolderLookup.Provider registries(@Nullable final Level level) {
         return level != null ? level.registryAccess() : ServerLifecycleHooks.getCurrentServer().registryAccess();
+    }
+
+    public static Tag writeBlockPos(final BlockPos pos) {
+        return BlockPos.CODEC.encodeStart(NbtOps.INSTANCE, pos).getOrThrow();
+    }
+
+    public static Optional<BlockPos> readBlockPos(final CompoundTag tag, final String key) {
+        return tag.read(key, BlockPos.CODEC);
+    }
+
+    /**
+     * Works for empty stacks too
+     */
+    public static Tag writeItem(final HolderLookup.Provider registries, final ItemStack stack) {
+        return ItemStack.OPTIONAL_CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), stack).getOrThrow();
+    }
+
+    /**
+     * @return the stack, empty if it can't be read
+     */
+    public static ItemStack readItem(final HolderLookup.Provider registries, final Tag tag) {
+        return ItemStack.OPTIONAL_CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), tag).result().orElse(ItemStack.EMPTY);
     }
 
     public static CompoundTag collect(final HolderLookup.Provider registries, final Consumer<ValueOutput> writer) {

@@ -1,5 +1,6 @@
 package dev.eriksonn.aeronautics.content.particle;
 
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
@@ -39,8 +40,8 @@ public class PropellerAirParticle extends SimpleAnimatedParticle {
         this.setAlpha(.25f);
     }
 
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     private void dissipate() {
@@ -113,7 +114,7 @@ public class PropellerAirParticle extends SimpleAnimatedParticle {
         }
     }
 
-    public int getLightColor(final float partialTick) {
+    public int getLightCoords(final float partialTick) {
         final BlockPos blockpos = new BlockPos((int) this.x, (int) this.y, (int) this.z);
         return this.level.isLoaded(blockpos) ? LightCoordsUtil.getLightCoords(this.level, blockpos) : 0;
     }
@@ -130,7 +131,7 @@ public class PropellerAirParticle extends SimpleAnimatedParticle {
         }
 
         public Particle createParticle(final PropellerAirParticleData data, final ClientLevel worldIn, final double x, final double y, final double z,
-                                       final double xSpeed, final double ySpeed, final double zSpeed) {
+                                       final double xSpeed, final double ySpeed, final double zSpeed, final RandomSource random) {
             return new PropellerAirParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, this.spriteSet, data.enableCollision,data.isVirtual);
         }
     }

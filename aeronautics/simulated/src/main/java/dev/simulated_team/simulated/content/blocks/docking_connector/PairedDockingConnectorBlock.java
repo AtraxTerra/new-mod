@@ -11,7 +11,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -64,7 +63,7 @@ public class PairedDockingConnectorBlock extends DirectionalBlock {
             return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
         }
 
-        if (neighborState.is(SimBlocks.DOCKING_CONNECTOR) && neighborState.getValue(BlockStateProperties.FACING) == facing.getOpposite()) {
+        if (neighborState.is(SimBlocks.DOCKING_CONNECTOR.get()) && neighborState.getValue(BlockStateProperties.FACING) == facing.getOpposite()) {
             return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
         }
 
@@ -77,7 +76,7 @@ public class PairedDockingConnectorBlock extends DirectionalBlock {
             if (player.hasInfiniteMaterials()) {
                 final BlockPos connectorPos = pos.relative(state.getValue(FACING));
                 final BlockState connectorState = level.getBlockState(connectorPos);
-                if (connectorState.is(SimBlocks.DOCKING_CONNECTOR)) {
+                if (connectorState.is(SimBlocks.DOCKING_CONNECTOR.get())) {
                     level.setBlock(connectorPos, Blocks.AIR.defaultBlockState(), 3);
                 }
             } else {
@@ -97,7 +96,7 @@ public class PairedDockingConnectorBlock extends DirectionalBlock {
     protected boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos) {
         final Direction facing = state.getValue(FACING);
         final BlockState connectorBlock = level.getBlockState(pos.relative(facing));
-        return connectorBlock.is(SimBlocks.DOCKING_CONNECTOR) && connectorBlock.getValue(BlockStateProperties.FACING) == facing.getOpposite() && connectorBlock.getValue(DockingConnectorBlock.POWERED);
+        return connectorBlock.is(SimBlocks.DOCKING_CONNECTOR.get()) && connectorBlock.getValue(BlockStateProperties.FACING) == facing.getOpposite() && connectorBlock.getValue(DockingConnectorBlock.POWERED);
     }
 
     @Override
@@ -121,7 +120,7 @@ public class PairedDockingConnectorBlock extends DirectionalBlock {
     }
 
     @Override
-    public @NotNull ItemStack getCloneItemStack(final @NotNull LevelReader level, final @NotNull BlockPos pos, final @NotNull BlockState state) {
+    public @NotNull ItemStack getCloneItemStack(final @NotNull LevelReader level, final @NotNull BlockPos pos, final @NotNull BlockState state, final boolean includeData) {
         return SimBlocks.DOCKING_CONNECTOR.asStack();
     }
 

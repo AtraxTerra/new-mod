@@ -1,7 +1,6 @@
 package dev.simulated_team.simulated.neoforge.service;
 
-import com.simibubi.create.api.data.datamaps.BlazeBurnerFuel;
-import com.simibubi.create.api.registry.CreateDataMaps;
+import com.zurrtum.create.AllItemTags;
 import dev.simulated_team.simulated.service.SimItemService;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -9,15 +8,12 @@ import net.minecraft.world.item.crafting.RecipeType;
 public class NeoForgeSimItemService implements SimItemService {
 
     public int getBurnTime(final ItemStack stack) {
-        return stack.getBurnTime(RecipeType.SMELTING);
+        return stack.getBurnTime(RecipeType.SMELTING, ServerLifecycleHooks.getCurrentServer().fuelValues());
     }
 
     @Override
     public int getSuperheatedBurnTime(final ItemStack stack) {
-        final BlazeBurnerFuel fuel = stack.getItem().builtInRegistryHolder().getData(CreateDataMaps.SUPERHEATED_BLAZE_BURNER_FUELS);
-        if(fuel != null) {
-            return fuel.burnTime();
-        }
-        return 0;
+        // the fuel tags of Create Fly carry no time, this is what a blaze cake gives a blaze burner
+        return stack.is(AllItemTags.BLAZE_BURNER_FUEL_SPECIAL) ? 3200 : 0;
     }
 }

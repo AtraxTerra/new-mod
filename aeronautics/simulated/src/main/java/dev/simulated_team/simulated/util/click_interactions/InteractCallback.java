@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.util.click_interactions;
 
+import net.minecraft.client.input.KeyEvent;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -94,9 +96,9 @@ public interface InteractCallback {
 
         public boolean matches(final KeyMapping mapping) {
             if (this.mouse) {
-                return mapping.matchesMouse(this.key);
+                return mapping.matches(InputConstants.Type.MOUSE.getOrCreate(this.key));
             } else {
-                return mapping.matches(this.key, this.scanCode);
+                return mapping.matches(new KeyEvent(this.key, this.scanCode, 0));
             }
         }
     }

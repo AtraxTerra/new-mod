@@ -3,7 +3,7 @@ package dev.simulated_team.simulated.client.sections;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.simulated_team.simulated.Simulated;
-import com.zurrtum.create.catnip.theme.Color;
+import foundry.veil.api.client.color.Color;
 import foundry.veil.api.client.color.Colorc;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;

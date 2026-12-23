@@ -1,10 +1,10 @@
 package dev.simulated_team.simulated.content.blocks.physics_assembler;
 
+import dev.simulated_team.simulated.api.tooltip.AssemblyExceptionHolder;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.content.contraptions.AssemblyException;
-import com.zurrtum.create.client.content.contraptions.IDisplayAssemblyExceptions;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import dev.ryanhcode.sable.Sable;
@@ -54,7 +54,7 @@ import org.joml.Vector3d;
 
 import java.util.List;
 
-public class PhysicsAssemblerBlockEntity extends SmartBlockEntity implements IDisplayAssemblyExceptions {
+public class PhysicsAssemblerBlockEntity extends SmartBlockEntity implements AssemblyExceptionHolder {
     private static final float FLICKED_ANGLE_DEGREES = 45.0f;
     private static final double LEVER_CHASE_SPEED = 0.75f;
 
@@ -380,7 +380,7 @@ public class PhysicsAssemblerBlockEntity extends SmartBlockEntity implements IDi
         final HolderLookup.Provider registries = TagIO.registries(this.getLevel());
         super.write(view, clientPacket);
 
-        AssemblyException.write(compound, registries, this.lastException);
+        AssemblyException.write(view, this.lastException);
         compound.putBoolean("IsPrimary", this.primaryAssembler);
         TagIO.write(view, compound);
     }
@@ -391,7 +391,7 @@ public class PhysicsAssemblerBlockEntity extends SmartBlockEntity implements IDi
         final HolderLookup.Provider registries = view.lookup();
         super.read(view, clientPacket);
 
-        this.lastException = AssemblyException.read(tag, registries);
+        this.lastException = AssemblyException.read(view);
         this.primaryAssembler = tag.getBooleanOr("IsPrimary", false);
     }
 

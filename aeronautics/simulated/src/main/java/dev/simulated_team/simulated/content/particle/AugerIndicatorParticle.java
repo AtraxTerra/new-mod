@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.content.particle;
 
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
+import net.minecraft.util.RandomSource;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.content.equipment.goggles.GogglesItem;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
@@ -70,10 +72,10 @@ public class AugerIndicatorParticle extends SimpleAnimatedParticle {
     }
 
     @Override
-    public void render(final VertexConsumer buffer, final Camera renderInfo, final float partialTicks) {
+    public void extract(final QuadParticleRenderState state, final Camera renderInfo, final float partialTicks) {
         if (!this.isVisible)
             return;
-        super.render(buffer, renderInfo, partialTicks);
+        super.extract(state, renderInfo, partialTicks);
     }
 
     public void move(final double x, final double y, final double z) {
@@ -98,7 +100,7 @@ public class AugerIndicatorParticle extends SimpleAnimatedParticle {
         }
 
         public Particle createParticle(final AugerIndicatorParticleData data, final ClientLevel worldIn, final double x, final double y, final double z,
-                                       final double xSpeed, final double ySpeed, final double zSpeed) {
+                                       final double xSpeed, final double ySpeed, final double zSpeed, final RandomSource random) {
             final Minecraft mc = Minecraft.getInstance();
             final LocalPlayer player = mc.player;
             final boolean visible = worldIn != mc.level || player != null && GogglesItem.isWearingGoggles(player);

@@ -1,7 +1,7 @@
 package dev.simulated_team.simulated.config.server.blocks;
 
 import java.util.function.UnaryOperator;
-import com.zurrtum.create.infrastructure.config.CStress;
+import dev.simulated_team.simulated.api.config.StressConfig;
 import dev.simulated_team.simulated.registrate.core.BlockBuilder;
 import dev.simulated_team.simulated.Simulated;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-public class SimStress extends CStress {
+public class SimStress extends StressConfig {
 
     private static final Object2DoubleMap<Identifier> DEFAULT_IMPACTS = new Object2DoubleOpenHashMap<>();
     private static final Object2DoubleMap<Identifier> DEFAULT_CAPACITIES = new Object2DoubleOpenHashMap<>();

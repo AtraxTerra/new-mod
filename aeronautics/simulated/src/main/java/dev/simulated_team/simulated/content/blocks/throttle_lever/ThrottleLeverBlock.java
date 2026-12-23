@@ -67,7 +67,7 @@ public class ThrottleLeverBlock extends FaceAttachedHorizontalDirectionalBlock i
 
     @Override
     protected InteractionResult useWithoutItem(final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult) {
-        if (AllItems.WRENCH.isIn(player.getMainHandItem())) {
+        if (player.getMainHandItem().is(AllItems.WRENCH)) {
             return InteractionResult.PASS;
         }
 
@@ -127,17 +127,6 @@ public class ThrottleLeverBlock extends FaceAttachedHorizontalDirectionalBlock i
         this.withBlockEntityDo(pLevel, pPos, be -> {
             if (be.state != 0 && pRandom.nextFloat() < 0.25F)
                 addParticles(pState, pLevel, pPos, 0.5F);
-        });
-    }
-
-    @Override
-    public void onRemove(final BlockState state, final Level level, final BlockPos pos, final BlockState newState, final boolean isMoving) {
-        if (isMoving || state.getBlock() == newState.getBlock())
-            return;
-        this.withBlockEntityDo(level, pos, be -> {
-            if (be.state != 0)
-                updateNeighbors(state, level, pos);
-            level.removeBlockEntity(pos);
         });
     }
 

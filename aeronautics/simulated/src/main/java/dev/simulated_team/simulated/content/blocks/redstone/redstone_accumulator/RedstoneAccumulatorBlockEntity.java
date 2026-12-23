@@ -1,16 +1,15 @@
 package dev.simulated_team.simulated.content.blocks.redstone.redstone_accumulator;
 
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerBrassDiodeScrollValueBehaviour;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
+import dev.simulated_team.simulated.api.tooltip.GoggleInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.content.equipment.clipboard.ClipboardCloneable;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.BrassDiodeScrollValueBehaviour;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
 import com.zurrtum.create.catnip.math.AngleHelper;
@@ -32,8 +31,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 
-public class RedstoneAccumulatorBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, ClipboardCloneable {
-    protected ScrollValueBehaviour inputDelay;
+public class RedstoneAccumulatorBlockEntity extends SmartBlockEntity implements GoggleInformation, ClipboardCloneable {
+    protected ServerScrollValueBehaviour inputDelay;
     protected int delayTicks;
     protected int outputSignal;
     protected LerpedFloat lerpedState;
@@ -53,12 +52,9 @@ public class RedstoneAccumulatorBlockEntity extends SmartBlockEntity implements 
 
     @Override
     public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
-        this.inputDelay = new BrassDiodeScrollValueBehaviour(
-                Component.translatable("block.simulated.redstone_accumulator.input_delay"),
-                this, new RedstoneAccumulatorValueBoxTransform());
+        this.inputDelay = new ServerBrassDiodeScrollValueBehaviour(this);
         this.inputDelay.between(2, 60 * 20 * 60);
-        this.inputDelay.value = 10;
-        this.inputDelay.withFormatter(this::format);
+        this.inputDelay.setValue(10);
         this.inputDelay.withCallback(this::inputDelayChanged);
         behaviours.add(this.inputDelay);
     }
@@ -77,7 +73,7 @@ public class RedstoneAccumulatorBlockEntity extends SmartBlockEntity implements 
         if(!backSignal && !sideSignal) this.delayTicks = 0;
 
         int tempSignal = this.outputSignal;
-        if (this.delayTicks == this.inputDelay.value) {
+        if (this.delayTicks == this.inputDelay.getValue()) {
             if (backSignal) {
                 tempSignal++;
                 this.delayTicks = 0;
@@ -88,7 +84,7 @@ public class RedstoneAccumulatorBlockEntity extends SmartBlockEntity implements 
 
             if (tempSignal != this.outputSignal) this.setOutputSignal(tempSignal);
         } else {
-            this.delayTicks = Math.min(this.delayTicks + 1 , this.inputDelay.value);
+            this.delayTicks = Math.min(this.delayTicks + 1 , this.inputDelay.getValue());
             this.level.updateNeighborsAt(this.worldPosition, this.getBlockState().getBlock());
             this.level.updateNeighborsAt(this.worldPosition.relative(facing), this.getBlockState().getBlock());
         }
@@ -135,33 +131,17 @@ public class RedstoneAccumulatorBlockEntity extends SmartBlockEntity implements 
         levelIn.updateNeighborsAt(this.worldPosition.relative(this.getBlockState().getValue(RedstoneAccumulatorBlock.FACING).getOpposite()), block);
     }
 
-    private int step(final ScrollValueBehaviour.StepContext context) {
-        int value = context.currentValue;
-        if (!context.forward)
-            value--;
-
-        if (value < 20)
-            return 1;
-        if (value < 20 * 60)
-            return 20;
-        return 20 * 60;
-    }
-
-    private String format(final int value) {
-        if (value < 20)
-            return value + "t";
-        if (value < 20 * 60)
-            return (value / 20) + "s";
-        return (value / 20 / 60) + "m";
-    }
-
     @Override
     public String getClipboardKey() {
         return "Block";
     }
 
     @Override
-    public boolean readFromClipboard(final HolderLookup.@NotNull Provider provider, final CompoundTag tag, final Player player, final Direction direction, final boolean simulate) {
+    public boolean readFromClipboard(final ValueInput view, final Player player, final Direction direction, final boolean simulate) {
+        return this.readTagFromClipboard(view.lookup(), TagIO.read(view), player, direction, simulate);
+    }
+
+    private boolean readTagFromClipboard(final HolderLookup.Provider provider, final CompoundTag tag, final Player player, final Direction direction, final boolean simulate) {
         if (!tag.contains("Inverted")) {
             return false;
         } else if (simulate) {
@@ -177,23 +157,19 @@ public class RedstoneAccumulatorBlockEntity extends SmartBlockEntity implements 
     }
 
     @Override
-    public boolean writeToClipboard(final HolderLookup.@NotNull Provider provider, final CompoundTag tag, final Direction direction) {
-        tag.putBoolean("Inverted", this.getBlockState().getOptionalValue(RedstoneAccumulatorBlock.INVERTED).orElse(false));
+    public boolean writeToClipboard(final ValueOutput view, final Direction direction) {
+        final CompoundTag tag = new CompoundTag();
+
+        if (!this.writeTagToClipboard(TagIO.registries(this.getLevel()), tag, direction)) {
+            return false;
+        }
+
+        TagIO.write(view, tag);
         return true;
     }
 
-    private static class RedstoneAccumulatorValueBoxTransform extends ValueBoxTransform {
-        @Override
-        public Vec3 getLocalOffset(final LevelAccessor levelAccessor, final BlockPos blockPos, final BlockState blockState) {
-            return new Vec3(0.5, 6.6f / 16.0f, 0.5);
-        }
-
-        @Override
-        public void rotate(final LevelAccessor levelAccessor, final BlockPos blockPos, final BlockState blockState, final PoseStack poseStack) {
-            final float yRot = AngleHelper.horizontalAngle(blockState.getValue(RedstoneAccumulatorBlock.FACING)) + 180;
-            TransformStack.of(poseStack)
-                    .rotateYDegrees(yRot)
-                    .rotateXDegrees(90);
-        }
+    private boolean writeTagToClipboard(final HolderLookup.Provider provider, final CompoundTag tag, final Direction direction) {
+        tag.putBoolean("Inverted", this.getBlockState().getOptionalValue(RedstoneAccumulatorBlock.INVERTED).orElse(false));
+        return true;
     }
 }

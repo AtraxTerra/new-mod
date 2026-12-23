@@ -1,6 +1,6 @@
 package dev.eriksonn.aeronautics.config.server;
 
-import com.zurrtum.create.catnip.config.ConfigBase;
+import dev.simulated_team.simulated.api.config.ConfigBase;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public class AeroServer extends ConfigBase {

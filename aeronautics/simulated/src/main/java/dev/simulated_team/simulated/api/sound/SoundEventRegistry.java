@@ -111,7 +111,7 @@ public class SoundEventRegistry {
 		}
 
 		public DefinitionBuilder addEventVariant(final AllSoundEvents.SoundEntry soundEntry, final UnaryOperator<SoundBuilder> operator) {
-			final SoundBuilder builder = SoundEventRegistry.this.new SoundBuilder(soundEntry.getId())
+			final SoundBuilder builder = SoundEventRegistry.this.new SoundBuilder(soundEntry.id())
 					.setType(SoundFile.Type.EVENT);
 			operator.apply(builder);
 			this.sounds.add(builder.build());

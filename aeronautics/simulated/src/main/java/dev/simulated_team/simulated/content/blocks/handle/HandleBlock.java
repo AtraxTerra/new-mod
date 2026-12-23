@@ -1,5 +1,8 @@
 package dev.simulated_team.simulated.content.blocks.handle;
 
+import net.minecraft.world.item.Item;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.redstone.Orientation;
 import dev.simulated_team.simulated.util.CommonTags;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -19,7 +22,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -79,7 +81,7 @@ public class HandleBlock extends AbstractDirectionalAxisBlock implements IBE<Han
 
     @Override
     protected InteractionResult useItemOn(final ItemStack itemStack, final BlockState blockState, final Level level, final BlockPos blockPos, final Player player, final InteractionHand interactionHand, final BlockHitResult blockHitResult) {
-        if (AllItems.WRENCH.isIn(itemStack))
+        if (itemStack.is(AllItems.WRENCH))
             return InteractionResult.TRY_WITH_EMPTY_HAND;
 
         if (canInteractWithHandle(player)) {
@@ -103,16 +105,13 @@ public class HandleBlock extends AbstractDirectionalAxisBlock implements IBE<Han
     }
 
     @Override
-    public void neighborChanged(final BlockState state, final Level worldIn, final BlockPos pos, final Block blockIn, final BlockPos fromPos,
+    public void neighborChanged(final BlockState state, final Level worldIn, final BlockPos pos, final Block blockIn, @Nullable final Orientation orientation,
                                 final boolean isMoving) {
         if (worldIn.isClientSide())
             return;
 
-        final Direction blockFacing = state.getValue(FACING);
-        if (fromPos.equals(pos.relative(blockFacing.getOpposite()))) {
-            if (!this.canSurvive(state, worldIn, pos)) {
+        if (!this.canSurvive(state, worldIn, pos)) {
                 worldIn.destroyBlock(pos, true);
-            }
         }
     }
 
@@ -127,7 +126,7 @@ public class HandleBlock extends AbstractDirectionalAxisBlock implements IBE<Han
     }
 
     @Override
-    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos) {
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction side) {
         if (level.getBlockEntity(pos) instanceof final HandleBlockEntity be) {
             return be.hasPlayer() ? 15 : 0;
         }
@@ -163,13 +162,13 @@ public class HandleBlock extends AbstractDirectionalAxisBlock implements IBE<Han
 
 
     public enum Variant implements StringRepresentable {
-        IRON(Ingredient.of(Tags.Items.NUGGETS_IRON)),
-        COPPER(Ingredient.of(CommonTags.item("nuggets/copper"))),
+        IRON(Tags.Items.NUGGETS_IRON),
+        COPPER(CommonTags.item("nuggets/copper")),
         DYED(null);
 
-        @Nullable final Ingredient ingredient;
+        @Nullable final TagKey<Item> ingredient;
 
-        Variant(@Nullable final Ingredient ingredient) {
+        Variant(@Nullable final TagKey<Item> ingredient) {
             this.ingredient = ingredient;
         }
 
@@ -178,7 +177,7 @@ public class HandleBlock extends AbstractDirectionalAxisBlock implements IBE<Han
             return this.name().toLowerCase(Locale.ROOT);
         }
 
-        public @Nullable Ingredient getIngredient() {
+        public @Nullable TagKey<Item> getIngredient() {
             return this.ingredient;
         }
     }

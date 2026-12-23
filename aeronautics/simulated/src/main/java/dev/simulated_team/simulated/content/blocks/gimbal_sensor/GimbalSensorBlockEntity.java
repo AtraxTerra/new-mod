@@ -1,22 +1,12 @@
 package dev.simulated_team.simulated.content.blocks.gimbal_sensor;
 
+import dev.simulated_team.simulated.api.tooltip.GoggleInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
-import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
-import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.Create;
-import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
-import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
-import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.api.SubLevelHelper;
 import dev.ryanhcode.sable.companion.math.Pose3d;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData;
@@ -24,25 +14,17 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.simulated_team.simulated.data.SimLang;
 import com.zurrtum.create.catnip.data.Iterate;
-import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.NotNull;
 import org.joml.Quaterniond;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
@@ -51,11 +33,10 @@ import org.joml.Vector3dc;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 
 import static java.lang.Math.*;
 
-public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class GimbalSensorBlockEntity extends SmartBlockEntity implements GoggleInformation {
 
     private static final Pose3dc IDENTITY_POSE = new Pose3d(new Vector3d(), new Quaterniond(), new Vector3d(), new Vector3d(1.0));
     private static final double MAX_ANGLE_X = Math.toRadians(90);
@@ -72,7 +53,7 @@ public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGo
      */
     public boolean updateVisualRotation = true;
     CompassTarget compassTarget = new CompassTarget();
-    private GimbalSensorScrollValueBehaviour axisBehaviour;
+    public GimbalSensorScrollValueBehaviour axisBehaviour;
     private Vector3d eulerAngles = new Vector3d(0, 0, 0);
     private Vector3d angleVelocities = new Vector3d(0, 0, 0);
     private Quaterniond lastShellOrientation = null;
@@ -93,7 +74,9 @@ public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGo
 
     @Override
     public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
-        behaviours.add((this.axisBehaviour = new GimbalSensorScrollValueBehaviour(this)).between(-90, 90));
+        this.axisBehaviour = new GimbalSensorScrollValueBehaviour(this);
+        this.axisBehaviour.between(-90, 90);
+        behaviours.add(this.axisBehaviour);
         this.axisBehaviour.primaryValue = 45;
         this.axisBehaviour.secondaryValue = 45;
     }
@@ -354,212 +337,6 @@ public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGo
         this.ZAngle = tag.getDoubleOr("z_angle", 0D);
     }
 
-    public static class GimbalSensorScrollValueBehaviour extends ScrollValueBehaviour {
-        protected Direction lastSide = Direction.NORTH;
-        protected int primaryValue;
-        protected int secondaryValue;
-        protected Function<Integer, String> formatter;
-        protected int min;
-        protected int max;
-
-        public GimbalSensorScrollValueBehaviour(final GimbalSensorBlockEntity be) {
-            super(Component.translatable("create.kinetics.valve_handle.rotated_angle"), be, new GimbalSensorValueBox(be));
-            this.withFormatter(this.formatter = v -> Math.abs(v) + Component.translatable("create.generic.unit.degrees")
-                    .getString());
-            this.primaryValue = 0;
-            this.secondaryValue = 0;
-        }
-
-        public ScrollValueBehaviour between(final int min, final int max) {
-            this.min = min;
-            this.max = max;
-            return super.between(min, max);
-        }
-
-        public boolean isPrimaryAxis() {
-            final Direction.Axis blockAxis = this.blockEntity.getBlockState().getValue(GimbalSensorBlock.HORIZONTAL_AXIS);
-            return this.lastSide.getAxis().isHorizontal() && this.lastSide.getAxis() != blockAxis;
-        }
-
-        @Override
-        public ValueSettingsBoard createBoard(final Player player, final BlockHitResult hitResult) {
-            final ImmutableList<Component> rows = ImmutableList.of(Component.literal("\u27f3") // ⟳
-                            .withStyle(ChatFormatting.BOLD),
-                    Component.literal("\u27f2") // ⟲
-                            .withStyle(ChatFormatting.BOLD));
-            return new ValueSettingsBoard(this.label, 90, 15, rows, new ValueSettingsFormatter(this::formatValue));
-        }
-
-        @Override
-        public void setValueSettings(final Player player, final ValueSettings valueSetting, final boolean ctrlHeld) {
-            final int value = Math.max(0, valueSetting.value());
-            if (!valueSetting.equals(this.getValueSettings()))
-                this.playFeedbackSound(this);
-            this.setValue(valueSetting.row() == 0 ? -value : value);
-        }
-
-        @Override
-        public ValueSettings getValueSettings() {
-            return new ValueSettings(this.getValue() < 0 ? 0 : 1, Math.abs(this.getValue()));
-        }
-
-        public MutableComponent formatValue(final ValueSettings settings) {
-            return SimLang.number(Math.max(0, Math.abs(settings.value())))
-                    .add(Component.translatable(Create.ID + "." + "generic.unit.degrees"))
-                    .component();
-        }
-
-        @Override
-        public void write(final ValueOutput view, final boolean clientPacket) {
-            final CompoundTag nbt = new CompoundTag();
-            nbt.putInt("ScrollValue1", this.primaryValue);
-            nbt.putInt("ScrollValue2", this.secondaryValue);
-            super.write(view, clientPacket);
-            TagIO.write(view, nbt);
-        }
-
-        @Override
-        public void read(final ValueInput view, final boolean clientPacket) {
-            final CompoundTag nbt = TagIO.read(view);
-            this.primaryValue = nbt.getIntOr("ScrollValue1", 0);
-            this.secondaryValue = nbt.getIntOr("ScrollValue2", 0);
-            super.read(view, clientPacket);
-        }
-
-        @Override
-        public boolean writeToClipboard(HolderLookup.@NotNull Provider registries, CompoundTag tag, Direction side) {
-            if(!acceptsValueSettings())
-                return false;
-            tag.putInt("ScrollValue1", this.primaryValue);
-            tag.putInt("ScrollValue2", this.secondaryValue);
-            return true;
-        }
-
-        @Override
-        public boolean readFromClipboard(HolderLookup.@NotNull Provider registries, CompoundTag tag, Player player, Direction side, boolean simulate) {
-            if(!acceptsValueSettings()) return false;
-            if(!tag.contains("ScrollValue1") || !tag.contains("ScrollValue2")) return true;
-            if(simulate) return true;
-            this.primaryValue = tag.getIntOr("ScrollValue1", 0);
-            this.secondaryValue = tag.getIntOr("ScrollValue2", 0);
-            blockEntity.setChanged();
-            blockEntity.sendData();
-            return true;
-        }
-
-        @Override
-        public int getValue() {
-            return this.isPrimaryAxis() ? this.primaryValue : this.secondaryValue;
-        }
-
-        public void setValue(int value) {
-            value = Mth.clamp(value, this.min, this.max);
-            if (value == this.getValue())
-                return;
-            if (this.isPrimaryAxis())
-                this.primaryValue = value;
-            else
-                this.secondaryValue = value;
-            //callback.accept(value);
-            this.blockEntity.setChanged();
-            this.blockEntity.sendData();
-        }
-
-        @Override
-        public String formatValue() {
-            return this.formatter.apply(this.getValue());
-        }
-    }
-
-    public static class GimbalSensorValueBox extends ValueBoxTransform.Sided {
-        GimbalSensorBlockEntity be;
-
-        public GimbalSensorValueBox(final GimbalSensorBlockEntity be) {
-            this.be = be;
-        }
-
-        public Sided fromSide(final Direction direction) {
-            this.direction = direction;
-            this.be.axisBehaviour.lastSide = direction;
-            return this;
-        }
-
-        @Override
-        protected boolean isSideActive(final BlockState state, final Direction direction) {
-            final boolean a = (direction.getAxis() == state.getValue(GimbalSensorBlock.HORIZONTAL_AXIS));
-            return direction.getAxis().isHorizontal();// && (a == primaryAxis);
-        }
-
-        @Override
-        protected Vec3 getSouthLocation() {
-            return VecHelper.voxelSpace(8, 8, 16);
-        }
-
-        @Override
-        public boolean testHit(final LevelAccessor level, final BlockPos pos, final BlockState state, final Vec3 localHit) {
-            final Vec3 offset = this.getLocalOffset(level, pos, state);
-
-            if (offset == null)
-                return false;
-
-            return localHit.distanceTo(offset) < this.scale / 1.5f;
-        }
-
-    }
-
-    public static class DualGimbalSensorValueBox extends ValueBoxTransform.Dual {
-
-        protected Direction direction = Direction.UP;
-
-        public DualGimbalSensorValueBox(final boolean first) {
-            super(first);
-        }
-
-        @Override
-        public Vec3 getLocalOffset(final LevelAccessor levelAccessor, final BlockPos blockPos, final BlockState state) {
-            Vec3 location = this.getSouthLocation();
-            location = VecHelper.rotateCentered(location, AngleHelper.horizontalAngle(this.getSide()), Direction.Axis.Y);
-            location = VecHelper.rotateCentered(location, AngleHelper.verticalAngle(this.getSide()), Direction.Axis.X);
-            return location;
-        }
-
-
-        protected Vec3 getSouthLocation() {
-            return VecHelper.voxelSpace(8, 8, 16);
-        }
-
-        @Override
-        public void rotate(final LevelAccessor levelAccessor, final BlockPos blockPos, final BlockState blockState, final PoseStack poseStack) {
-            final float yRot = AngleHelper.horizontalAngle(this.getSide()) + 180;
-            final float xRot = this.getSide() == Direction.UP ? 90 : this.getSide() == Direction.DOWN ? 270 : 0;
-            TransformStack.of(poseStack)
-                    .rotateYDegrees(yRot)
-                    .rotateXDegrees(xRot);
-        }
-
-        @Override
-        public boolean shouldRender(final LevelAccessor level, final BlockPos pos, final BlockState state) {
-            return super.shouldRender(level, pos, state) && this.isSideActive(state, this.getSide());
-        }
-
-        @Override
-        public boolean testHit(final LevelAccessor level, final BlockPos pos, final BlockState state, final Vec3 localHit) {
-            final Vec3 offset = this.getLocalOffset(level, pos, state);
-            if (offset == null)
-                return false;
-            return localHit.distanceTo(offset) < this.scale / 1.5f;
-        }
-
-        protected boolean isSideActive(final BlockState state, final Direction direction) {
-            final boolean a = (direction.getAxis() == state.getValue(GimbalSensorBlock.HORIZONTAL_AXIS));
-            return direction.getAxis().isHorizontal() && (a == this.first);
-        }
-
-        public Direction getSide() {
-            return Direction.NORTH;
-        }
-    }
-
     static class CompassTarget {
         private final Vector3d target = new Vector3d(0, 0, 0);
         private final Vector3d randomTarget = new Vector3d(0, 0, 0);
@@ -568,7 +345,7 @@ public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGo
         private boolean isRandom = false;
 
         public void update(final Vec3 pos, final Level level) {
-            this.isRandom = !level.dimensionType().natural();
+            this.isRandom = !level.dimensionType().hasSkyLight() || level.dimensionType().hasFixedTime();
             if (!this.isRandom) {
                 this.target.set(0, 0, -1);
             } else {

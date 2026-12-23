@@ -3,7 +3,6 @@ package dev.simulated_team.simulated.index;
 import com.zurrtum.create.AllBlocks;
 import dev.simulated_team.simulated.registrate.core.ItemProviderEntry;
 import dev.simulated_team.simulated.Simulated;
-import dev.simulated_team.simulated.data.SimBlockStateGen;
 import dev.simulated_team.simulated.ponder.new_ponder_tooltip.NewPonderTooltipManager;
 import dev.simulated_team.simulated.ponder.scenes.*;
 import com.zurrtum.create.client.ponder.api.registration.PonderSceneRegistrationHelper;

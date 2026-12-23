@@ -26,7 +26,7 @@ public class SimpleResourceManager<T> extends CodecReloadListener<T> {
 
 	public static <T> SimpleResourceManager<T> create(final Codec<T> codec, final Identifier path) {
 		final SimpleResourceManager<T> manager = new SimpleResourceManager<>(codec, path.getNamespace() + "/" + path.getPath());
-		REGISTRY.registerListener(manager);
+		REGISTRY.registerListener(path, manager);
 		return manager;
 	}
 
@@ -73,7 +73,7 @@ public class SimpleResourceManager<T> extends CodecReloadListener<T> {
 	}
 
 	public interface Registry {
-		void registerListener(PreparableReloadListener listener);
+		void registerListener(Identifier id, PreparableReloadListener listener);
 	}
 
 }

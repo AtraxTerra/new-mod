@@ -1,13 +1,12 @@
 package dev.simulated_team.simulated.content.blocks.lasers.laser_sensor;
 
+import com.zurrtum.create.foundation.blockEntity.behaviour.filtering.ServerFilteringBehaviour;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.simulated_team.simulated.data.advancements.SimAdvancements;
 import dev.simulated_team.simulated.index.SimTags;
@@ -36,7 +35,7 @@ public class LaserSensorBlockEntity extends SmartBlockEntity implements Clearabl
     private int updateCooldown = 0;
     private static final int MAX_COOLDOWN = 3;
 
-    private FilteringBehaviour filter;
+    private ServerFilteringBehaviour filter;
     public double closestHitDistance = Double.MAX_VALUE;
     private double trackedHitDistance = Double.MAX_VALUE;
 
@@ -47,7 +46,7 @@ public class LaserSensorBlockEntity extends SmartBlockEntity implements Clearabl
 
     @Override
     public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
-        behaviours.add(this.filter = new FilteringBehaviour(this, new FilterValueBoxTransform()).withPredicate(this::isItemValidFilter));
+        behaviours.add(this.filter = new ServerFilteringBehaviour(this).withPredicate(this::isItemValidFilter));
     }
 
     private boolean isItemValidFilter(final ItemStack itemStack) {
@@ -155,34 +154,4 @@ public class LaserSensorBlockEntity extends SmartBlockEntity implements Clearabl
         return testColor == color;
     }
 
-    private static class FilterValueBoxTransform extends ValueBoxTransform.Sided {
-
-        @Override
-        protected boolean isSideActive(final BlockState state, final Direction direction) {
-            return (switch (state.getValue(LaserSensorBlock.TARGET)) {
-                case FLOOR, CEILING -> state.getValue(LaserSensorBlock.FACING);
-                default -> Direction.UP;
-            }).getAxis() == direction.getAxis();
-        }
-
-        @Override
-        protected Vec3 getSouthLocation() {
-            return VecHelper.voxelSpace(8, 8, 15.5);
-        }
-
-        @Override
-        public void rotate(final LevelAccessor level, final BlockPos pos, final BlockState state, final PoseStack ms) {
-            super.rotate(level, pos, state, ms);
-            final Direction facing = state.getValue(LaserSensorBlock.FACING);
-
-            if (facing.getAxis() == Direction.Axis.Y)
-                return;
-
-            if (this.getSide() != Direction.UP)
-                return;
-
-            TransformStack.of(ms)
-                    .rotateZDegrees(-AngleHelper.horizontalAngle(facing) + 180);
-        }
     }
-}

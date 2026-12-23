@@ -1,6 +1,6 @@
 package dev.simulated_team.simulated.config.server.items;
 
-import com.zurrtum.create.catnip.config.ConfigBase;
+import dev.simulated_team.simulated.api.config.ConfigBase;
 
 public class SimEquipment extends ConfigBase {
     public final ConfigInt maxPlungerLauncherShots = this.i(100, 0, "maxPlungerLauncherShots", Comments.maxPlungerLauncherShots);

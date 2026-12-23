@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.content.blocks.redstone_magnet;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.redstone.Orientation;
 import com.zurrtum.create.foundation.block.IBE;
 import com.zurrtum.create.foundation.block.WrenchableDirectionalBlock;
 import dev.simulated_team.simulated.data.advancements.SimAdvancements;
@@ -40,7 +42,7 @@ public class RedstoneMagnetBlock extends WrenchableDirectionalBlock implements I
     }
 
     @Override
-    public void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block blockIn, final BlockPos fromPos,
+    public void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block blockIn, @Nullable final Orientation orientation,
                                 final boolean isMoving) {
         if (level.isClientSide())
             return;

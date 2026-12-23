@@ -1,16 +1,15 @@
 package dev.simulated_team.simulated.content.blocks.redstone;
 
+import com.zurrtum.create.content.redstone.link.ServerLinkBehaviour;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.content.redstone.link.IRedstoneLinkable;
-import com.zurrtum.create.client.content.redstone.link.LinkBehaviour;
 import com.zurrtum.create.content.redstone.link.RedstoneLinkBlock;
 import com.zurrtum.create.content.redstone.link.RedstoneLinkNetworkHandler;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.SubLevelHelper;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
@@ -35,7 +34,7 @@ import java.util.Set;
 
 public abstract class AbstractLinkedReceiverBlockEntity extends SmartBlockEntity {
 
-    protected LinkBehaviour link;
+    protected ServerLinkBehaviour link;
     protected int lastCheckedStatus;
     public int receivedSignal;
     public double rawSignalValue;
@@ -52,9 +51,7 @@ public abstract class AbstractLinkedReceiverBlockEntity extends SmartBlockEntity
     }
 
     protected void createLink() {
-        final Pair<ValueBoxTransform, ValueBoxTransform> slots =
-                ValueBoxTransform.Dual.makeSlots(LinkedReceiverFrequencySlot::new);
-        this.link = LinkBehaviour.receiver(this, slots, (signal) -> {});
+        this.link = ServerLinkBehaviour.receiver(this, signal -> {});
     }
 
     public void setSignal(final int power, final double rawValue) {
@@ -89,9 +86,9 @@ public abstract class AbstractLinkedReceiverBlockEntity extends SmartBlockEntity
             final Direction attachedFace = blockState.getValue(RedstoneLinkBlock.FACING)
                     .getOpposite();
             final BlockPos attachedPos = this.worldPosition.relative(attachedFace);
-            this.level.blockUpdated(this.worldPosition, this.level.getBlockState(this.worldPosition)
+            this.level.updateNeighborsAt(this.worldPosition, this.level.getBlockState(this.worldPosition)
                     .getBlock());
-            this.level.blockUpdated(attachedPos, this.level.getBlockState(attachedPos)
+            this.level.updateNeighborsAt(attachedPos, this.level.getBlockState(attachedPos)
                     .getBlock());
             this.receivedSignalChanged = false;
             //sendData();
@@ -174,9 +171,9 @@ public abstract class AbstractLinkedReceiverBlockEntity extends SmartBlockEntity
         final Direction attachedFace = this.getBlockState().getValue(RedstoneLinkBlock.FACING)
                 .getOpposite();
         final BlockPos attachedPos = this.worldPosition.relative(attachedFace);
-        this.level.blockUpdated(this.worldPosition, this.level.getBlockState(this.worldPosition)
+        this.level.updateNeighborsAt(this.worldPosition, this.level.getBlockState(this.worldPosition)
                 .getBlock());
-        this.level.blockUpdated(attachedPos, this.level.getBlockState(attachedPos)
+        this.level.updateNeighborsAt(attachedPos, this.level.getBlockState(attachedPos)
                 .getBlock());
     }
 }

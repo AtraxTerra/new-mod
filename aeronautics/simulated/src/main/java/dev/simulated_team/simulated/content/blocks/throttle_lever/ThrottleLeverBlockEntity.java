@@ -1,10 +1,10 @@
 package dev.simulated_team.simulated.content.blocks.throttle_lever;
 
+import dev.simulated_team.simulated.api.tooltip.GoggleInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
 import net.minecraft.world.phys.Vec3;
-import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.foundation.utility.CreateLang;
@@ -26,7 +26,7 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.List;
 
-public class ThrottleLeverBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class ThrottleLeverBlockEntity extends SmartBlockEntity implements GoggleInformation {
     protected int state = 0;
     protected int lastChange;
     protected LerpedFloat clientAngle;
@@ -83,6 +83,15 @@ public class ThrottleLeverBlockEntity extends SmartBlockEntity implements IHaveG
 
     private void updateOutput() {
         ThrottleLeverBlock.updateNeighbors(this.getBlockState(), this.level, this.worldPosition);
+    }
+
+    @Override
+    public void destroy() {
+        super.destroy();
+
+        if (this.state != 0) {
+            this.updateOutput();
+        }
     }
 
     @Override

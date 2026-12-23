@@ -49,7 +49,7 @@ public class AnalogTransmissionBlock extends RotatedPillarKineticBlock implement
         if (helper.matchesItem(heldItem)) {
             return helper
                     .getOffset(player, level, blockState, blockPos, blockHitResult)
-                    .placeInWorld(level, (BlockItem) heldItem.getItem(), player, interactionHand, blockHitResult);
+                    .placeInWorld(level, (BlockItem) heldItem.getItem(), player, interactionHand);
         }
 
         return super.useItemOn(itemStack, blockState, level, blockPos, player, interactionHand, blockHitResult);

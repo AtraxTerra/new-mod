@@ -102,7 +102,7 @@ public class KineticScenes {
 
         world.hideSection(select.position(shaftPos), Direction.DOWN);
         scene.idle(15);
-        final BlockState cogState = AllBlocks.COGWHEEL.getDefaultState();
+        final BlockState cogState = AllBlocks.COGWHEEL.defaultBlockState();
         world.setBlock(shaftPos, cogState.setValue(CogWheelBlock.AXIS, Direction.Axis.Z), false);
 
         world.showSection(select.position(shaftPos).add(select.fromTo(0, 1, 1, 1, 2, 2)), Direction.DOWN);
@@ -141,9 +141,9 @@ public class KineticScenes {
             be.openHatchOverride = true;
         });
         scene.idle(10);
-        overlay.showControls(textPos, Pointing.DOWN, 30).withItem(AllItems.BLAZE_CAKE.asStack());
+        overlay.showControls(textPos, Pointing.DOWN, 30).withItem(AllItems.BLAZE_CAKE.getDefaultInstance());
         world.modifyBlockEntity(enginePos, PortableEngineBlockEntity.class, be -> {
-            be.setCurrentBurnTime(SimItemService.INSTANCE.getBurnTime(AllItems.BLAZE_CAKE.asStack()));
+            be.setCurrentBurnTime(SimItemService.INSTANCE.getBurnTime(AllItems.BLAZE_CAKE.getDefaultInstance()));
             be.setSuperHeated(true);
             be.openHatchOverride = false;
         });

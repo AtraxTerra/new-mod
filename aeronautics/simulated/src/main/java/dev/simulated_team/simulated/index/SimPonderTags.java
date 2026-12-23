@@ -57,7 +57,7 @@ public class SimPonderTags {
                 .add(SimBlocks.REDSTONE_MAGNET.asItem())
                 .add(AllBlocks.SAIL.asItem())
                 .add(SimBlocks.WHITE_SYMMETRIC_SAIL.asItem())
-                .add(AllItems.BELT_CONNECTOR.asItem())
+                .add(AllItems.BELT_CONNECTOR)
                 .add(SimItems.SPRING.asItem())
                 .add(SimItems.ROPE_COUPLING.asItem());
 

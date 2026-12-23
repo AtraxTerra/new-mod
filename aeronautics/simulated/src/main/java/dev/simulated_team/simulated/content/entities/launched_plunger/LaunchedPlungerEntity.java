@@ -375,7 +375,7 @@ public class LaunchedPlungerEntity extends ThrowableProjectile {
         final Optional<UUID> other = this.getData(OTHER_PLUNGER);
         other.ifPresent(value -> compoundTag.store("OtherPlunger", UUIDUtil.CODEC, value));
 
-        compoundTag.put("PlungedBlockPos", NbtUtils.writeBlockPos(this.getData(PLUNGED_BLOCK_POS)));
+        compoundTag.put("PlungedBlockPos", TagIO.writeBlockPos(this.getData(PLUNGED_BLOCK_POS)));
         compoundTag.put("TargetPos", VecHelper.writeNBT(this.getData(TARGET_POS)));
         NBTHelper.writeEnum(compoundTag, "PlungedDir", this.getData(PLUNGED_DIRECTION));
         compoundTag.putBoolean("IsPlunged", this.getData(IS_PLUNGED));
@@ -392,7 +392,7 @@ public class LaunchedPlungerEntity extends ThrowableProjectile {
         this.setData(IS_PLUNGED, compoundTag.getBooleanOr("IsPlunged", false));
 
         this.setData(PLUNGED_DIRECTION, NBTHelper.readEnum(compoundTag, "PlungedDir", Direction.class));
-        this.setData(PLUNGED_BLOCK_POS, NbtUtils.readBlockPos(compoundTag, "PlungedBlockPos").get());
+        this.setData(PLUNGED_BLOCK_POS, TagIO.readBlockPos(compoundTag, "PlungedBlockPos").get());
         this.setData(TARGET_POS, VecHelper.readNBT((ListTag) compoundTag.get("TargetPos")));
 
         this.setData(IS_FIRST, compoundTag.getBooleanOr("IsFirst", false));

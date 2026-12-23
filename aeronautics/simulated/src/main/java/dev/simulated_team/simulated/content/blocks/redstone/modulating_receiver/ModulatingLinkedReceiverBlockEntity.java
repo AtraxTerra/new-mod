@@ -128,14 +128,29 @@ public class ModulatingLinkedReceiverBlockEntity extends AbstractLinkedReceiverB
     }
 
     @Override
-    public boolean writeToClipboard(final HolderLookup.@NotNull Provider provider, final CompoundTag tag, final Direction direction) {
+    public boolean writeToClipboard(final ValueOutput view, final Direction direction) {
+        final CompoundTag tag = new CompoundTag();
+
+        if (!this.writeTagToClipboard(TagIO.registries(this.getLevel()), tag, direction)) {
+            return false;
+        }
+
+        TagIO.write(view, tag);
+        return true;
+    }
+
+    private boolean writeTagToClipboard(final HolderLookup.Provider provider, final CompoundTag tag, final Direction direction) {
         tag.putInt("minRange", this.minRange);
         tag.putInt("maxRange", this.maxRange);
         return true;
     }
 
     @Override
-    public boolean readFromClipboard(final HolderLookup.@NotNull Provider provider, final CompoundTag tag, final Player player, final Direction direction, final boolean simulate) {
+    public boolean readFromClipboard(final ValueInput view, final Player player, final Direction direction, final boolean simulate) {
+        return this.readTagFromClipboard(view.lookup(), TagIO.read(view), player, direction, simulate);
+    }
+
+    private boolean readTagFromClipboard(final HolderLookup.Provider provider, final CompoundTag tag, final Player player, final Direction direction, final boolean simulate) {
         if (!tag.contains("minRange"))
             return false;
         if (simulate)

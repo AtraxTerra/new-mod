@@ -93,8 +93,8 @@ public class EntryModifierScreen {
         menu.slotsActive = true;
         final ItemStack first = psuedoEntry.first.getStack();
         final ItemStack second = psuedoEntry.second.getStack();
-        menu.ghostInventory.setStackInSlot(0, first);
-        menu.ghostInventory.setStackInSlot(1, second);
+        menu.ghostInventory.setItem(0, first);
+        menu.ghostInventory.setItem(1, second);
         VeilPacketManager.server().sendPacket(new TypewriterMenuModifySlots(first, second));
 
         return psuedoEntry;
@@ -149,8 +149,8 @@ public class EntryModifierScreen {
 
         this.finishedEntryCallback = null;
         menu.slotsActive = false;
-        menu.ghostInventory.setStackInSlot(0, ItemStack.EMPTY);
-        menu.ghostInventory.setStackInSlot(1, ItemStack.EMPTY);
+        menu.ghostInventory.setItem(0, ItemStack.EMPTY);
+        menu.ghostInventory.setItem(1, ItemStack.EMPTY);
         VeilPacketManager.server().sendPacket(new TypewriterMenuModifySlots(ItemStack.EMPTY, ItemStack.EMPTY));
     }
 
@@ -176,8 +176,8 @@ public class EntryModifierScreen {
 
         public void finishModifications() {
             if (this.glfwKeyCode != -1) {
-                this.first(RedstoneLinkNetworkHandler.Frequency.of(EntryModifierScreen.this.parentScreen.getMenu().ghostInventory.getStackInSlot(0)));
-                this.second(RedstoneLinkNetworkHandler.Frequency.of(EntryModifierScreen.this.parentScreen.getMenu().ghostInventory.getStackInSlot(1)));
+                this.first(RedstoneLinkNetworkHandler.Frequency.of(EntryModifierScreen.this.parentScreen.getMenu().ghostInventory.getItem(0)));
+                this.second(RedstoneLinkNetworkHandler.Frequency.of(EntryModifierScreen.this.parentScreen.getMenu().ghostInventory.getItem(1)));
 
                 final LinkedTypewriterEntries.KeyboardEntry entry = new LinkedTypewriterEntries.KeyboardEntry(EntryModifierScreen.this.psuedoEntry.first,
                         EntryModifierScreen.this.psuedoEntry.second,

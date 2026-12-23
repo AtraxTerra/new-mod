@@ -173,7 +173,7 @@ public class SensorScenes {
         setAltitudeSensorRedstone(scene, nixieSelection, redstonePos, 4, true);
         scene.idle(30);
 
-        scene.overlay().showControls(util.vector().blockSurface(sensorPos, Direction.EAST), Pointing.RIGHT, 60).withItem(AllItems.GOGGLES.asStack());
+        scene.overlay().showControls(util.vector().blockSurface(sensorPos, Direction.EAST), Pointing.RIGHT, 60).withItem(AllItems.GOGGLES.getDefaultInstance());
         scene.overlay().showText(110)
                 .attachKeyFrame()
                 .text("When wearing Engineers' Goggles, information about air pressure and exact altitude can be seen")
@@ -186,7 +186,7 @@ public class SensorScenes {
                 .text("A Wrench can also be used to see more precise changes in elevation")
                 .placeNearTarget()
                 .pointAt(util.vector().blockSurface(sensorPos, Direction.WEST));
-        scene.overlay().showControls(util.vector().blockSurface(sensorPos, Direction.EAST), Pointing.RIGHT, 30).withItem(AllItems.WRENCH.asStack());
+        scene.overlay().showControls(util.vector().blockSurface(sensorPos, Direction.EAST), Pointing.RIGHT, 30).withItem(AllItems.WRENCH.getDefaultInstance());
         scene.idle(20);
         world.modifyBlock(sensorPos,
                 state -> state.setValue(AltitudeSensorBlock.DIAL, AltitudeSensorBlock.FaceType.RADIAL), true);
@@ -552,7 +552,7 @@ public class SensorScenes {
         scene.idle(50);
 
         scene.addKeyframe();
-        scene.overlay().showControls(util.vector().blockSurface(laserPointerPos, Direction.NORTH), Pointing.RIGHT, 20).withItem(AllItems.WRENCH.asStack());
+        scene.overlay().showControls(util.vector().blockSurface(laserPointerPos, Direction.NORTH), Pointing.RIGHT, 20).withItem(AllItems.WRENCH.getDefaultInstance());
         scene.idle(10);
         world.cycleBlockProperty(laserPointerPos, LaserPointerBlock.INVERTED);
         laserSetRedstone(9, world, laserNixiePos, laserRedstonePos);
@@ -760,7 +760,7 @@ public class SensorScenes {
         scene.addInstruction(CustomAnimateWorldSectionInstruction.rotate(platformSelection, new Vec3(-11, 0, 0), 30, SmoothMovementUtils.quadraticRiseInOut()));
         scene.idle(10);
 
-        world.replaceBlocks(redstoneLamps, AllBlocks.ANDESITE_SCAFFOLD.getDefaultState().setValue(ScaffoldingBlock.BOTTOM, true), false);
+        world.replaceBlocks(redstoneLamps, AllBlocks.ANDESITE_SCAFFOLD.defaultBlockState().setValue(ScaffoldingBlock.BOTTOM, true), false);
 
         redstoneLampSelection = world.showIndependentSection(redstoneLamps, Direction.DOWN);
         final ElementLink<WorldSectionElement> nixieTubesZSelection = world.showIndependentSection(nixieTubesZ, Direction.DOWN);

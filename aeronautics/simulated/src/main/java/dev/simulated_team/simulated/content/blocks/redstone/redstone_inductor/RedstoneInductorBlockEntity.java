@@ -1,15 +1,14 @@
 package dev.simulated_team.simulated.content.blocks.redstone.redstone_inductor;
 
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
+import dev.simulated_team.simulated.api.tooltip.GoggleInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.content.equipment.clipboard.ClipboardCloneable;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.zurrtum.create.client.foundation.utility.CreateLang;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import com.zurrtum.create.catnip.animation.LerpedFloat;
@@ -30,9 +29,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-public class RedstoneInductorBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, ClipboardCloneable {
+public class RedstoneInductorBlockEntity extends SmartBlockEntity implements GoggleInformation, ClipboardCloneable {
 
-    protected ScrollValueBehaviour inputDelay;
+    protected ServerScrollValueBehaviour inputDelay;
     int delayTicks;
     int outputSignal;
     LerpedFloat lerpedState;
@@ -52,10 +51,9 @@ public class RedstoneInductorBlockEntity extends SmartBlockEntity implements IHa
 
     @Override
     public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
-        this.inputDelay = new RedstoneInductorValueBehaviour(CreateLang.translateDirect("logistics.redstone_interval"), this, new RedstoneInductorValueBoxTransform());
+        this.inputDelay = new RedstoneInductorValueBehaviour(this);
         this.inputDelay.between(0, 60 * 20 * 60);
-        this.inputDelay.value = 10;
-        this.inputDelay.withFormatter(this::format);
+        this.inputDelay.setValue(10);
         this.inputDelay.withCallback(this::inputDelayChanged);
         behaviours.add(this.inputDelay);
     }
@@ -118,20 +116,6 @@ public class RedstoneInductorBlockEntity extends SmartBlockEntity implements IHa
         levelIn.updateNeighborsAt(this.worldPosition.relative(this.getBlockState().getValue(RedstoneInductorBlock.FACING).getOpposite()), block);
     }
 
-    private String format(final int value) {
-        if (value == 0) {
-            return Component.translatable("block.simulated.redstone_inductor." +
-                    (this.getBlockState().getValue(RedstoneInductorBlock.INVERTED) ? "invert" : "copy")).getString();
-        }
-        if (value <= 60) {
-            return value + "t";
-        }
-        if (value < 20 * 60) {
-            return (value / 20) + "s";
-        }
-        return (value / 20 / 60) + "m";
-    }
-
     @Override
     protected void read(final ValueInput view, final boolean clientPacket) {
         final CompoundTag tag = TagIO.read(view);
@@ -156,7 +140,11 @@ public class RedstoneInductorBlockEntity extends SmartBlockEntity implements IHa
     }
 
     @Override
-    public boolean readFromClipboard(final HolderLookup.@NotNull Provider provider, final CompoundTag tag, final Player player, final Direction direction, final boolean simulate) {
+    public boolean readFromClipboard(final ValueInput view, final Player player, final Direction direction, final boolean simulate) {
+        return this.readTagFromClipboard(view.lookup(), TagIO.read(view), player, direction, simulate);
+    }
+
+    private boolean readTagFromClipboard(final HolderLookup.Provider provider, final CompoundTag tag, final Player player, final Direction direction, final boolean simulate) {
         if (!tag.contains("Inverted")) {
             return false;
         } else if (simulate) {
@@ -172,29 +160,19 @@ public class RedstoneInductorBlockEntity extends SmartBlockEntity implements IHa
     }
 
     @Override
-    public boolean writeToClipboard(final HolderLookup.@NotNull Provider provider, final CompoundTag tag, final Direction direction) {
-        tag.putBoolean("Inverted", this.getBlockState().getOptionalValue(RedstoneInductorBlock.INVERTED).orElse(false));
+    public boolean writeToClipboard(final ValueOutput view, final Direction direction) {
+        final CompoundTag tag = new CompoundTag();
+
+        if (!this.writeTagToClipboard(TagIO.registries(this.getLevel()), tag, direction)) {
+            return false;
+        }
+
+        TagIO.write(view, tag);
         return true;
     }
 
-    private static class RedstoneInductorValueBoxTransform extends ValueBoxTransform {
-
-        @Override
-        public Vec3 getLocalOffset(final LevelAccessor levelAccessor, final BlockPos blockPos, final BlockState blockState) {
-            return new Vec3(0.5, 5.5f / 16.0f, 0.5);
-        }
-
-        @Override
-        public void rotate(final LevelAccessor levelAccessor, final BlockPos blockPos, final BlockState blockState, final PoseStack poseStack) {
-            final float yRot = AngleHelper.horizontalAngle(blockState.getValue(BlockStateProperties.HORIZONTAL_FACING)) + 180;
-            TransformStack.of(poseStack)
-                    .rotateYDegrees(yRot)
-                    .rotateXDegrees(90);
-        }
-
-        @Override
-        public float getScale() {
-            return 0.5f;
-        }
+    private boolean writeTagToClipboard(final HolderLookup.Provider provider, final CompoundTag tag, final Direction direction) {
+        tag.putBoolean("Inverted", this.getBlockState().getOptionalValue(RedstoneInductorBlock.INVERTED).orElse(false));
+        return true;
     }
 }

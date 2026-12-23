@@ -76,7 +76,7 @@ public class SwivelBearingBlock extends DirectionalKineticBlock implements IBE<S
         if (helper.matchesItem(heldItem)) {
             return helper
                     .getOffset(player, level, blockState, blockPos, blockHitResult)
-                    .placeInWorld(level, (BlockItem) heldItem.getItem(), player, interactionHand, blockHitResult);
+                    .placeInWorld(level, (BlockItem) heldItem.getItem(), player, interactionHand);
         }
 
 

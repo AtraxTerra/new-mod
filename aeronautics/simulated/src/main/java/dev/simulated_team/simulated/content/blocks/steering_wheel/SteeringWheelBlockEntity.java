@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.content.blocks.steering_wheel;
 
+import dev.simulated_team.simulated.api.tooltip.AudioTicker;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
@@ -13,10 +15,6 @@ import com.zurrtum.create.content.kinetics.transmission.sequencer.SequencedGears
 import com.zurrtum.create.content.kinetics.transmission.sequencer.SequencerInstructions;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
-import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.zurrtum.create.client.foundation.utility.CreateLang;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.simulated_team.simulated.content.blocks.behaviour.HoldTipBehaviour;
@@ -52,13 +50,13 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
-public class SteeringWheelBlockEntity extends GeneratingKineticBlockEntity {
+public class SteeringWheelBlockEntity extends GeneratingKineticBlockEntity implements AudioTicker {
     public static final int RPM = 16;
 
     public boolean held = false;
     private int inUse = 0;
 
-    public ScrollValueBehaviour angleInput;
+    public ServerScrollValueBehaviour angleInput;
 
     public float targetAngle = 0;
     public float targetAngleToUpdate = 0;
@@ -86,8 +84,8 @@ public class SteeringWheelBlockEntity extends GeneratingKineticBlockEntity {
     @Override
     public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         behaviours.add(new HoldTipBehaviour(this, SteeringWheelBlockEntity::holdTipGetter));
-        behaviours.add(this.angleInput = new SteeringWheelScrollValueBehaviour(this).between(1, 360));
-        this.angleInput.value = 180;
+        behaviours.add(this.angleInput = new ServerScrollValueBehaviour(this).between(1, 360));
+        this.angleInput.setValue(180);
     }
 
     public static MutableComponent holdTipGetter(final Player player, final BlockPos pos, final BlockState state) {
@@ -258,7 +256,7 @@ public class SteeringWheelBlockEntity extends GeneratingKineticBlockEntity {
         final CompoundTag compound = TagIO.read(view);
         super.read(view, clientPacket);
         // todo pr create to validate this for all scroll value behaviours
-        this.angleInput.value = Mth.clamp(this.angleInput.value, 1, 360);
+        this.angleInput.setValue(this.angleInput.getValue());
 
         this.angle = Math.clamp(compound.getFloatOr("Angle", 0F), -360, 360);
         if (clientPacket) {
@@ -321,7 +319,6 @@ public class SteeringWheelBlockEntity extends GeneratingKineticBlockEntity {
 
     @Override
     public void tickAudio() {
-        super.tickAudio();
         float renderAngle = this.getRenderAngle(0);
         // angle rarely caps at exactly 180
 
@@ -389,44 +386,4 @@ public class SteeringWheelBlockEntity extends GeneratingKineticBlockEntity {
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
-    private static class SteeringWheelValueBoxTransform extends ValueBoxTransform.Sided {
-
-        @Override
-        protected boolean isSideActive(final BlockState state, final Direction direction) {
-            return direction == (state.getValue(SteeringWheelBlock.ON_FLOOR) ? Direction.UP : Direction.DOWN);
-        }
-
-        @Override
-        protected Vec3 getSouthLocation() {
-            return VecHelper.voxelSpace(8, 8, 15.5);
-        }
-
-        @Override
-        public void rotate(final LevelAccessor level, final BlockPos pos, final BlockState state, final PoseStack ms) {
-            super.rotate(level, pos, state, ms);
-            final Direction facing = state.getValue(HorizontalDirectionalBlock.FACING);
-
-            TransformStack.of(ms)
-                    .rotateZDegrees(-AngleHelper.horizontalAngle(facing) + 180);
-        }
     }
-
-    private static class SteeringWheelScrollValueBehaviour extends ScrollValueBehaviour {
-        public SteeringWheelScrollValueBehaviour(final SmartBlockEntity be) {
-            super(SimLang.translate("torsion_spring.angle_limit").component(), be, new SteeringWheelValueBoxTransform());
-            this.withFormatter(v -> Math.abs(v) + CreateLang.translateDirect("generic.unit.degrees")
-                    .getString());
-        }
-
-        @Override
-        public ValueSettingsBoard createBoard(final Player player, final BlockHitResult hitResult) {
-            return new ValueSettingsBoard(this.label, 360, 45, ImmutableList.of(Component.literal("\u27f3").withStyle(ChatFormatting.BOLD)), new ValueSettingsFormatter(this::formatValue));
-        }
-
-        public MutableComponent formatValue(final ValueSettings settings) {
-            return SimLang.number(Math.max(1, Math.abs(settings.value())))
-                    .add(CreateLang.translateDirect("generic.unit.degrees"))
-                    .component();
-        }
-    }
-}

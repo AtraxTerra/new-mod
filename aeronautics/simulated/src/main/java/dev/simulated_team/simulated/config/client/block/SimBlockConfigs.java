@@ -1,6 +1,6 @@
 package dev.simulated_team.simulated.config.client.block;
 
-import com.zurrtum.create.catnip.config.ConfigBase;
+import dev.simulated_team.simulated.api.config.ConfigBase;
 import org.jspecify.annotations.NonNull;
 
 public class SimBlockConfigs extends ConfigBase {

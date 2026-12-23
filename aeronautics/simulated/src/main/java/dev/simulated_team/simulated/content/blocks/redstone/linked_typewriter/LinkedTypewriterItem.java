@@ -27,7 +27,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
-import java.util.List;
 
 public class LinkedTypewriterItem extends BlockItem {
     public LinkedTypewriterItem(final Block block, final Properties properties) {
@@ -86,7 +85,7 @@ public class LinkedTypewriterItem extends BlockItem {
     public void appendHoverText(final ItemStack stack, final TooltipContext context, final TooltipDisplay display, final Consumer<Component> tooltipComponents, final TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
         if (stack.has(DataComponents.BLOCK_ENTITY_DATA)) {
-            final CompoundTag tag = stack.get(DataComponents.BLOCK_ENTITY_DATA).copyTag();
+            final CompoundTag tag = stack.get(DataComponents.BLOCK_ENTITY_DATA).copyTagWithoutId();
             if (tag.contains("Keys")) {
                 final int keyCount = tag.getListOrEmpty("Keys").size();
                 tooltipComponents.accept(Component.translatable("simulated.linked_typewriter.key_count", keyCount).withStyle(ChatFormatting.GOLD));

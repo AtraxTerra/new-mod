@@ -238,7 +238,7 @@ public class HotAirScenes {
             scene.idle(20);
 
             final Selection centerBlaze = util.select().position(4, 1, 3);
-            world.setBlocks(blazeSelection.substract(centerBlaze), AllBlocks.BLAZE_BURNER.getDefaultState()
+            world.setBlocks(blazeSelection.substract(centerBlaze), AllBlocks.BLAZE_BURNER.defaultBlockState()
                             .setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.KINDLED),
                     false);
 
@@ -518,7 +518,7 @@ public class HotAirScenes {
         scene.idle(7);
         scene.world().modifyBlocks(util.select().layers(5, 4),
                 state -> {
-                    if (state.is(AeroBlocks.WHITE_ENVELOPE_BLOCK)) {
+                    if (state.is(AeroBlocks.WHITE_ENVELOPE_BLOCK.get())) {
                         return AeroBlocks.DYED_ENVELOPE_BLOCKS.get(DyeColor.BLUE).getDefaultState();
                     }
                     return state;

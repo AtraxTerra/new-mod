@@ -1,6 +1,6 @@
 package dev.simulated_team.simulated.mixin.accessor;
 
-import com.zurrtum.create.client.content.redstone.link.LinkBehaviour;
+import com.zurrtum.create.content.redstone.link.ServerLinkBehaviour;
 import com.zurrtum.create.content.redstone.link.RedstoneLinkBlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface RedstoneLinkBlockEntityAccessor {
 
     @Accessor("link")
-    LinkBehaviour getLink();
+    ServerLinkBehaviour getLink();
 
 
 }

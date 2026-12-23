@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.content.blocks.lasers.laser_pointer;
 
+import org.jetbrains.annotations.Nullable;
+import net.minecraft.world.level.redstone.Orientation;
 import com.mojang.serialization.MapCodec;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
@@ -74,8 +76,8 @@ public class LaserPointerBlock extends DirectionalBlock implements IBE<LaserPoin
     }
 
     @Override
-    public void neighborChanged(final BlockState state, final Level world, final BlockPos pos, final Block neighborBlock, final BlockPos fromPos, final boolean moving) {
-        super.neighborChanged(state, world, pos, neighborBlock, fromPos, moving);
+    public void neighborChanged(final BlockState state, final Level world, final BlockPos pos, final Block neighborBlock, @Nullable final Orientation orientation, final boolean moving) {
+        super.neighborChanged(state, world, pos, neighborBlock, orientation, moving);
         if (!world.isClientSide()) {
             final boolean powered = world.hasNeighborSignal(pos);
             world.setBlock(pos, state.setValue(POWERED, powered), 7);

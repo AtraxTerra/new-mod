@@ -64,7 +64,7 @@ public class MountedPotatoCannonBlock extends DirectionalAxisKineticBlock implem
 					if (!player.hasInfiniteMaterials()) {
 						heldItem.shrink((int) inserted);
 					}
-					return InteractionResult.sidedSuccess(level.isClientSide());
+					return InteractionResult.SUCCESS;
 				}
 			}
 

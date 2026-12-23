@@ -55,7 +55,7 @@ public class SwivelBearingPlateBlockEntity extends KineticBlockEntity implements
     }
 
     private void destroyBearing() {
-        if (this.parent != null && this.getLevel().getBlockState(this.parent).is(SimBlocks.SWIVEL_BEARING)) {
+        if (this.parent != null && this.getLevel().getBlockState(this.parent).is(SimBlocks.SWIVEL_BEARING.get())) {
             this.getLevel().destroyBlock(this.parent, false);
         }
     }
@@ -97,7 +97,7 @@ public class SwivelBearingPlateBlockEntity extends KineticBlockEntity implements
         super.write(view, clientPacket);
 
         if (this.parent != null) {
-            compound.put("ParentPos", NbtUtils.writeBlockPos(this.parent));
+            compound.put("ParentPos", TagIO.writeBlockPos(this.parent));
         }
 
         if (this.parentSubLevelId != null) {
@@ -112,12 +112,12 @@ public class SwivelBearingPlateBlockEntity extends KineticBlockEntity implements
         super.read(view, clientPacket);
 
         if (compound.contains("parent")) {
-            this.parent = NbtUtils.readBlockPos(compound, "parent").get();
+            this.parent = TagIO.readBlockPos(compound, "parent").get();
         }
 
 
         if (compound.contains("ParentPos")) {
-            this.parent = NbtUtils.readBlockPos(compound, "ParentPos").get();
+            this.parent = TagIO.readBlockPos(compound, "ParentPos").get();
         }
 
         if (compound.contains("ParentSubLevelId")) {

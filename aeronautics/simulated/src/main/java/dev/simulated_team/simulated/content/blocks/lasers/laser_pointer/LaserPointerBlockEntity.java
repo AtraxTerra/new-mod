@@ -1,13 +1,12 @@
 package dev.simulated_team.simulated.content.blocks.lasers.laser_pointer;
 
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.content.equipment.clipboard.ClipboardCloneable;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.simulated_team.simulated.content.blocks.lasers.AbstractLaserBlockEntity;
 import dev.simulated_team.simulated.content.blocks.lasers.laser_sensor.LaserSensorBlockEntity;
@@ -35,7 +34,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 public class LaserPointerBlockEntity extends AbstractLaserBlockEntity implements ClipboardCloneable {
-    private ScrollValueBehaviour range;
+    private ServerScrollValueBehaviour range;
     public LaserSensorInteractorBehaviour sensorInteraction;
     private boolean rainbow;
     public int laserColor;
@@ -51,10 +50,8 @@ public class LaserPointerBlockEntity extends AbstractLaserBlockEntity implements
     @Override
     public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         final int rangeMax = SimConfigService.INSTANCE.server().blocks.laserPointerRange.get();
-        this.range = new ScrollValueBehaviour(
-                SimLang.translate("laser_pointer.max_length").component(), this, new RangeValueBoxTransform()
-        ).between(1, rangeMax);
-        this.range.value = rangeMax;
+        this.range = new ServerScrollValueBehaviour(this).between(1, rangeMax);
+        this.range.setValue(rangeMax);
 
         this.sensorInteraction = new LaserSensorInteractorBehaviour(this, this::gatherStartAndEnd, this::getRaycastLength, this::getPower, this::matchesSensor);
         this.sensorInteraction.setShouldCast(this::shouldCast);
@@ -145,7 +142,7 @@ public class LaserPointerBlockEntity extends AbstractLaserBlockEntity implements
 
     @Override
     public float getRaycastLength() {
-        return this.range.value;
+        return this.range.getValue();
     }
 
     @Override
@@ -173,14 +170,29 @@ public class LaserPointerBlockEntity extends AbstractLaserBlockEntity implements
     }
 
     @Override
-    public boolean writeToClipboard(final HolderLookup.@NotNull Provider registries, final CompoundTag tag, final Direction side) {
+    public boolean writeToClipboard(final ValueOutput view, final Direction side) {
+        final CompoundTag tag = new CompoundTag();
+
+        if (!this.writeTagToClipboard(TagIO.registries(this.getLevel()), tag, side)) {
+            return false;
+        }
+
+        TagIO.write(view, tag);
+        return true;
+    }
+
+    private boolean writeTagToClipboard(final HolderLookup.Provider registries, final CompoundTag tag, final Direction side) {
         tag.putInt("Color", this.laserColor);
         tag.putBoolean("Rainbow", this.isRainbow());
         return true;
     }
 
     @Override
-    public boolean readFromClipboard(final HolderLookup.@NotNull Provider registries, final CompoundTag tag, final Player player, final Direction side, final boolean simulate) {
+    public boolean readFromClipboard(final ValueInput view, final Player player, final Direction side, final boolean simulate) {
+        return this.readTagFromClipboard(view.lookup(), TagIO.read(view), player, side, simulate);
+    }
+
+    private boolean readTagFromClipboard(final HolderLookup.Provider registries, final CompoundTag tag, final Player player, final Direction side, final boolean simulate) {
         if(simulate) {
             return true;
         }
@@ -198,34 +210,6 @@ public class LaserPointerBlockEntity extends AbstractLaserBlockEntity implements
 
         if (!this.getLevel().isClientSide()) {
             this.notifyUpdate();
-        }
-    }
-
-    private static class RangeValueBoxTransform extends ValueBoxTransform.Sided {
-
-        @Override
-        protected boolean isSideActive(final BlockState state, final Direction direction) {
-            return state.getValue(LaserPointerBlock.FACING).getOpposite() == direction;
-        }
-
-        @Override
-        protected Vec3 getSouthLocation() {
-            return VecHelper.voxelSpace(8, 8, 15.5);
-        }
-
-        @Override
-        public void rotate(final LevelAccessor level, final BlockPos pos, final BlockState state, final PoseStack ms) {
-            super.rotate(level, pos, state, ms);
-            final Direction facing = state.getValue(LaserPointerBlock.FACING);
-
-            if (facing.getAxis() == Direction.Axis.Y)
-                return;
-
-            if (this.getSide() != Direction.UP)
-                return;
-
-            TransformStack.of(ms)
-                    .rotateZDegrees(-AngleHelper.horizontalAngle(facing) + 180);
         }
     }
 }

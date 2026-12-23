@@ -1,5 +1,7 @@
 package dev.eriksonn.aeronautics.content.particle;
 
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
+import net.minecraft.util.RandomSource;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.ryanhcode.sable.api.particle.ParticleSubLevelKickable;
 import dev.ryanhcode.sable.mixinterface.particle.ParticleExtension;
@@ -29,7 +31,7 @@ public class GustParticle extends TextureSheetParticle implements ParticleSubLev
 	}
 
 	@Override
-	public void render(final VertexConsumer buffer, final Camera renderInfo, final float partialTicks) {
+	public void extract(final QuadParticleRenderState state, final Camera renderInfo, final float partialTicks) {
         this.renderOrientation.set(this.orientation);
 
 		final ParticleExtension extension = (ParticleExtension) this;
@@ -37,7 +39,7 @@ public class GustParticle extends TextureSheetParticle implements ParticleSubLev
 			final Quaterniondc orientation1 = subLevel.renderPose().orientation();
             this.renderOrientation.premul(this.subLevelOrientation.set(orientation1));
 		}
-		this.renderRotatedQuad(buffer, renderInfo, this.renderOrientation, partialTicks);
+		this.extractRotatedQuad(state, renderInfo, this.renderOrientation, partialTicks);
 	}
 
 	@Override
@@ -98,8 +100,8 @@ public class GustParticle extends TextureSheetParticle implements ParticleSubLev
 	}
 
 	@Override
-	public ParticleRenderType getRenderType() {
-		return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+	public SingleQuadParticle.Layer getLayer() {
+		return SingleQuadParticle.Layer.TRANSLUCENT;
 	}
 
 	@Override
@@ -120,7 +122,7 @@ public class GustParticle extends TextureSheetParticle implements ParticleSubLev
 		}
 
 		public Particle createParticle(final GustParticleData data, final ClientLevel worldIn, final double x, final double y, final double z,
-									   final double xSpeed, final double ySpeed, final double zSpeed) {
+									   final double xSpeed, final double ySpeed, final double zSpeed, final RandomSource random) {
 			final GustParticle particle = new GustParticle(worldIn, x, y, z, data.orientation());
 			particle.setSprite(this.spriteSet.get(worldIn.random));
 			return particle;

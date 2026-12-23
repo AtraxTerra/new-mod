@@ -12,7 +12,7 @@ def add(s,imp):
     return s if 'import '+imp+';' in s else re.sub(r'(?m)^import ','import '+imp+';\nimport ',s,count=1)
 P=r'(?:final )?'
 RW=re.compile(r'(?m)^([ \t]*)((?:public|protected) (?:final )?void )(write|read|writeSafe)\('+P+r'CompoundTag (\w+),\s*'+P+r'HolderLookup\.Provider (\w+)(?:,\s*'+P+r'boolean (\w+))?\)\s*\{')
-WC=re.compile(r'(?m)^([ \t]*)public boolean (writeToClipboard|readFromClipboard)\('+P+r'(?:@NotNull )?HolderLookup\.Provider (\w+),\s*'+P+r'CompoundTag (\w+),\s*([^)]*)\)\s*\{')
+WC=re.compile(r'(?m)^([ \t]*)public boolean (writeToClipboard|readFromClipboard)\('+P+r'HolderLookup\.(?:@NotNull )?Provider (\w+),\s*'+P+r'CompoundTag (\w+),\s*([^)]*)\)\s*\{')
 n=0
 for d in sys.argv[1:]:
     for f in pathlib.Path(d).rglob('*.java'):

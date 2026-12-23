@@ -1,6 +1,6 @@
 package dev.eriksonn.aeronautics.config.server;
 
-import com.zurrtum.create.catnip.config.ConfigBase;
+import dev.simulated_team.simulated.api.config.ConfigBase;
 
 public class AeroBlockConfigs extends ConfigBase {
 	public final ConfigBool breakBlocksOnCrystallize = this.b(true, "break_blocks_on_levitite_crystallize", Comments.levititeBreaksBlocks);

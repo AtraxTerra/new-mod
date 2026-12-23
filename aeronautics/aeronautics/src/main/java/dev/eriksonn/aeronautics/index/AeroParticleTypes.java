@@ -1,7 +1,7 @@
 package dev.eriksonn.aeronautics.index;
 
 
-import com.simibubi.create.foundation.particle.ICustomParticleData;
+import dev.simulated_team.simulated.content.particle.ICustomParticleData;
 import dev.eriksonn.aeronautics.content.particle.*;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;

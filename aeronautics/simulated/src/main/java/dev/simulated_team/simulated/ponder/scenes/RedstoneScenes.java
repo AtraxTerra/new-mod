@@ -287,7 +287,7 @@ public class RedstoneScenes {
 
     private static void setNBTValue(final CreateSceneBuilder scene, final BlockPos modulatingLink, final String FrequencyLast, final ItemStack iron) {
         scene.addInstruction((final PonderScene subScene) -> {
-            final PonderLevel level = subScene.getWorld();
+            final PonderLevel level = subScene.getLevel();
             final BlockEntity blockEntity = level.getBlockEntity(modulatingLink);
             final RegistryAccess registryAccess = level.registryAccess();
             final CompoundTag tag = blockEntity.saveWithFullMetadata(registryAccess);
@@ -843,7 +843,7 @@ public class RedstoneScenes {
                 .placeNearTarget()
                 .pointAt(leverVec);
         scene.idle(70);
-        overlay.showControls(vector.centerOf(leverPos), Pointing.DOWN, 40).rightClick().withItem(AllItems.WRENCH.asStack());
+        overlay.showControls(vector.centerOf(leverPos), Pointing.DOWN, 40).rightClick().withItem(AllItems.WRENCH.getDefaultInstance());
         scene.idle(6);
         for (int i = 0; i < 10; i++) {
             final int state = i + 1;

@@ -1,11 +1,11 @@
 package dev.simulated_team.simulated.neoforge.service;
 
 import com.zurrtum.create.api.stress.BlockStressValues;
-import com.zurrtum.create.infrastructure.config.CStress;
+import dev.simulated_team.simulated.api.config.StressConfig;
 import dev.simulated_team.simulated.config.client.SimClient;
 import dev.simulated_team.simulated.config.server.SimServer;
 import dev.simulated_team.simulated.service.SimConfigService;
-import com.zurrtum.create.catnip.config.ConfigBase;
+import dev.simulated_team.simulated.api.config.ConfigBase;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.config.ModConfig;
@@ -75,7 +75,7 @@ public class NeoForgeSimConfigService implements SimConfigService {
             container.registerConfig(typeConfigBaseEntry.getKey(), typeConfigBaseEntry.getValue().specification);
         }
 
-        final CStress stress = SimConfigService.INSTANCE.server().kinetics.stressValues;
+        final StressConfig stress = SimConfigService.INSTANCE.server().kinetics.stressValues;
         BlockStressValues.IMPACTS.registerProvider(stress::getImpact);
         BlockStressValues.CAPACITIES.registerProvider(stress::getCapacity);
     }

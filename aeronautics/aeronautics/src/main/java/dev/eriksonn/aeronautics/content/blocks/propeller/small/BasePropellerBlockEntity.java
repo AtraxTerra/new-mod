@@ -1,5 +1,6 @@
 package dev.eriksonn.aeronautics.content.blocks.propeller.small;
 
+import dev.simulated_team.simulated.api.tooltip.GoggleInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
@@ -24,7 +25,7 @@ import org.joml.Quaternionf;
 
 import java.util.List;
 
-public abstract class BasePropellerBlockEntity extends KineticBlockEntity implements BlockEntitySubLevelPropellerActor, BlockEntityPropeller {
+public abstract class BasePropellerBlockEntity extends KineticBlockEntity implements GoggleInformation, BlockEntitySubLevelPropellerActor, BlockEntityPropeller {
     private final Quaternionf rot = new Quaternionf();
     public float rotationSpeed = 0;
     public PropellerActorBehaviour prop;
@@ -212,7 +213,7 @@ public abstract class BasePropellerBlockEntity extends KineticBlockEntity implem
 
     @Override
     public boolean addToGoggleTooltip(final List<Component> tooltip, final boolean isPlayerSneaking) {
-        if (!super.addToGoggleTooltip(tooltip, isPlayerSneaking))
+        if (!GoggleInformation.super.addToGoggleTooltip(tooltip, isPlayerSneaking))
             return false;
 
         return this.prop.addToGoggleTooltip(tooltip, isPlayerSneaking);

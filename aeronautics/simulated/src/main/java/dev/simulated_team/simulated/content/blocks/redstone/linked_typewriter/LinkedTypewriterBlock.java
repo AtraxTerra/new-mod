@@ -1,5 +1,8 @@
 package dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.storage.TagValueOutput;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.MapCodec;
 import com.zurrtum.create.AllItems;
@@ -96,7 +99,7 @@ public class LinkedTypewriterBlock extends HorizontalDirectionalBlock implements
     protected InteractionResult useItemOn(final ItemStack itemStack, final BlockState blockState, final Level level, final BlockPos blockPos, final Player player, final InteractionHand interactionHand, final BlockHitResult blockHitResult) {
         final ItemStack heldItem = player.getItemInHand(interactionHand);
 
-        final Item linkedControllerItem = AllItems.LINKED_CONTROLLER.asItem();
+        final Item linkedControllerItem = AllItems.LINKED_CONTROLLER;
         if (player.getMainHandItem().is(linkedControllerItem) || player.getOffhandItem().is(linkedControllerItem)) {
             if (level.isClientSide()) {
                 final ItemStack item = player.getMainHandItem().is(linkedControllerItem) ?
@@ -106,7 +109,7 @@ public class LinkedTypewriterBlock extends HorizontalDirectionalBlock implements
                 LinkedControllerClientHandler.MODE = LinkedControllerClientHandler.Mode.IDLE;
             }
 
-            return InteractionResult.sidedSuccess(level.isClientSide());
+            return InteractionResult.SUCCESS;
         }
 
         if (heldItem.isEmpty() && interactionHand == InteractionHand.MAIN_HAND) {
@@ -153,7 +156,7 @@ public class LinkedTypewriterBlock extends HorizontalDirectionalBlock implements
     }
 
     @Override
-    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos) {
+    protected int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction side) {
         final BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof final LinkedTypewriterBlockEntity typewriter) {
             return typewriter.isInUse() ? 15 : 0;
@@ -176,12 +179,19 @@ public class LinkedTypewriterBlock extends HorizontalDirectionalBlock implements
         return IWrenchable.super.onSneakWrenched(state, context);
     }
 
+    private static void saveToItem(final BlockEntity blockEntity, final ItemStack itemStack, final HolderLookup.Provider registries) {
+        final TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
+        blockEntity.saveCustomOnly(output);
+        BlockItem.setBlockEntityData(itemStack, blockEntity.getType(), output);
+        itemStack.applyComponents(blockEntity.collectComponents());
+    }
+
     @Override
-    public ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state) {
-        final ItemStack itemStack = super.getCloneItemStack(level, pos, state);
+    public ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData) {
+        final ItemStack itemStack = super.getCloneItemStack(level, pos, state, includeData);
         final BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity != null) {
-            BlockItem.setBlockEntityData(itemStack, blockEntity.getType(), blockEntity.saveWithoutMetadata(level.registryAccess()));
+            saveToItem(blockEntity, itemStack, level.registryAccess());
             if (blockEntity.components().has(DataComponents.CUSTOM_NAME)) {
                 itemStack.set(DataComponents.CUSTOM_NAME, blockEntity.components().get(DataComponents.CUSTOM_NAME));
             }
@@ -208,7 +218,7 @@ public class LinkedTypewriterBlock extends HorizontalDirectionalBlock implements
         final BlockEntity blockEntity = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
         if (blockEntity instanceof final LinkedTypewriterBlockEntity typewriter) {
             final ItemStack itemStack = new ItemStack(this);
-            typewriter.saveToItem(itemStack, params.getLevel().registryAccess());
+            saveToItem(typewriter, itemStack, params.getLevel().registryAccess());
 
             params.withDynamicDrop(ShulkerBoxBlock.CONTENTS, consumer -> itemStack.copy());
             return ImmutableList.of(itemStack);

@@ -1,16 +1,12 @@
 package dev.simulated_team.simulated.index;
 
+import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
-import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
-import com.zurrtum.create.Create;
-import com.zurrtum.create.api.behaviour.display.DisplaySource;
-import com.zurrtum.create.api.behaviour.display.DisplayTarget;
 import com.zurrtum.create.api.stress.BlockStressValues;
-import com.zurrtum.create.client.content.contraptions.wrench.RadialWrenchMenu;
 import dev.simulated_team.simulated.registrate.core.DyedBlockList;
-import com.simibubi.create.foundation.block.ItemUseOverrides;
+import dev.simulated_team.simulated.content.ItemUseOverrides;
 import dev.simulated_team.simulated.registrate.core.Registrate;
 import dev.simulated_team.simulated.registrate.core.SharedProperties;
 import com.zurrtum.create.client.foundation.item.ItemDescription;
@@ -25,7 +21,6 @@ import dev.simulated_team.simulated.content.blocks.analog_transmission.AnalogTra
 import dev.simulated_team.simulated.content.blocks.auger_shaft.AugerCogBlock;
 import dev.simulated_team.simulated.content.blocks.auger_shaft.AugerShaftBlock;
 import dev.simulated_team.simulated.content.blocks.directional_gearshift.DirectionalGearshiftBlock;
-import dev.simulated_team.simulated.content.blocks.directional_gearshift.DirectionalGearshiftGenerator;
 import dev.simulated_team.simulated.content.blocks.docking_connector.DockingConnectorBlock;
 import dev.simulated_team.simulated.content.blocks.docking_connector.PairedDockingConnectorBlock;
 import dev.simulated_team.simulated.content.blocks.gimbal_sensor.GimbalSensorBlock;
@@ -44,7 +39,6 @@ import dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.Li
 import dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.LinkedTypewriterItem;
 import dev.simulated_team.simulated.content.blocks.redstone.modulating_receiver.ModulatingLinkedReceiverBlock;
 import dev.simulated_team.simulated.content.blocks.redstone.redstone_accumulator.RedstoneAccumulatorBlock;
-import dev.simulated_team.simulated.content.blocks.redstone.redstone_accumulator.RedstoneAccumulatorBlockStateGen;
 import dev.simulated_team.simulated.content.blocks.redstone.redstone_inductor.RedstoneInductorBlock;
 import dev.simulated_team.simulated.content.blocks.redstone_magnet.RedstoneMagnetBlock;
 import dev.simulated_team.simulated.content.blocks.rope.rope_connector.RopeConnectorBlock;
@@ -52,26 +46,18 @@ import dev.simulated_team.simulated.content.blocks.rope.rope_winch.RopeWinchBloc
 import dev.simulated_team.simulated.content.blocks.spring.SpringBlock;
 import dev.simulated_team.simulated.content.blocks.steering_wheel.SteeringWheelBlock;
 import dev.simulated_team.simulated.content.blocks.steering_wheel.SteeringWheelBlockEntity;
-import dev.simulated_team.simulated.content.blocks.steering_wheel.SteeringWheelGenerator;
 import dev.simulated_team.simulated.content.blocks.swivel_bearing.SwivelBearingBlock;
 import dev.simulated_team.simulated.content.blocks.swivel_bearing.link_block.SwivelBearingPlateBlock;
 import dev.simulated_team.simulated.content.blocks.symmetric_sail.SymmetricSailBlock;
 import dev.simulated_team.simulated.content.blocks.throttle_lever.ThrottleLeverBlock;
 import dev.simulated_team.simulated.content.blocks.torsion_spring.TorsionSpringBlock;
 import dev.simulated_team.simulated.content.blocks.velocity_sensor.VelocitySensorBlock;
-import dev.simulated_team.simulated.data.SimBlockStateGen;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
 import dev.simulated_team.simulated.registrate.simulated_tab.CreativeTabItemTransforms;
-import dev.simulated_team.simulated.service.SimBlockStateService;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ItemLike;
@@ -80,13 +66,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.Nullable;
 
-import static com.zurrtum.create.api.behaviour.movement.MovementBehaviour.movementBehaviour;
 
 @SuppressWarnings("removal")
 public class SimBlocks {
@@ -244,7 +227,7 @@ public class SimBlocks {
                     .initialProperties(SharedProperties::wooden)
                     .properties(BlockBehaviour.Properties::noOcclusion)
                     .transform(Registrate.displaySource(SimDisplaySources.ALTITUDE_SENSOR_DISPLAY))
-                    .onRegister(movementBehaviour(new AltitudeSensorMovementBehaviour()))
+                    .onRegister(block -> MovementBehaviour.REGISTRY.register(block, new AltitudeSensorMovementBehaviour()))
                     .item()
                     .build()
                     .register();

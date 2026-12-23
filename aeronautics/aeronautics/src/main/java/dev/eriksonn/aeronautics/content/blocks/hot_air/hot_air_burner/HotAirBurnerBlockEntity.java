@@ -1,10 +1,10 @@
 package dev.eriksonn.aeronautics.content.blocks.hot_air.hot_air_burner;
 
+import dev.simulated_team.simulated.api.tooltip.HoverInformation;
+import dev.simulated_team.simulated.api.tooltip.GoggleInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
-import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
-import com.zurrtum.create.client.api.goggles.IHaveHoveringInformation;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
@@ -43,7 +43,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 public class HotAirBurnerBlockEntity extends SmartBlockEntity
-        implements BlockEntityLiftingGasProvider, IHaveGoggleInformation, IHaveHoveringInformation {
+        implements BlockEntityLiftingGasProvider, GoggleInformation, HoverInformation {
     private static final MutableComponent SCROLL_OPTION_TITLE = AeroLang.translate("scroll_option.hot_air_amount").component();
     private static final String VALUE_FORMAT = "%s m³";
 

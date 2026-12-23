@@ -1,11 +1,13 @@
 package dev.simulated_team.simulated.content.blocks.swivel_bearing;
 
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollOptionBehaviour;
+import dev.simulated_team.simulated.api.tooltip.AssemblyExceptionHolder;
+import dev.simulated_team.simulated.api.tooltip.HoverInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
 import net.minecraft.core.UUIDUtil;
 import com.zurrtum.create.content.contraptions.AssemblyException;
-import com.zurrtum.create.client.content.contraptions.IDisplayAssemblyExceptions;
 import com.zurrtum.create.content.contraptions.bearing.BearingBlock;
 import com.zurrtum.create.content.kinetics.base.DirectionalKineticBlock;
 import com.zurrtum.create.content.kinetics.base.IRotate;
@@ -13,10 +15,6 @@ import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.content.kinetics.simpleRelays.ICogWheel;
 import com.zurrtum.create.content.kinetics.transmission.sequencer.SequencerInstructions;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
-import com.zurrtum.create.client.foundation.gui.AllIcons;
 import com.zurrtum.create.client.foundation.item.TooltipHelper;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
@@ -33,7 +31,6 @@ import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.plot.LevelPlot;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
-import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.config.server.physics.SimPhysics;
 import dev.simulated_team.simulated.content.blocks.swivel_bearing.link_block.SwivelBearingPlateBlock;
 import dev.simulated_team.simulated.content.blocks.swivel_bearing.link_block.SwivelBearingPlateBlockEntity;
@@ -49,14 +46,12 @@ import dev.simulated_team.simulated.util.extra_kinetics.ExtraBlockPos;
 import dev.simulated_team.simulated.util.extra_kinetics.ExtraKinetics;
 import com.zurrtum.create.client.catnip.lang.FontHelper;
 import com.zurrtum.create.catnip.math.AngleHelper;
-import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -65,7 +60,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
@@ -83,13 +77,10 @@ import org.joml.Vector3dc;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.function.BiPredicate;
 
 import static net.minecraft.ChatFormatting.GOLD;
 
-public class SwivelBearingBlockEntity extends KineticBlockEntity implements ExtraKinetics, IDisplayAssemblyExceptions, BlockEntitySubLevelActor {
-    private static final MutableComponent SCROLL_OPTION_TITLE = Component.translatable(Simulated.MOD_ID + ".scroll_option.swivel_default_locked");
-
+public class SwivelBearingBlockEntity extends KineticBlockEntity implements HoverInformation, ExtraKinetics, AssemblyExceptionHolder, BlockEntitySubLevelActor {
     @NotNull
     private final SwivelBearingCogwheelBlockEntity cogwheel;
 
@@ -132,7 +123,7 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
     /**
      * The locked default scroll option
      */
-    private ScrollOptionBehaviour<LockingSetting> lockedDefaultOption;
+    private ServerScrollOptionBehaviour<LockingSetting> lockedDefaultOption;
 
     public SwivelBearingBlockEntity(final BlockEntityType<?> typeIn, final BlockPos pos, final BlockState state) {
         super(typeIn, pos, state);
@@ -145,15 +136,15 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
     public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
 
-        this.lockedDefaultOption = new ScrollOptionBehaviour<>(LockingSetting.class, SCROLL_OPTION_TITLE, this, new SelectionModeValueBox(this::isValidForOptionPanel));
-        this.lockedDefaultOption.value = 1;
+        this.lockedDefaultOption = new ServerScrollOptionBehaviour<>(LockingSetting.class, this);
+        this.lockedDefaultOption.setValue(1);
         behaviours.add(this.lockedDefaultOption);
     }
 
     /**
      * @return if a direction is valid for a selector to be placed on
      */
-    private boolean isValidForOptionPanel(final BlockState state, final Direction direction) {
+    public boolean isValidForOptionPanel(final BlockState state, final Direction direction) {
         final Direction facing = state.getValue(SwivelBearingBlock.FACING);
         final Direction.Axis currentAxis = facing.getAxis();
 
@@ -201,7 +192,7 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
             if (attached != null && this.getPlatePos() != null) {
                 final BlockState plateBlock = this.level.getBlockState(this.getPlatePos());
 
-                if (plateBlock.is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK)) {
+                if (plateBlock.is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get())) {
                     this.setTargetAngleFromCurrentOrientation(plateBlock, attached);
                 }
             }
@@ -283,7 +274,7 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
 
     @Override
     public boolean addToTooltip(final List<Component> tooltip, final boolean isPlayerSneaking) {
-        if (super.addToTooltip(tooltip, isPlayerSneaking))
+        if (HoverInformation.super.addToTooltip(tooltip, isPlayerSneaking))
             return true;
 
         if (isPlayerSneaking)
@@ -527,7 +518,7 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
 
     private void checkPersistence(final UUID id) {
         if (this.getPlatePos() != null && SimLevelUtil.isAreaActuallyLoaded(this.getLevel(), this.getPlatePos(), 1)) {
-            if (!this.getLevel().getBlockState(this.getPlatePos()).is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK)) {
+            if (!this.getLevel().getBlockState(this.getPlatePos()).is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get())) {
                 return;
             }
         }
@@ -559,7 +550,7 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
             }
 
             final BlockState plateState = this.level.getBlockState(platePos);
-            if (!plateState.is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK)) return;
+            if (!plateState.is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get())) return;
 
             final Direction plateFacing = plateState.getValue(SwivelBearingPlateBlock.FACING);
             this.attachConstraints(plateSubLevel, JOMLConversion.toJOML(Vec3.atCenterOf(platePos.relative(plateFacing))));
@@ -568,7 +559,7 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
 
     public void associatePlateWithParent() {
         if (this.getPlatePos() != null) {
-            if (this.getLevel().getBlockState(this.getPlatePos()).is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK)) {
+            if (this.getLevel().getBlockState(this.getPlatePos()).is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get())) {
                 final SwivelBearingPlateBlockEntity plate = (SwivelBearingPlateBlockEntity) this.getLevel().getBlockEntity(this.getPlatePos());
                 plate.setParent(this);
             }
@@ -581,9 +572,9 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
         if (platePos == null) return;
         final BlockState plateState = this.level.getBlockState(platePos);
 
-        if (!plateState.is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK)) return;
+        if (!plateState.is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get())) return;
 
-        final Vector3d anchorPos = JOMLConversion.toJOML(this.getBlockPos().Vec3.atCenterOf(relative(this.getBlockState().getValue(DirectionalKineticBlock.FACING))));
+        final Vector3d anchorPos = JOMLConversion.toJOML(Vec3.atCenterOf(this.getBlockPos().relative(this.getBlockState().getValue(DirectionalKineticBlock.FACING))));
         final Vec3 facingVec = Vec3.atLowerCornerOf(this.getBlockState().getValue(DirectionalKineticBlock.FACING).getUnitVec3i());
         final Vec3 plateFacingVec = Vec3.atLowerCornerOf(plateState.getValue(DirectionalKineticBlock.FACING).getUnitVec3i());
 
@@ -632,13 +623,13 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
         }
 
         if (platePos != null) {
-            compound.put("SwivelPlate", NbtUtils.writeBlockPos(platePos));
+            compound.put("SwivelPlate", TagIO.writeBlockPos(platePos));
         }
 
         if (this.sequencedAngleLimit >= 0)
             compound.putDouble("SequencedAngleLimit", this.sequencedAngleLimit);
 
-        AssemblyException.write(compound, registries, this.lastException);
+        AssemblyException.write(view, this.lastException);
         TagIO.write(view, compound);
     }
 
@@ -668,12 +659,12 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
         }
 
         if (compound.contains("SwivelPlate")) {
-            final BlockPos blockPos = NbtUtils.readBlockPos(compound, "SwivelPlate").orElseThrow();
+            final BlockPos blockPos = TagIO.readBlockPos(compound, "SwivelPlate").orElseThrow();
             this.setPlatePos(blockPos);
         }
 
         this.sequencedAngleLimit = compound.contains("SequencedAngleLimit") ? compound.getDoubleOr("SequencedAngleLimit", 0D) : -1;
-        this.lastException = AssemblyException.read(compound, registries);
+        this.lastException = AssemblyException.read(view);
     }
 
     @Override
@@ -729,7 +720,7 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
             final SubLevel subLevel = container.getSubLevel(this.subLevelID);
             if (this.subLevelID != null && subLevel == null) return;
 
-            if (this.getLevel().getBlockState(platePos).is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK)) {
+            if (this.getLevel().getBlockState(platePos).is(SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get())) {
                 SimBlocks.SWIVEL_BEARING_LINK_BLOCK.get().withBlockEntityDo(this.level, platePos, SwivelBearingPlateBlockEntity::beforeAssembly);
                 this.getLevel().setBlock(platePos, Blocks.AIR.defaultBlockState(), 2);
             }
@@ -819,60 +810,16 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
         return List.of(attachedSubLevel);
     }
 
-    /**
-     * TODO: separate icon for the locked settings
-     */
-    public enum LockingSetting implements INamedIconOptions {
-        LOCKED_ALWAYS(AllIcons.I_CONFIG_LOCKED, "swivel_default_always_locked"),
-        LOCKED_DEFAULT(AllIcons.I_CONFIG_LOCKED, "swivel_default_locked"),
-        UNLOCKED_DEFAULT(AllIcons.I_CONFIG_UNLOCKED, "swivel_default_unlocked"),
-        UNLOCKED_ALWAYS(AllIcons.I_CONFIG_UNLOCKED, "swivel_default_always_unlocked");
-
-        private final String translationKey;
-        private final AllIcons icon;
-
-        LockingSetting(final AllIcons icon, final String name) {
-            this.icon = icon;
-            this.translationKey = Simulated.MOD_ID + ".generic." + name;
-        }
-
-        @Override
-        public AllIcons getIcon() {
-            return this.icon;
-        }
-
-        @Override
-        public String getTranslationKey() {
-            return this.translationKey;
-        }
+    public enum LockingSetting {
+        LOCKED_ALWAYS,
+        LOCKED_DEFAULT,
+        UNLOCKED_DEFAULT,
+        UNLOCKED_ALWAYS;
 
         public boolean shouldLock(final int signal) {
             if (this == UNLOCKED_ALWAYS) return false;
             if (this == LOCKED_ALWAYS) return true;
             return signal > 0 != (this == LockingSetting.LOCKED_DEFAULT);
-        }
-    }
-
-    private static class SelectionModeValueBox extends CenteredSideValueBoxTransform {
-        public SelectionModeValueBox(final BiPredicate<BlockState, Direction> allowedDirections) {
-            super(allowedDirections);
-        }
-
-        @Override
-        public Vec3 getLocalOffset(final LevelAccessor level, final BlockPos pos, final BlockState state) {
-            return super.getLocalOffset(level, pos, state)
-                    .subtract(Vec3.atLowerCornerOf(state.getValue(SwivelBearingBlock.FACING).getUnitVec3i())
-                            .scale(5 / 16f));
-        }
-
-        @Override
-        protected Vec3 getSouthLocation() {
-            return VecHelper.voxelSpace(8, 8, 15.75);
-        }
-
-        @Override
-        public float getScale() {
-            return 0.35f;
         }
     }
 
@@ -914,11 +861,6 @@ public class SwivelBearingBlockEntity extends KineticBlockEntity implements Extr
         @Override
         public KineticBlockEntity getParentBlockEntity() {
             return this.parent;
-        }
-
-        @Override
-        protected void addStressImpactStats(final List<Component> tooltip, final float stressAtBase) {
-            super.addStressImpactStats(tooltip, stressAtBase);
         }
 
         @Override

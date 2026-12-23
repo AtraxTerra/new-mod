@@ -7,7 +7,6 @@ import com.zurrtum.create.client.foundation.item.TooltipModifier;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.core.Registry;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
@@ -76,7 +75,7 @@ public class Registrate {
     }
 
     private void onRegister(final RegisterEvent event) {
-        this.registerAll(event, event.getRegistryKey());
+        this.<Object>registerAll(event, event.getRegistryKey());
         final List<Runnable> callbacks = this.callbacks.remove(event.getRegistryKey());
 
         if (callbacks != null) {
@@ -85,8 +84,8 @@ public class Registrate {
     }
 
     @SuppressWarnings("unchecked")
-    private <R> void registerAll(final RegisterEvent event, final ResourceKey<? extends Registry<R>> registry) {
-        this.entries.getOrDefault(registry, Map.of()).forEach((id, pending) -> event.register(registry, id, () -> ((Pending<R, ? extends R>) pending).create()));
+    private <R> void registerAll(final RegisterEvent event, final ResourceKey<? extends Registry<?>> registry) {
+        this.entries.getOrDefault(registry, Map.of()).forEach((id, pending) -> event.register((ResourceKey<? extends Registry<R>>) registry, id, () -> ((Pending<R, ? extends R>) pending).create()));
     }
 
     void afterRegister(final ResourceKey<? extends Registry<?>> registry, final Runnable callback) {

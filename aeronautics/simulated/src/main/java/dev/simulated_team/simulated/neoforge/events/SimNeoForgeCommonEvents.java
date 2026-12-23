@@ -23,7 +23,7 @@ import dev.simulated_team.simulated.multiloader.tanks.neoforge.SingleTankWrapper
 import dev.simulated_team.simulated.neoforge.service.NeoForgeSimConfigService;
 import dev.simulated_team.simulated.neoforge.service.NeoForgeSimInventoryService;
 import dev.simulated_team.simulated.util.hold_interaction.HoldInteractionManager;
-import com.zurrtum.create.catnip.config.ConfigBase;
+import dev.simulated_team.simulated.api.config.ConfigBase;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.DataGenerator;

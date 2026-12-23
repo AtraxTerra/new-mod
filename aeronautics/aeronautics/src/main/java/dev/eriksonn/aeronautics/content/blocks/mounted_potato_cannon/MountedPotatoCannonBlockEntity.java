@@ -1,11 +1,11 @@
 package dev.eriksonn.aeronautics.content.blocks.mounted_potato_cannon;
 
+import dev.simulated_team.simulated.api.tooltip.GoggleInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.AllEntityTypes;
 import com.zurrtum.create.AllSoundEvents;
-import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.api.equipment.potatoCannon.PotatoCannonProjectileType;
 import com.zurrtum.create.content.equipment.potatoCannon.PotatoCannonItem;
 import com.zurrtum.create.content.equipment.potatoCannon.PotatoProjectileEntity;
@@ -48,7 +48,7 @@ import org.joml.Vector3dc;
 
 import java.util.List;
 
-public class MountedPotatoCannonBlockEntity extends KineticBlockEntity implements BlockEntitySubLevelActor, IHaveGoggleInformation, Clearable {
+public class MountedPotatoCannonBlockEntity extends KineticBlockEntity implements BlockEntitySubLevelActor, GoggleInformation, Clearable {
 
 	private static final Vector3d RECOIL_DIR = new Vector3d();
 	private static final Vector3d RECOIL_CENTER = new Vector3d();
@@ -403,7 +403,7 @@ public class MountedPotatoCannonBlockEntity extends KineticBlockEntity implement
 
 	@Override
 	public boolean addToGoggleTooltip(final List<Component> tooltip, final boolean isPlayerSneaking) {
-		super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+		GoggleInformation.super.addToGoggleTooltip(tooltip, isPlayerSneaking);
 
 		AeroLang.emptyLine(tooltip);
 		AeroLang.blockName(getBlockState()).text(":").forGoggles(tooltip);

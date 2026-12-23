@@ -1,17 +1,14 @@
 package dev.simulated_team.simulated.content.blocks.velocity_sensor;
 
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
+import dev.simulated_team.simulated.api.tooltip.GoggleInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
 import com.google.common.collect.ImmutableList;
-import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
-import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.SubLevelHelper;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -38,7 +35,7 @@ import org.joml.Vector3dc;
 import java.lang.ref.WeakReference;
 import java.util.List;
 
-public class VelocitySensorBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation {
+public class VelocitySensorBlockEntity extends SmartBlockEntity implements GoggleInformation {
 
     private float adjustedVelocity;
 
@@ -67,10 +64,9 @@ public class VelocitySensorBlockEntity extends SmartBlockEntity implements IHave
 
     @Override
     public void addBehaviours(final List<BlockEntityBehaviour<?>> list) {
-        this.maxSpeed = new VelocitySensorScrollValueBehaviour(SimLang.translate("velocity_sensor.description").component(), this, new VelocitySensorValueBoxTransform());
+        this.maxSpeed = new VelocitySensorScrollValueBehaviour(this);
         this.maxSpeed.between(1, 50);
-        this.maxSpeed.value = 10;
-        this.maxSpeed.withFormatter((value) -> value + " m/s");
+        this.maxSpeed.setValue(10);
         list.add(this.maxSpeed);
     }
 
@@ -132,7 +128,7 @@ public class VelocitySensorBlockEntity extends SmartBlockEntity implements IHave
         }
     }
 
-    public ScrollValueBehaviour getMaxSpeed() {
+    public ServerScrollValueBehaviour getMaxSpeed() {
         return this.maxSpeed;
     }
 
@@ -184,7 +180,7 @@ public class VelocitySensorBlockEntity extends SmartBlockEntity implements IHave
                     .text(" m/s").forGoggles(tooltip);
         }
 
-        return IHaveGoggleInformation.super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+        return GoggleInformation.super.addToGoggleTooltip(tooltip, isPlayerSneaking);
     }
 
     /**
@@ -193,43 +189,10 @@ public class VelocitySensorBlockEntity extends SmartBlockEntity implements IHave
     public float getAdjustedVelocity() {
         return this.adjustedVelocity;
     }
-
-    private static class VelocitySensorValueBoxTransform extends ValueBoxTransform.Sided {
-
-        @Override
-        protected Vec3 getSouthLocation() {
-            return VecHelper.voxelSpace(8, 8, 12.8);
-        }
-
-        @Override
-        public float getScale() {
-            return 0.35f;
-        }
-
-        @Override
-        protected boolean isSideActive(final BlockState state, final Direction direction) {
-            return AbstractDirectionalAxisBlock.getAxis(state) == direction.getAxis();
-        }
-    }
-
-    public static class VelocitySensorScrollValueBehaviour extends ScrollValueBehaviour {
+    public static class VelocitySensorScrollValueBehaviour extends ServerScrollValueBehaviour {
         private boolean towards;
-        public VelocitySensorScrollValueBehaviour(final Component label, final SmartBlockEntity be, final ValueBoxTransform slot) {
-            super(label, be, slot);
-        }
-
-        @Override
-        public ValueSettingsBoard createBoard(final Player player, final BlockHitResult hitResult) {
-            final ImmutableList<Component> rows = ImmutableList.of(
-                    SimLang.translate("velocity_sensor.selection.away").component(),
-                    SimLang.translate("velocity_sensor.selection.towards").component()
-            );
-            return new ValueSettingsBoard(this.label, this.max, 10, rows,
-                    new ValueSettingsFormatter(this::formatValue));
-        }
-
-        public MutableComponent formatValue(final ValueSettings settings) {
-            return SimLang.number(settings.value()).component().append(" m/s");
+        public VelocitySensorScrollValueBehaviour(final SmartBlockEntity be) {
+            super(be);
         }
 
         @Override

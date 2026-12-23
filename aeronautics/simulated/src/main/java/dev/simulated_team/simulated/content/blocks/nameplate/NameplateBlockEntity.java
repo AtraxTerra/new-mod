@@ -330,7 +330,7 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
         if (this.controller) {
             tag.putInt("Width", this.controllerWidth);
         } else {
-            tag.put("ControllerPos", NbtUtils.writeBlockPos(this.controllerPos));
+            tag.put("ControllerPos", TagIO.writeBlockPos(this.controllerPos));
         }
         TagIO.write(view, tag);
     }
@@ -349,7 +349,7 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
 
         if (tag.contains("ControllerPos")) {
             this.controller = false;
-            this.controllerPos = NbtUtils.readBlockPos(tag, "ControllerPos").get();
+            this.controllerPos = TagIO.readBlockPos(tag, "ControllerPos").get();
         } else {
             this.controller = true;
             this.controllerPos = this.getBlockPos();
@@ -380,7 +380,18 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
     }
 
     @Override
-    public boolean writeToClipboard(final HolderLookup.@NotNull Provider var1, final CompoundTag tag, final Direction var3) {
+    public boolean writeToClipboard(final ValueOutput view, final Direction var3) {
+        final CompoundTag tag = new CompoundTag();
+
+        if (!this.writeTagToClipboard(TagIO.registries(this.getLevel()), tag, var3)) {
+            return false;
+        }
+
+        TagIO.write(view, tag);
+        return true;
+    }
+
+    private boolean writeTagToClipboard(final HolderLookup.Provider var1, final CompoundTag tag, final Direction var3) {
         final NameplateBlockEntity controller = this.findController();
 
         tag.putString("StoredName", controller.getName());
@@ -390,7 +401,11 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
     }
 
     @Override
-    public boolean readFromClipboard(final HolderLookup.@NotNull Provider var1, final CompoundTag tag, final Player player, final Direction var4, final boolean simulate) {
+    public boolean readFromClipboard(final ValueInput view, final Player player, final Direction var4, final boolean simulate) {
+        return this.readTagFromClipboard(view.lookup(), TagIO.read(view), player, var4, simulate);
+    }
+
+    private boolean readTagFromClipboard(final HolderLookup.Provider var1, final CompoundTag tag, final Player player, final Direction var4, final boolean simulate) {
         final NameplateBlockEntity controller = this.findController();
         if (!controller.allowsEditing()) {
             return false;

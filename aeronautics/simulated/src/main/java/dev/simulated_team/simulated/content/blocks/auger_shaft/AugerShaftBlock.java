@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.content.blocks.auger_shaft;
 
+import dev.ryanhcode.sable.compat.TagIO;
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import com.google.common.base.Predicates;
@@ -21,7 +23,6 @@ import dev.simulated_team.simulated.index.SimSoundEvents;
 import com.zurrtum.create.catnip.placement.IPlacementHelper;
 import com.zurrtum.create.catnip.placement.PlacementHelpers;
 import com.zurrtum.create.catnip.placement.PlacementOffset;
-import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.util.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -37,7 +38,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -115,16 +115,16 @@ public class AugerShaftBlock extends RotatedPillarKineticBlock implements IBE<Au
         final IPlacementHelper helper = PlacementHelpers.get(placementHelperId);
         if (helper.matchesItem(heldItem))
             return helper.getOffset(player, level, blockState, blockPos, blockHitResult)
-                    .placeInWorld(level, (BlockItem) heldItem.getItem(), player, interactionHand, blockHitResult);
+                    .placeInWorld(level, (BlockItem) heldItem.getItem(), player, interactionHand);
 
         if (!(blockState.getBlock() instanceof AugerCogBlock)) {
             final Boolean encased = blockState.getValue(ENCASED);
-            if (encased && AllItems.WRENCH.isIn(player.getItemInHand(interactionHand))) {
+            if (encased && player.getItemInHand(interactionHand).is(AllItems.WRENCH)) {
                 if (level.isClientSide())
                     return InteractionResult.SUCCESS;
 
                 level.setBlockAndUpdate(blockPos, blockState.cycle(ENCASED));
-                level.levelEvent(2001, blockPos, Block.getId(AllBlocks.INDUSTRIAL_IRON_BLOCK.getDefaultState()));
+                level.levelEvent(2001, blockPos, Block.getId(AllBlocks.INDUSTRIAL_IRON_BLOCK.defaultBlockState()));
                 return InteractionResult.SUCCESS;
             } else if (!encased && player.getItemInHand(interactionHand).is(AllBlocks.INDUSTRIAL_IRON_BLOCK.asItem())) {
                 if (level.isClientSide())
@@ -154,14 +154,13 @@ public class AugerShaftBlock extends RotatedPillarKineticBlock implements IBE<Au
 
         final AugerShaftBlockEntity abe = this.getBlockEntity(level, context.getClickedPos());
         if (abe != null) {
-            final CompoundTag tag = new CompoundTag();
-            abe.write(tag, reg, false);
+            final CompoundTag tag = TagIO.collect(reg, view -> abe.write(view, false));
             abe.beingWrenched = true;
 
             KineticBlockEntity.switchToBlockState(level, context.getClickedPos(), newState.setValue(AXIS, state.getValue(AXIS)));
             final AugerShaftBlockEntity newBE = this.getBlockEntity(level, context.getClickedPos());
             if (newBE != null) {
-                newBE.read(tag, reg, false);
+                newBE.read(TagIO.input(reg, tag), false);
                 newBE.notifyUpdate();
 
                 IWrenchable.playRotateSound(level, context.getClickedPos());
@@ -232,10 +231,10 @@ public class AugerShaftBlock extends RotatedPillarKineticBlock implements IBE<Au
     }
 
     @Override
-    protected void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block neighborBlock, final BlockPos neighborPos, final boolean movedByPiston) {
+    protected void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block neighborBlock, @Nullable final Orientation orientation, final boolean movedByPiston) {
 //        this.withBlockEntityDo(level, pos, (be) -> be.stopped = false);
 
-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
     }
 
     @Override

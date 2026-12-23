@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.blocks.docking_connector;
 
+import net.minecraft.world.Containers;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
@@ -17,7 +18,6 @@ import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
-import dev.simulated_team.simulated.compat.computercraft.wired.DockingConnectorWiredElement;
 import dev.simulated_team.simulated.content.blocks.redstone_magnet.*;
 import dev.simulated_team.simulated.index.SimBlocks;
 import dev.simulated_team.simulated.index.SimSoundEvents;
@@ -30,7 +30,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -68,7 +67,6 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
     protected double closestPairDistance = 0;
     private MagnetBehaviour magnetBehaviour;
     private FixedConstraintHandle constraintHandle;
-    public final DockingConnectorWiredElement ccWiredElement;
 
     private ConstraintSmoother constraintSmoother = null;
 
@@ -80,7 +78,6 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
                 SimConfigService.INSTANCE.server().blocks.dockingConnectorFECapacity.get(),
                 SimConfigService.INSTANCE.server().blocks.dockingConnectorFEThroughput.get()
         );
-        this.ccWiredElement = DockingConnectorWiredElement.create(this);
     }
 
     @Nullable
@@ -89,6 +86,12 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
             return null;
 
         return this.level.getBlockEntity(this.otherConnectorPosition) instanceof final DockingConnectorBlockEntity be ? be : null;
+    }
+
+    @Override
+    public void destroy() {
+        super.destroy();
+        Containers.dropContents(this.level, this.worldPosition, this.inventory);
     }
 
     @Override
@@ -385,7 +388,6 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
                 this.state = DockingConnectorState.LOCKED;
                 this.tank.connect(this.otherConnectorPosition, otherConnector.tank);
                 this.battery.connect(otherConnector.battery);
-                this.ccWiredElement.connect(otherConnector.ccWiredElement);
 
                 this.level.updateNeighborsAt(this.worldPosition, this.getBlockState().getBlock());
                 if (this.constraintSmoother != null) {
@@ -407,7 +409,6 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
     public void unDock() {
         final DockingConnectorBlockEntity otherConnector = this.getOtherConnector();
         if (otherConnector != null) {
-            this.ccWiredElement.disconnect(otherConnector.ccWiredElement);
         }
 
         this.closestPairDistance = Double.MAX_VALUE;
@@ -449,7 +450,7 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
         tag.putFloat("Feet", this.feet.getValue());
 
         if (this.otherConnectorPosition != null) {
-            tag.put("OtherConnector", NbtUtils.writeBlockPos(this.otherConnectorPosition));
+            tag.put("OtherConnector", TagIO.writeBlockPos(this.otherConnectorPosition));
         }
 
         if (this.otherConnectorSubLevelId != null) {
@@ -477,7 +478,7 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
         this.feet.setValue(this.feet.getValue());
 
         if (tag.contains("OtherConnector")) {
-            this.otherConnectorPosition = NbtUtils.readBlockPos(tag, "OtherConnector").orElse(null);
+            this.otherConnectorPosition = TagIO.readBlockPos(tag, "OtherConnector").orElse(null);
         } else {
             this.otherConnectorPosition = null;
         }
@@ -507,7 +508,6 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
         super.remove();
         this.removeConstraint();
         if (this.level == null || !this.level.isClientSide()) {
-            this.ccWiredElement.remove();
         }
     }
 

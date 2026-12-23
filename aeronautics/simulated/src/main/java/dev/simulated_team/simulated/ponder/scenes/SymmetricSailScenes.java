@@ -109,7 +109,7 @@ public class SymmetricSailScenes {
         scene.idle(20);
 
         scene.overlay().showControls(vector.centerOf(5 + offset, 2, 2), Pointing.DOWN, 48)
-                .withItem(AllBlocks.SAIL.asStack());
+                .withItem(AllBlocks.SAIL.getDefaultInstance());
 
         scene.idle(2);
 
@@ -134,7 +134,7 @@ public class SymmetricSailScenes {
         scene.idle(12);
 
         scene.overlay().showControls(vector.topOf(portableEngine), Pointing.DOWN, 20)
-                .withItem(AllItems.BLAZE_CAKE.asStack());
+                .withItem(AllItems.BLAZE_CAKE.getDefaultInstance());
         scene.world().modifyBlockEntity(portableEngine, PortableEngineBlockEntity.class, be -> {
             be.openHatchOverride = true;
             be.hatchOpenTime = 1.0f;

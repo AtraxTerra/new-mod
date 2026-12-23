@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.content.blocks.lasers.optical_sensor;
 
+import com.zurrtum.create.foundation.blockEntity.behaviour.filtering.ServerFilteringBehaviour;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollValueBehaviour;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
@@ -10,11 +12,6 @@ import com.zurrtum.create.content.equipment.clipboard.ClipboardCloneable;
 import com.zurrtum.create.content.redstone.DirectedDirectionalBlock;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsBoard;
-import com.zurrtum.create.client.foundation.blockEntity.ValueSettingsFormatter;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
@@ -55,8 +52,8 @@ import java.util.List;
 
 public class OpticalSensorBlockEntity extends AbstractLaserBlockEntity implements Clearable, ClipboardCloneable {
 
-    private FilteringBehaviour filter;
-    private ScrollValueBehaviour range;
+    private ServerFilteringBehaviour filter;
+    private ServerScrollValueBehaviour range;
     public LaserBehaviour laser;
 
     private Block hitBlock = Blocks.AIR;
@@ -88,12 +85,10 @@ public class OpticalSensorBlockEntity extends AbstractLaserBlockEntity implement
 
     @Override
     public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
-        behaviours.add(this.filter = new FilteringBehaviour(this, new FilterValueBoxTransform()));
+        behaviours.add(this.filter = new ServerFilteringBehaviour(this));
         final int maxRange = SimConfigService.INSTANCE.server().blocks.opticalSensorRange.get();
-        behaviours.add(this.range = new RangeScrollValueBehaviour(
-                SimLang.translate("optical_sensor.max_length").component(), this, new RangeValueBoxTransform()
-            ).between(1, maxRange));
-        this.range.value = maxRange;
+        behaviours.add(this.range = new ServerScrollValueBehaviour(this).between(1, maxRange));
+        this.range.setValue(maxRange);
         behaviours.add(this.laser = new LaserBehaviour(this, this::gatherStartAndEnd, this::getRaycastLength));
     }
 
@@ -230,13 +225,28 @@ public class OpticalSensorBlockEntity extends AbstractLaserBlockEntity implement
     }
 
     @Override
-    public boolean writeToClipboard(final HolderLookup.@NotNull Provider registries, final CompoundTag tag, final Direction side) {
+    public boolean writeToClipboard(final ValueOutput view, final Direction side) {
+        final CompoundTag tag = new CompoundTag();
+
+        if (!this.writeTagToClipboard(TagIO.registries(this.getLevel()), tag, side)) {
+            return false;
+        }
+
+        TagIO.write(view, tag);
+        return true;
+    }
+
+    private boolean writeTagToClipboard(final HolderLookup.Provider registries, final CompoundTag tag, final Direction side) {
         tag.putFloat("Opacity", this.getOpacity());
         return true;
     }
 
     @Override
-    public boolean readFromClipboard(final HolderLookup.@NotNull Provider registries, final CompoundTag tag, final Player player, final Direction side, final boolean simulate) {
+    public boolean readFromClipboard(final ValueInput view, final Player player, final Direction side, final boolean simulate) {
+        return this.readTagFromClipboard(view.lookup(), TagIO.read(view), player, side, simulate);
+    }
+
+    private boolean readTagFromClipboard(final HolderLookup.Provider registries, final CompoundTag tag, final Player player, final Direction side, final boolean simulate) {
         if(simulate) {
             return true;
         }
@@ -244,77 +254,4 @@ public class OpticalSensorBlockEntity extends AbstractLaserBlockEntity implement
         return true;
     }
 
-    private static class FilterValueBoxTransform extends ValueBoxTransform.Sided {
-
-        @Override
-        protected boolean isSideActive(final BlockState state, final Direction direction) {
-            return (switch (state.getValue(OpticalSensorBlock.TARGET)) {
-                case FLOOR, CEILING -> state.getValue(OpticalSensorBlock.FACING);
-                default -> Direction.UP;
-            }).getAxis() == direction.getAxis();
-        }
-
-        @Override
-        protected Vec3 getSouthLocation() {
-            return VecHelper.voxelSpace(8, 8, 15.5);
-        }
-
-        @Override
-        public void rotate(final LevelAccessor level, final BlockPos pos, final BlockState state, final PoseStack ms) {
-            super.rotate(level, pos, state, ms);
-            final Direction facing = state.getValue(DirectedDirectionalBlock.FACING);
-            if (facing.getAxis() == Direction.Axis.Y)
-                return;
-            if (this.getSide() != Direction.UP)
-                return;
-            TransformStack.of(ms)
-                    .rotateZDegrees(-AngleHelper.horizontalAngle(facing) + 180);
-        }
     }
-
-    private static class RangeValueBoxTransform extends ValueBoxTransform.Sided {
-
-        @Override
-        protected boolean isSideActive(final BlockState state, final Direction direction) {
-            DirectedDirectionalBlock.getTargetDirection(state);
-            return DirectedDirectionalBlock.getTargetDirection(state).getOpposite() == direction;
-        }
-
-        @Override
-        protected Vec3 getSouthLocation() {
-            return VecHelper.voxelSpace(8, 8, 15.5);
-        }
-
-        @Override
-        public void rotate(final LevelAccessor level, final BlockPos pos, final BlockState state, final PoseStack ms) {
-            super.rotate(level, pos, state, ms);
-            final Direction facing = state.getValue(DirectedDirectionalBlock.FACING);
-
-            if (facing.getAxis() == Direction.Axis.Y)
-                return;
-
-            if (this.getSide() != Direction.UP)
-                return;
-
-            TransformStack.of(ms)
-                    .rotateZDegrees(-AngleHelper.horizontalAngle(facing) + 180);
-        }
-    }
-
-    private static class RangeScrollValueBehaviour extends ScrollValueBehaviour {
-        public RangeScrollValueBehaviour(final Component label, final SmartBlockEntity be, final ValueBoxTransform slot) {
-            super(label, be, slot);
-        }
-
-        @Override
-        public ValueSettingsBoard createBoard(final Player player, final BlockHitResult hitResult) {
-            return new ValueSettingsBoard(this.label, this.max, 15, ImmutableList.of(Component.translatable("simulated.unit.length_blocks")),
-                    new ValueSettingsFormatter(this::formatSettings));
-        }
-
-        public MutableComponent formatSettings(final ValueSettings settings) {
-            final int value = Math.max(1, settings.value());
-            return Component.literal(String.valueOf(value));
-        }
-    }
-}

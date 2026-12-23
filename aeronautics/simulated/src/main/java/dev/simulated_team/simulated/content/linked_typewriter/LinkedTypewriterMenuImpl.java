@@ -1,13 +1,13 @@
 package dev.simulated_team.simulated.content.linked_typewriter;
 
+import net.minecraft.world.Container;
+import net.minecraft.world.inventory.Slot;
+import com.zurrtum.create.infrastructure.items.ItemStackHandler;
 import dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.LinkedTypewriterBlockEntity;
 import dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.screen.LinkedTypewriterMenuCommon;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
 
 //TODO:figure out where items are rendered and change it
 public class LinkedTypewriterMenuImpl extends LinkedTypewriterMenuCommon {
@@ -34,9 +34,9 @@ public class LinkedTypewriterMenuImpl extends LinkedTypewriterMenuCommon {
         }
     }
 
-    private class GhostSlotHandler extends SlotItemHandler {
+    private class GhostSlotHandler extends Slot {
 
-        public GhostSlotHandler(final IItemHandler itemHandler, final int index, final int xPosition, final int yPosition) {
+        public GhostSlotHandler(final Container itemHandler, final int index, final int xPosition, final int yPosition) {
             super(itemHandler, index, xPosition, yPosition);
         }
 

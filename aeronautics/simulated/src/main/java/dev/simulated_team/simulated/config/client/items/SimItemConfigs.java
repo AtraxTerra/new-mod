@@ -2,7 +2,7 @@ package dev.simulated_team.simulated.config.client.items;
 
 import dev.simulated_team.simulated.client.BlockPropertiesTooltip;
 import dev.simulated_team.simulated.config.client.SimClient;
-import com.zurrtum.create.catnip.config.ConfigBase;
+import dev.simulated_team.simulated.api.config.ConfigBase;
 
 public class SimItemConfigs extends ConfigBase {
     public final ConfigEnum<BlockPropertiesTooltip.Condition> displayProperties =

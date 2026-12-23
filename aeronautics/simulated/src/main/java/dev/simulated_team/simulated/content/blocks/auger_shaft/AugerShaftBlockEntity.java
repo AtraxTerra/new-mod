@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.blocks.auger_shaft;
 
+import dev.simulated_team.simulated.api.tooltip.GoggleInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
@@ -43,7 +44,7 @@ import org.jetbrains.annotations.ApiStatus;
 
 import java.util.List;
 
-public class AugerShaftBlockEntity extends KineticBlockEntity implements ItemReciever, Observable, Clearable {
+public class AugerShaftBlockEntity extends KineticBlockEntity implements GoggleInformation, ItemReciever, Observable, Clearable {
 
     /**
      * The Maximum amount of ticks it takes for the slot this auger shaft is transferring to move to the next auger.
@@ -331,7 +332,7 @@ public class AugerShaftBlockEntity extends KineticBlockEntity implements ItemRec
 
     @Override
     public boolean addToGoggleTooltip(final List<Component> tooltip, final boolean isPlayerSneaking) {
-        boolean added = super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+        boolean added = GoggleInformation.super.addToGoggleTooltip(tooltip, isPlayerSneaking);
 
         if (this.getSpeed() > 0) {
             final float perTickSpeed = this.getItemSpeed();

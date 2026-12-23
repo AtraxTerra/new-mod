@@ -46,7 +46,7 @@ public class PlungerLauncherItemRenderer extends CustomRenderedItemModelRenderer
         renderer.render(model.getOriginalModel(), light);
 
         final LocalPlayer player = Minecraft.getInstance().player;
-        final DeltaTracker timer = Minecraft.getInstance().getTimer();
+        final DeltaTracker timer = Minecraft.getInstance().getDeltaTracker();
         final float partialTicks = timer.getGameTimeDeltaPartialTick(false);
 
         final PlayerLaunchedPlungerExtension duck = (PlayerLaunchedPlungerExtension) player;
@@ -80,7 +80,7 @@ public class PlungerLauncherItemRenderer extends CustomRenderedItemModelRenderer
 
         ms.translate(2 / 16f * (first ? -1 : 1), -1 / 16f, -5 / 16f);
 
-        final DeltaTracker timer = Minecraft.getInstance().getTimer();
+        final DeltaTracker timer = Minecraft.getInstance().getDeltaTracker();
         final float partialTicks = timer.getGameTimeDeltaPartialTick(false);
 
         final ItemCooldowns cooldowns = Minecraft.getInstance().player.getCooldowns();

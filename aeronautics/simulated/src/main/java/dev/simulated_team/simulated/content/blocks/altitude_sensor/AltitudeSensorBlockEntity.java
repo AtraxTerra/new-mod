@@ -1,9 +1,9 @@
 package dev.simulated_team.simulated.content.blocks.altitude_sensor;
 
+import dev.simulated_team.simulated.api.tooltip.GoggleInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
-import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.content.equipment.clipboard.ClipboardCloneable;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -31,7 +31,7 @@ import org.joml.Vector3dc;
 
 import java.util.List;
 
-public class AltitudeSensorBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation, Observable, ClipboardCloneable {
+public class AltitudeSensorBlockEntity extends SmartBlockEntity implements GoggleInformation, Observable, ClipboardCloneable {
 	public float highSignal = 1.0f;
 	public float lowSignal = 0.0f;
 
@@ -176,14 +176,29 @@ public class AltitudeSensorBlockEntity extends SmartBlockEntity implements IHave
 	}
 
 	@Override
-	public boolean writeToClipboard(final HolderLookup.@NotNull Provider registries, final CompoundTag tag, final Direction side) {
+	public boolean writeToClipboard(final ValueOutput view, final Direction side) {
+		final CompoundTag tag = new CompoundTag();
+
+		if (!this.writeTagToClipboard(TagIO.registries(this.getLevel()), tag, side)) {
+			return false;
+		}
+
+		TagIO.write(view, tag);
+		return true;
+	}
+
+	private boolean writeTagToClipboard(final HolderLookup.Provider registries, final CompoundTag tag, final Direction side) {
 		tag.putFloat("high_signal", this.highSignal);
 		tag.putFloat("low_signal", this.lowSignal);
 		return true;
 	}
 
 	@Override
-	public boolean readFromClipboard(final HolderLookup.@NotNull Provider registries, final CompoundTag tag, final Player player, final Direction side, final boolean simulate) {
+	public boolean readFromClipboard(final ValueInput view, final Player player, final Direction side, final boolean simulate) {
+		return this.readTagFromClipboard(view.lookup(), TagIO.read(view), player, side, simulate);
+	}
+
+	private boolean readTagFromClipboard(final HolderLookup.Provider registries, final CompoundTag tag, final Player player, final Direction side, final boolean simulate) {
 		if(simulate) {
 			return true;
 		}

@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.blocks.analog_transmission;
 
+import dev.simulated_team.simulated.api.tooltip.HoverInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
@@ -33,7 +34,7 @@ import static net.minecraft.ChatFormatting.GOLD;
 /**
  * The parent BlockEntity class. implements {@link ExtraKinetics ExtraKinetics} to allow multi-kinetic functionality
  */
-public class AnalogTransmissionBlockEntity extends KineticBlockEntity implements ExtraKinetics {
+public class AnalogTransmissionBlockEntity extends KineticBlockEntity implements HoverInformation, ExtraKinetics {
 
     /**
      * The ExtraKinetic BlockEntity associated with the AnalogTransmission
@@ -195,7 +196,7 @@ public class AnalogTransmissionBlockEntity extends KineticBlockEntity implements
             return true;
         }
 
-        return super.addToTooltip(tooltip, isPlayerSneaking);
+        return HoverInformation.super.addToTooltip(tooltip, isPlayerSneaking);
     }
 
     /**

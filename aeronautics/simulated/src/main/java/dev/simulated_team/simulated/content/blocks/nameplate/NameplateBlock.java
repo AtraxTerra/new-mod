@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.blocks.nameplate;
 
+import net.minecraft.world.level.redstone.Orientation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import com.mojang.serialization.MapCodec;
@@ -213,15 +214,13 @@ public class NameplateBlock extends HorizontalDirectionalBlock implements IBE<Na
     }
 
     @Override
-    public void neighborChanged(final BlockState state, final Level level, final BlockPos selfPos, final Block neighborBlock, final BlockPos neighborPos, final boolean pMovedByPiston) {
-        super.neighborChanged(state, level, selfPos, neighborBlock, neighborPos, pMovedByPiston);
+    public void neighborChanged(final BlockState state, final Level level, final BlockPos selfPos, final Block neighborBlock, @Nullable final Orientation orientation, final boolean pMovedByPiston) {
+        super.neighborChanged(state, level, selfPos, neighborBlock, orientation, pMovedByPiston);
         if (level.getBlockEntity(selfPos) instanceof NameplateBlockEntity nbe) {
 
-            if (neighborPos.equals(selfPos.relative(state.getValue(FACING).getClockWise(Direction.Axis.Y)))) {
-                nbe.checkAndUpdateController(this.color, state.getValue(FACING));
-            } else {
-                nbe.findController().checkAndUpdateController(this.color, state.getValue(FACING));
-            }
+            // the changed neighbour isn't known, so this plate may gain or lose its controller role, or its controller a plate
+            nbe.checkAndUpdateController(this.color, state.getValue(FACING));
+            nbe.findController().checkAndUpdateController(this.color, state.getValue(FACING));
 
             if (!NameplateBlockEntity.hasSupport(nbe)) {
                 level.destroyBlock(selfPos, true);

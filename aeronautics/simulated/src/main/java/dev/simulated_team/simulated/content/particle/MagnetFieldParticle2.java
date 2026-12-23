@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.content.particle;
 
+import net.minecraft.client.renderer.state.level.QuadParticleRenderState;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.LightCoordsUtil;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
@@ -49,8 +51,8 @@ public class MagnetFieldParticle2 extends SimpleAnimatedParticle {
             this.setColor(1,0.7f,0.7f);
     }
 
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.TRANSLUCENT;
     }
 
     private void dissipate() {
@@ -59,7 +61,7 @@ public class MagnetFieldParticle2 extends SimpleAnimatedParticle {
 
 
     @Override
-    public void render(final VertexConsumer buffer, final Camera renderInfo, final float partialTicks) {
+    public void extract(final QuadParticleRenderState state, final Camera renderInfo, final float partialTicks) {
         final Quaternionf quaternionf = new Quaternionf();
         this.getFacingCameraMode().setRotation(quaternionf, renderInfo, partialTicks);
         if (this.roll != 0.0F) {
@@ -95,7 +97,7 @@ public class MagnetFieldParticle2 extends SimpleAnimatedParticle {
         quaternionf.lookAlong(new Vector3f(dirX,dirY,dirZ),new Vector3f(x,y,z)).conjugate();
         quaternionf.rotateX((float)(Math.PI/2.0));
 
-        this.renderRotatedQuad(buffer, quaternionf, x+offsetX, y+offsetY, z+offsetZ, partialTicks);
+        this.extractRotatedQuad(state, quaternionf, x+offsetX, y+offsetY, z+offsetZ, partialTicks);
     }
 
     @Override
@@ -116,7 +118,7 @@ public class MagnetFieldParticle2 extends SimpleAnimatedParticle {
         this.selectSprite(this.age +1);
     }
 
-    public int getLightColor(final float partialTick) {
+    public int getLightCoords(final float partialTick) {
         final BlockPos blockpos = new BlockPos((int) this.x, (int) this.y, (int) this.z);
         return this.level.isLoaded(blockpos) ? LightCoordsUtil.getLightCoords(this.level, blockpos) : 0;
     }
@@ -137,7 +139,7 @@ public class MagnetFieldParticle2 extends SimpleAnimatedParticle {
         }
 
         public Particle createParticle(final MagnetFieldParticleData2 data, final ClientLevel level, final double x, final double y, final double z,
-                                       final double xSpeed, final double ySpeed, final double zSpeed) {
+                                       final double xSpeed, final double ySpeed, final double zSpeed, final RandomSource random) {
             return new MagnetFieldParticle2(level, x, y, z, data.previousOffset.x,data.previousOffset.y,data.previousOffset.z,data.nextOffset.x,data.nextOffset.y,data.nextOffset.z, this.spriteSet, data.isNegative(),data.getTimeUntilEnd());
         }
     }

@@ -337,12 +337,27 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
     }
 
     @Override
-    public boolean writeToClipboard(final HolderLookup.@NotNull Provider registries, final CompoundTag tag, final Direction side) {
+    public boolean writeToClipboard(final ValueOutput view, final Direction side) {
+        final CompoundTag tag = new CompoundTag();
+
+        if (!this.writeTagToClipboard(TagIO.registries(this.getLevel()), tag, side)) {
+            return false;
+        }
+
+        TagIO.write(view, tag);
+        return true;
+    }
+
+    private boolean writeTagToClipboard(final HolderLookup.Provider registries, final CompoundTag tag, final Direction side) {
         return false;
     }
 
     @Override
-    public boolean readFromClipboard(final HolderLookup.@NotNull Provider registries, final CompoundTag tag, final Player player, final Direction side, final boolean simulate) {
+    public boolean readFromClipboard(final ValueInput view, final Player player, final Direction side, final boolean simulate) {
+        return this.readTagFromClipboard(view.lookup(), TagIO.read(view), player, side, simulate);
+    }
+
+    private boolean readTagFromClipboard(final HolderLookup.Provider registries, final CompoundTag tag, final Player player, final Direction side, final boolean simulate) {
         return false;
     }
 
@@ -470,7 +485,7 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
     protected void write(final ValueOutput view, final boolean clientPacket) {
         final CompoundTag tag = new CompoundTag();
         final HolderLookup.Provider registries = TagIO.registries(this.getLevel());
-        tag.put("CurrentStack", this.getHeldItem().saveOptional(registries));
+        tag.put("CurrentStack", TagIO.writeItem(registries, this.getHeldItem()));
 
         if (clientPacket) {
             tag.putInt("SteeringSignalStrength", this.lastServerSteeringSignal);
@@ -486,7 +501,7 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
     protected void read(final ValueInput view, final boolean clientPacket) {
         final CompoundTag tag = TagIO.read(view);
         final HolderLookup.Provider registries = view.lookup();
-        final ItemStack stack = ItemStack.parseOptional(registries, tag.getCompoundOrEmpty("CurrentStack"));
+        final ItemStack stack = TagIO.readItem(registries, tag.getCompoundOrEmpty("CurrentStack"));
 
         this.inventory.suppressUpdate = true;
         this.inventory.slot.setStack(stack);

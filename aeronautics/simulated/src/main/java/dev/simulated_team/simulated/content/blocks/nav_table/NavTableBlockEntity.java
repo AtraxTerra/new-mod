@@ -67,6 +67,12 @@ public class NavTableBlockEntity extends SmartBlockEntity implements Clearable {
     }
 
     @Override
+    public void destroy() {
+        this.dropHeldItem();
+        super.destroy();
+    }
+
+    @Override
     public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
 
     }
@@ -255,7 +261,7 @@ public class NavTableBlockEntity extends SmartBlockEntity implements Clearable {
     protected void write(final ValueOutput view, final boolean clientPacket) {
         final CompoundTag tag = new CompoundTag();
         final HolderLookup.Provider registries = TagIO.registries(this.getLevel());
-        tag.put("CurrentStack", this.getHeldItem().saveOptional(registries));
+        tag.put("CurrentStack", TagIO.writeItem(registries, this.getHeldItem()));
 
         if (this.currentTarget != null) {
             this.writeCurrentTarget(tag);
@@ -271,7 +277,7 @@ public class NavTableBlockEntity extends SmartBlockEntity implements Clearable {
     protected void read(final ValueInput view, final boolean clientPacket) {
         final CompoundTag tag = TagIO.read(view);
         final HolderLookup.Provider registries = view.lookup();
-        final ItemStack stack = ItemStack.parseOptional(registries, tag.getCompoundOrEmpty("CurrentStack"));
+        final ItemStack stack = TagIO.readItem(registries, tag.getCompoundOrEmpty("CurrentStack"));
         this.inventory.slot.setStack(stack);
 
         if (tag.contains("CurrentTarget")) {

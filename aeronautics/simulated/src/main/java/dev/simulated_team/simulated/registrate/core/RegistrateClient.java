@@ -1,7 +1,11 @@
 package dev.simulated_team.simulated.registrate.core;
 
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
+import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.client.foundation.item.TooltipModifier;
+import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
+import dev.simulated_team.simulated.client.behaviour.BlockEntityAudioBehaviour;
+import dev.simulated_team.simulated.client.behaviour.BlockEntityTooltipBehaviour;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -10,6 +14,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
@@ -25,6 +30,7 @@ final class RegistrateClient {
         modBus.addListener(RegisterMenuScreensEvent.class, event -> registrate.menus.forEach(builder -> registerScreen(event, builder)));
         modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(() -> {
             registrate.blockEntities.forEach(RegistrateClient::registerVisual);
+            registrate.blockEntities.forEach(RegistrateClient::registerBehaviours);
 
             if (registrate.tooltipModifierFactory != null) {
                 registrate.getAll(Registries.ITEM).forEach(item -> TooltipModifier.REGISTRY.register(item.get(), registrate.tooltipModifierFactory.apply(item.get())));
@@ -59,5 +65,12 @@ final class RegistrateClient {
                     .skipVanillaRender(blockEntity -> !builder.renderNormally.test(blockEntity))
                     .apply();
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void registerBehaviours(final BlockEntityBuilder<?, ?> builder) {
+        final BlockEntityType<SmartBlockEntity> type = (BlockEntityType<SmartBlockEntity>) builder.getEntry();
+        BlockEntityBehaviour.addClient(type, BlockEntityTooltipBehaviour::new);
+        BlockEntityBehaviour.addClient(type, BlockEntityAudioBehaviour::new);
     }
 }

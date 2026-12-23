@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.blocks.directional_gearshift;
 
+import net.minecraft.world.level.redstone.Orientation;
 import com.zurrtum.create.content.kinetics.RotationPropagator;
 import com.zurrtum.create.content.kinetics.base.DirectionalAxisKineticBlock;
 import com.zurrtum.create.content.kinetics.base.IRotate;
@@ -90,7 +91,7 @@ public class DirectionalGearshiftBlock extends DirectionalAxisKineticBlock imple
     }
 
     @Override
-    public void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block blockIn, final BlockPos fromPos, final boolean isMoving) {
+    public void neighborChanged(final BlockState state, final Level level, final BlockPos pos, final Block blockIn, @Nullable final Orientation orientation, final boolean isMoving) {
         if (level.isClientSide())
             return;
 

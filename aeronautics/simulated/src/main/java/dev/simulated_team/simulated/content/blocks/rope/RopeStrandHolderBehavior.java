@@ -32,7 +32,6 @@ import dev.simulated_team.simulated.service.SimConfigService;
 import foundry.veil.api.network.VeilPacketManager;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -200,7 +199,7 @@ public class RopeStrandHolderBehavior extends BlockEntityBehaviour {
         final RopeAttachment endAttachment = strand.getAttachment(RopeAttachmentPoint.END);
 
         // todo: no nice way to grab a potentially causing player to check for infinite materials :p
-        final boolean tileDrops = level.getGameRules().getBooleanOr(GameRules.RULE_DOBLOCKDROPS, false);
+        final boolean tileDrops = level.getGameRules().get(GameRules.BLOCK_DROPS);
 
         if (endAttachment == null) {
             this.destroyRope(null, this.getAttachmentPoint(), tileDrops);
@@ -260,7 +259,7 @@ public class RopeStrandHolderBehavior extends BlockEntityBehaviour {
             return false;
         }
 
-        this.destroyRope(null, null, dropItem && level.getGameRules().getBooleanOr(GameRules.RULE_DOBLOCKDROPS, false));
+        this.destroyRope(null, null, dropItem && level.getGameRules().get(GameRules.BLOCK_DROPS));
 
         final double distance = ropeTarget.distanceTo(ropeStart);
         final int oneLongSegments = Mth.floor(distance);
@@ -294,10 +293,6 @@ public class RopeStrandHolderBehavior extends BlockEntityBehaviour {
         target.blockEntity.notifyUpdate();
 
         return true;
-    }
-
-    private @Nullable Level getLevel() {
-        return this.blockEntity.getLevel();
     }
 
     public SubLevelPhysicsSystem getPhysicsSystem() {
@@ -389,7 +384,7 @@ public class RopeStrandHolderBehavior extends BlockEntityBehaviour {
 
                 if (level instanceof final ServerLevel serverLevel) {
                     serverLevel.sendParticles(
-                            new BlockParticleOption(ParticleTypes.BLOCK, AllBlocks.ROPE.getDefaultState()),
+                            new BlockParticleOption(ParticleTypes.BLOCK, AllBlocks.ROPE.defaultBlockState()),
                             position.x, position.y, position.z,
                             10, 0.1, 0.1, 0.1, 0.1
                     );
@@ -578,7 +573,7 @@ public class RopeStrandHolderBehavior extends BlockEntityBehaviour {
             this.removeClientStrand();
         }
 
-        final boolean tileDrops = level.getGameRules().getBooleanOr(GameRules.RULE_DOBLOCKDROPS, false);
+        final boolean tileDrops = level.getGameRules().get(GameRules.BLOCK_DROPS);
 
         if (!this.strandOwner && attachedStrand != null) {
             final RopeAttachment startAttachment = attachedStrand.getAttachment(RopeAttachmentPoint.START);

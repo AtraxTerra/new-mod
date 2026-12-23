@@ -1,6 +1,9 @@
 package dev.simulated_team.simulated.content.blocks.portable_engine;
 
 
+import net.minecraft.world.Containers;
+import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollOptionBehaviour;
+import dev.simulated_team.simulated.api.tooltip.GoggleInformation;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import dev.ryanhcode.sable.compat.TagIO;
@@ -10,8 +13,6 @@ import com.zurrtum.create.content.contraptions.IControlContraption;
 import com.zurrtum.create.content.contraptions.bearing.WindmillBearingBlockEntity;
 import com.zurrtum.create.content.kinetics.base.GeneratingKineticBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
-import com.zurrtum.create.client.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
@@ -58,7 +59,7 @@ import java.util.List;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 import static net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
 
-public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity implements Clearable {
+public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity implements GoggleInformation, Clearable {
 
     /**
      * A month of burn timestamp is considered infinite
@@ -81,7 +82,7 @@ public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity impl
      */
     protected float generatedSpeed;
 
-    protected ScrollOptionBehaviour<IControlContraption.MovementMode> movementDirection;
+    protected ServerScrollOptionBehaviour<WindmillBearingBlockEntity.RotationDirection> movementDirection;
 
     protected float clientAngle;
     public float lastHatchOpenTime = 0;
@@ -99,9 +100,17 @@ public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity impl
     }
 
     @Override
+    public void destroy() {
+        super.destroy();
+
+        if (!this.inventory.isEmpty()) {
+            Containers.dropItemStack(this.level, this.worldPosition.getX(), this.worldPosition.getY(), this.worldPosition.getZ(), this.inventory.getItem(0));
+        }
+    }
+
+    @Override
     public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
-        this.movementDirection = new ScrollOptionBehaviour(WindmillBearingBlockEntity.RotationDirection.class,
-                Component.translatable("create.contraptions.windmill.rotation_direction"), this, new PortableEngineValueBoxTransform());
+        this.movementDirection = new ServerScrollOptionBehaviour<>(WindmillBearingBlockEntity.RotationDirection.class, this);
         this.movementDirection.withCallback(t -> this.onDirectionChanged());
 
         behaviours.add(this.movementDirection);
@@ -112,27 +121,6 @@ public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity impl
     public void clearContent() {
         this.inventory.clearContent();
     }
-
-    private static class PortableEngineValueBoxTransform extends ValueBoxTransform {
-
-        @Override
-        public Vec3 getLocalOffset(final LevelAccessor levelAccessor, final BlockPos blockPos, final BlockState blockState) {
-            final Direction facing = blockState.getValue(PortableEngineBlock.HORIZONTAL_FACING);
-            final float yRot = AngleHelper.horizontalAngle(facing);
-            return VecHelper.rotateCentered(VecHelper.voxelSpace(8, 13.5f, 7.4f), yRot, Direction.Axis.Y);
-        }
-
-        @Override
-        public void rotate(final LevelAccessor levelAccessor, final BlockPos blockPos, final BlockState blockState, final PoseStack poseStack) {
-            final float yRot = AngleHelper.horizontalAngle(blockState.getValue(BlockStateProperties.HORIZONTAL_FACING));
-            TransformStack.of(poseStack)
-                    .rotateYDegrees(yRot)
-                    .rotateXDegrees(90)
-                    .translate(0, 0.1, 0);
-        }
-
-    }
-
     private void onDirectionChanged() {
         if (!this.level.isClientSide()) {
             this.updateGeneratedRotation();
@@ -140,7 +128,7 @@ public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity impl
     }
 
     protected static BlockPos getCameraPos() {
-        final Entity renderViewEntity = Minecraft.getInstance().cameraEntity;
+        final Entity renderViewEntity = Minecraft.getInstance().getCameraEntity();
         if (renderViewEntity == null) {
             return BlockPos.ZERO;
         }
@@ -365,13 +353,13 @@ public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity impl
         hatchPos = hatchPos.add(-facingDirI.getX() * 0.53, -0.1, -facingDirI.getZ() * 0.53);
 
 
-        if (Create.RANDOM.nextFloat() < 0.12) {
+        if (this.level.getRandom().nextFloat() < 0.12) {
             Vec3 random = VecHelper.offsetRandomly(Vec3.ZERO, RandomSource.create(), 0.15f);
             random = random.subtract(facingDir.scale(random.dot(facingDir)));
             hatchPos = hatchPos.add(random);
 
             final ParticleOptions particle;
-            if (this.isSuperHeated() && Create.RANDOM.nextFloat() < 0.3) {
+            if (this.isSuperHeated() && this.level.getRandom().nextFloat() < 0.3) {
                 particle = ParticleTypes.FLAME;
             } else {
                 particle = ParticleTypes.SMOKE;
@@ -382,7 +370,7 @@ public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity impl
         }
 
         for (int i = -1; i < 2; i+=2) {
-            if (Create.RANDOM.nextFloat() < 0.25) {
+            if (this.level.getRandom().nextFloat() < 0.25) {
                 final Vec3 random = VecHelper.offsetRandomly(Vec3.ZERO, RandomSource.create(), 1.0f / 16.0f);
                 final Vec3 pos = Vec3.upFromBottomCenterOf(this.worldPosition, 11.0 / 16.0)
                         .add(facingDir.scale(0.5))
@@ -396,7 +384,7 @@ public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity impl
 
 
 
-        if (this.hatchOpenTime > 0 && Create.RANDOM.nextFloat() < 0.08) {
+        if (this.hatchOpenTime > 0 && this.level.getRandom().nextFloat() < 0.08) {
             Vec3 random = VecHelper.offsetRandomly(Vec3.ZERO, RandomSource.create(), 0.1f);
             random = random.subtract(facingDir.scale(random.dot(facingDir)));
             hatchPos = hatchPos.add(random);
@@ -438,7 +426,7 @@ public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity impl
 
     @Override
     public boolean addToGoggleTooltip(final List<Component> tooltip, final boolean isPlayerSneaking) {
-        super.addToGoggleTooltip(tooltip, isPlayerSneaking);
+        GoggleInformation.super.addToGoggleTooltip(tooltip, isPlayerSneaking);
 
         SimLang.translate("portable_engine.tooltip_name").text(":").forGoggles(tooltip);
 
