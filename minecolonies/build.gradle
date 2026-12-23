@@ -10,6 +10,13 @@ neoForge {
         client {
             client()
             gameDirectory = file('run/client')
+            // e.g. -PclientArgs="--quickPlayMultiplayer 127.0.0.1 --username Dev"
+            programArguments.addAll(providers.gradleProperty('clientArgs').map { it.split(' ').toList() }.orElse([]))
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            gameDirectory = file('run/server')
         }
     }
     unitTest {

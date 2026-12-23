@@ -166,6 +166,15 @@ public class ArchitectsCutterRecipe implements Recipe<ArchitectsCutterRecipeInpu
         return ModRecipeTypes.ARCHITECTS_CUTTER.get();
     }
 
+    /**
+     * Not shown in the recipe book, avoids the warning about missing ingredients.
+     */
+    @Override
+    public boolean isSpecial()
+    {
+        return true;
+    }
+
     @Override
     public @NonNull PlacementInfo placementInfo()
     {

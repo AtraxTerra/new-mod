@@ -1,6 +1,6 @@
 package com.minecolonies.api.sounds;
 
-import net.minecraft.client.Minecraft;
+import com.minecolonies.api.util.ClientAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -32,7 +32,7 @@ public class SoundManager
             return;
         }
 
-        if (Minecraft.getInstance().level == null)
+        if (ClientAccess.level() == null)
         {
             soundQueue.clear();
             return;
@@ -48,7 +48,7 @@ public class SoundManager
             final TimedSound instance = entries.getValue().peek();
             if (instance.timeout <= 0)
             {
-                Minecraft.getInstance().player.level().playSound(Minecraft.getInstance().player,
+                ClientAccess.player().level().playSound(ClientAccess.player(),
                   instance.pos,
                   instance.soundEvent,
                   instance.source,

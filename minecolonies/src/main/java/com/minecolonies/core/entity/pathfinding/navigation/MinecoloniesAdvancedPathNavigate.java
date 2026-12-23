@@ -578,7 +578,8 @@ public class MinecoloniesAdvancedPathNavigate extends AbstractAdvancedPathNaviga
     @Override
     protected PathFinder createPathFinder(final int p_179679_1_)
     {
-        return null;
+        // not used, but the vanilla navigation configures it
+        return super.createPathFinder(p_179679_1_);
     }
 
     @Override

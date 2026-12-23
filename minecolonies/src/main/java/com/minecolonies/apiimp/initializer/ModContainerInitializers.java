@@ -1,5 +1,6 @@
 package com.minecolonies.apiimp.initializer;
 
+import net.neoforged.api.distmarker.Dist;
 import com.minecolonies.api.inventory.ModContainers;
 import com.minecolonies.api.inventory.container.*;
 import com.minecolonies.api.util.constant.Constants;
@@ -13,7 +14,7 @@ import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-@EventBusSubscriber(modid = Constants.MOD_ID)
+@EventBusSubscriber(value = Dist.CLIENT, modid = Constants.MOD_ID)
 public class ModContainerInitializers
 {
     public static final DeferredRegister<MenuType<?>> CONTAINERS = DeferredRegister.create(Registries.MENU, Constants.MOD_ID);

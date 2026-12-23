@@ -1,5 +1,6 @@
 package com.minecolonies.apiimp.initializer;
 
+import net.neoforged.api.distmarker.Dist;
 import com.minecolonies.api.util.constant.Constants;
 import com.minecolonies.core.client.particles.SleepingParticle;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -26,7 +27,7 @@ public class ModParticleTypesInitializer
     /**
      * Register the particle
      */
-    @EventBusSubscriber(modid = Constants.MOD_ID)
+    @EventBusSubscriber(value = Dist.CLIENT, modid = Constants.MOD_ID)
     public static class CommonRegistration
     {
         @SubscribeEvent

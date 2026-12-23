@@ -31,6 +31,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Future;
 
 import static com.ldtteam.structurize.blockentities.interfaces.IBlueprintDataProviderBE.TAG_BLUEPRINTDATA;
@@ -155,16 +156,22 @@ public final class CreativeBuildingStructureHandler extends CreativeStructureHan
         try
         {
             @NotNull final IStructureHandler structure = new CreativeBuildingStructureHandler(worldObj, pos, future, rotMir, fancyPlacement);
-            if (structure.hasBluePrint())
+            // the handler only has a blueprint once the future is done
+            future.get();
+            if (structure.getBluePrint() != null)
             {
                 @NotNull final StructurePlacer instantPlacer = new StructurePlacer(structure);
                 Manager.addToQueue(new PlaceStructureOperation(instantPlacer, player));
             }
             return structure.getBluePrint();
         }
-        catch (final IllegalStateException e)
+        catch (final IllegalStateException | ExecutionException e)
         {
             Log.getLogger().warn("Could not load structure!", e);
+        }
+        catch (final InterruptedException e)
+        {
+            Thread.currentThread().interrupt();
         }
         return null;
     }

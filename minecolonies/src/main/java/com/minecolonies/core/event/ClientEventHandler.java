@@ -1,5 +1,7 @@
 package com.minecolonies.core.event;
 
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import com.minecolonies.api.colony.IColonyManager;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import com.google.common.collect.ImmutableMap;
 import com.ldtteam.domumornamentum.client.model.data.MaterialTextureData;
@@ -10,7 +12,6 @@ import com.minecolonies.api.blocks.AbstractBlockHut;
 import com.minecolonies.api.blocks.interfaces.IBuildingBrowsableBlock;
 import com.minecolonies.api.colony.ICitizenDataView;
 import com.minecolonies.api.colony.IColony;
-import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.colony.IColonyView;
 import com.minecolonies.api.colony.buildings.ModBuildings;
 import com.minecolonies.api.colony.buildings.modules.IBuildingModule;
@@ -81,6 +82,12 @@ import static com.minecolonies.core.colony.buildings.modules.BuildingModules.RES
  */
 public class ClientEventHandler
 {
+    @SubscribeEvent
+    public static void onClientTick(final ClientTickEvent.Pre event)
+    {
+        IColonyManager.getInstance().onClientTick();
+    }
+
     /**
      * Lazy cache for crafting module lookups.
      */

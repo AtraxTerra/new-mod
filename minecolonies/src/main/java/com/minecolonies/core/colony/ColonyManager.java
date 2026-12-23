@@ -45,7 +45,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
@@ -643,7 +642,7 @@ public final class ColonyManager implements IColonyManager
     }
 
     @Override
-    public void onClientTick(@NotNull final ClientTickEvent.Pre event)
+    public void onClientTick()
     {
         if (Minecraft.getInstance().level == null && !colonyViews.isEmpty())
         {

@@ -46,6 +46,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import com.minecolonies.api.util.ClientAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -730,8 +731,8 @@ public final class ColonyView implements IColonyView
         if (isNewSubscription
               && StructurePacks.hasPack(this.style)
               && RenderingCache.getOrCreateBlueprintPreviewData("blueprint").getBlueprint() == null
-              && Minecraft.getInstance().player != null
-              && this.isCoordInColony(getWorld(), Minecraft.getInstance().player.blockPosition())
+              && ClientAccess.player() != null
+              && this.isCoordInColony(getWorld(), ClientAccess.player().blockPosition())
         )
         {
             StructurePacks.selectedPack = StructurePacks.getStructurePack(this.style);
@@ -1051,7 +1052,7 @@ public final class ColonyView implements IColonyView
     @Override
     public Level getWorld()
     {
-        final Level level = Minecraft.getInstance().level;
+        final Level level = ClientAccess.level();
         if (level == null || !level.dimension().equals(world))
         {
             throw new IllegalStateException("Cannot get colony view level");

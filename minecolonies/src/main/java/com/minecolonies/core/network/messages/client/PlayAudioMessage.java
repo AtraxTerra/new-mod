@@ -71,9 +71,7 @@ public class PlayAudioMessage extends AbstractClientPlayMessage
     @Override
     protected void onExecute(final IPayloadContext ctxIn, final Player player)
     {
-        Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(
-          soundEvent, category,
-            1.0F, 1.0F, RandomSource.create(), false, 0, SoundInstance.Attenuation.NONE, player.getX(), player.getY(), player.getZ(), true));
+        ClientSounds.play(soundEvent, category, player);
     }
 
     /**
@@ -100,6 +98,19 @@ public class PlayAudioMessage extends AbstractClientPlayMessage
             {
                 pam.sendToPlayer((ServerPlayer) player);
             }
+        }
+    }
+
+    /**
+     * Not loaded on dedicated servers.
+     */
+    private static final class ClientSounds
+    {
+        private static void play(final Identifier soundEvent, final SoundSource category, final Player player)
+        {
+            Minecraft.getInstance().getSoundManager().play(new SimpleSoundInstance(
+              soundEvent, category,
+                1.0F, 1.0F, RandomSource.create(), false, 0, SoundInstance.Attenuation.NONE, player.getX(), player.getY(), player.getZ(), true));
         }
     }
 }
