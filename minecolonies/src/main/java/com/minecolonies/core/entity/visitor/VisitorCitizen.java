@@ -1,5 +1,6 @@
 package com.minecolonies.core.entity.visitor;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.ldtteam.common.compat.TagIO;
 import net.minecraft.world.level.storage.ValueInput;
@@ -158,9 +159,9 @@ public class VisitorCitizen extends AbstractEntityCitizen
     }
 
     @Override
-    public boolean hurt(@NotNull final DamageSource damageSource, final float damage)
+    public boolean hurtServer(final ServerLevel serverLevel, @NotNull final DamageSource damageSource, final float damage)
     {
-        if (!(damageSource.getEntity() instanceof EntityCitizen) && super.hurt(damageSource, damage))
+        if (!(damageSource.getEntity() instanceof EntityCitizen) && super.hurtServer(serverLevel, damageSource, damage))
         {
             if (damageSource.getEntity() instanceof LivingEntity && damage > 1.01f)
             {
@@ -519,7 +520,7 @@ public class VisitorCitizen extends AbstractEntityCitizen
     {
         super.aiStep();
 
-        if (lastHurtByPlayerTime > 0)
+        if (lastHurtByPlayerMemoryTime > 0)
         {
             markDirty(0);
         }
@@ -604,7 +605,7 @@ public class VisitorCitizen extends AbstractEntityCitizen
     }
 
     @Override
-    protected void dropEquipment()
+    protected void dropEquipment(final ServerLevel level)
     {
         //Drop actual inventory
         for (int i = 0; i < getInventoryCitizen().getSlots(); i++)

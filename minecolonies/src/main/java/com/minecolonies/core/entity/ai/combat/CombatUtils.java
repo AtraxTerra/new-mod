@@ -1,5 +1,6 @@
 package com.minecolonies.core.entity.ai.combat;
 
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import com.minecolonies.api.colony.ICitizenData;
@@ -88,9 +89,10 @@ public class CombatUtils
         final double zVector = target.getZ() - arrow.getZ();
         final double distance = Mth.sqrt((float) (xVector * xVector + zVector * zVector));
         final double dist3d = Mth.sqrt((float) (yVector * yVector + xVector * xVector + zVector * zVector));
-        final double distanceMultiplier = arrow.shotFromCrossbow() ? 0.05 : AIM_SLIGHTLY_HIGHER_MULTIPLIER;
+        final boolean shotFromCrossbow = arrow.getWeaponItem() != null && arrow.getWeaponItem().getItem() instanceof CrossbowItem;
+        final double distanceMultiplier = shotFromCrossbow ? 0.05 : AIM_SLIGHTLY_HIGHER_MULTIPLIER;
         arrow.shoot(xVector, yVector + distance * distanceMultiplier, zVector, (float) (ARROW_SPEED * 1 + (dist3d / SPEED_FOR_DIST)), (float) hitChance);
-        if (arrow.shotFromCrossbow())
+        if (shotFromCrossbow)
         {
             target.playSound(SoundEvents.CROSSBOW_SHOOT, 1.0F, 1.0F / (target.level().getRandom().nextFloat() * 0.4F + 0.8F));
         }

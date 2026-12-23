@@ -274,7 +274,9 @@ public class MeleeCombatAI extends AttackMoveAI<EntityCitizen>
                     livingentity.knockback(
                       2F,
                       Mth.sin(livingentity.getYRot() * ((float) Math.PI)),
-                      (-Mth.cos(livingentity.getYRot() * ((float) Math.PI))));
+                      (-Mth.cos(livingentity.getYRot() * ((float) Math.PI))),
+                      source,
+                      (float) (damageToBeDealt / entities.size()));
                     livingentity.hurt(source, (float) (damageToBeDealt / entities.size()));
                 }
             }
@@ -350,7 +352,7 @@ public class MeleeCombatAI extends AttackMoveAI<EntityCitizen>
         if (ColonyConstants.rand.nextDouble() > 1 / (1 + user.getCitizenColonyHandler().getColonyOrRegister().getResearchManager().getResearchEffects().getEffectStrength(GUARD_CRIT)))
         {
             addDmg *= 1.5;
-            ((ServerLevel) user.level()).getChunkSource().broadcastAndSend(user, new ClientboundAnimatePacket(target, 4));
+            ((ServerLevel) user.level()).getChunkSource().sendToTrackingPlayersAndSelf(user, new ClientboundAnimatePacket(target, 4));
         }
 
         return addDmg * MineColonies.getConfig().getServer().guardDamageMultiplier.get();

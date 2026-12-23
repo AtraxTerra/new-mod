@@ -1,5 +1,7 @@
 package com.minecolonies.core.datalistener;
 
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -26,7 +28,7 @@ import static com.minecolonies.core.generation.DataGeneratorConstants.COLONY_REC
 /**
  * Loads and listens to recruitment costs data.
  */
-public class RecruitmentItemsListener extends SimpleJsonResourceReloadListener
+public class RecruitmentItemsListener extends SimpleJsonResourceReloadListener<JsonElement>
 {
     /**
      * Base recruitment level.
@@ -79,7 +81,7 @@ public class RecruitmentItemsListener extends SimpleJsonResourceReloadListener
      */
     public RecruitmentItemsListener()
     {
-        super(GSON, COLONY_RECRUITMENT_ITEMS_DIR);
+        super(ExtraCodecs.JSON, FileToIdConverter.json(COLONY_RECRUITMENT_ITEMS_DIR));
     }
 
     /**

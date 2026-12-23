@@ -1,5 +1,8 @@
 package com.minecolonies.api.entity.mobs;
 
+import com.minecolonies.api.util.Utils;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.ldtteam.common.compat.TagIO;
 import net.minecraft.world.level.storage.ValueInput;
@@ -373,7 +376,7 @@ public abstract class AbstractEntityMinecoloniesRaider extends AbstractEntityMin
     public SpawnGroupData finalizeSpawn(
       final ServerLevelAccessor worldIn,
       final DifficultyInstance difficultyIn,
-      final MobSpawnType reason,
+      final EntitySpawnReason reason,
       @Nullable final SpawnGroupData spawnDataIn)
     {
         RaiderMobUtils.setEquipment(this);
@@ -426,7 +429,7 @@ public abstract class AbstractEntityMinecoloniesRaider extends AbstractEntityMin
     }
 
     @Override
-    public boolean hurt(@NotNull final DamageSource damageSource, final float damage)
+    public boolean hurtServer(final ServerLevel serverLevel, @NotNull final DamageSource damageSource, final float damage)
     {
         if (!(damageSource.getEntity() instanceof LivingEntity) || damageSource.getEntity() instanceof FakePlayer)
         {
@@ -468,17 +471,17 @@ public abstract class AbstractEntityMinecoloniesRaider extends AbstractEntityMin
                 }
 
                 final float raiderDamageEnchantLevel =
-                    player.getMainHandItem().getEnchantmentLevel(player.level().registryAccess().registry(Registries.ENCHANTMENT).get().getHolder(ModEnchants.raiderDamage).get());
+                    player.getMainHandItem().getEnchantmentLevel(Utils.getRegistryValue(ModEnchants.raiderDamage, player.level()));
 
                 // Up to 7 damage are converted to health scaling damage, 7 is the damage of a diamond sword
                 float baseScalingDamage = Math.min(damage, MAX_SCALED_DAMAGE);
                 float totalWithScaled =
                     Math.max(damage, (damage - baseScalingDamage) + baseScalingDamage * HP_PERCENT_PER_DMG * this.getMaxHealth() * (1 + (raiderDamageEnchantLevel / 5)));
-                return super.hurt(damageSource, totalWithScaled);
+                return super.hurtServer(serverLevel, damageSource, totalWithScaled);
             }
         }
 
-        return super.hurt(damageSource, damage);
+        return super.hurtServer(serverLevel, damageSource, damage);
     }
 
     /**

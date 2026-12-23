@@ -151,7 +151,7 @@ public class SchemAnalyzerUtil
                 if (!textureData.isEmpty())
                 {
                     double doComplexity = 0;
-                    for (final Block doBlockPart : textureData.getTexturedComponents().values())
+                    for (final Block doBlockPart : textureData.components().values())
                     {
                         doComplexity += getScoreFor(doBlockPart);
                     }

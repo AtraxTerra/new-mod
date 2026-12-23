@@ -129,7 +129,7 @@ public class EntityAIWorkStablemaster extends AbstractEntityAIHerder<JobStablema
                 Entity holder = horseToRetrieve.getLeashHolder();
                 if (holder != null && holder.equals(worker)) 
                 {
-                    horseToRetrieve.dropLeash(true, false);
+                    horseToRetrieve.removeLeash();
                 }
             }
         }
@@ -538,7 +538,7 @@ public class EntityAIWorkStablemaster extends AbstractEntityAIHerder<JobStablema
         if (didSomething)
         {
             horse.gameEvent(GameEvent.EAT);
-            horse.level().playSound(null, horse, SoundEvents.GENERIC_EAT, SoundSource.NEUTRAL, 0.8f, 1.0f);
+            horse.level().playSound(null, horse, SoundEvents.GENERIC_EAT.value(), SoundSource.NEUTRAL, 0.8f, 1.0f);
         }
         return didSomething;
     }
@@ -677,7 +677,7 @@ public class EntityAIWorkStablemaster extends AbstractEntityAIHerder<JobStablema
         // If leashed to somebody else, drop that leash first
         if (horse.isLeashed())
         {
-            horse.dropLeash(true, true);
+            horse.dropLeash();
         }
 
         if (worker.getOffhandItem().isEmpty())
@@ -712,7 +712,7 @@ public class EntityAIWorkStablemaster extends AbstractEntityAIHerder<JobStablema
             return;
         } 
 
-        horse.dropLeash(true, false);
+        horse.removeLeash();
 
         if (worker.getOffhandItem().is(Items.LEAD))
         {

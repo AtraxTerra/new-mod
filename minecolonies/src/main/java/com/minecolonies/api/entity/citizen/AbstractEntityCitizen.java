@@ -1,5 +1,6 @@
 package com.minecolonies.api.entity.citizen;
 
+import net.minecraft.network.chat.TextColor;
 import com.google.common.collect.Lists;
 import com.minecolonies.api.client.render.modeltype.IModelType;
 import com.minecolonies.api.client.render.modeltype.ModModelTypes;
@@ -185,15 +186,6 @@ public abstract class AbstractEntityCitizen extends AbstractCivilianEntity imple
     }
 
     /**
-     * Disable vanilla steering logic for villagers
-     */
-    @Override
-    public boolean isControlledByLocalInstance()
-    {
-        return this.isEffectiveAi();
-    }
-
-    /**
      * Calculate adjusted damage.
      * This doesn't actually damage armor, for non-player entities.
      *
@@ -209,7 +201,7 @@ public abstract class AbstractEntityCitizen extends AbstractCivilianEntity imple
 
     @NotNull
     @Override
-    public InteractionResult interactAt(final Player player, final Vec3 vec, final InteractionHand hand)
+    public InteractionResult interact(final Player player, final InteractionHand hand, final Vec3 vec)
     {
         if (!player.level().isClientSide())
         {
@@ -227,7 +219,7 @@ public abstract class AbstractEntityCitizen extends AbstractCivilianEntity imple
             }
         }
 
-        return super.interactAt(player, vec, hand);
+        return super.interact(player, hand, vec);
     }
 
     /**
@@ -524,7 +516,7 @@ public abstract class AbstractEntityCitizen extends AbstractCivilianEntity imple
      */
     public int getRecentlyHit()
     {
-        return lastHurtByPlayerTime;
+        return lastHurtByPlayerMemoryTime;
     }
 
     /**
@@ -657,7 +649,7 @@ public abstract class AbstractEntityCitizen extends AbstractCivilianEntity imple
             list.add(new Pair<>(EquipmentSlot.LEGS, getItemBySlot(EquipmentSlot.LEGS)));
             list.add(new Pair<>(EquipmentSlot.OFFHAND, getItemBySlot(EquipmentSlot.OFFHAND)));
             list.add(new Pair<>(EquipmentSlot.MAINHAND, getItemBySlot(EquipmentSlot.MAINHAND)));
-            ((ServerLevel) this.level()).getChunkSource().broadcast(this, new ClientboundSetEquipmentPacket(this.getId(), list));
+            ((ServerLevel) this.level()).getChunkSource().sendToTrackingPlayers(this, new ClientboundSetEquipmentPacket(this.getId(), list));
         }
     }
 
@@ -760,7 +752,7 @@ public abstract class AbstractEntityCitizen extends AbstractCivilianEntity imple
         {
             return super.getTeamColor();
         }
-        return getCitizenColonyHandler().getColony().getTeamColonyColor().getColor();
+        return TextColor.fromLegacyFormat(getCitizenColonyHandler().getColony().getTeamColonyColor()).getValue();
     }
 
     @Override

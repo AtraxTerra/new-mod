@@ -1,5 +1,6 @@
 package com.minecolonies.core.entity.ai.minimal;
 
+import net.minecraft.server.level.ServerLevel;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.buildings.IBuilding;
 import com.minecolonies.api.entity.ai.IStateAI;
@@ -254,7 +255,7 @@ public class EntityAIMournCitizen implements IStateAI
 
         if (closestEntity == null)
         {
-            closestEntity = this.citizen.level().getNearestEntity(EntityCitizen.class,
+            closestEntity = ((ServerLevel) this.citizen.level()).getNearestEntity(EntityCitizen.class,
               TargetingConditions.DEFAULT,
               citizen,
               citizen.getX(),

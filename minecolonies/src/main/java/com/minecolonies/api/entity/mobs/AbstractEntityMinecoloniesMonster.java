@@ -1,5 +1,6 @@
 package com.minecolonies.api.entity.mobs;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.ldtteam.common.compat.TagIO;
 import net.minecraft.world.level.storage.ValueInput;
@@ -280,7 +281,7 @@ public abstract class AbstractEntityMinecoloniesMonster extends AbstractFastMine
     }
 
     @Override
-    public boolean hurt(@NotNull final DamageSource damageSource, final float damage)
+    public boolean hurtServer(final ServerLevel serverLevel, @NotNull final DamageSource damageSource, final float damage)
     {
         if (damageSource.getEntity() instanceof AbstractEntityMinecoloniesMonster)
         {
@@ -299,7 +300,7 @@ public abstract class AbstractEntityMinecoloniesMonster extends AbstractFastMine
             threatTable.addThreat(attacker, (int) damage);
         }
 
-        return super.hurt(damageSource, damage);
+        return super.hurtServer(serverLevel, damageSource, damage);
     }
 
     /**
@@ -403,17 +404,6 @@ public abstract class AbstractEntityMinecoloniesMonster extends AbstractFastMine
     public double getDifficulty()
     {
         return 1;
-    }
-
-    /**
-     * Vanilla monster: Despawn in peaceful
-     *
-     * @return
-     */
-    @Override
-    protected boolean shouldDespawnInPeaceful()
-    {
-        return true;
     }
 
     /**

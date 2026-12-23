@@ -1,5 +1,7 @@
 package com.minecolonies.core.datalistener;
 
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
 import com.google.common.collect.ImmutableList;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -26,7 +28,7 @@ import java.util.UUID;
 /**
  * Loads and listens to custom visitor data added
  */
-public class CustomVisitorListener extends SimpleJsonResourceReloadListener
+public class CustomVisitorListener extends SimpleJsonResourceReloadListener<JsonElement>
 {
     /**
      * Gson instance
@@ -60,7 +62,7 @@ public class CustomVisitorListener extends SimpleJsonResourceReloadListener
 
     public CustomVisitorListener()
     {
-        super(GSON, "visitors");
+        super(ExtraCodecs.JSON, FileToIdConverter.json("visitors"));
     }
 
     @Override

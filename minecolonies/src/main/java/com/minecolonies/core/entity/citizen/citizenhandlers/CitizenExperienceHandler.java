@@ -1,5 +1,6 @@
 package com.minecolonies.core.entity.citizen.citizenhandlers;
 
+import net.minecraft.server.level.ServerLevel;
 import com.minecolonies.api.colony.ICitizenData;
 import com.minecolonies.api.colony.buildings.IBuilding;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
@@ -129,9 +130,7 @@ public class CitizenExperienceHandler implements ICitizenExperienceHandler
     {
         int experience;
 
-        if (!CompatibilityUtils.getWorldFromCitizen(citizen).isClientSide() && citizen.getRecentlyHit() > 0 && citizen.checkCanDropLoot() && CompatibilityUtils.getWorldFromCitizen(
-          citizen).getGameRules().getBoolean(
-          GameRules.RULE_DOMOBLOOT))
+        if (!CompatibilityUtils.getWorldFromCitizen(citizen).isClientSide() && citizen.getRecentlyHit() > 0 && citizen.checkCanDropLoot() && ((ServerLevel) citizen.level()).getGameRules().get(GameRules.MOB_DROPS))
         {
             experience = (int) (citizen.getCitizenData().getCitizenSkillHandler().getTotalXP());
 

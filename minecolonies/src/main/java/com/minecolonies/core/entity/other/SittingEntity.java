@@ -1,5 +1,6 @@
 package com.minecolonies.core.entity.other;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.ldtteam.common.compat.TagIO;
@@ -67,7 +68,8 @@ public class SittingEntity extends Entity
     /**
      * Do not let the entity be destroyed
      */
-    public boolean hurt(DamageSource source, float amount)
+    @Override
+    public boolean hurtServer(final ServerLevel serverLevel, DamageSource source, float amount)
     {
         return false;
     }

@@ -1,5 +1,6 @@
 package com.minecolonies.core.generation.defaults;
 
+import net.minecraft.tags.BlockItemTags;
 import com.google.gson.JsonObject;
 import com.ldtteam.domumornamentum.block.types.ExtraBlockType;
 import com.minecolonies.api.blocks.ModBlocks;
@@ -118,7 +119,7 @@ public class DefaultItemTagsProvider extends ItemTagsProvider
           .add(Items.CAKE, Items.MELON, Items.RABBIT_FOOT, Items.FERMENTED_SPIDER_EYE)
           .add(Items.MOSS_BLOCK, Items.MOSS_CARPET, Items.SHROOMLIGHT)
           .add(Items.NETHER_WART_BLOCK, Items.WARPED_WART_BLOCK, Items.NETHER_SPROUTS, Items.MANGROVE_ROOTS, Items.HANGING_ROOTS, Items.CRIMSON_ROOTS, Items.WARPED_ROOTS)
-          .addTags(Tags.Items.CROPS, Tags.Items.EGGS, ItemTags.FLOWERS, ItemTags.FISHES, ItemTags.LEAVES, ItemTags.WOOL)
+          .addTags(Tags.Items.CROPS, Tags.Items.EGGS, BlockItemTags.FLOWERS.item(), ItemTags.FISHES, ItemTags.LEAVES, ItemTags.WOOL)
           .addTags(Tags.Items.FOODS_RAW_FISH, Tags.Items.FOODS_RAW_MEAT, Tags.Items.MUSHROOMS, ModTags.fungi);
         tag(ModTags.compostables_rich, "Rich-Quality Compostables")
                 .add(Items.PODZOL, ModBlocks.blockCompostedDirt.asItem());

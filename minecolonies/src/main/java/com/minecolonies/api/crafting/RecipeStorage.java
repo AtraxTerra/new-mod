@@ -337,7 +337,7 @@ public class RecipeStorage implements IRecipeStorage
         final Identifier type = builder.recipeType != null ? builder.recipeType
                 : builder.alternateOutputs.isEmpty() ? ModRecipeTypes.CLASSIC_ID : ModRecipeTypes.MULTI_OUTPUT_ID;
         final Registry<RecipeTypeEntry> recipeTypes = MinecoloniesAPIProxy.getInstance().getRecipeTypeRegistry();
-        this.recipeType = recipeTypes.get(type).getHandlerProducer().apply(this);
+        this.recipeType = recipeTypes.getValue(type).getHandlerProducer().apply(this);
 
         this.processInputsAndTools(builder.secondaryOutputs);
     }
@@ -372,7 +372,7 @@ public class RecipeStorage implements IRecipeStorage
                 continue;
             }
 
-            final ItemStack container = inputItem.getItemStack().getCraftingRemainingItem();
+            final ItemStack container = ItemStackUtils.getCraftingRemainder(inputItem.getItemStack());
             if (secOutputs == null && !ItemStackUtils.isEmpty(container))
             {
                 container.setCount(inputItem.getAmount());
@@ -512,7 +512,7 @@ public class RecipeStorage implements IRecipeStorage
         }
         else
         {
-            final ItemStack container = stack.getCraftingRemainingItem();
+            final ItemStack container = ItemStackUtils.getCraftingRemainder(stack);
             if(ItemStackUtils.isEmpty(container) || !ItemStackUtils.compareItemStacksIgnoreStackSize(stack, container, false, !storage.ignoreNBT()))
             {
                 neededCount = storage.getAmount() * qty;
@@ -647,7 +647,7 @@ public class RecipeStorage implements IRecipeStorage
         {
             for (final ItemStorage stack : input)
             {
-                final ItemStack container = stack.getItemStack().getCraftingRemainingItem();
+                final ItemStack container = ItemStackUtils.getCraftingRemainder(stack.getItemStack());
                 if (!ItemStackUtils.isEmpty(container))
                 {
                     container.setCount(stack.getAmount());
@@ -685,7 +685,7 @@ public class RecipeStorage implements IRecipeStorage
             return null;
         }
 
-        final AbstractEntityCitizen citizen = (AbstractEntityCitizen) context.getOptionalParameter(LootContextParams.THIS_ENTITY);
+        final AbstractEntityCitizen citizen = (AbstractEntityCitizen) context.contextMap().getOptional(LootContextParams.THIS_ENTITY);
 
         for (final ItemStorage storage : getCleanedInput())
         {

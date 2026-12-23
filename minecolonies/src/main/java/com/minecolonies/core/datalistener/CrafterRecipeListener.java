@@ -1,5 +1,7 @@
 package com.minecolonies.core.datalistener;
 
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
 import com.google.gson.*;
 import com.minecolonies.api.util.Log;
 import com.minecolonies.core.colony.crafting.CustomRecipe;
@@ -18,7 +20,7 @@ import static com.minecolonies.core.colony.crafting.CustomRecipe.*;
 /**
  * Loader for Json based crafter specific recipes
  */
-public class CrafterRecipeListener extends SimpleJsonResourceReloadListener
+public class CrafterRecipeListener extends SimpleJsonResourceReloadListener<JsonElement>
 {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
@@ -28,7 +30,7 @@ public class CrafterRecipeListener extends SimpleJsonResourceReloadListener
      */
     public CrafterRecipeListener()
     {
-        super(GSON, "crafterrecipes");
+        super(ExtraCodecs.JSON, FileToIdConverter.json("crafterrecipes"));
     }
 
     @Override

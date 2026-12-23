@@ -112,7 +112,7 @@ public interface IMCCommand
             return false;
         }
 
-        return player.level().getServer().getPlayerList().isOp(player.getGameProfile());
+        return player.level().getServer().getPlayerList().isOp(player.nameAndId());
     }
 
     @FunctionalInterface

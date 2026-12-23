@@ -1,5 +1,7 @@
 package com.minecolonies.core.entity.ai.workers.production;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.tags.ItemTags;
 import com.ldtteam.structurize.api.RotationMirror;
 import com.ldtteam.structurize.util.BlockUtils;
 import com.minecolonies.api.MinecoloniesAPIProxy;
@@ -244,11 +246,11 @@ public class EntityAIStructureMiner extends AbstractEntityAIStructureWithWorkOrd
             {
                 renderData.append(RENDER_META_STONE);
             }
-            else if (stack.canPerformAction(ItemAbilities.PICKAXE_DIG) && renderData.indexOf(RENDER_META_PICKAXE) == -1)
+            else if (stack.is(ItemTags.PICKAXES) && renderData.indexOf(RENDER_META_PICKAXE) == -1)
             {
                 renderData.append(RENDER_META_PICKAXE);
             }
-            else if (stack.canPerformAction(ItemAbilities.SHOVEL_DIG) && renderData.indexOf(RENDER_META_SHOVEL) == -1)
+            else if (stack.is(ItemTags.SHOVELS) && renderData.indexOf(RENDER_META_SHOVEL) == -1)
             {
                 renderData.append(RENDER_META_SHOVEL);
             }
@@ -1003,7 +1005,7 @@ public class EntityAIStructureMiner extends AbstractEntityAIStructureWithWorkOrd
 
                 final ResourceKey<LootTable> lootTableId = ResourceKey.create(Registries.LOOT_TABLE, LUCKY_ORE_LOOT_TABLE.withSuffix(String.valueOf(building.getBuildingLevel())));
                 final LootParams lootParams = new Builder((ServerLevel) this.world)
-                                                .withParameter(LootContextParams.ORIGIN, position.getCenter())
+                                                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(position))
                                                 .withParameter(LootContextParams.THIS_ENTITY, worker)
                                                 .withParameter(LootContextParams.TOOL, worker.getMainHandItem())
                                                 .create(LUCKY_ORE_PARAM_SET);

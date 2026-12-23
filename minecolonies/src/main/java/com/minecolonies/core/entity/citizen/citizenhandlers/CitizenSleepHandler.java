@@ -118,7 +118,7 @@ public class CitizenSleepHandler implements ICitizenSleepHandler
         citizen.setSleepingPos(bedLocation);
 
         citizen.setDeltaMovement(Vec3.ZERO);
-        citizen.hasImpulse = true;
+        citizen.needsSync = true;
 
         //Remove item while citizen is asleep.
         CitizenItemUtils.removeHeldItem(citizen);

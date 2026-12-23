@@ -31,7 +31,7 @@ public class PlantIngredient implements ICustomIngredient
 {
     private static final Lazy<PlantIngredient> INSTANCE = Lazy.of(PlantIngredient::new);
 
-    public static final MapCodec<PlantIngredient> CODEC = MapCodec.unitCodec(INSTANCE);
+    public static final MapCodec<PlantIngredient> CODEC = MapCodec.unit(INSTANCE);
 
     private final List<Holder<Item>> items;
 

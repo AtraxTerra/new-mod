@@ -14,7 +14,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import com.ldtteam.common.compat.INBTSerializable;
 import org.jetbrains.annotations.NotNull;
@@ -206,7 +205,7 @@ public class TravellingManager implements ITravellingManager, INBTSerializable<C
         {
             final CompoundTag data = new CompoundTag();
             data.putInt(NbtTagConstants.TAG_CITIZEN, citizenId);
-            data.put(NbtTagConstants.TAG_TARGET, NbtUtils.writeBlockPos(target));
+            data.store(NbtTagConstants.TAG_TARGET, BlockPos.CODEC, target);
             data.putInt(NbtTagConstants.TAG_INITIAL_TRAVEL_TIME, initialTravelTime);
             data.putInt(NbtTagConstants.TAG_REMAINING_TRAVEL_TIME, remainingTravelTime);
             return data;
@@ -216,7 +215,7 @@ public class TravellingManager implements ITravellingManager, INBTSerializable<C
         public void deserializeNBT(HolderLookup.@NotNull Provider provider, final CompoundTag nbt)
         {
             this.citizenId = nbt.getIntOr(NbtTagConstants.TAG_CITIZEN, 0);
-            this.target = NbtUtils.readBlockPos(nbt, NbtTagConstants.TAG_TARGET).orElse(BlockPos.ZERO);
+            this.target = nbt.read(NbtTagConstants.TAG_TARGET, BlockPos.CODEC).orElse(BlockPos.ZERO);
             this.initialTravelTime = nbt.getIntOr(NbtTagConstants.TAG_INITIAL_TRAVEL_TIME, 0);
             this.remainingTravelTime = nbt.getIntOr(NbtTagConstants.TAG_REMAINING_TRAVEL_TIME, 0);
         }

@@ -1,5 +1,6 @@
 package com.minecolonies.core.commands.colonycommands;
 
+import com.minecolonies.api.util.ProfileUtils;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.util.constant.translation.CommandTranslationConstants;
 import com.minecolonies.core.commands.arguments.ColonyIdArgument;
@@ -33,7 +34,7 @@ public class CommandChangeOwner implements IMCColonyOfficerCommand
         GameProfile profile;
         try
         {
-            profile = GameProfileArgument.getGameProfiles(context, PLAYERNAME_ARG).stream().findFirst().orElse(null);
+            profile = GameProfileArgument.getGameProfiles(context, PLAYERNAME_ARG).stream().findFirst().map(ProfileUtils::toProfile).orElse(null);
         }
         catch (CommandSyntaxException e)
         {

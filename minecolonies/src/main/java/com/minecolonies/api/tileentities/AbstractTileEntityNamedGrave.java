@@ -66,7 +66,7 @@ public class AbstractTileEntityNamedGrave extends BlockEntity
             final ListTag lines = compound.getListOrEmpty(TAG_CONTENT);
             for (int i = 0; i < lines.size(); i++)
             {
-                final String line = lines.getString(i);
+                final String line = lines.getStringOr(i, "");
                 textLines.add(line);
             }
         }

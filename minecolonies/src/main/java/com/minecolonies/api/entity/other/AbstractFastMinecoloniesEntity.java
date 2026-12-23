@@ -189,7 +189,7 @@ public abstract class AbstractFastMinecoloniesEntity extends PathfinderMob imple
      */
     @Nullable
     @Override
-    public Entity changeDimension(final TeleportTransition dimensionTransition)
+    public Entity teleport(final TeleportTransition dimensionTransition)
     {
         return null;
     }
@@ -201,20 +201,11 @@ public abstract class AbstractFastMinecoloniesEntity extends PathfinderMob imple
     }
 
     @Override
-    public void updateFluidOnEyes()
-    {
-        if (tickCount % 20 == randomVariance)
-        {
-            super.updateFluidOnEyes();
-        }
-    }
-
-    @Override
-    protected boolean updateInWaterStateAndDoFluidPushing()
+    protected boolean updateFluidInteraction()
     {
         if (tickCount % 10 == randomVariance % 10)
         {
-            isInFluid = super.updateInWaterStateAndDoFluidPushing();
+            isInFluid = super.updateFluidInteraction();
         }
 
         return isInFluid;
@@ -254,12 +245,12 @@ public abstract class AbstractFastMinecoloniesEntity extends PathfinderMob imple
     }
 
     @Override
-    public boolean isInWaterRainOrBubble()
+    public boolean isInWaterOrRain()
     {
         // Used to extinguish fire, only check if on fire
         if (getRemainingFireTicks() > 0 || level().isClientSide())
         {
-            return super.isInWaterRainOrBubble();
+            return super.isInWaterOrRain();
         }
 
         return false;
@@ -278,11 +269,6 @@ public abstract class AbstractFastMinecoloniesEntity extends PathfinderMob imple
                 this.setSharedFlag(7, flag);
             }
         }
-    }
-
-    @Override
-    protected void sendDebugPackets()
-    {
     }
 
     @Override
@@ -323,23 +309,23 @@ public abstract class AbstractFastMinecoloniesEntity extends PathfinderMob imple
     }
 
     @Override
-    public void knockback(double power, double xRatio, double zRatio)
+    public void knockback(double power, double xRatio, double zRatio, final DamageSource source, final float damage, final boolean comesFromEffect)
     {
         if (level().getGameTime() - lastKnockBack > 20 * 3)
         {
             lastKnockBack = level().getGameTime();
-            super.knockback(power, xRatio, zRatio);
+            super.knockback(power, xRatio, zRatio, source, damage, comesFromEffect);
         }
     }
 
     @Override
-    public boolean hurt(final DamageSource dmgSource, final float dmg)
+    public boolean hurtServer(final ServerLevel serverLevel, final DamageSource dmgSource, final float dmg)
     {
         if (dmgSource.getEntity() instanceof AbstractFastMinecoloniesEntity otherFastMinecolEntity && otherFastMinecolEntity.getTeamId() == getTeamId())
         {
             return false;
         }
-        return super.hurt(dmgSource, dmg);
+        return super.hurtServer(serverLevel, dmgSource, dmg);
     }
 
     /**

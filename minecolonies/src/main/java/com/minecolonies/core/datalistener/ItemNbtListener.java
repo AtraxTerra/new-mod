@@ -1,5 +1,7 @@
 package com.minecolonies.core.datalistener;
 
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
 import com.google.gson.*;
 import com.minecolonies.api.util.ItemStackUtils;
 import com.minecolonies.api.util.Log;
@@ -17,7 +19,7 @@ import java.util.*;
 /**
  * Loads and listens to get custom nbt matching rules.
  */
-public class ItemNbtListener extends SimpleJsonResourceReloadListener
+public class ItemNbtListener extends SimpleJsonResourceReloadListener<JsonElement>
 {
     /**
      * Gson instance
@@ -29,7 +31,7 @@ public class ItemNbtListener extends SimpleJsonResourceReloadListener
      */
     public ItemNbtListener()
     {
-        super(GSON, "compatibility");
+        super(ExtraCodecs.JSON, FileToIdConverter.json("compatibility"));
     }
 
     @Override

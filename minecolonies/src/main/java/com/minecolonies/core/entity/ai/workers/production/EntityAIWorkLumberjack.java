@@ -1,5 +1,6 @@
 package com.minecolonies.core.entity.ai.workers.production;
 
+import net.minecraft.tags.BlockItemTags;
 import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.compatibility.Compatibility;
 import com.minecolonies.api.entity.ai.statemachine.AITarget;
@@ -648,7 +649,7 @@ public class EntityAIWorkLumberjack extends AbstractEntityAICrafting<JobLumberja
      */
     public boolean walkToTree(final BlockPos workAt)
     {
-        if (workFrom == null || world.getBlockState(workFrom.above()).is(BlockTags.SAPLINGS) || world.getBlockState(workFrom).is(BlockTags.SAPLINGS))
+        if (workFrom == null || world.getBlockState(workFrom.above()).is(BlockItemTags.SAPLINGS.block()) || world.getBlockState(workFrom).is(BlockItemTags.SAPLINGS.block()))
         {
             workFrom = getWorkingPosition(workAt);
         }
@@ -802,9 +803,9 @@ public class EntityAIWorkLumberjack extends AbstractEntityAICrafting<JobLumberja
      */
     private boolean isOnSapling()
     {
-        return world.getBlockState(worker.blockPosition()).is(BlockTags.SAPLINGS)
-                 || world.getBlockState(worker.blockPosition().above()).is(BlockTags.SAPLINGS)
-                 || world.getBlockState(worker.blockPosition().below()).is(BlockTags.SAPLINGS);
+        return world.getBlockState(worker.blockPosition()).is(BlockItemTags.SAPLINGS.block())
+                 || world.getBlockState(worker.blockPosition().above()).is(BlockItemTags.SAPLINGS.block())
+                 || world.getBlockState(worker.blockPosition().below()).is(BlockItemTags.SAPLINGS.block());
     }
 
     /**
@@ -817,7 +818,7 @@ public class EntityAIWorkLumberjack extends AbstractEntityAICrafting<JobLumberja
     {
         final BlockState worldState = world.getBlockState(location);
         final Block worldBlock = worldState.getBlock();
-        if (!(worldBlock instanceof AirBlock) && !(worldState.is(BlockTags.SAPLINGS)) && !worldState.canBeReplaced())
+        if (!(worldBlock instanceof AirBlock) && !(worldState.is(BlockItemTags.SAPLINGS.block())) && !worldState.canBeReplaced())
         {
             return true;
         }

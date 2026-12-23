@@ -1,5 +1,7 @@
 package com.minecolonies.api.research;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.item.crafting.Ingredient;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -533,7 +535,7 @@ public abstract class AbstractResearchProvider implements DataProvider
          */
         public Research addItemCost(final TagKey<Item> tag, final int count, final HolderLookup.Provider provider)
         {
-            return addItemCost(SizedIngredient.of(tag, count), provider);
+            return addItemCost(new SizedIngredient(Ingredient.of(provider.lookupOrThrow(Registries.ITEM).getOrThrow(tag)), count), provider);
         }
 
         /**

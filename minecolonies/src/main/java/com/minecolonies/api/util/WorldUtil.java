@@ -221,18 +221,7 @@ public class WorldUtil
      */
     public static boolean isOfWorldType(@NotNull final Level world, @NotNull final ResourceKey<DimensionType> type)
     {
-        RegistryAccess dynRegistries = world.registryAccess();
-        Identifier loc = dynRegistries.registry(Registries.DIMENSION_TYPE).get().getKey(world.dimensionType());
-        if (loc == null)
-        {
-            if (world.isClientSide())
-            {
-                return world.dimensionType().effectsLocation().equals(type.identifier());
-            }
-            return false;
-        }
-        ResourceKey<DimensionType> regKey = ResourceKey.create(Registries.DIMENSION_TYPE, loc);
-        return regKey == type;
+        return world.dimensionTypeRegistration().is(type);
     }
 
     /**
@@ -245,7 +234,7 @@ public class WorldUtil
      */
     public static boolean isPeaceful(@NotNull final Level world)
     {
-        return !world.getLevelData().getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING) || world.getDifficulty().equals(Difficulty.PEACEFUL);
+        return world instanceof final ServerLevel serverLevel && !serverLevel.getGameRules().get(GameRules.SPAWN_MOBS) || world.getDifficulty().equals(Difficulty.PEACEFUL);
     }
 
     /**

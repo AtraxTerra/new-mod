@@ -1,5 +1,7 @@
 package com.minecolonies.core.entity.other;
 
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -75,7 +77,7 @@ public class CustomArrowEntity extends Arrow
     @Override
     protected void onHitEntity(EntityHitResult traceResult)
     {
-        final double prevDamage = getBaseDamage();
+        final double prevDamage = baseDamage;
 
         // Reduce damage by motion before vanilla increases it by the same factor, so our damage stays.
         float f = (float) this.getDeltaMovement().length();
@@ -99,7 +101,7 @@ public class CustomArrowEntity extends Arrow
                 {
                     source = level().damageSources().arrow(this, shooter);
                 }
-                player.hurt(source, (float) getBaseDamage());
+                player.hurt(source, (float) baseDamage);
                 setBaseDamage(0);
             }
         }
@@ -135,7 +137,7 @@ public class CustomArrowEntity extends Arrow
     @Override
     public boolean shouldFall()
     {
-        if (this.inGround)
+        if (this.isInGround())
         {
             final AABB aabb = (new AABB(this.position(), this.position())).inflate(0.06D);
             for(VoxelShape voxelshape : this.level().getBlockCollisions(null, aabb)) {
@@ -150,13 +152,13 @@ public class CustomArrowEntity extends Arrow
     }
 
     @Override
-    public boolean save(@NotNull CompoundTag nbt)
+    public boolean save(@NotNull final ValueOutput output)
     {
         return false;
     }
 
     @Override
-    public void load(@NotNull CompoundTag nbt)
+    public void load(@NotNull final ValueInput input)
     {
         discard();
     }

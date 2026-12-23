@@ -99,37 +99,37 @@ public class EntityInitializer
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.BARBARIAN = build(registry, "barbarian",
-              EntityType.Builder.of(EntityBarbarianRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityBarbarianRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.ARCHERBARBARIAN = build(registry, "archerbarbarian",
-              EntityType.Builder.of(EntityArcherBarbarianRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityArcherBarbarianRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CHIEFBARBARIAN = build(registry, "chiefbarbarian",
-              EntityType.Builder.of(EntityChiefBarbarianRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityChiefBarbarianRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.PIRATE = build(registry, "pirate",
-              EntityType.Builder.of(EntityPirateRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityPirateRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.ARCHERPIRATE = build(registry, "archerpirate",
-              EntityType.Builder.of(EntityArcherPirateRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityArcherPirateRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CHIEFPIRATE = build(registry, "chiefpirate",
-              EntityType.Builder.of(EntityCaptainPirateRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityCaptainPirateRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
@@ -153,37 +153,37 @@ public class EntityInitializer
                 .sized(CavalryHorseEntity.SLIM_W, CavalryHorseEntity.BASE_H));           
 
             ModEntities.MUMMY = build(registry, "mummy",
-              EntityType.Builder.of(EntityMummyRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityMummyRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.ARCHERMUMMY = build(registry, "archermummy",
-              EntityType.Builder.of(EntityArcherMummyRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityArcherMummyRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.PHARAO = build(registry, "pharao",
-              EntityType.Builder.of(EntityPharaoRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityPharaoRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.AMAZON = build(registry, "amazon",
-              EntityType.Builder.of(EntityArcherAmazonRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityArcherAmazonRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.AMAZONSPEARMAN = build(registry, "amazonspearman",
-              EntityType.Builder.of(EntityAmazonSpearmanRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityAmazonSpearmanRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.AMAZONCHIEF = build(registry, "amazonchief",
-              EntityType.Builder.of(EntityAmazonChiefRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityAmazonChiefRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
@@ -210,19 +210,19 @@ public class EntityInitializer
                 .setShouldReceiveVelocityUpdates(true));
 
             ModEntities.SHIELDMAIDEN = build(registry, "shieldmaiden",
-              EntityType.Builder.of(EntityShieldmaidenRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityShieldmaidenRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.NORSEMEN_ARCHER = build(registry, "norsemenarcher",
-              EntityType.Builder.of(EntityNorsemenArcherRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityNorsemenArcherRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.NORSEMEN_CHIEF = build(registry, "norsemenchief",
-              EntityType.Builder.of(EntityNorsemenChiefRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityNorsemenChiefRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
@@ -235,19 +235,19 @@ public class EntityInitializer
                 .setShouldReceiveVelocityUpdates(true));
 
             ModEntities.DROWNED_PIRATE = build(registry, "drownedpirate",
-              EntityType.Builder.of(EntityDrownedPirateRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityDrownedPirateRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.DROWNED_ARCHERPIRATE = build(registry, "drownedarcherpirate",
-              EntityType.Builder.of(EntityDrownedArcherPirateRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityDrownedArcherPirateRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.DROWNED_CHIEFPIRATE = build(registry, "drownedchiefpirate",
-              EntityType.Builder.of(EntityDrownedCaptainPirateRaider::new, MobCategory.MONSTER)
+              EntityType.Builder.of(EntityDrownedCaptainPirateRaider::new, MobCategory.MONSTER).notInPeaceful()
                 .setTrackingRange(ENTITY_TRACKING_RANGE)
                 .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                 .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
@@ -255,109 +255,109 @@ public class EntityInitializer
             // Camp Raiders
 
             ModEntities.CAMP_BARBARIAN = build(registry, "campbarbarian",
-                    EntityType.Builder.of(EntityBarbarian::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityBarbarian::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CAMP_ARCHERBARBARIAN = build(registry, "camparcherbarbarian",
-                    EntityType.Builder.of(EntityArcherBarbarian::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityArcherBarbarian::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CAMP_CHIEFBARBARIAN = build(registry, "campchiefbarbarian",
-                    EntityType.Builder.of(EntityChiefBarbarian::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityChiefBarbarian::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CAMP_PIRATE = build(registry, "camppirate",
-                    EntityType.Builder.of(EntityPirate::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityPirate::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CAMP_ARCHERPIRATE = build(registry, "camparcherpirate",
-                    EntityType.Builder.of(EntityArcherPirate::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityArcherPirate::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CAMP_CHIEFPIRATE = build(registry, "campchiefpirate",
-                    EntityType.Builder.of(EntityCaptainPirate::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityCaptainPirate::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CAMP_AMAZON = build(registry, "campamazon",
-                    EntityType.Builder.of(EntityArcherAmazon::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityArcherAmazon::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CAMP_AMAZONSPEARMAN = build(registry, "campamazonspearman",
-                    EntityType.Builder.of(EntityAmazonSpearman::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityAmazonSpearman::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CAMP_AMAZONCHIEF = build(registry, "campamazonchief",
-                    EntityType.Builder.of(EntityAmazonChief::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityAmazonChief::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CAMP_MUMMY = build(registry, "campmummy",
-                    EntityType.Builder.of(EntityMummy::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityMummy::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CAMP_ARCHERMUMMY = build(registry, "camparchermummy",
-                    EntityType.Builder.of(EntityArcherMummy::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityArcherMummy::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CAMP_PHARAO = build(registry, "camppharao",
-                    EntityType.Builder.of(EntityPharao::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityPharao::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CAMP_SHIELDMAIDEN = build(registry, "campshieldmaiden",
-                    EntityType.Builder.of(EntityShieldmaiden::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityShieldmaiden::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CAMP_NORSEMEN_ARCHER = build(registry, "campnorsemenarcher",
-                    EntityType.Builder.of(EntityNorsemenArcher::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityNorsemenArcher::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CAMP_NORSEMEN_CHIEF = build(registry, "campnorsemenchief",
-                    EntityType.Builder.of(EntityNorsemenChief::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityNorsemenChief::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CAMP_DROWNED_PIRATE = build(registry, "campdrownedpirate",
-                    EntityType.Builder.of(EntityDrownedPirate::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityDrownedPirate::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CAMP_DROWNED_ARCHERPIRATE = build(registry, "campdrownedarcherpirate",
-                    EntityType.Builder.of(EntityDrownedArcherPirate::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityDrownedArcherPirate::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));
 
             ModEntities.CAMP_DROWNED_CHIEFPIRATE = build(registry, "campdrownedchiefpirate",
-                    EntityType.Builder.of(EntityDrownedCaptainPirate::new, MobCategory.MONSTER)
+                    EntityType.Builder.of(EntityDrownedCaptainPirate::new, MobCategory.MONSTER).notInPeaceful()
                             .setTrackingRange(ENTITY_TRACKING_RANGE)
                             .setUpdateInterval(ENTITY_UPDATE_FREQUENCY)
                             .sized((float) CITIZEN_WIDTH, (float) CITIZEN_HEIGHT));

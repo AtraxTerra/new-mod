@@ -170,8 +170,8 @@ public class TileEntityDecorationController extends BlockEntity implements IBlue
         }
 
         // inexplicably IBlueprintDataProviderBE does not load the pack/path even though it saved them
-        this.packName = compound.getCompoundOrEmpty(TAG_BLUEPRINTDATA).getString(TAG_PACK);
-        this.schematicPath = compound.getCompoundOrEmpty(TAG_BLUEPRINTDATA).getString(TAG_PATH);
+        this.packName = compound.getCompoundOrEmpty(TAG_BLUEPRINTDATA).getStringOr(TAG_PACK, "");
+        this.schematicPath = compound.getCompoundOrEmpty(TAG_BLUEPRINTDATA).getStringOr(TAG_PATH, "");
 
         // the rest of this is backwards compat code that can be removed at some point (maybe even now)
         if(compound.contains(TAG_PATH) && StringUtils.isEmpty(this.schematicName))

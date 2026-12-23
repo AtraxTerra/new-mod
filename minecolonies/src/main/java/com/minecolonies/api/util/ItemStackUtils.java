@@ -1,5 +1,6 @@
 package com.minecolonies.api.util;
 
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.locale.Language;
 import net.minecraft.core.component.DataComponents;
@@ -215,9 +216,11 @@ public final class ItemStackUtils
             }
             else if (entity instanceof ArmorStand)
             {
-                request.add(new ItemStorage(entity.getPickedResult(new EntityHitResult(placer))));
-                ((ArmorStand) entity).getArmorSlots().forEach(item -> request.add(new ItemStorage(item)));
-                ((ArmorStand) entity).getHandSlots().forEach(item -> request.add(new ItemStorage(item)));
+                request.add(new ItemStorage(entity.getPickResult()));
+                for (final EquipmentSlot slot : EquipmentSlot.VALUES)
+                {
+                    request.add(new ItemStorage(((ArmorStand) entity).getItemBySlot(slot)));
+                }
             }
 
             /*
@@ -959,7 +962,7 @@ public final class ItemStackUtils
     @OnlyIn(Dist.CLIENT)
     public static Component getTranslatedName(@NotNull final SizedIngredient ingredient)
     {
-        if (ingredient.ingredient().hasNoItems())
+        if (ingredient.ingredient().isEmpty())
         {
             return Component.empty();
         }
@@ -979,11 +982,21 @@ public final class ItemStackUtils
         {
             if (items.length == 1)
             {
-                return items[0].getItem().getDescription();
+                return items[0].getItemName();
             }
             return Component.translatable(String.join("/", Collections.nCopies(items.length, "%s")),
-                    Arrays.stream(items).map(ItemStack::getItem).map(Item::getDescription).toArray());
+                    Arrays.stream(items).map(ItemStack::getItemName).toArray());
         }));
+    }
+
+    /**
+     * @return what is left of the stack after crafting with it, or empty.
+     */
+    @NotNull
+    public static ItemStack getCraftingRemainder(@NotNull final ItemStack stack)
+    {
+        final ItemStackTemplate remainder = stack.getCraftingRemainder();
+        return remainder == null ? ItemStack.EMPTY : remainder.create();
     }
 
     /**
@@ -1005,10 +1018,9 @@ public final class ItemStackUtils
         return BuiltInRegistries.ITEM.getTags()
                 .filter(e ->
                 {
-                    HolderSet.Named<Item> tag = e.getSecond();
-                    return areEquivalent(tag, values);
+                    return areEquivalent(e, values);
                 })
-                .map(Pair::getFirst)
+                .map(HolderSet.Named::key)
                 .findFirst();
     }
 

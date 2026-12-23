@@ -1,5 +1,6 @@
 package com.minecolonies.api.colony.savedata;
 
+import net.minecraft.world.level.saveddata.SavedDataType;
 import com.google.common.collect.ArrayListMultimap;
 import com.google.common.collect.Multimap;
 import com.minecolonies.api.colony.IColony;
@@ -32,16 +33,19 @@ public class ServerColonySaveData extends SavedData implements IServerColonySave
     /**
      * World save data name.
      */
-    public static final String NAME = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "colony_manager").toDebugFileName();
+    public static final Identifier NAME = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "colony_manager");
 
     /**
      * Worldsavedata factory.
      */
-    public static final SavedData.Factory<ServerColonySaveData> FACTORY = new SavedData.Factory<>(ServerColonySaveData::new, (d,a) -> {
-        final ServerColonySaveData colonyManagerData = new ServerColonySaveData();
-        colonyManagerData.readNBT(a, d);
-        return colonyManagerData;
-    });
+    public static final SavedDataType<ServerColonySaveData> TYPE = new SavedDataType<>(NAME,
+        level -> new ServerColonySaveData(),
+        level -> CompoundTag.CODEC.xmap(tag ->
+        {
+            final ServerColonySaveData colonyManagerData = new ServerColonySaveData();
+            colonyManagerData.readNBT(level.registryAccess(), tag);
+            return colonyManagerData;
+        }, data -> data.writeNBT(level.registryAccess(), new CompoundTag())));
 
     /**
      * The list of all colonies.
@@ -57,13 +61,6 @@ public class ServerColonySaveData extends SavedData implements IServerColonySave
     private ServerColonySaveData()
     {
 
-    }
-
-    @NotNull
-    @Override
-    public CompoundTag save(final @NotNull CompoundTag tag, @NotNull final HolderLookup.Provider provider)
-    {
-        return writeNBT(provider, tag);
     }
 
     @Override

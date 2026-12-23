@@ -32,7 +32,6 @@ import com.minecolonies.core.client.render.mobs.pirates.RendererPirate;
 import com.minecolonies.core.client.render.projectile.FireArrowRenderer;
 import com.minecolonies.core.client.render.projectile.RendererSpear;
 import com.minecolonies.core.client.render.worldevent.ColonyBlueprintRenderer;
-import net.minecraft.world.item.crafting.RecipeBookCategories;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -49,7 +48,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterRecipeBookCategoriesEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
@@ -372,14 +370,6 @@ public class ClientRegistryHandler
                                                                            (entity != null && entity.isUsingItem() && entity.getUseItem() == item) ? 1.0F : 0.0F);
         ItemProperties.register(ModItems.buildGoggles, Identifier.withDefaultNamespace("disabled"), (item, world, entity, light) ->
                 (ColonyBlueprintRenderer.willRenderBlueprints() ? 0.0F : 1.0F));
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    @SubscribeEvent
-    public static void registerRecipeBookCategories(@NotNull final RegisterRecipeBookCategoriesEvent event)
-    {
-        // not worthwhile creating a category for compost, as we never unlock them in the book; this hides some warnings
-        event.registerRecipeCategoryFinder(ModRecipeSerializer.CompostRecipeType.get(), r -> RecipeBookCategories.UNKNOWN);
     }
 
     @OnlyIn(Dist.CLIENT)

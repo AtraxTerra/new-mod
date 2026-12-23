@@ -75,7 +75,7 @@ public class HappinessRegistry
         final Identifier modifierType = compound.contains(NbtTagConstants.TAG_MODIFIER_TYPE)
                                                 ? Identifier.parse(compound.getStringOr(NbtTagConstants.TAG_MODIFIER_TYPE, ""))
                                                 : Identifier.fromNamespaceAndPath(Constants.MOD_ID, "null");
-        final IHappinessModifier modifier = getHappinessTypeRegistry().get(modifierType).create();
+        final IHappinessModifier modifier = getHappinessTypeRegistry().getValue(modifierType).create();
 
         if (modifier != null)
         {

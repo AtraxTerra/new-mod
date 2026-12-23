@@ -1,5 +1,6 @@
 package com.minecolonies.core.colony;
 
+import com.minecolonies.api.util.constant.NbtTagConstants;
 import net.minecraft.core.UUIDUtil;
 import com.minecolonies.api.IMinecoloniesAPI;
 import com.minecolonies.api.MinecoloniesAPIProxy;
@@ -1356,7 +1357,7 @@ public class CitizenData implements ICitizenData
 
         nbtTagCompound.put(TAG_NEW_SKILLS, citizenSkillHandler.write());
 
-        BlockPosUtil.write(nbtTagCompound, TAG_POS, getEntity().isPresent() ? getEntity().get().blockPosition() : lastPosition);
+        BlockPosUtil.write(nbtTagCompound, NbtTagConstants.TAG_POS, getEntity().isPresent() ? getEntity().get().blockPosition() : lastPosition);
         if (nextRespawnPos != null)
         {
             BlockPosUtil.write(nbtTagCompound, TAG_RESPAWN_POS, nextRespawnPos);
@@ -1477,7 +1478,7 @@ public class CitizenData implements ICitizenData
             voiceProfile = random.nextInt(NUM_SOUND_PROFILES);
         }
 
-        lastPosition = BlockPosUtil.read(nbtTagCompound, TAG_POS);
+        lastPosition = BlockPosUtil.read(nbtTagCompound, NbtTagConstants.TAG_POS);
 
         if (nbtTagCompound.contains(TAG_RESPAWN_POS))
         {
@@ -1550,7 +1551,7 @@ public class CitizenData implements ICitizenData
             for (int i = 0; i < levelTagList.size(); ++i)
             {
                 final CompoundTag levelExperienceAtJob = levelTagList.getCompoundOrEmpty(i);
-                final String jobName = levelExperienceAtJob.getString(TAG_NAME);
+                final String jobName = levelExperienceAtJob.getStringOr(TAG_NAME, "");
                 final int level = Math.min(levelExperienceAtJob.getIntOr(TAG_LEVEL, 0), MAX_CITIZEN_LEVEL);
                 levels.put(jobName, level);
             }

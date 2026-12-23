@@ -1,5 +1,6 @@
 package com.minecolonies.core.colony.buildings.workerbuildings;
 
+import net.minecraft.tags.BlockItemTags;
 import com.google.common.collect.ImmutableList;
 import com.minecolonies.api.blocks.ModBlocks;
 import com.minecolonies.api.colony.IColony;
@@ -176,7 +177,7 @@ public class BuildingFlorist extends AbstractBuilding
                          .collect(Collectors.toSet());
             case 2:
                 return IColonyManager.getInstance().getCompatibilityManager().getCopyOfPlantables().stream()
-                         .filter(itemStorage -> itemStorage.getItemStack().is(ItemTags.SMALL_FLOWERS))
+                         .filter(itemStorage -> itemStorage.getItemStack().is(BlockItemTags.SMALL_FLOWERS.item()))
                          .collect(Collectors.toSet());
             case 3:
             case 4:

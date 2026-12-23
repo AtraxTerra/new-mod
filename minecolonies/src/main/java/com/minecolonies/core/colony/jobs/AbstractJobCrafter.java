@@ -1,5 +1,6 @@
 package com.minecolonies.core.colony.jobs;
 
+import com.ldtteam.common.compat.StackIO;
 import com.google.common.collect.ImmutableList;
 import com.minecolonies.api.client.render.modeltype.ModModelTypes;
 import com.minecolonies.api.colony.ICitizenData;
@@ -118,7 +119,7 @@ public abstract class AbstractJobCrafter<AI extends AbstractEntityAIBasic<J, ? e
         final ListTag items = new ListTag();
         for (final Map.Entry<ItemStorage, Integer> item : secondaryOutputs.object2IntEntrySet())
         {
-            items.add(item.getKey().getItemStack().copyWithCount(item.getValue()).save(provider));
+            items.add(StackIO.save(provider, item.getKey().getItemStack().copyWithCount(item.getValue())));
         }
         compound.put(NbtTagConstants.TAG_SECONDARY_OUTPUTS, items);
         return compound;

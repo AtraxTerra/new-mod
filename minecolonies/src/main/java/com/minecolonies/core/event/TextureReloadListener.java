@@ -1,6 +1,9 @@
 package com.minecolonies.core.event;
 
-import com.ldtteam.blockui.AtlasManager;
+import net.minecraft.client.resources.metadata.gui.GuiMetadataSection;
+import net.neoforged.neoforge.client.event.RegisterTextureAtlasesEvent;
+import com.ldtteam.blockui.mod.BlockUI;
+import net.minecraft.client.resources.model.sprite.AtlasManager.AtlasConfig;
 import com.minecolonies.api.util.constant.Constants;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -71,10 +74,15 @@ public class TextureReloadListener extends SimplePreparableReloadListener<Textur
     @SubscribeEvent
     public static void modInitClient(final AddClientReloadListenersEvent event)
     {
-        event.registerReloadListener(new TextureReloadListener());
+        event.addListener(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "citizen_textures"), new TextureReloadListener());
+    }
 
-        // registry minecolonies gui atlas
-        AtlasManager.INSTANCE.addAtlas(event::registerReloadListener, Constants.MOD_ID);
+    @SubscribeEvent
+    public static void onRegisterTextureAtlases(final RegisterTextureAtlasesEvent event)
+    {
+        final Identifier atlas = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "minecolonies_gui");
+        BlockUI.NAMESPACE_TO_ATLAS_MAP.put(Constants.MOD_ID, atlas);
+        event.register(new AtlasConfig(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/atlas/minecolonies_gui.png"), atlas, false, Set.of(GuiMetadataSection.TYPE)));
     }
 }
 

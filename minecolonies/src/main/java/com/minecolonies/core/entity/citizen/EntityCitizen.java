@@ -1,5 +1,6 @@
 package com.minecolonies.core.entity.citizen;
 
+import com.ldtteam.common.compat.EntityIO;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.ldtteam.common.compat.TagIO;
 import net.minecraft.world.level.storage.ValueInput;
@@ -874,9 +875,9 @@ public class EntityCitizen extends AbstractEntityCitizen implements IThreatTable
      */
     private void decreaseWalkingSaturation()
     {
-        if (walkDist - lastDistanceWalked > ACTIONS_EACH_BLOCKS_WALKED)
+        if (moveDist - lastDistanceWalked > ACTIONS_EACH_BLOCKS_WALKED)
         {
-            lastDistanceWalked = walkDist;
+            lastDistanceWalked = moveDist;
             decreaseSaturationForContinuousAction();
         }
     }
@@ -1230,7 +1231,7 @@ public class EntityCitizen extends AbstractEntityCitizen implements IThreatTable
     }
 
     @Override
-    public boolean hurt(@NotNull final DamageSource damageSource, final float damage)
+    public boolean hurtServer(final ServerLevel serverLevel, @NotNull final DamageSource damageSource, final float damage)
     {
         // TODO: temporary debug data
         if (damageSource.getEntity() instanceof Player player && player.isCreative() && player.getMainHandItem().getItem() == ModItems.scanAnalyzer)
@@ -1238,7 +1239,7 @@ public class EntityCitizen extends AbstractEntityCitizen implements IThreatTable
             CompoundTag tag = new CompoundTag();
             try
             {
-                save(tag);
+                EntityIO.save(this, tag);
             }
             catch (Exception e)
             {
@@ -1269,11 +1270,23 @@ public class EntityCitizen extends AbstractEntityCitizen implements IThreatTable
 
         if (getCitizenColonyHandler().getColonyOrRegister() == null)
         {
-            return super.hurt(damageSource, damage);
+            return super.hurtServer(serverLevel, damageSource, damage);
         }
 
         // Maxdmg cap so citizens need a certain amount of hits to die, so we get more gameplay value and less scaling issues.
-        return handleDamagePerformed(damageSource, damage, sourceEntity);
+        return handleDamagePerformed(serverLevel, damageSource, damage, sourceEntity);
+    }
+
+    /**
+     * Damage the shield absorbed from the hit being handled.
+     */
+    private float blockedDamage = 0;
+
+    @Override
+    public float applyItemBlocking(final ServerLevel level, final DamageSource source, final float damage)
+    {
+        blockedDamage = super.applyItemBlocking(level, source, damage);
+        return blockedDamage;
     }
 
     ///////// -------------------- The Handlers -------------------- /////////
@@ -1349,7 +1362,7 @@ public class EntityCitizen extends AbstractEntityCitizen implements IThreatTable
         return (float) Math.min(MAX_SPEED_FACTOR, super.getSpeed());
     }
 
-    private boolean handleDamagePerformed(@NotNull final DamageSource damageSource, final float damage, final Entity sourceEntity)
+    private boolean handleDamagePerformed(final ServerLevel serverLevel, @NotNull final DamageSource damageSource, final float damage, final Entity sourceEntity)
     {
         float damageInc = Math.min(damage, (getMaxHealth() * 0.2f));
 
@@ -1419,13 +1432,11 @@ public class EntityCitizen extends AbstractEntityCitizen implements IThreatTable
             }
         }
 
-        boolean result = super.hurt(damageSource, damageInc);
+        blockedDamage = 0;
+        boolean result = super.hurtServer(serverLevel, damageSource, damageInc);
         if (!result)
         {
-            LivingShieldBlockEvent ev;
-            if (damageInc > 0.0F && !this.damageContainers.empty() && (ev = CommonHooks.onDamageBlock(this, this.damageContainers.peek(), this.isDamageSourceBlocked(damageSource))).getBlocked())
             {
-                final float blockedDamage = this.damageContainers.peek().getBlockedDamage();
                 if (blockedDamage > 0)
                 {
                     if (getItemInHand(getUsedItemHand()).getItem() instanceof ShieldItem)
@@ -1691,7 +1702,7 @@ public class EntityCitizen extends AbstractEntityCitizen implements IThreatTable
     }
 
     @Override
-    protected void dropEquipment()
+    protected void dropEquipment(final ServerLevel level)
     {
         //Drop actual inventory
         for (int i = 0; i < getInventoryCitizen().getSlots(); i++)
@@ -1702,21 +1713,6 @@ public class EntityCitizen extends AbstractEntityCitizen implements IThreatTable
                 CitizenItemUtils.entityDropItem(this, itemstack);
             }
         }
-    }
-
-    @NotNull
-    @Override
-    public Iterable<ItemStack> getAllSlots()
-    {
-        if (citizenData != null)
-        {
-            return citizenData.getInventory().getIterableArmorAndHandInv();
-        }
-        else if (citizenDataView != null)
-        {
-            return citizenDataView.getInventory().getIterableArmorAndHandInv();
-        }
-        return super.getAllSlots();
     }
 
     @NotNull
@@ -1809,7 +1805,7 @@ public class EntityCitizen extends AbstractEntityCitizen implements IThreatTable
     }
 
     @Override
-    protected void pickUpItem(final ItemEntity itemEntity)
+    protected void pickUpItem(final ServerLevel level, final ItemEntity itemEntity)
     {
         /*
          * Intentionally left empty.
@@ -1955,7 +1951,7 @@ public class EntityCitizen extends AbstractEntityCitizen implements IThreatTable
      */
     private boolean decreaseIdleSaturation()
     {
-        if (citizenData != null && level() != null && !level().isNight() && !citizenSleepHandler.isAsleep())
+        if (citizenData != null && level() != null && !level().isDarkOutside() && !citizenSleepHandler.isAsleep())
         {
             final int buildingLevel = citizenData.getHomeBuilding() == null ? 0 :  citizenData.getHomeBuilding().getBuildingLevelEquivalent();
             double decrease = computeSaturationConsumptionFactor(buildingLevel);

@@ -1,5 +1,6 @@
 package com.minecolonies.core.entity.ai.workers.production.agriculture;
 
+import net.minecraft.tags.BlockItemTags;
 import com.minecolonies.api.colony.interactionhandling.ChatPriority;
 import com.minecolonies.api.entity.ai.statemachine.AITarget;
 import com.minecolonies.api.entity.ai.statemachine.states.IAIState;
@@ -137,7 +138,7 @@ public class EntityAIWorkFlorist extends AbstractEntityAIInteract<JobFlorist, Bu
     @Override
     protected void updateRenderMetaData()
     {
-        worker.setRenderMetadata((InventoryUtils.hasItem(worker.getItemHandlerCitizen(), stack -> stack.is(ItemTags.FLOWERS)) ? RENDER_META_FLOWERS : "") + (getState() == IDLE ? "" : RENDER_META_WORKING));
+        worker.setRenderMetadata((InventoryUtils.hasItem(worker.getItemHandlerCitizen(), stack -> stack.is(BlockItemTags.FLOWERS.item())) ? RENDER_META_FLOWERS : "") + (getState() == IDLE ? "" : RENDER_META_WORKING));
     }
 
     /**
@@ -402,7 +403,7 @@ public class EntityAIWorkFlorist extends AbstractEntityAIInteract<JobFlorist, Bu
         List<ItemStack> drops = Block.getDrops(state, world, pos, null, worker, worker.getMainHandItem());
         for (ItemStack drop : drops) 
         {
-            if (drop.is(ItemTags.FLOWERS)) 
+            if (drop.is(BlockItemTags.FLOWERS.item())) 
             { 
                 flowerDrops.add(drop.getItem().getDescriptionId());
             }

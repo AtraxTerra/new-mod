@@ -1,5 +1,7 @@
 package com.minecolonies.core.event;
 
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
 import com.google.gson.*;
 import com.minecolonies.api.util.Log;
 import com.minecolonies.api.util.constant.Constants;
@@ -31,7 +33,7 @@ import static com.minecolonies.core.generation.DataGeneratorConstants.COLONY_STO
  * Loads and listens to colony story changes.
  */
 @EventBusSubscriber(value = Dist.CLIENT, modid = Constants.MOD_ID)
-public class ColonyStoryListener extends SimpleJsonResourceReloadListener
+public class ColonyStoryListener extends SimpleJsonResourceReloadListener<JsonElement>
 {
     /**
      * Gson instance
@@ -67,7 +69,7 @@ public class ColonyStoryListener extends SimpleJsonResourceReloadListener
     @SubscribeEvent
     public static void modInitClient(final AddClientReloadListenersEvent event)
     {
-        event.registerReloadListener(new ColonyStoryListener());
+        event.addListener(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "colony_stories"), new ColonyStoryListener());
     }
 
     /**
@@ -75,7 +77,7 @@ public class ColonyStoryListener extends SimpleJsonResourceReloadListener
      */
     public ColonyStoryListener()
     {
-        super(GSON, COLONY_STORIES_DIR);
+        super(ExtraCodecs.JSON, FileToIdConverter.json(COLONY_STORIES_DIR));
     }
 
     /**
@@ -227,7 +229,7 @@ public class ColonyStoryListener extends SimpleJsonResourceReloadListener
             {
                 final RegistryAccess registryAccess = ServerLifecycleHooks.getCurrentServer().registryAccess();
                 final ResourceKey<Biome> key = ResourceKey.create(Registries.BIOME, Identifier.parse(value));
-                final Holder<Biome> biome = registryAccess.lookupOrThrow(Registries.BIOME).getHolderOrThrow(key);
+                final Holder<Biome> biome = registryAccess.lookupOrThrow(Registries.BIOME).getOrThrow(key);
                 return new BiomeFilter(b -> b.equals(biome));
             }
         }

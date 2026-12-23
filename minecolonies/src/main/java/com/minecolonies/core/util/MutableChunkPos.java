@@ -4,36 +4,32 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.ChunkPos;
 
-public class MutableChunkPos extends ChunkPos
+public class MutableChunkPos
 {
     private int mutableX;
     private int mutableZ;
 
     public MutableChunkPos(final int x, int z)
     {
-        super(x, z);
         this.mutableX = x;
         this.mutableZ = z;
     }
 
     public MutableChunkPos(final BlockPos pos)
     {
-        super(pos);
         this.mutableX = pos.getX() >> 4;
         this.mutableZ = pos.getZ() >> 4;
     }
 
     public MutableChunkPos(final long longIn)
     {
-        super(longIn);
         this.mutableX = (int) longIn;
         this.mutableZ = (int) (longIn >> 32);
     }
 
-    @Override
-    public long toLong()
+    public long pack()
     {
-        return asLong(this.mutableX, this.mutableZ);
+        return ChunkPos.pack(this.mutableX, this.mutableZ);
     }
 
     @Override
@@ -65,48 +61,40 @@ public class MutableChunkPos extends ChunkPos
         }
     }
 
-    @Override
     public int getMinBlockX() {
        return SectionPos.sectionToBlockCoord(this.mutableX);
     }
 
-    @Override
     public int getMinBlockZ()
     {
         return SectionPos.sectionToBlockCoord(this.mutableZ);
     }
 
-    @Override
     public int getBlockX(final int offset)
     {
         return SectionPos.sectionToBlockCoord(this.mutableX, offset);
     }
 
-    @Override
     public int getBlockZ(final int offset)
     {
         return SectionPos.sectionToBlockCoord(this.mutableZ, offset);
     }
 
-    @Override
     public int getRegionX()
     {
         return this.mutableX >> 5;
     }
 
-    @Override
     public int getRegionZ()
     {
         return this.mutableZ >> 5;
     }
 
-    @Override
     public int getRegionLocalX()
     {
         return this.mutableX & 31;
     }
 
-    @Override
     public int getRegionLocalZ()
     {
         return this.mutableZ & 31;
@@ -118,7 +106,6 @@ public class MutableChunkPos extends ChunkPos
         return "[" + this.mutableX + ", " + this.mutableZ + "]";
     }
 
-    @Override
     public int getChessboardDistance(final ChunkPos chunkPosIn)
     {
         return Math.max(Math.abs(this.mutableX - chunkPosIn.x()), Math.abs(this.mutableZ - chunkPosIn.z()));

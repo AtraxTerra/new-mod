@@ -518,7 +518,7 @@ public class InventoryUtils
             }
 
             playerInv.setItem(hotbarSlot, itemStack);
-            playerInv.selected = hotbarSlot;
+            playerInv.setSelectedSlot(hotbarSlot);
             playerInv.setChanged();
             updateHeldItemFromServer(player);
             return true;
@@ -540,7 +540,7 @@ public class InventoryUtils
     {
         final Inventory playerInv = player.getInventory();
 
-        for (int slot = 0; slot < playerInv.items.size(); slot++)
+        for (int slot = 0; slot < playerInv.getNonEquipmentItems().size(); slot++)
         {
             final ItemStack itemSlot = playerInv.getItem(slot);
             if (itemSlot.getItem() == item)
@@ -551,7 +551,7 @@ public class InventoryUtils
                 }
                 else
                 {
-                    playerInv.selected = slot;
+                    playerInv.setSelectedSlot(slot);
                 }
                 playerInv.setChanged();
                 updateHeldItemFromServer(player);

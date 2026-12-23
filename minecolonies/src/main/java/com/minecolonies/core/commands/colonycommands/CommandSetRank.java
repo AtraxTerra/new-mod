@@ -1,5 +1,6 @@
 package com.minecolonies.core.commands.colonycommands;
 
+import com.minecolonies.api.util.ProfileUtils;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.permissions.Rank;
 import com.minecolonies.api.util.constant.translation.CommandTranslationConstants;
@@ -35,7 +36,7 @@ public class CommandSetRank implements IMCOPCommand
         GameProfile profile;
         try
         {
-            profile = GameProfileArgument.getGameProfiles(context, PLAYERNAME_ARG).stream().findFirst().orElse(null);
+            profile = GameProfileArgument.getGameProfiles(context, PLAYERNAME_ARG).stream().findFirst().map(ProfileUtils::toProfile).orElse(null);
         }
         catch (CommandSyntaxException e)
         {

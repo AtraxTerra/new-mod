@@ -206,10 +206,6 @@ public class RangeCombatAI extends AttackMoveAI<EntityCitizen>
             }
 
             double damage = calculateDamage(arrow);
-            if (isMarksman())
-            {
-                arrow.shotFromCrossbow();
-            }
             arrow.setBaseDamage(damage);
 
             final float chance = HIT_CHANCE_DIVIDER / (user.getCitizenData().getCitizenSkillHandler().getLevel(Skill.Adaptability) + 1);
@@ -294,7 +290,7 @@ public class RangeCombatAI extends AttackMoveAI<EntityCitizen>
                             if (isMarksman())
                             {
                                 // Calculate true damage from reduced arrow damage.
-                                entityRayTraceResult.getEntity().hurt(user.level().damageSources().source(DamageSourceKeys.PIERCE, user), (float) arrow.getBaseDamage() * (float) marksManTrueDamageShare() * 10);
+                                entityRayTraceResult.getEntity().hurt(user.level().damageSources().source(DamageSourceKeys.PIERCE, user), (float) arrow.baseDamage * (float) marksManTrueDamageShare() * 10);
                             }
 
                             return true;

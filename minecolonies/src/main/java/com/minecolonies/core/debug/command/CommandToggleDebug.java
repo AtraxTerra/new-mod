@@ -1,5 +1,6 @@
 package com.minecolonies.core.debug.command;
 
+import com.minecolonies.api.util.ProfileUtils;
 import com.minecolonies.core.commands.commandTypes.IMCCommand;
 import com.minecolonies.core.commands.commandTypes.IMCOPCommand;
 import com.minecolonies.core.debug.DebugPlayerManager;
@@ -27,7 +28,7 @@ public class CommandToggleDebug implements IMCOPCommand
         GameProfile profile;
         try
         {
-            profile = GameProfileArgument.getGameProfiles(context, PLAYERNAME_ARG).stream().findFirst().orElse(null);
+            profile = GameProfileArgument.getGameProfiles(context, PLAYERNAME_ARG).stream().findFirst().map(ProfileUtils::toProfile).orElse(null);
         }
         catch (CommandSyntaxException e)
         {

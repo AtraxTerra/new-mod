@@ -183,7 +183,7 @@ public class QuarryModule extends AbstractAssignedCitizenModule implements IAssi
     }
 
     @Override
-    public net.minecraft.util.Tuple<BlockPos, BlockPos> getAdditionalCorners()
+    public com.ldtteam.common.compat.Tuple<BlockPos, BlockPos> getAdditionalCorners()
     {
         return new Tuple<>(new BlockPos(0, this.height, 0), new BlockPos(0, 0, 0));
     }

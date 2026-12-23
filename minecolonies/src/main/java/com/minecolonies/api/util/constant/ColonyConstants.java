@@ -2,10 +2,8 @@ package com.minecolonies.api.util.constant;
 
 import com.minecolonies.api.colony.IColony;
 import net.minecraft.server.level.TicketType;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.scores.Scoreboard;
 
-import java.util.Comparator;
 import java.util.Random;
 
 /**
@@ -32,7 +30,7 @@ public final class ColonyConstants
     /**
      * Specific ticket type for minecolonies tickets.
      */
-    public static final TicketType<ChunkPos> KEEP_LOADED_TYPE = TicketType.create(TICKET_ID, Comparator.comparingLong(ChunkPos::toLong));
+    public static final TicketType KEEP_LOADED_TYPE = new TicketType(TicketType.NO_TIMEOUT, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION | TicketType.FLAG_KEEP_DIMENSION_ACTIVE);
 
     //  Settings
     /**

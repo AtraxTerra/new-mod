@@ -1,5 +1,7 @@
 package com.minecolonies.core.colony.permissions;
 
+import net.minecraft.core.component.DataComponents;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import com.ldtteam.structurize.items.ItemScanTool;
 import com.ldtteam.structurize.placement.handlers.placement.PlacementHandlers.ContainerPlacementHandler;
 import com.minecolonies.api.blocks.AbstractBlockHut;
@@ -237,7 +239,7 @@ public class ColonyPermissionEventHandler
      * @param event BlockEvent.BreakEvent
      */
     @SubscribeEvent
-    public void on(final BlockEvent.BreakEvent event)
+    public void on(final BreakBlockEvent event)
     {
         if (!(event.getPlayer().level() instanceof final ServerLevel world))
         {
@@ -421,7 +423,7 @@ public class ColonyPermissionEventHandler
                 }
 
                 final ItemStack stack = event.getItemStack();
-                if (ItemStackUtils.isEmpty(stack) || stack.getFoodProperties(event.getEntity()) != null)
+                if (ItemStackUtils.isEmpty(stack) || stack.has(DataComponents.FOOD))
                 {
                     return;
                 }
@@ -487,7 +489,7 @@ public class ColonyPermissionEventHandler
             return;
         }
 
-        if (event.getTarget().getType().is(ModTags.freeToInteractWith))
+        if (event.getTarget().is(ModTags.freeToInteractWith))
         {
             return;
         }
@@ -548,29 +550,6 @@ public class ColonyPermissionEventHandler
             }
         }
         return false;
-    }
-
-    /**
-     * PlayerInteractEvent.EntityInteractSpecific handler.
-     * <p>
-     * Check, if a player right clicked a entity. Deny if: - If the entity is in colony - player has not permission
-     *
-     * @param event PlayerInteractEvent
-     */
-    @SubscribeEvent
-    public void on(final PlayerInteractEvent.EntityInteractSpecific event)
-    {
-        if (isFreeToInteractWith(null, event.getPos()) && !colony.getPermissions().getRank(event.getEntity()).isHostile())
-        {
-            return;
-        }
-
-        if (event.getEntity().getType().is(ModTags.freeToInteractWith))
-        {
-            return;
-        }
-
-        checkEventCancellation(Action.RIGHTCLICK_ENTITY, event.getEntity(), event.getLevel(), event, event.getPos());
     }
 
     /**

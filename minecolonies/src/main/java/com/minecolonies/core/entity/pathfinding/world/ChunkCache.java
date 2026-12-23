@@ -305,12 +305,6 @@ public class ChunkCache implements LevelReader
     }
 
     @Override
-    public float getShade(final Direction direction, final boolean b)
-    {
-        return 0;
-    }
-
-    @Override
     public LevelLightEngine getLightEngine()
     {
         return null;

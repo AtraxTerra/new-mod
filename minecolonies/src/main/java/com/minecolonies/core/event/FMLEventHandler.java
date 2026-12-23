@@ -1,5 +1,8 @@
 package com.minecolonies.core.event;
 
+import com.minecolonies.api.util.constant.Constants;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.PreparableReloadListener;
 import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.core.datalistener.*;
 import com.minecolonies.core.entity.pathfinding.Pathfinding;
@@ -48,15 +51,20 @@ public class FMLEventHandler
     @SubscribeEvent
     public static void onAddReloadListenerEvent(@NotNull final AddServerReloadListenersEvent event)
     {
-        event.addListener(new CrafterRecipeListener());
-        event.addListener(new ResearchListener());
-        event.addListener(new CustomVisitorListener());
-        event.addListener(new CitizenNameListener());
-        event.addListener(new QuestJsonListener());
-        event.addListener(new ItemNbtListener());
-        event.addListener(StudyItemListener.INSTANCE);
-        event.addListener(new DiseasesListener());
-        event.addListener(new RecruitmentItemsListener());
+        addListener(event, "crafter_recipes", new CrafterRecipeListener());
+        addListener(event, "researches", new ResearchListener());
+        addListener(event, "visitors", new CustomVisitorListener());
+        addListener(event, "citizen_names", new CitizenNameListener());
+        addListener(event, "quests", new QuestJsonListener());
+        addListener(event, "item_nbt", new ItemNbtListener());
+        addListener(event, "study_items", StudyItemListener.INSTANCE);
+        addListener(event, "diseases", new DiseasesListener());
+        addListener(event, "recruitment_items", new RecruitmentItemsListener());
+    }
+
+    private static void addListener(final AddServerReloadListenersEvent event, final String name, final PreparableReloadListener listener)
+    {
+        event.addListener(Identifier.fromNamespaceAndPath(Constants.MOD_ID, name), listener);
     }
 
     @SubscribeEvent

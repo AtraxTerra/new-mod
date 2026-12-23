@@ -1,5 +1,7 @@
 package com.minecolonies.core.commands.colonycommands;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import java.util.List;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.core.commands.arguments.ColonyIdArgument;
 import com.minecolonies.core.commands.commandTypes.IMCColonyOfficerCommand;
@@ -36,20 +38,17 @@ public class CommandColonyChunks implements IMCColonyOfficerCommand
 
         for (final Long chunkLong : colony.getLoadedChunks())
         {
-            final SortedArraySet<Ticket<?>> tickets = context.getSource().getLevel().getChunkSource().chunkMap.getDistanceManager().tickets.get((long) chunkLong);
-            if (tickets != null)
+            final List<Ticket> tickets = context.getSource().getLevel().getChunkSource().ticketStorage.getTickets(chunkLong);
+            for (final Ticket ticket : tickets)
             {
-                for (final Ticket<?> ticket : tickets)
-                {
-                    types.add(ticket.getType());
-                }
+                types.add(ticket.getType());
             }
         }
 
         StringBuilder ticketString = new StringBuilder();
         for (final TicketType type : types)
         {
-            ticketString.append("[").append(type).append("]");
+            ticketString.append("[").append(BuiltInRegistries.TICKET_TYPE.getKey(type)).append("]");
         }
 
         context.getSource()

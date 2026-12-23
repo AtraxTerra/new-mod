@@ -1,5 +1,6 @@
 package com.minecolonies.core.commands.arguments;
 
+import com.minecolonies.api.util.ProfileUtils;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.util.constant.translation.CommandTranslationConstants;
@@ -239,7 +240,7 @@ public class ColonyIdArgument extends MultipleOptionsArgument<Integer>
         @Override
         public Integer resolveValue(final CommandSourceStack source, final String value) throws CommandSyntaxException
         {
-            final Optional<GameProfile> profile = Optional.ofNullable(source.getServer().getProfileCache()).flatMap(m -> m.get(value));
+            final Optional<GameProfile> profile = ProfileUtils.getProfile(source.getServer(), value);
             if (profile.isPresent())
             {
                 return resolveByOwner(source, profile.get().id());

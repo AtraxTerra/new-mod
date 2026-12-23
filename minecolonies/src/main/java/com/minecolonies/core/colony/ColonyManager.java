@@ -917,7 +917,7 @@ public final class ColonyManager implements IColonyManager
     public Map<ChunkPos, IChunkClaimData> getClaimData(final ResourceKey<Level> dimension)
     {
         final Map<Long, ChunkClaimData> map = this.chunkClaimData.computeIfAbsent(dimension, (k) -> new Long2ObjectOpenHashMap<>());
-        return Maps.asMap(map.keySet().stream().map(ChunkPos::new).collect(Collectors.toSet()),
+        return Maps.asMap(map.keySet().stream().map(ChunkPos::unpack).collect(Collectors.toSet()),
                 p -> map.getOrDefault(p.pack(), null));
     }
 

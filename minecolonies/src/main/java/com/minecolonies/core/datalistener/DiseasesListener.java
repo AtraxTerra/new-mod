@@ -1,5 +1,7 @@
 package com.minecolonies.core.datalistener;
 
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.random.Weighted;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -33,7 +35,7 @@ import java.util.Map;
 /**
  * Loads and listens to diseases data.
  */
-public class DiseasesListener extends SimpleJsonResourceReloadListener
+public class DiseasesListener extends SimpleJsonResourceReloadListener<JsonElement>
 {
     /**
      * Gson instance
@@ -57,7 +59,7 @@ public class DiseasesListener extends SimpleJsonResourceReloadListener
      */
     public DiseasesListener()
     {
-        super(GSON, "colony/diseases");
+        super(ExtraCodecs.JSON, FileToIdConverter.json("colony/diseases"));
     }
 
     /**

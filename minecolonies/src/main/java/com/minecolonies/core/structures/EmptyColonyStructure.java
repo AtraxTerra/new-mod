@@ -1,5 +1,6 @@
 package com.minecolonies.core.structures;
 
+import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import com.minecolonies.api.util.Log;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -116,7 +117,7 @@ public class EmptyColonyStructure extends Structure
                     result,
                     false,
                     this.projectStartToHeightmap,
-                    this.maxDistanceFromCenter,
+                    new JigsawStructure.MaxDistance(this.maxDistanceFromCenter),
                     PoolAliasLookup.create(this.poolAliases, result, context.seed()),
                     DimensionPadding.ZERO,
                     LiquidSettings.IGNORE_WATERLOGGING
@@ -151,7 +152,7 @@ public class EmptyColonyStructure extends Structure
             blockpos,
             false,
             this.projectStartToHeightmap,
-            this.maxDistanceFromCenter,
+            new JigsawStructure.MaxDistance(this.maxDistanceFromCenter),
             PoolAliasLookup.create(this.poolAliases, blockpos, context.seed()),
             DimensionPadding.ZERO,
             LiquidSettings.IGNORE_WATERLOGGING

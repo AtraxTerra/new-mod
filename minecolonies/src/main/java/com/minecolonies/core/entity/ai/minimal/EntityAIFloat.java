@@ -1,5 +1,6 @@
 package com.minecolonies.core.entity.ai.minimal;
 
+import net.neoforged.neoforge.fluids.FluidType;
 import com.minecolonies.api.util.CompatibilityUtils;
 import com.minecolonies.api.util.Log;
 import com.minecolonies.core.entity.pathfinding.navigation.MinecoloniesAdvancedPathNavigate;
@@ -39,7 +40,8 @@ public class EntityAIFloat extends FloatGoal
     @Override
     public void tick()
     {
-        if (!owner.getEyeInFluidType().isAir() && owner.getEyeInFluidType().canSwim(owner))
+        final FluidType fluid = owner.level().getFluidState(BlockPos.containing(owner.getEyePosition())).getFluidType();
+        if (!fluid.isAir() && owner.isEyeInFluid(fluid) && owner.canSwimInFluidType(fluid))
         {
             if (owner.level().getBlockState(BlockPos.containing(owner.getEyePosition()).above()).isAir())
             {

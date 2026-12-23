@@ -309,7 +309,7 @@ public class ExpeditionLog
         for (int i = 0; i < mobs.size(); ++i)
         {
             final CompoundTag mob = mobs.getCompoundOrEmpty(i);
-            final Identifier type = Identifier.parse(mob.getString(TAG_TYPE));
+            final Identifier type = Identifier.parse(mob.getStringOr(TAG_TYPE, ""));
             final EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.getValue(type);
             if (entityType != null)
             {

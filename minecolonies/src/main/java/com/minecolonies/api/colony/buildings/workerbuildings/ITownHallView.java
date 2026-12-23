@@ -1,5 +1,6 @@
 package com.minecolonies.api.colony.buildings.workerbuildings;
 
+import net.minecraft.network.codec.ByteBufCodecs;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
 import com.minecolonies.api.colony.colonyEvents.descriptions.IColonyEventDescription;
 import com.minecolonies.api.colony.permissions.PermissionEvent;
@@ -45,7 +46,7 @@ public interface ITownHallView extends IBuildingView
         public static final StreamCodec<RegistryFriendlyByteBuf, MapEntry> STREAM_CODEC =
             StreamCodec.composite(MapId.STREAM_CODEC,
                 MapEntry::mapId,
-                StreamCodec.of((buf, data) -> buf.writeNbt(data.save(new CompoundTag(), buf.registryAccess())), buf -> MapItemSavedData.load(buf.readNbt(), buf.registryAccess())),
+                ByteBufCodecs.fromCodecWithRegistries(MapItemSavedData.CODEC),
                 MapEntry::mapData,
                 MapEntry::new);
     }

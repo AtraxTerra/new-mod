@@ -1,5 +1,6 @@
 package com.minecolonies.core.entity.other;
 
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.ldtteam.common.compat.TagIO;
 import net.minecraft.world.level.storage.ValueInput;
@@ -71,7 +72,6 @@ public class NewBobberEntity extends Projectile implements IEntityWithComplexSpa
     private NewBobberEntity(EntityType<? extends Projectile> type, Level level, int luck, int lure)
     {
         super(type, level);
-        this.noCulling = true;
         this.luck = Math.max(0, luck);
         this.lureSpeed = Math.max(0, lure);
     }
@@ -141,15 +141,12 @@ public class NewBobberEntity extends Projectile implements IEntityWithComplexSpa
         return distance < 4096.0D;
     }
 
-    @OnlyIn(Dist.CLIENT)
+    @Nullable
     @Override
-    public void lerpTo(
-      final double x,
-      final double y,
-      final double z,
-      final float yaw,
-      final float pitch,
-      final int posRotationIncrements) { }
+    public InterpolationHandler getInterpolation()
+    {
+        return null;
+    }
 
     @Override
     public void tick() {

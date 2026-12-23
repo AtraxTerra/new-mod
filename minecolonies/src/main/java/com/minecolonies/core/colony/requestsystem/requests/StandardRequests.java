@@ -1,5 +1,6 @@
 package com.minecolonies.core.colony.requestsystem.requests;
 
+import com.minecolonies.api.util.FuelUtils;
 import com.google.common.collect.ImmutableList;
 import com.minecolonies.api.colony.ICitizenDataView;
 import com.minecolonies.api.colony.IColonyManager;
@@ -31,7 +32,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collections;
@@ -768,7 +768,7 @@ public final class StandardRequests
                                                           .getCompatibilityManager()
                                                           .getListOfAllItems()
                                                           .stream()
-                                                          .filter(FurnaceBlockEntity::isFuel)
+                                                          .filter(FuelUtils::isFuel)
                                                           .collect(Collectors.toList()));
             }
 

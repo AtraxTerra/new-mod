@@ -1,5 +1,6 @@
 package com.minecolonies.core.colony.permissions;
 
+import com.minecolonies.api.util.ProfileUtils;
 import com.ldtteam.common.compat.PermissionLevels;
 import com.minecolonies.api.IMinecoloniesAPI;
 import com.minecolonies.api.colony.permissions.*;
@@ -405,7 +406,7 @@ public class Permissions implements IPermissions
                 rank = ranks.get(oldRank.ordinal());
             }
 
-            final GameProfile player = ServerLifecycleHooks.getCurrentServer().getProfileCache().get(id).orElse(null);
+            final GameProfile player = ProfileUtils.getProfile(ServerLifecycleHooks.getCurrentServer(), id).orElse(null);
 
             if (player != null && rank != null)
             {
@@ -455,7 +456,7 @@ public class Permissions implements IPermissions
         final Map.Entry<UUID, ColonyPlayer> owner = getOwnerEntry();
         if (owner == null && ownerUUID != null)
         {
-            final GameProfile player = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer().getProfileCache().get(ownerUUID).orElse(null);
+            final GameProfile player = ProfileUtils.getProfile(net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer(), ownerUUID).orElse(null);
 
             if (player != null)
             {
@@ -745,7 +746,7 @@ public class Permissions implements IPermissions
         else
         {
 
-            final GameProfile gameprofile = world.getServer().getProfileCache().get(id).orElse(null);
+            final GameProfile gameprofile = ProfileUtils.getProfile(world.getServer(), id).orElse(null);
 
             return gameprofile != null && addPlayer(gameprofile, rank);
         }
@@ -807,7 +808,7 @@ public class Permissions implements IPermissions
         {
             return false;
         }
-        final GameProfile gameprofile = world.getServer().getProfileCache().get(player).orElse(null);
+        final GameProfile gameprofile = ProfileUtils.getProfile(world.getServer(), player).orElse(null);
         //Check if the player already exists so that their rank isn't overridden
 
         // Adds new subscribers

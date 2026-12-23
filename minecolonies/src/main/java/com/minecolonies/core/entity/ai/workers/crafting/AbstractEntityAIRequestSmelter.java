@@ -1,5 +1,6 @@
 package com.minecolonies.core.entity.ai.workers.crafting;
 
+import net.minecraft.server.level.ServerLevel;
 import com.google.common.collect.ImmutableList;
 import com.google.common.reflect.TypeToken;
 import com.minecolonies.api.colony.interactionhandling.ChatPriority;
@@ -133,7 +134,7 @@ public abstract class AbstractEntityAIRequestSmelter<J extends AbstractJobCrafte
                     {
                         if ((furnace.litTimeRemaining > 0))
                         {
-                            FurnaceBlockEntity.serverTick(furnace.getLevel(), entity.getBlockPos(), entity.getBlockState(), furnace);
+                            FurnaceBlockEntity.serverTick((ServerLevel) furnace.getLevel(), entity.getBlockPos(), entity.getBlockState(), furnace);
                         }
                     }
                 }

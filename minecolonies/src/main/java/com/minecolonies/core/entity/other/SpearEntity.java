@@ -113,7 +113,7 @@ public class SpearEntity extends ThrownTrident implements ICustomAttackSound
         }
 
         this.dealtDamage = true;
-        if (targetEntity.hurt(damageSource, damageAmount))
+        if (targetEntity.hurtOrSimulate(damageSource, damageAmount))
         {
             if (targetEntity.getType() == EntityTypes.ENDERMAN)
             {
@@ -209,13 +209,13 @@ public class SpearEntity extends ThrownTrident implements ICustomAttackSound
     }
 
     @Override
-    public boolean save(@NotNull CompoundTag nbt)
+    public boolean save(@NotNull final ValueOutput output)
     {
         return false;
     }
 
     @Override
-    public void load(@NotNull CompoundTag nbt)
+    public void load(@NotNull final ValueInput input)
     {
         discard();
     }

@@ -1,5 +1,6 @@
 package com.minecolonies.api.compatibility.tinkers;
 
+import net.minecraft.tags.ItemTags;
 import com.minecolonies.api.equipment.registry.EquipmentTypeEntry;
 import com.minecolonies.api.util.ItemStackUtils;
 import net.minecraft.world.item.ItemStack;
@@ -123,12 +124,12 @@ public final class TinkersToolHelper extends TinkersToolProxy
             return true;
         }
 
-        if (ToolType.SHOVEL.equals(toolType) && stack.canPerformAction(ItemAbilities.SHOVEL_DIG))
+        if (ToolType.SHOVEL.equals(toolType) && stack.is(ItemTags.SHOVELS))
         {
             return true;
         }
 
-        if (ToolType.PICKAXE.equals(toolType) && stack.canPerformAction(ItemAbilities.PICKAXE_DIG))
+        if (ToolType.PICKAXE.equals(toolType) && stack.is(ItemTags.PICKAXES))
         {
             return true;
         }

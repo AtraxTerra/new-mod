@@ -1,5 +1,8 @@
 package com.minecolonies.api.entity.other;
 
+import net.minecraft.world.entity.vehicle.minecart.OldMinecartBehavior;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.server.level.ServerLevel;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.util.Util;
@@ -57,6 +60,11 @@ public class MinecoloniesMinecart extends Minecart
     });
 
     /**
+     * Used for its position maths only, this minecart brings its own movement.
+     */
+    private final OldMinecartBehavior railPositions = new OldMinecartBehavior(this);
+
+    /**
      * Constructor to create the minecart.
      *
      * @param type  the entity type.
@@ -68,13 +76,15 @@ public class MinecoloniesMinecart extends Minecart
     }
 
     @Override
-    protected void moveAlongTrack(BlockPos pos, BlockState state)
+    protected void moveAlongTrack(final ServerLevel level)
     {
+        final BlockPos pos = this.getCurrentBlockPosOrRailBelow();
+        final BlockState state = level.getBlockState(pos);
         this.fallDistance = 0.0F;
         double x = this.getX();
         double y = this.getY();
         double z = this.getZ();
-        Vec3 posVec = this.getPos(x, y, z);
+        Vec3 posVec = railPositions.getPos(x, y, z);
         y = pos.getY();
         boolean isPowered = false;
         boolean flag = false;
@@ -117,7 +127,7 @@ public class MinecoloniesMinecart extends Minecart
         motion = new Vec3(veloc * xDif / difSq, motion.y, veloc * zDif / difSq);
         this.setDeltaMovement(motion);
 
-        if (flag && shouldDoRailFunctions())
+        if (flag)
         {
             double tempMot = Math.sqrt(this.getDeltaMovement().horizontalDistanceSqr());
             if (tempMot < 0.03D)
@@ -155,7 +165,10 @@ public class MinecoloniesMinecart extends Minecart
         x = xInDif + xDif * xzDif;
         z = zInDif + zDif * xzDif;
         this.setPos(x, y, z);
-        this.moveMinecartOnRail(pos);
+        final double scale = this.isVehicle() ? 0.75D : 1.0D;
+        final double maxSpeed = this.getMaxSpeed(level);
+        final Vec3 railMotion = this.getDeltaMovement();
+        this.move(MoverType.SELF, new Vec3(Mth.clamp(scale * railMotion.x, -maxSpeed, maxSpeed), 0.0D, Mth.clamp(scale * railMotion.z, -maxSpeed, maxSpeed)));
         if (vecIn.getY() != 0 && Mth.floor(this.getX()) - pos.getX() == vecIn.getX() && Mth.floor(this.getZ()) - pos.getZ() == vecIn.getZ())
         {
             this.setPos(this.getX(), this.getY() + (double) vecIn.getY(), this.getZ());
@@ -165,8 +178,8 @@ public class MinecoloniesMinecart extends Minecart
             this.setPos(this.getX(), this.getY() + (double) vecOut.getY(), this.getZ());
         }
 
-        this.applyNaturalSlowdown();
-        Vec3 newPos = this.getPos(this.getX(), this.getY(), this.getZ());
+        this.setDeltaMovement(this.applyNaturalSlowdown(this.getDeltaMovement()));
+        Vec3 newPos = railPositions.getPos(this.getX(), this.getY(), this.getZ());
         if (newPos != null && posVec != null)
         {
             double yMot = (posVec.y - newPos.y) * 0.05D;
@@ -189,12 +202,7 @@ public class MinecoloniesMinecart extends Minecart
             this.setDeltaMovement(temoVeloc * (double) (xFloor - pos.getX()), tempMot.y, temoVeloc * (double) (zFloor - pos.getZ()));
         }
 
-        if (shouldDoRailFunctions())
-        {
-            ((BaseRailBlock) state.getBlock()).onMinecartPass(state, level(), pos, this);
-        }
-
-        if (isPowered && shouldDoRailFunctions())
+        if (isPowered)
         {
             Vec3 tempMot = this.getDeltaMovement();
             double tempVeloc = Math.sqrt(tempMot.horizontalDistanceSqr());
@@ -241,9 +249,9 @@ public class MinecoloniesMinecart extends Minecart
     }
 
     @Override
-    public void destroy(final DamageSource source)
+    protected void destroy(final ServerLevel level, final DamageSource source)
     {
-        this.kill();
+        this.kill(level);
     }
 
     private boolean isNormalCube(BlockPos pos)
@@ -257,7 +265,7 @@ public class MinecoloniesMinecart extends Minecart
     }
 
     @Override
-    public InteractionResult interact(final Player p_184230_1_, final InteractionHand p_184230_2_)
+    public InteractionResult interact(final Player player, final InteractionHand hand, final Vec3 location)
     {
         return InteractionResult.FAIL;
     }
@@ -266,12 +274,6 @@ public class MinecoloniesMinecart extends Minecart
     public boolean isPickable()
     {
         return false;
-    }
-
-    @NotNull
-    public AbstractMinecart.Type getMinecartType()
-    {
-        return AbstractMinecart.Type.RIDEABLE;
     }
 
     @Override
@@ -314,10 +316,9 @@ public class MinecoloniesMinecart extends Minecart
         this.checkBelowWorld();
         if (this.level().isClientSide())
         {
-            if (this.lerpSteps > 0)
+            if (this.getInterpolation().hasActiveInterpolation())
             {
-                this.lerpPositionAndRotationStep(this.lerpSteps, this.lerpX, this.lerpY, this.lerpZ, this.lerpYRot, this.lerpXRot);
-                --this.lerpSteps;
+                this.getInterpolation().interpolate();
             }
             else
             {
@@ -325,45 +326,35 @@ public class MinecoloniesMinecart extends Minecart
                 this.setRot(this.getYRot(), this.getXRot());
             }
         }
-        else
+        else if (this.level() instanceof final ServerLevel level)
         {
-            if (!this.isNoGravity())
-            {
-                double d0 = this.isInWater() ? -0.005D : -0.04D;
-                this.setDeltaMovement(this.getDeltaMovement().add(0.0D, d0, 0.0D));
-            }
+            this.applyGravity();
 
-            int k = Mth.floor(this.getX());
-            int i = Mth.floor(this.getY());
-            int j = Mth.floor(this.getZ());
-            if (this.level().getBlockState(new BlockPos(k, i - 1, j)).is(BlockTags.RAILS))
+            final BlockPos blockpos = this.getCurrentBlockPosOrRailBelow();
+            final BlockState blockstate = level.getBlockState(blockpos);
+            final boolean onRails = BaseRailBlock.isRail(blockstate);
+            this.setOnRails(onRails);
+            if (onRails)
             {
-                --i;
-            }
-
-            BlockPos blockpos = new BlockPos(k, i, j);
-            BlockState blockstate = this.level().getBlockState(blockpos);
-            if (canUseRail() && BaseRailBlock.isRail(blockstate))
-            {
-                this.moveAlongTrack(blockpos, blockstate);
+                this.moveAlongTrack(level);
                 if (blockstate.getBlock() instanceof PoweredRailBlock && ((PoweredRailBlock) blockstate.getBlock()).isActivatorRail())
                 {
-                    this.activateMinecart(k, i, j, blockstate.getValue(PoweredRailBlock.POWERED));
+                    this.activateMinecart(level, blockpos.getX(), blockpos.getY(), blockpos.getZ(), blockstate.getValue(PoweredRailBlock.POWERED));
                 }
             }
             else
             {
-                this.comeOffTrack();
+                this.comeOffTrack(level);
             }
 
-            this.checkInsideBlocks();
+            this.applyEffectsFromBlocks();
             this.setXRot(0.0F);
             double d1 = this.xo - this.getX();
             double d3 = this.zo - this.getZ();
             if (d1 * d1 + d3 * d3 > 0.001D)
             {
                 this.setYRot((float) (Mth.atan2(d3, d1) * 180.0D / Math.PI));
-                if (this.flipped)
+                if (this.isFlipped())
                 {
                     this.setYRot(this.getYRot() + 180.0F);
                 }
@@ -373,11 +364,11 @@ public class MinecoloniesMinecart extends Minecart
             if (d4 < -170.0D || d4 >= 170.0D)
             {
                 this.setYRot(this.getYRot() + 180.0F);
-                this.flipped = !this.flipped;
+                this.setFlipped(!this.isFlipped());
             }
 
             this.setRot(this.getYRot(), this.getXRot());
-            this.updateInWaterStateAndDoFluidPushing();
+            this.updateFluidInteraction();
             if (this.isInLava())
             {
                 this.lavaHurt();

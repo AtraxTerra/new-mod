@@ -1,5 +1,7 @@
 package com.minecolonies.core.datalistener;
 
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.*;
 import com.minecolonies.api.util.Log;
@@ -25,7 +27,7 @@ import static net.neoforged.neoforge.common.conditions.ConditionalOps.DEFAULT_CO
  *
  * @param <T> the type of entry.
  */
-public abstract class BaseDataListener<T> extends SimpleJsonResourceReloadListener
+public abstract class BaseDataListener<T> extends SimpleJsonResourceReloadListener<JsonElement>
 {
     /**
      * JSON keys.
@@ -55,7 +57,7 @@ public abstract class BaseDataListener<T> extends SimpleJsonResourceReloadListen
      */
     protected BaseDataListener(final String directory)
     {
-        super(GSON, directory);
+        super(ExtraCodecs.JSON, FileToIdConverter.json(directory));
         this.name = StringUtils.capitalize(directory.replaceAll("_", " "));
     }
 

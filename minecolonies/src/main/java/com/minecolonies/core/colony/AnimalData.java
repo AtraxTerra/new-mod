@@ -154,7 +154,7 @@ public class AnimalData implements IAnimalData
         BlockPosUtil.write(compoundNBT, NbtTagConstants.TAG_ANIMALHOME, homeBuilding != null ? homeBuilding.getID() : BlockPos.ZERO);
         compoundNBT.putFloat(NbtTagConstants.TAG_MAX_HEALTH, maxHealth);
         compoundNBT.putFloat(NbtTagConstants.TAG_COMBAT_COOLDOWN, getCombatCooldown());
-        compoundNBT.putUUID(NbtTagConstants.TAG_UUID, uuid != null ? uuid : UUID.randomUUID());
+        compoundNBT.store(NbtTagConstants.TAG_UUID, UUIDUtil.CODEC, uuid != null ? uuid : UUID.randomUUID());
 
         if (owner != null)
         {

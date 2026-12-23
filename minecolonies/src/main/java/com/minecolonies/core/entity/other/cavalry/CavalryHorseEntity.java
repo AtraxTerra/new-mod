@@ -1,5 +1,10 @@
 package com.minecolonies.core.entity.other.cavalry;
 
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.ConversionParams;
+import net.minecraft.world.entity.EntityReference;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.ldtteam.common.compat.TagIO;
 import net.minecraft.world.level.storage.ValueInput;
@@ -397,7 +402,7 @@ public class CavalryHorseEntity extends Horse implements IManagedAnimal<CavalryH
     protected void addPassenger(@Nonnull Entity passenger)
     {
         super.addPassenger(passenger);
-        dropLeash(true, false);
+        removeLeash();
         lastDismountTime = -1;
     }
 
@@ -424,18 +429,6 @@ public class CavalryHorseEntity extends Horse implements IManagedAnimal<CavalryH
     public void setLeashedTo(@Nonnull Entity entity, boolean sendPacket)
     {
         super.setLeashedTo(entity, sendPacket);
-    }
-
-    /**
-     * Drops the leash for this horse, optionally sending a packet to clients and dropping the lead item.
-     * 
-     * @param broadcastPacket whether to send a packet to clients
-     * @param dropLeadItem whether to drop the lead item
-     */
-    @Override
-    public void dropLeash(boolean broadcastPacket, boolean dropLeadItem)
-    {
-        super.dropLeash(broadcastPacket, dropLeadItem);
     }
 
     /**
@@ -678,7 +671,7 @@ public class CavalryHorseEntity extends Horse implements IManagedAnimal<CavalryH
 
         // --- Snapshot generic AbstractHorse state ---
         final boolean wasTamed = vanilla.isTamed();
-        final UUID owner = vanilla.getOwnerUUID();
+        final EntityReference<LivingEntity> owner = vanilla.getOwnerReference();
         final int temper = vanilla.getTemper();
         final double health = vanilla.getHealth();
         final String customName = vanilla.hasCustomName() ? vanilla.getName().getString() : null;
@@ -705,7 +698,7 @@ public class CavalryHorseEntity extends Horse implements IManagedAnimal<CavalryH
         Entity leashHolder = vanilla.getLeashHolder();
 
         // Convert to CavalryHorseEntity
-        CavalryHorseEntity cav = vanilla.convertTo(ModEntities.CAVALRY_HORSE, true);
+        CavalryHorseEntity cav = vanilla.convertTo(ModEntities.CAVALRY_HORSE, ConversionParams.single(vanilla, true, false), horse -> {});
         if (cav == null) return null;
 
         // Re-apply attributes & health
@@ -737,14 +730,14 @@ public class CavalryHorseEntity extends Horse implements IManagedAnimal<CavalryH
 
         // Re-apply AbstractHorse state
         cav.setTamed(wasTamed);
-        cav.setOwnerUUID(owner);
+        cav.owner = owner;
         cav.setTemper(temper);
         cav.setPersistenceRequired();
 
         // Re-apply Horse-specific visuals
         if (variant != null)
         {
-            cav.setVariant(variant);
+            cav.setComponent(DataComponents.HORSE_VARIANT, variant);
         }
 
         // Name & leash
@@ -856,14 +849,8 @@ public class CavalryHorseEntity extends Horse implements IManagedAnimal<CavalryH
      * @return true if the damage was applied, false otherwise
      */
     @Override
-    public boolean hurt(@Nonnull DamageSource damageSource, float damageAmount)
+    public boolean hurtServer(final ServerLevel serverLevel, @Nonnull DamageSource damageSource, float damageAmount)
     {
-       
-        if (level().isClientSide())
-        {
-            return true;
-        }
-
         // Percentage of damage applied to combat cooldown
         float cooldownImpact = .40f;
 
@@ -898,7 +885,7 @@ public class CavalryHorseEntity extends Horse implements IManagedAnimal<CavalryH
             animalData.markDirty();
         }
         
-        return super.hurt(damageSource, damageAmount);
+        return super.hurtServer(serverLevel, damageSource, damageAmount);
     }
 
     /**

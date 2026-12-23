@@ -1,5 +1,6 @@
 package com.minecolonies.core;
 
+import com.ldtteam.common.compat.ItemHandlerResources;
 import com.ldtteam.common.config.Configurations;
 import com.ldtteam.common.language.LanguageHandler;
 import com.ldtteam.structurize.api.TagManager;
@@ -33,7 +34,6 @@ import com.minecolonies.core.blocks.BlockPlantationField;
 import com.minecolonies.core.blocks.huts.BlockHutGateHouse;
 import com.minecolonies.core.blocks.huts.BlockHutMiner;
 import com.minecolonies.core.blocks.huts.BlockHutSchool;
-import com.minecolonies.core.client.render.SpearItemTileEntityRenderer;
 import com.minecolonies.core.colony.crafting.CustomRecipeManagerMessage;
 import com.minecolonies.core.colony.requestsystem.init.RequestSystemInitializer;
 import com.minecolonies.core.colony.requestsystem.init.StandardFactoryControllerInitializer;
@@ -71,7 +71,6 @@ import com.minecolonies.core.placementhandlers.main.SuppliesHandler;
 import com.minecolonies.core.placementhandlers.main.SurvivalHandler;
 import com.minecolonies.core.research.GlobalResearchTreeMessage;
 import com.minecolonies.core.structures.MineColoniesStructures;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.world.entity.animal.equine.Horse;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
@@ -84,8 +83,6 @@ import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.fml.javafmlmod.FMLModContainer;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
@@ -232,16 +229,16 @@ public class MineColonies
     {
         // only register LivingEntities that have our own capability provider
         // barbs (pirates, etc.) have cap registered automatically by forge
-        event.registerEntity(Capabilities.Item.ENTITY, ModEntities.CITIZEN, IItemHandlerCapProvider::getItemHandlerCap);
-        event.registerEntity(Capabilities.Item.ENTITY, ModEntities.VISITOR, IItemHandlerCapProvider::getItemHandlerCap);
+        event.registerEntity(Capabilities.Item.ENTITY, ModEntities.CITIZEN, (provider, side) -> ItemHandlerResources.of(provider.getItemHandlerCap(side)));
+        event.registerEntity(Capabilities.Item.ENTITY, ModEntities.VISITOR, (provider, side) -> ItemHandlerResources.of(provider.getItemHandlerCap(side)));
 
         // BUILDING includes types: WAREHOUSE, ENCHANTER, STASH
-        event.registerBlockEntity(Capabilities.Item.BLOCK, MinecoloniesTileEntities.BUILDING.get(), IItemHandlerCapProvider::getItemHandlerCap);
-        event.registerBlockEntity(Capabilities.Item.BLOCK, MinecoloniesTileEntities.ENCHANTER.get(), IItemHandlerCapProvider::getItemHandlerCap);
-        event.registerBlockEntity(Capabilities.Item.BLOCK, MinecoloniesTileEntities.RACK.get(), IItemHandlerCapProvider::getItemHandlerCap);
-        event.registerBlockEntity(Capabilities.Item.BLOCK, MinecoloniesTileEntities.GRAVE.get(), IItemHandlerCapProvider::getItemHandlerCap);
-        event.registerBlockEntity(Capabilities.Item.BLOCK, MinecoloniesTileEntities.WAREHOUSE.get(), IItemHandlerCapProvider::getItemHandlerCap);
-        event.registerBlockEntity(Capabilities.Item.BLOCK, MinecoloniesTileEntities.STASH.get(), IItemHandlerCapProvider::getItemHandlerCap);
+        event.registerBlockEntity(Capabilities.Item.BLOCK, MinecoloniesTileEntities.BUILDING.get(), (provider, side) -> ItemHandlerResources.of(provider.getItemHandlerCap(side)));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, MinecoloniesTileEntities.ENCHANTER.get(), (provider, side) -> ItemHandlerResources.of(provider.getItemHandlerCap(side)));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, MinecoloniesTileEntities.RACK.get(), (provider, side) -> ItemHandlerResources.of(provider.getItemHandlerCap(side)));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, MinecoloniesTileEntities.GRAVE.get(), (provider, side) -> ItemHandlerResources.of(provider.getItemHandlerCap(side)));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, MinecoloniesTileEntities.WAREHOUSE.get(), (provider, side) -> ItemHandlerResources.of(provider.getItemHandlerCap(side)));
+        event.registerBlockEntity(Capabilities.Item.BLOCK, MinecoloniesTileEntities.STASH.get(), (provider, side) -> ItemHandlerResources.of(provider.getItemHandlerCap(side)));
     }
 
     @SubscribeEvent
@@ -477,19 +474,6 @@ public class MineColonies
 
         // Item Setting message
         ItemSettingMessage.TYPE.register(registry);
-    }
-
-    @SubscribeEvent
-    static void onRegisterClientExtensions(RegisterClientExtensionsEvent event)
-    {
-        event.registerItem(new IClientItemExtensions() {
-            @NotNull
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer()
-            {
-                return new SpearItemTileEntityRenderer();
-            }
-        }, ModItems.spear);
     }
 
     /**

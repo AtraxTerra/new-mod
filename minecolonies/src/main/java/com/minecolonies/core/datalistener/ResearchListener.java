@@ -1,5 +1,7 @@
 package com.minecolonies.core.datalistener;
 
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
 import com.google.gson.*;
 import com.minecolonies.api.IMinecoloniesAPI;
 import com.minecolonies.api.MinecoloniesAPIProxy;
@@ -27,7 +29,7 @@ import static com.minecolonies.core.research.GlobalResearchBranch.*;
 /**
  * Loader for Json-based researches
  */
-public class ResearchListener extends SimpleJsonResourceReloadListener
+public class ResearchListener extends SimpleJsonResourceReloadListener<JsonElement>
 {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
@@ -154,7 +156,7 @@ public class ResearchListener extends SimpleJsonResourceReloadListener
      */
     public ResearchListener()
     {
-        super(GSON, "researches");
+        super(ExtraCodecs.JSON, FileToIdConverter.json("researches"));
     }
 
     @Override

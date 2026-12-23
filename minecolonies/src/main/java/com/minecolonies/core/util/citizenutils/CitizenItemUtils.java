@@ -282,7 +282,7 @@ public class CitizenItemUtils
      */
     public static ItemEntity entityDropItem(@NotNull final AbstractEntityCitizen citizen, @NotNull final ItemStack itemstack)
     {
-        return citizen.spawnAtLocation(itemstack, 0.0F);
+        return citizen.level() instanceof final ServerLevel level ? citizen.spawnAtLocation(level, itemstack) : null;
     }
 
     /**

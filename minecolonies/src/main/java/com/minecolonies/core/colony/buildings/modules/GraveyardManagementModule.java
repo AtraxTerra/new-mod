@@ -92,7 +92,7 @@ public class GraveyardManagementModule extends AbstractBuildingModule implements
             final ListTag ripCitizen = compound.getListOrEmpty(TAG_RIP_CITIZEN_LIST);
             for (int i = 0; i < ripCitizen.size(); i++)
             {
-                final String citizenName = ripCitizen.getString(i);
+                final String citizenName = ripCitizen.getStringOr(i, "");
                 restingCitizen.add(citizenName);
             }
         }

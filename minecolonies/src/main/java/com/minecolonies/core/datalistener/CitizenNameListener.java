@@ -1,5 +1,7 @@
 package com.minecolonies.core.datalistener;
 
+import net.minecraft.resources.FileToIdConverter;
+import net.minecraft.util.ExtraCodecs;
 import com.google.gson.*;
 import com.minecolonies.api.colony.CitizenNameFile;
 import com.minecolonies.api.util.Log;
@@ -14,7 +16,7 @@ import java.util.*;
 /**
  * Loads and listens to custom visitor data added
  */
-public class CitizenNameListener extends SimpleJsonResourceReloadListener
+public class CitizenNameListener extends SimpleJsonResourceReloadListener<JsonElement>
 {
     /**
      * Gson instance
@@ -31,7 +33,7 @@ public class CitizenNameListener extends SimpleJsonResourceReloadListener
      */
     public CitizenNameListener()
     {
-        super(GSON, "citizennames");
+        super(ExtraCodecs.JSON, FileToIdConverter.json("citizennames"));
     }
 
     @Override
