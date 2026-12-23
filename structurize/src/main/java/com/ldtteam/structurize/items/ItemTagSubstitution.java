@@ -31,9 +31,9 @@ import java.util.Optional;
 
 public class ItemTagSubstitution extends BlockItem implements ISpecialBlockPickItem
 {
-    public ItemTagSubstitution()
+    public ItemTagSubstitution(final Properties properties)
     {
-        super(ModBlocks.blockTagSubstitution.get(), new Properties().component(ModDataComponents.CAPTURED_BLOCK, CapturedBlock.EMPTY));
+        super(ModBlocks.blockTagSubstitution.get(), properties.useBlockDescriptionPrefix().component(ModDataComponents.CAPTURED_BLOCK, CapturedBlock.EMPTY));
     }
 
     @NotNull
@@ -77,7 +77,7 @@ public class ItemTagSubstitution extends BlockItem implements ISpecialBlockPickI
     @NotNull
     private ItemStack getPickedBlock(@NotNull Player player, @NotNull BlockPos pos, @NotNull BlockState blockstate)
     {
-        return blockstate.getCloneItemStack(Minecraft.getInstance().hitResult, player.level(), pos, player);
+        return blockstate.getCloneItemStack(pos, player.level(), true, player);
     }
 
     public void onAbsorbBlock(@NotNull final ServerPlayer player,

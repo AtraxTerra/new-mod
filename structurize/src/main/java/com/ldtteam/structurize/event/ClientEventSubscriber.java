@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.event;
 
+import net.minecraft.world.InteractionResult;
 import net.minecraft.util.profiling.Profiler;
 import com.ldtteam.blockui.BOScreen;
 import com.ldtteam.structurize.api.IScrollableItem;
@@ -25,7 +26,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import org.jetbrains.annotations.NotNull;
 
@@ -35,31 +36,9 @@ import java.util.Map;
 public class ClientEventSubscriber
 {
     @SubscribeEvent
-    public static void renderWorldLastEvent(final RenderGuiLayerEvent.Pre event)
+    public static void renderWorldLastEvent(final SubmitCustomGeometryEvent event)
     {
-        if ((event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH) || event.getName().equals(VanillaGuiLayers.FOOD_LEVEL)) && Minecraft.getInstance().gui.screen() instanceof BOScreen &&
-              ((BOScreen) Minecraft.getInstance().gui.screen()).getWindow() instanceof WindowExtendedBuildTool)
-        {
-             event.setCanceled(true);
-        }
-    }
-
-
-    /**
-     * Used to catch the renderWorldLastEvent in order to draw the debug nodes for pathfinding.
-     *
-     * @param event the catched event.
-     */
-    @SubscribeEvent
-    public static void renderWorldLastEvent(final RenderLevelStageEvent event)
-    {
-        WorldRenderContext.INSTANCE.renderWorldLastEvent(event);
-    }
-
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void finishBuffers(final RenderLevelStageEvent event)
-    {
-        WorldRenderContext.RenderTypes.finishBuffer(event);
+        WorldRenderContext.INSTANCE.submitGeometry(event);
     }
 
     /**
@@ -111,16 +90,14 @@ public class ClientEventSubscriber
             if (current.getItem() instanceof ISpecialBlockPickItem clickableItem)
             {
                 final boolean ctrlKey = Minecraft.getInstance().hasControlDown();
-                switch (clickableItem.onBlockPick(mc.player, current, pos, ctrlKey))
+                final InteractionResult result = clickableItem.onBlockPick(mc.player, current, pos, ctrlKey);
+                if (result instanceof InteractionResult.Pass)
                 {
-                    case PASS:
-                        ++mc.options.keyPickItem.clickCount;
-                        break;
-                    case FAIL:
-                        break;
-                    default:
-                        new ItemMiddleMouseMessage(pos, ctrlKey).sendToServer();
-                        break;
+                    ++mc.options.keyPickItem.clickCount;
+                }
+                else if (!(result instanceof InteractionResult.Fail))
+                {
+                    new ItemMiddleMouseMessage(pos, ctrlKey).sendToServer();
                 }
             }
             else
@@ -150,17 +127,14 @@ public class ClientEventSubscriber
         if (current.getItem() instanceof IScrollableItem scrollableItem)
         {
             final boolean ctrlKey = Minecraft.getInstance().hasControlDown();
-            switch (scrollableItem.onMouseScroll(mc.player, current, event.getScrollDeltaX(), event.getScrollDeltaY(), ctrlKey))
+            final InteractionResult result = scrollableItem.onMouseScroll(mc.player, current, event.getScrollDeltaX(), event.getScrollDeltaY(), ctrlKey);
+            if (!(result instanceof InteractionResult.Pass))
             {
-                case PASS:
-                    break;
-                case FAIL:
-                    event.setCanceled(true);
-                    break;
-                default:
-                    event.setCanceled(true);
+                event.setCanceled(true);
+                if (!(result instanceof InteractionResult.Fail))
+                {
                     new ItemMiddleMouseMessage(event.getScrollDeltaX(), event.getScrollDeltaY(), ctrlKey).sendToServer();
-                    break;
+                }
             }
         }
     }

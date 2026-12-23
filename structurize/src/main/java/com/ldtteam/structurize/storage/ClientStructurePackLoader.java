@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.storage;
 
+import com.ldtteam.common.compat.ModFiles;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.ldtteam.structurize.Structurize;
@@ -65,7 +66,11 @@ public class ClientStructurePackLoader
         final List<String> modList = new ArrayList<>();
         for (IModInfo mod : ModList.get().getMods())
         {
-            modPaths.add(mod.getOwningFile().getFile().findResource(BLUEPRINT_FOLDER, mod.getModId()));
+            final Path blueprints = ModFiles.find(mod, BLUEPRINT_FOLDER + "/" + mod.getModId());
+            if (blueprints != null)
+            {
+                modPaths.add(blueprints);
+            }
             modList.add(mod.getModId());
         }
 
@@ -86,7 +91,7 @@ public class ClientStructurePackLoader
                 {
                     try (final Stream<Path> paths = Files.list(modPath))
                     {
-                        paths.forEach(element -> StructurePacks.discoverPackAtPath(element, true, modList, false, modPath.toString().split("/")[1]));
+                        paths.forEach(element -> StructurePacks.discoverPackAtPath(element, true, modList, false, modPath.getFileName().toString()));
                     }
                 }
                 catch (IOException e)
@@ -146,7 +151,7 @@ public class ClientStructurePackLoader
     {
         if (Minecraft.getInstance().level != null && loadingState == ClientLoadingState.FINISHED_LOADING)
         {
-            if (Minecraft.getInstance().isSingleplayer())
+            if (Minecraft.getInstance().isLocalServer())
             {
                 loadingState = ClientLoadingState.FINISHED_SYNCING;
                 StructurePacks.setFinishedLoading();

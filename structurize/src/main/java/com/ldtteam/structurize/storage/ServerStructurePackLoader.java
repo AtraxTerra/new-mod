@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.storage;
 
+import com.ldtteam.common.compat.ModFiles;
 import com.ldtteam.structurize.api.Log;
 import com.ldtteam.structurize.network.messages.NotifyClientAboutStructurePacksMessage;
 import com.ldtteam.structurize.network.messages.TransferStructurePackToClient;
@@ -67,7 +68,11 @@ public class ServerStructurePackLoader
         final List<String> modList = new ArrayList<>();
         for (IModInfo mod : ModList.get().getMods())
         {
-            modPaths.add(mod.getOwningFile().getFile().findResource(BLUEPRINT_FOLDER, mod.getModId()));
+            final Path blueprints = ModFiles.find(mod, BLUEPRINT_FOLDER + "/" + mod.getModId());
+            if (blueprints != null)
+            {
+                modPaths.add(blueprints);
+            }
             modList.add(mod.getModId());
         }
 
@@ -84,7 +89,7 @@ public class ServerStructurePackLoader
                     {
                         try (final Stream<Path> paths = Files.list(modPath))
                         {
-                            paths.forEach(element -> StructurePacks.discoverPackAtPath(element, true, modList, false, modPath.toString().split("/")[1]));
+                            paths.forEach(element -> StructurePacks.discoverPackAtPath(element, true, modList, false, modPath.getFileName().toString()));
                         }
                     }
                     catch (IOException e)

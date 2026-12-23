@@ -1,5 +1,24 @@
 package com.ldtteam.structurize.client;
 
+import java.util.function.Function;
+import java.util.EnumMap;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+import net.minecraft.client.resources.model.ModelManager;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.FluidRenderer;
+import net.minecraft.client.renderer.block.BlockQuadOutput;
+import net.minecraft.client.renderer.block.BlockModelLighter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import com.ldtteam.common.compat.client.LevelTintGetter;
 import net.minecraft.util.profiling.Profiler;
 import com.ldtteam.structurize.Structurize;
 import com.ldtteam.structurize.blockentities.BlockEntityTagSubstitution;
@@ -11,47 +30,28 @@ import com.ldtteam.structurize.component.CapturedBlock;
 import com.ldtteam.structurize.storage.rendering.types.BlueprintPreviewData;
 import com.ldtteam.structurize.tag.ModTags;
 import com.ldtteam.structurize.util.BlockInfo;
-import com.ldtteam.structurize.util.BlueprintMissHitResult;
-import com.mojang.blaze3d.opengl.GlStateManager;
-import com.mojang.blaze3d.opengl.GlStateManager.DestFactor;
-import com.mojang.blaze3d.opengl.GlStateManager.SourceFactor;
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.opengl.Uniform;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
-import com.mojang.blaze3d.vertex.VertexBuffer.Usage;
-import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportType;
 import net.minecraft.ReportedException;
-import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.*;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.entity.vault.VaultBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.model.data.ModelData;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
-import org.lwjgl.opengl.GL20C;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -65,13 +65,17 @@ public class BlueprintRenderer implements AutoCloseable
 {
     private static final Logger LOGGER = LoggerFactory.getLogger(BlueprintRenderer.class);
 
-    private static final RenderBuffers renderBuffers = new RenderBuffers(0);
+    /**
+     * Previews with greater alpha are rendered as solid
+     */
+    public static final float TRANSPARENCY_THRESHOLD = 0.99f;
+
     private static boolean hasWarnedExceptions = false;
 
     private final BlueprintBlockAccess blockAccess;
     List<Entity> entities = List.of();
     private List<BlockEntity> tileEntities;
-    private Map<RenderType, VertexBuffer> vertexBuffers;
+    private Map<ChunkSectionLayer, RecordedGeometry> layers;
     private long lastGameTime;
     private boolean bypassMainFrustum = false;
     private Set<Object> crashingObjects = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -106,11 +110,11 @@ public class BlueprintRenderer implements AutoCloseable
         }
     }
 
-    private void init(final BlueprintPreviewData previewData, final Map<Object, Exception> suppressedExceptions)
+    private void init(final BlueprintPreviewData previewData, final BlockPos anchorPos, final Map<Object, Exception> suppressedExceptions)
     {
         final Blueprint blueprint = previewData.getBlueprint();
-        final BlockRenderDispatcher blockRenderer = Minecraft.getInstance().getBlockRenderer();
-        final RandomSource random = RandomSource.create();
+        final Minecraft mc = Minecraft.getInstance();
+        final ModelManager modelManager = mc.getModelManager();
 
         final Map<BlockPos, ModelData> teModelData = new HashMap<>();
         final Map<BlockPos, BlockEntity> tileEntitiesMap = BlueprintUtils.instantiateTileEntities(blueprint, blockAccess, teModelData);
@@ -121,13 +125,17 @@ public class BlueprintRenderer implements AutoCloseable
         blockAccess.setSolidSubstitutionOverride(previewData.getSolidSubstitutionOverride());
         blockAccess.setRenderBlocksNiceOverride(previewData.getRenderBlocksNice());
 
-        final PoseStack matrixStack = new PoseStack();
-        matrixStack.translate(0.001, 0.001, 0.001);
+        // world position is part of the rendering cache only through colors, which are good enough from the first place
+        final BlockAndTintGetter renderLevel = new LevelTintGetter(blockAccess, mc.level, anchorPos, teModelData);
+        final ModelBlockRenderer blockRenderer = new ModelBlockRenderer(mc.options.ambientOcclusion().get(), true, mc.getBlockColors());
+        final FluidRenderer fluidRenderer = new FluidRenderer(modelManager.getFluidStateModelSet());
 
-        final ChunkOffsetBufferBuilderWrapper fluidBufferWrapper = new ChunkOffsetBufferBuilderWrapper();
-        final Map<RenderType, BufferBuilder> chunkBuffers = new Reference2ObjectArrayMap<>(RenderType.chunkBufferLayers().size());
-        RenderType.chunkBufferLayers().forEach(type -> chunkBuffers.put(type, new BufferBuilder(renderBuffers.fixedBufferPack().buffer(type), type.mode(), type.format())));
+        final Map<ChunkSectionLayer, RecordedGeometry> newLayers = new EnumMap<>(ChunkSectionLayer.class);
+        final Function<ChunkSectionLayer, RecordedGeometry> layerGetter = layer -> newLayers.computeIfAbsent(layer, l -> new RecordedGeometry());
+        final BlockQuadOutput quadOutput =
+            (x, y, z, quad, instance) -> layerGetter.apply(quad.materialInfo().layer()).setOffset(0, 0, 0).putBlockBakedQuad(x, y, z, quad, instance);
 
+        BlockModelLighter.enableCaching();
         for (final BlockInfo blockInfo : blueprint.getBlockInfoAsList())
         {
             final BlockPos blockPos = blockInfo.getPos();
@@ -157,60 +165,51 @@ public class BlueprintRenderer implements AutoCloseable
             }
 
             final FluidState fluidState = state.getFluidState();
+            final Map<ChunkSectionLayer, Integer> sizes = new EnumMap<>(ChunkSectionLayer.class);
+            newLayers.forEach((layer, geometry) -> sizes.put(layer, geometry.size()));
             try
             {
                 if (!fluidState.isEmpty())
                 {
-                    final RenderType renderType = ItemBlockRenderTypes.getRenderLayer(fluidState);
-
+                    // fluids are tesselated relative to their chunk section
                     final int chunkOffsetX = blockPos.getX() - (blockPos.getX() & 15),
                         chunkOffsetY = blockPos.getY() - (blockPos.getY() & 15),
                         chunkOffsetZ = blockPos.getZ() - (blockPos.getZ() & 15);
+                    final FluidRenderer.Output output = layer -> layerGetter.apply(layer).setOffset(chunkOffsetX, chunkOffsetY, chunkOffsetZ);
 
-                    fluidBufferWrapper.setOffset(chunkBuffers.get(renderType), chunkOffsetX, chunkOffsetY, chunkOffsetZ);
-                    blockRenderer.renderLiquid(blockPos, blockAccess, fluidBufferWrapper, state, fluidState);
-                }
-
-                if (state.getRenderShape() != RenderShape.INVISIBLE)
-                {
-                    final BakedModel blockModel = blockRenderer.getBlockModel(state);
-                    final ModelData modelData = blockModel.getModelData(blockAccess, blockPos, state, teModelData.getOrDefault(blockPos, ModelData.EMPTY));
-
-                    matrixStack.pushPose();
-                    matrixStack.translate(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-
-                    for (final RenderType renderType : blockModel.getRenderTypes(state, random, modelData))
+                    final var customRenderer = modelManager.getFluidStateModelSet().get(fluidState).customRenderer();
+                    if (customRenderer == null || !customRenderer.renderFluid(fluidRenderer, fluidState, renderLevel, blockPos, output, state))
                     {
-                        final BufferBuilder buffer = chunkBuffers.get(renderType);
-                        blockRenderer.renderBatched(state, blockPos, blockAccess, matrixStack, buffer, true, random, modelData, renderType);
-                        renderType.clearRenderState();
+                        fluidRenderer.tesselate(renderLevel, blockPos, output, state, fluidState);
                     }
-                    matrixStack.popPose();
                 }
 
+                if (state.getRenderShape() == RenderShape.MODEL)
+                {
+                    blockRenderer.tesselateBlock(quadOutput,
+                        blockPos.getX(),
+                        blockPos.getY(),
+                        blockPos.getZ(),
+                        renderLevel,
+                        blockPos,
+                        state,
+                        modelManager.getBlockStateModelSet().get(state),
+                        state.getSeed(blockPos));
+                }
             }
-            catch (final ReportedException e)
+            catch (final Exception e)
             {
+                newLayers.forEach((layer, geometry) -> geometry.truncate(sizes.getOrDefault(layer, 0)));
                 suppressedExceptions.put(blockInfo, e);
             }
         }
+        BlockModelLighter.clearCache();
 
         blockAccess.setSolidSubstitutionOverride(null);
         blockAccess.setRenderBlocksNiceOverride(Structurize.getConfig().getClient().renderPlaceholdersNice.get());
 
-        clearVertexBuffers();
-        vertexBuffers = new Reference2ObjectArrayMap<>(RenderType.chunkBufferLayers().size());
-        chunkBuffers.forEach((type, buffer) -> {
-            final MeshData meshData = buffer.build();
-            if (meshData != null)
-            {
-                final VertexBuffer vertexBuffer = new VertexBuffer(Usage.STATIC);
-                vertexBuffer.bind();
-                vertexBuffer.upload(meshData);
-                vertexBuffers.put(type, vertexBuffer);
-            }
-        });
-        VertexBuffer.unbind();
+        newLayers.values().removeIf(RecordedGeometry::isEmpty);
+        layers = newLayers;
 
         tileEntities = new ArrayList<>(tileEntitiesMap.values());
     }
@@ -218,7 +217,7 @@ public class BlueprintRenderer implements AutoCloseable
     /**
      * Draws structure into world.
      */
-    public void draw(final BlueprintPreviewData previewData, final BlockPos pos, final RenderLevelStageEvent ctx)
+    public void draw(final BlueprintPreviewData previewData, final BlockPos pos, final SubmitCustomGeometryEvent ctx)
     {
         // we've crashed hard before, full skip
         if (crashingObjects == null)
@@ -285,12 +284,14 @@ public class BlueprintRenderer implements AutoCloseable
      * 
      * @return suppressed exceptions
      */
-    public Map<Object, Exception> drawUnsafe(final BlueprintPreviewData previewData, final BlockPos pos, final RenderLevelStageEvent ctx)
+    public Map<Object, Exception> drawUnsafe(final BlueprintPreviewData previewData, final BlockPos pos, final SubmitCustomGeometryEvent ctx)
     {
         final BlockPos anchorPos = pos.subtract(previewData.getBlueprint().getPrimaryBlockOffset());
 
+        final CameraRenderState camera = ctx.getLevelRenderState().cameraRenderState;
+
         // cull entire rendering
-        if (!ctx.getFrustum().isVisible(previewData.getBlueprint().getAABB().move(anchorPos)) && !bypassMainFrustum)
+        if (!camera.cullFrustum.isVisible(previewData.getBlueprint().getAABB().move(anchorPos)) && !bypassMainFrustum)
         {
             return Map.of();
         }
@@ -299,10 +300,9 @@ public class BlueprintRenderer implements AutoCloseable
         final Minecraft mc = Minecraft.getInstance();
         final long gameTime = mc.level.getGameTime();
         final PoseStack matrixStack = ctx.getPoseStack();
-        final DeltaTracker deltaTracker = ctx.getPartialTick();
+        final DeltaTracker deltaTracker = mc.getDeltaTracker();
+        final SubmitNodeCollector collector = ctx.getSubmitNodeCollector();
         final ProfilerFiller profiler = Profiler.get();
-        final Matrix4f mvMatrix = ctx.getModelViewMatrix();
-        final Matrix4f pMatrix = ctx.getProjectionMatrix();
 
         profiler.push("struct_render_init");
         
@@ -311,15 +311,14 @@ public class BlueprintRenderer implements AutoCloseable
         blockAccess.setWorldPos(anchorPos);
 
         // init
-        if (vertexBuffers == null)
+        if (layers == null)
         {
-            init(previewData, suppressedExceptions);
+            init(previewData, anchorPos, suppressedExceptions);
         }
 
         profiler.popPush("struct_render_prepare");
-        final Vec3 viewPosition = ctx.getCamera().getPosition();
+        final Vec3 viewPosition = camera.pos;
         final Vec3 realRenderRootVecd = Vec3.atLowerCornerOf(anchorPos).subtract(viewPosition);
-        final Vector3f realRenderRootVecf = realRenderRootVecd.toVector3f();
 
         final float partialTicks;
         {
@@ -327,78 +326,36 @@ public class BlueprintRenderer implements AutoCloseable
             partialTicks = mc.level.tickRateManager().isEntityFrozen(entity) ? 1.0F : deltaTracker.getGameTimeDeltaPartialTick(!mc.level.tickRateManager().isFrozen());
         }
 
-        // cache old dispatchers
-        final Level dispLevel = mc.getBlockEntityRenderDispatcher().level; // they are same for both anyway
-        final Camera dispCamera = mc.getBlockEntityRenderDispatcher().camera; // also same
-        final HitResult beHitResult = mc.getBlockEntityRenderDispatcher().cameraHitResult;
-        final Entity ePickEntity = mc.getEntityRenderDispatcher().crosshairPickEntity;
+        final BlockEntityRenderDispatcher beDispatcher = mc.getBlockEntityRenderDispatcher();
+        final EntityRenderDispatcher entityDispatcher = mc.getEntityRenderDispatcher();
 
-        final Camera ourCamera = new Camera();
-        ourCamera.setup(blockAccess,
-            dispCamera.getEntity(),
-            !mc.options.getCameraType().isFirstPerson(),
-            mc.options.getCameraType().isMirrored(),
-            partialTicks);
-        ourCamera.setPosition(viewPosition.subtract(anchorPos.getX(), anchorPos.getY(), anchorPos.getZ()));
+        // everything inside of the blueprint thinks it is at blueprint local position
+        final Vec3 localCameraPos = viewPosition.subtract(anchorPos.getX(), anchorPos.getY(), anchorPos.getZ());
+        final CameraRenderState localCamera = createLocalCamera(camera, localCameraPos);
+        entityDispatcher.prepare(mc.gameRenderer.mainCamera(), mc.crosshairPickEntity);
+        beDispatcher.prepare(localCameraPos);
 
-        mc.getBlockEntityRenderDispatcher().prepare(blockAccess, ourCamera, BlueprintMissHitResult.MISS);
-        mc.getEntityRenderDispatcher().prepare(blockAccess, ourCamera, mc.crosshairPickEntity);
-
-        final Frustum blueprintLocalFrustum = new Frustum(ctx.getFrustum());
-        blueprintLocalFrustum.prepare(ourCamera.getPosition().x(), ourCamera.getPosition().y(), ourCamera.getPosition().z());
+        final Frustum blueprintLocalFrustum = localCamera.cullFrustum;
         bypassMainFrustum = false;
-
-        // missing chunk system! else done?
-
-        if (mc.level.effects().constantAmbientLight())
-        {
-            Lighting.setupNetherLevel();
-        }
-        else
-        {
-            Lighting.setupLevel();
-        }
 
         // Render blocks
 
-        if (ctx.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL)
-        {
-            FogRenderer.setupFog(ctx.getCamera(),
-                FogRenderer.FogMode.FOG_TERRAIN,
-                Math.max(mc.gameRenderer.getRenderDistance(), 32.0F),
-                mc.level.effects().isFoggyAt(Mth.floor(viewPosition.x()), Mth.floor(viewPosition.y()))
-                    || mc.gui.getBossOverlay().shouldCreateWorldFog(),
-                partialTicks);
-        }
-
         profiler.popPush("struct_render_blocks");
-        renderBlockLayer(RenderType.solid(), mvMatrix, pMatrix, realRenderRootVecf, previewData, mc);
-        // FORGE: fix flickering leaves when mods mess up the blurMipmap settings
-        mc.getModelManager().getAtlas(InventoryMenu.BLOCK_ATLAS).setBlurMipmap(false, mc.options.mipmapLevels().get() > 0);
-        renderBlockLayer(RenderType.cutoutMipped(), mvMatrix, pMatrix, realRenderRootVecf, previewData, mc);
-        mc.getModelManager().getAtlas(InventoryMenu.BLOCK_ATLAS).restoreLastBlurMipmap();
-        renderBlockLayer(RenderType.cutout(), mvMatrix, pMatrix, realRenderRootVecf, previewData, mc);
+        submitBlockLayers(matrixStack, collector, realRenderRootVecd, previewData);
 
         profiler.popPush("struct_render_entities");
-        final MultiBufferSource.BufferSource renderBufferSource = renderBuffers.bufferSource();
-
         // Entities
 
         matrixStack.pushPose();
         matrixStack.translate(realRenderRootVecd.x(), realRenderRootVecd.y(), realRenderRootVecd.z());
         for (final Entity entity : entities)
         {
-            if (!mc.getEntityRenderDispatcher()
-                .shouldRender(entity,
-                    blueprintLocalFrustum,
-                    ourCamera.getPosition().x(),
-                    ourCamera.getPosition().y(),
-                    ourCamera.getPosition().z()))
+            if (!entityDispatcher.shouldRender(entity, blueprintLocalFrustum, localCameraPos.x(), localCameraPos.y(), localCameraPos.z()))
             {
                 continue;
             }
 
-            if (gameTime != lastGameTime && entity.getType().is(ModTags.PREVIEW_TICKING_ENTITIES))
+            if (gameTime != lastGameTime && entity.is(ModTags.PREVIEW_TICKING_ENTITIES))
             {
                 try
                 {
@@ -411,18 +368,10 @@ public class BlueprintRenderer implements AutoCloseable
                 }
             }
 
-            bypassMainFrustum |= entity.noCulling;
             try
             {
-                mc.getEntityRenderDispatcher().render(entity,
-                    entity.getX(),
-                    entity.getY(),
-                    entity.getZ(),
-                    entity.getYRot(),
-                    partialTicks,
-                    matrixStack,
-                    renderBufferSource,
-                    mc.getEntityRenderDispatcher().getPackedLightCoords(entity, partialTicks));
+                final EntityRenderState renderState = entityDispatcher.extractEntity(entity, partialTicks);
+                entityDispatcher.submit(renderState, localCamera, renderState.x, renderState.y, renderState.z, matrixStack, collector);
             }
             catch (final Exception e)
             {
@@ -432,20 +381,13 @@ public class BlueprintRenderer implements AutoCloseable
         }
         matrixStack.popPose();
 
-        profiler.popPush("struct_render_entities_finish");
-        renderBufferSource.endLastBatch();
-        renderBufferSource.endBatch(RenderType.entitySolid(InventoryMenu.BLOCK_ATLAS));
-        renderBufferSource.endBatch(RenderType.entityCutout(InventoryMenu.BLOCK_ATLAS));
-        renderBufferSource.endBatch(RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS));
-        renderBufferSource.endBatch(RenderType.entitySmoothCutout(InventoryMenu.BLOCK_ATLAS));
-
         // Block entities
 
         profiler.popPush("struct_render_blockentities");
         for (final BlockEntity tileEntity : tileEntities)
         {
-            final BlockEntityRenderer<BlockEntity> renderer = mc.getBlockEntityRenderDispatcher().getRenderer(tileEntity);
-            if (renderer == null || !renderer.shouldRender(tileEntity, ourCamera.getPosition()))
+            final BlockEntityRenderer<BlockEntity, BlockEntityRenderState> renderer = beDispatcher.getRenderer(tileEntity);
+            if (renderer == null || !renderer.shouldRender(tileEntity, localCameraPos))
             {
                 continue;
             }
@@ -500,8 +442,8 @@ public class BlueprintRenderer implements AutoCloseable
                 }
             }
 
-            bypassMainFrustum |= renderer.shouldRenderOffScreen(tileEntity);
-            if (!blueprintLocalFrustum.isVisible(renderer.getRenderBoundingBox(tileEntity)) && !renderer.shouldRenderOffScreen(tileEntity))
+            bypassMainFrustum |= renderer.shouldRenderOffScreen();
+            if (!blueprintLocalFrustum.isVisible(renderer.getRenderBoundingBox(tileEntity)) && !renderer.shouldRenderOffScreen())
             {
                 continue;
             }
@@ -511,7 +453,12 @@ public class BlueprintRenderer implements AutoCloseable
 
             try
             {
-                mc.getBlockEntityRenderDispatcher().render(tileEntity, partialTicks, matrixStack, renderBufferSource);
+                final BlockEntityRenderState renderState =
+                    beDispatcher.tryExtractRenderState(tileEntity, partialTicks, null, renderer.shouldRenderOffScreen());
+                if (renderState != null)
+                {
+                    beDispatcher.submit(renderState, matrixStack, collector, localCamera);
+                }
             }
             catch (Exception e)
             {
@@ -521,48 +468,8 @@ public class BlueprintRenderer implements AutoCloseable
             matrixStack.popPose();
         }
 
-        profiler.popPush("struct_render_blockentities_finish");
-        renderBufferSource.endBatch(RenderType.solid());
-        renderBufferSource.endBatch(RenderType.endPortal());
-        renderBufferSource.endBatch(RenderType.endGateway());
-        renderBufferSource.endBatch(Sheets.solidBlockSheet());
-        renderBufferSource.endBatch(Sheets.cutoutBlockSheet());
-        renderBufferSource.endBatch(Sheets.bedSheet());
-        renderBufferSource.endBatch(Sheets.shulkerBoxSheet());
-        renderBufferSource.endBatch(Sheets.signSheet());
-        renderBufferSource.endBatch(Sheets.hangingSignSheet());
-        renderBufferSource.endBatch(Sheets.chestSheet());
-        renderBuffers.outlineBufferSource().endOutlineBatch(); // not used now
-
-        renderBufferSource.endLastBatch();
-        renderBufferSource.endBatch(Sheets.translucentCullBlockSheet());
-        renderBufferSource.endBatch(Sheets.bannerSheet());
-        renderBufferSource.endBatch(Sheets.shieldSheet());
-        renderBufferSource.endBatch(RenderType.armorEntityGlint());
-        renderBufferSource.endBatch(RenderType.glint());
-        renderBufferSource.endBatch(RenderType.glintTranslucent());
-        renderBufferSource.endBatch(RenderType.entityGlint());
-        renderBufferSource.endBatch(RenderType.entityGlintDirect());
-        renderBufferSource.endBatch(RenderType.waterMask());
-        renderBuffers.crumblingBufferSource().endBatch(); // not used now
-
-        profiler.popPush("struct_render_blocks2");
-        renderBlockLayer(RenderType.translucent(), mvMatrix, pMatrix, realRenderRootVecf, previewData, mc);
-
-        renderBufferSource.endBatch(RenderType.lines());
-        renderBufferSource.endBatch();
-        renderBlockLayer(RenderType.tripwire(), mvMatrix, pMatrix, realRenderRootVecf, previewData, mc);
-
-        RenderSystem.applyModelViewMatrix(); // ensure no polution
-        Lighting.setupLevel();
-        if (ctx.getStage() == RenderLevelStageEvent.Stage.AFTER_LEVEL)
-        {
-            FogRenderer.setupNoFog();
-        }
-
         // restore vanilla setup
-        mc.getBlockEntityRenderDispatcher().prepare(dispLevel, dispCamera, beHitResult);
-        mc.getEntityRenderDispatcher().prepare(dispLevel, dispCamera, ePickEntity);
+        beDispatcher.prepare(viewPosition);
 
         lastGameTime = gameTime;
         profiler.pop();
@@ -571,108 +478,72 @@ public class BlueprintRenderer implements AutoCloseable
     }
 
     /**
-     * Clears GL references and frees GL objects.
+     * @return copy of the camera moved to given position
      */
-    private void clearVertexBuffers()
+    private static CameraRenderState createLocalCamera(final CameraRenderState camera, final Vec3 pos)
     {
-        if (vertexBuffers != null)
-        {
-            vertexBuffers.values().forEach(VertexBuffer::close);
-            vertexBuffers = null;
-        }
+        final CameraRenderState localCamera = new CameraRenderState();
+        localCamera.pos = pos;
+        localCamera.blockPos = BlockPos.containing(pos);
+        localCamera.xRot = camera.xRot;
+        localCamera.yRot = camera.yRot;
+        localCamera.initialized = camera.initialized;
+        localCamera.smartCull = camera.smartCull;
+        localCamera.orientation = camera.orientation;
+        localCamera.fogType = camera.fogType;
+        localCamera.fogData = camera.fogData;
+        localCamera.hudFov = camera.hudFov;
+        localCamera.depthFar = camera.depthFar;
+        localCamera.projectionMatrix = camera.projectionMatrix;
+        localCamera.viewRotationMatrix = camera.viewRotationMatrix;
+        localCamera.entityRenderState = camera.entityRenderState;
+        localCamera.cullFrustum = new Frustum(camera.cullFrustum);
+        localCamera.cullFrustum.prepare(pos.x(), pos.y(), pos.z());
+        return localCamera;
     }
 
     @Override
     public void close()
     {
-        clearVertexBuffers();
+        layers = null;
     }
 
-    private void renderBlockLayer(final RenderType layerRenderType, final Matrix4f mvMatrix, final Matrix4f pMatrix, final Vector3f realRenderRootPos, final BlueprintPreviewData previewData, final Minecraft mc)
+    private void submitBlockLayers(final PoseStack matrixStack,
+        final SubmitNodeCollector collector,
+        final Vec3 renderRoot,
+        final BlueprintPreviewData previewData)
     {
-        final VertexBuffer vertexBuffer = vertexBuffers.get(layerRenderType);
-        if (vertexBuffer == null)
+        final float alpha = getPreviewAlpha(previewData.getOverridePreviewTransparency());
+        if (alpha <= 0)
         {
             return;
         }
 
-        layerRenderType.setupRenderState();
-
-        final ShaderInstance shaderinstance = RenderSystem.getShader();
-        shaderinstance.setDefaultUniforms(VertexFormat.Mode.QUADS, mvMatrix, pMatrix, mc.getWindow());
-        shaderinstance.apply();
-
-        final Uniform uniform = shaderinstance.CHUNK_OFFSET;
-        if (uniform != null)
-        {
-            uniform.set(realRenderRootPos);
-            uniform.upload();
-        }
-
-        TransparencyHack.apply(previewData.getOverridePreviewTransparency());
-
-        vertexBuffer.bind();
-        vertexBuffer.draw();
-
-        TransparencyHack.reset();
-
-        if (uniform != null)
-        {
-            uniform.set(0f, 0, 0);
-        }
-
-        shaderinstance.clear();
-
-        VertexBuffer.unbind();
-        layerRenderType.clearRenderState();
+        matrixStack.pushPose();
+        // small shift prevents z-fighting with blocks in world
+        matrixStack.translate(renderRoot.x() + 0.001, renderRoot.y() + 0.001, renderRoot.z() + 0.001);
+        layers.forEach((layer, geometry) -> {
+            final RenderType renderType = alpha < 1.0f ? RenderTypes.translucentMovingBlock() : switch (layer)
+            {
+                case SOLID -> RenderTypes.solidMovingBlock();
+                case CUTOUT -> RenderTypes.cutoutMovingBlock();
+                case TRANSLUCENT -> RenderTypes.translucentMovingBlock();
+            };
+            collector.submitCustomGeometry(matrixStack, renderType, (pose, buffer) -> geometry.emit(pose, buffer, alpha));
+        });
+        matrixStack.popPose();
     }
 
     /**
-     * Assuming there's no blend function active let's take advantage of OpenGL blend color constant
-     * which doesnt require any shader changes at all.
-     * More info at: https://registry.khronos.org/OpenGL-Refpages/gl4/html/glBlendColor.xhtml
+     * @param overrideValue transparency requested by the preview, -1 to use the config
+     * @return alpha to render blocks with, exactly 1 if they should not be transparent
      */
-    public static class TransparencyHack
+    private static float getPreviewAlpha(final float overrideValue)
     {
-        public static final float THRESHOLD = 0.99f;
-        protected static boolean applied = false;
+        final float alpha = overrideValue == -1
+            ? Structurize.getConfig().getClient().rendererTransparency.get().floatValue()
+            : Mth.clamp(overrideValue, 0, 1);
 
-        public static void apply(final float overrideValue)
-        {
-            if (applied || GlStateManager.BLEND.mode.enabled)
-            {
-                // do not override if there is running blend fnc
-                return;
-            }
-
-            float alpha = Structurize.getConfig().getClient().rendererTransparency.get().floatValue();
-            if (overrideValue != -1)
-            {
-                alpha = Mth.clamp(overrideValue, 0, 1);
-            }
-
-            if (alpha < 0 || alpha > THRESHOLD)
-            {
-                return;
-            }
-
-            applied = true;
-
-            RenderSystem.enableBlend();
-            RenderSystem.blendFunc(SourceFactor.CONSTANT_ALPHA, DestFactor.ONE_MINUS_CONSTANT_ALPHA);
-            GL20C.glBlendColor(0, 0, 0, alpha);
-        }
-
-        public static void reset()
-        {
-            if (!applied)
-            {
-                return;
-            }
-
-            applied = false;
-
-            RenderSystem.disableBlend();
-        }
+        return alpha < 0 || alpha > TRANSPARENCY_THRESHOLD ? 1.0f : alpha;
     }
 }

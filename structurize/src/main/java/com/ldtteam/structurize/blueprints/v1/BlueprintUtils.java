@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.blueprints.v1;
 
+import net.minecraft.core.UUIDUtil;
 import com.ldtteam.common.compat.EntityIO;
 import com.ldtteam.structurize.client.BlueprintBlockInfoTransformHandler;
 import com.ldtteam.structurize.client.BlueprintEntityInfoTransformHandler;
@@ -87,7 +88,7 @@ public final class BlueprintUtils
     {
         if (info == null || info.getTileEntityData() == null) return null;
 
-        final String entityId = info.getTileEntityData().getString("id");
+        final String entityId = info.getTileEntityData().getStringOr("id", "");
 
         try
         {
@@ -126,20 +127,20 @@ public final class BlueprintUtils
     {
         if (info == null) return null;
 
-        final String entityId = info.getString("id");
+        final String entityId = info.getStringOr("id", "");
 
         try
         {
             final CompoundTag compound = info.copy();
-            compound.putUUID("UUID", UUID.randomUUID());
-            final Optional<EntityType<?>> type = EntityIO.type(world.registryAccess(), compound);
+            compound.store("UUID", UUIDUtil.CODEC, UUID.randomUUID());
+            final Optional<EntityType<?>> type = EntityIO.type(entityLevel.registryAccess(), compound);
             if (type.isPresent())
             {    
-                final Entity entity = type.get().create(entityLevel);
+                final Entity entity = EntityIO.create(type.get(), entityLevel);
     
                 if (entity != null)
                 {
-                    entity.load(compound);
+                    EntityIO.load(entity, compound);
 
                     // prevent ticking rotations
                     entity.setOldPosAndRot();

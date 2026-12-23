@@ -1,10 +1,8 @@
 package com.ldtteam.structurize.event;
 
 import net.minecraft.util.profiling.Profiler;
-import com.ldtteam.structurize.Structurize;
 import com.ldtteam.structurize.blockentities.interfaces.IBlueprintDataProviderBE;
 import com.ldtteam.structurize.blueprints.v1.Blueprint;
-import com.ldtteam.structurize.client.BlueprintRenderer.TransparencyHack;
 import com.ldtteam.structurize.items.ItemTagTool.TagData;
 import com.ldtteam.structurize.storage.rendering.RenderingCache;
 import com.ldtteam.structurize.storage.rendering.types.BlueprintPreviewData;
@@ -15,7 +13,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
 
 import java.util.List;
 import java.util.Map;
@@ -28,23 +25,11 @@ public class WorldRenderContext extends WorldRenderMacros
     static final WorldRenderContext INSTANCE = new WorldRenderContext();
 
     @Override
-    protected void renderWithinContext(final Stage stage)
+    protected void renderWithinContext()
     {
-        final double alpha = Structurize.getConfig().getClient().rendererTransparency.get();
-        final boolean isAlphaApplied = alpha > 0 && alpha < TransparencyHack.THRESHOLD;
-
-        final Stage when = isAlphaApplied ? Stage.AFTER_TRANSLUCENT_BLOCKS : Stage.AFTER_BLOCK_ENTITIES;
-        // otherwise even worse sorting issues arise
-        if (stage == when)
-        {
-            renderBlueprints();
-        }
-
-        if (stage == WorldRenderMacros.STAGE_FOR_LINES)
-        {
-            renderBoxes();
-            renderTagTool();
-        }
+        renderBlueprints();
+        renderBoxes();
+        renderTagTool();
     }
 
     private void renderBlueprints()

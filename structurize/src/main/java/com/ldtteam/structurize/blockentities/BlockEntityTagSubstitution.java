@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.blockentities;
 
+import net.minecraft.core.component.DataComponentGetter;
 import com.ldtteam.common.compat.StackIO;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.ldtteam.common.compat.TagIO;
@@ -223,7 +224,7 @@ public class BlockEntityTagSubstitution extends BlockEntity implements IBlueprin
     }
 
     @Override
-    protected void applyImplicitComponents(final BlockEntity.DataComponentInput componentInput)
+    protected void applyImplicitComponents(final DataComponentGetter componentInput)
     {
         super.applyImplicitComponents(componentInput);
         replacement = componentInput.getOrDefault(ModDataComponents.CAPTURED_BLOCK, CapturedBlock.EMPTY);
@@ -237,8 +238,8 @@ public class BlockEntityTagSubstitution extends BlockEntity implements IBlueprin
     }
 
     @Override
-    public void removeComponentsFromTag(final CompoundTag itemStackTag)
+    public void removeComponentsFromTag(final ValueOutput output)
     {
-        itemStackTag.remove(CAPTURED_BLOCK_TAG);
+        output.discard(CAPTURED_BLOCK_TAG);
     }
 }

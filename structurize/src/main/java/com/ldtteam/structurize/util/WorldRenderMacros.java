@@ -1,35 +1,40 @@
 package com.ldtteam.structurize.util;
 
+import com.ldtteam.structurize.api.constants.Constants;
 import com.ldtteam.structurize.client.BlueprintHandler;
 import com.ldtteam.structurize.storage.rendering.types.BlueprintPreviewData;
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.PrimitiveTopology;
+import com.mojang.blaze3d.pipeline.BlendFunction;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.DepthStencilState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.SubmitNodeCollector.BufferSource;
+import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import org.joml.Matrix4f;
-import org.joml.Matrix4fStack;
-import org.lwjgl.opengl.GL30C;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -44,17 +49,20 @@ public abstract class WorldRenderMacros
     public static final RenderType GLINT_LINES_WITH_WIDTH = RenderTypes.GLINT_LINES_WITH_WIDTH;
     public static final RenderType COLORED_TRIANGLES = RenderTypes.COLORED_TRIANGLES;
     public static final RenderType COLORED_TRIANGLES_NC_ND = RenderTypes.COLORED_TRIANGLES_NC_ND;
-    public static final Stage STAGE_FOR_LINES = Stage.AFTER_ENTITIES;
     public static final float DEFAULT_LINE_WIDTH = 0.025f;
 
     public Minecraft mc;
-    public RenderLevelStageEvent event;
+    public SubmitCustomGeometryEvent event;
     public LocalPlayer clientPlayer;
-    public BufferSource bufferSource;
+    /**
+     * Everything drawn has to be submitted here, geometry gets emitted later in the frame
+     */
+    public SubmitNodeCollector collector;
     public PoseStack poseStack;
     public DeltaTracker deltaTracker;
     public ClientLevel clientLevel;
     public ItemStack mainHandItem;
+    public CameraRenderState camera;
     public Vec3 cameraPosition;
     /**
      * In chunks
@@ -64,44 +72,45 @@ public abstract class WorldRenderMacros
     /**
      * Call this from event handler
      * 
-     * @param event
+     * @param e event
      */
-    public void renderWorldLastEvent(final RenderLevelStageEvent e)
+    public void submitGeometry(final SubmitCustomGeometryEvent e)
     {
         mc = Minecraft.getInstance();
         event = e;
         clientPlayer = mc.player;
-        if (clientPlayer == null) // server login phase
+        if (clientPlayer == null || mc.level == null) // server login phase
         {
             return;
         }
 
-        bufferSource = mc.renderBuffers().bufferSource();
+        collector = event.getSubmitNodeCollector();
         poseStack = event.getPoseStack();
-        deltaTracker = event.getPartialTick();
+        deltaTracker = mc.getDeltaTracker();
         clientLevel = mc.level;
         mainHandItem = clientPlayer.getMainHandItem();
-        cameraPosition = event.getCamera().getPosition();
+        camera = event.getLevelRenderState().cameraRenderState;
+        cameraPosition = camera.pos;
         clientRenderDist = mc.options.renderDistance().get();
 
-        final Matrix4fStack mvMatrix = RenderSystem.getModelViewStack();
-        mvMatrix.pushMatrix();
-        mvMatrix.identity();
-        mvMatrix.mul(event.getModelViewMatrix());
-        RenderSystem.applyModelViewMatrix();
-
-        renderWithinContext(event.getStage());
-
-        RenderSystem.getModelViewStack().popMatrix();
-        RenderSystem.applyModelViewMatrix();
+        renderWithinContext();
     }
 
     /**
      * This is called with properly prepared context. Do here what you want
-     * 
-     * @param stage render world stage
      */
-    protected abstract void renderWithinContext(Stage stage);
+    protected abstract void renderWithinContext();
+
+    /**
+     * Submits geometry at the current pose.
+     *
+     * @param renderType type to draw with, defines vertex format and topology
+     * @param geometry   vertex emitter, gets called later so it must not touch {@link #poseStack}
+     */
+    public final void submit(final RenderType renderType, final SubmitNodeCollector.CustomGeometryRenderer geometry)
+    {
+        collector.submitCustomGeometry(poseStack, renderType, geometry);
+    }
 
     /**
      * Moved pose context to camera and given pos
@@ -119,26 +128,12 @@ public abstract class WorldRenderMacros
         poseStack.popPose();
     }
 
-    public void pushShaderMvMatrixFromPose()
-    {
-        final Matrix4fStack mvMatrix = RenderSystem.getModelViewStack();
-        mvMatrix.pushMatrix();
-        mvMatrix.mul(poseStack.last().pose());
-        RenderSystem.applyModelViewMatrix();
-    }
-
-    public void popShaderMvMatrix()
-    {
-        RenderSystem.getModelViewStack().popMatrix();
-        RenderSystem.applyModelViewMatrix();
-    }
-
     /**
      * @return true if given aabb can be in any way seen by camera
      */
     public final boolean isVisible(final AABB aabb)
     {
-        return event.getFrustum().isVisible(aabb);
+        return camera.cullFrustum.isVisible(aabb);
     }
 
     /**
@@ -154,13 +149,12 @@ public abstract class WorldRenderMacros
      */
     public final boolean isVisible(final BlockPos posA, final BlockPos posB)
     {
-        return event.getFrustum()
-            .cubeInFrustum(Math.min(posA.getX(), posB.getX()),
+        return isVisible(new AABB(Math.min(posA.getX(), posB.getX()),
                 Math.min(posA.getY(), posB.getY()),
                 Math.min(posA.getZ(), posB.getZ()),
                 Math.max(posA.getX(), posB.getX()) + 1,
                 Math.max(posA.getY(), posB.getY()) + 1,
-                Math.max(posA.getZ(), posB.getZ()) + 1);
+                Math.max(posA.getZ(), posB.getZ()) + 1));
     }
 
     /**
@@ -371,7 +365,9 @@ public abstract class WorldRenderMacros
         final float maxY2 = maxY - lineWidth;
         final float maxZ2 = maxZ - lineWidth;
 
-        populateRenderLineBox(minX, minY, minZ, minX2, minY2, minZ2, maxX, maxY, maxZ, maxX2, maxY2, maxZ2, red, green, blue, alpha, poseStack.last().pose(), bufferSource.getBuffer(renderType));
+        final float x1 = minX, y1 = minY, z1 = minZ, x2 = maxX, y2 = maxY, z2 = maxZ;
+        submit(renderType,
+            (pose, buf) -> populateRenderLineBox(x1, y1, z1, minX2, minY2, minZ2, x2, y2, z2, maxX2, maxY2, maxZ2, red, green, blue, alpha, pose.pose(), buf));
     }
 
     // TODO: ebo this, does vanilla have any ebo things?
@@ -838,7 +834,7 @@ public abstract class WorldRenderMacros
         final float maxY = Math.max(posA.getY(), posB.getY()) + 1;
         final float maxZ = Math.max(posA.getZ(), posB.getZ()) + 1;
 
-        populateCuboid(minX, minY, minZ, maxX, maxY, maxZ, red, green, blue, alpha, poseStack.last().pose(), bufferSource.getBuffer(renderType));
+        submit(renderType, (pose, buf) -> populateCuboid(minX, minY, minZ, maxX, maxY, maxZ, red, green, blue, alpha, pose.pose(), buf));
     }
 
     protected final void populateCuboid(final float minX,
@@ -916,7 +912,7 @@ public abstract class WorldRenderMacros
         final int h,
         final int argbColor)
     {
-        populateRectangle(x,
+        submit(COLORED_TRIANGLES_NC_ND, (pose, buf) -> populateRectangle(x,
             y,
             z,
             w,
@@ -925,8 +921,8 @@ public abstract class WorldRenderMacros
             (argbColor >> 8) & 0xff,
             argbColor & 0xff,
             (argbColor >> 24) & 0xff,
-            bufferSource.getBuffer(COLORED_TRIANGLES_NC_ND),
-            poseStack.last().pose());
+            buf,
+            pose.pose()));
     }
 
     protected final void populateRectangle(final int x,
@@ -996,21 +992,18 @@ public abstract class WorldRenderMacros
             throw new IllegalArgumentException("mergeEveryXListElements is less than 1");
         }
 
-        final EntityRenderDispatcher erm = Minecraft.getInstance().getEntityRenderDispatcher();
         final int cap = text.size();
-        if (cap > 0 && erm.distanceToSqr(worldPos.getX(), worldPos.getY(), worldPos.getZ()) <= MAX_DEBUG_TEXT_RENDER_DIST_SQUARED)
+        if (cap > 0 && cameraPosition.distanceToSqr(worldPos.getX(), worldPos.getY(), worldPos.getZ()) <= MAX_DEBUG_TEXT_RENDER_DIST_SQUARED)
         {
             final Font fontrenderer = Minecraft.getInstance().font;
 
             poseStack.pushPose();
             poseStack.translate(renderPos.getX() + 0.5d, renderPos.getY() + 0.6d, renderPos.getZ() + 0.5d);
-            poseStack.mulPose(erm.cameraOrientation());
+            poseStack.mulPose(camera.orientation);
             poseStack.scale(0.014f, -0.014f, 0.014f);
 
             final float backgroundTextOpacity = Minecraft.getInstance().options.getBackgroundOpacity(0.25F);
             final int alphaMask = (int) (backgroundTextOpacity * 255.0F) << 24;
-
-            final Matrix4f rawPosMatrix = poseStack.last().pose();
 
             for (int i = 0; i < cap; i += mergeEveryXListElements)
             {
@@ -1018,19 +1011,28 @@ public abstract class WorldRenderMacros
                     mergeEveryXListElements == 1 ? text.get(i) : text.subList(i, Math.min(i + mergeEveryXListElements, cap)).toString());
                 final float textCenterShift = (float) (-fontrenderer.width(renderText) / 2);
 
-                fontrenderer.drawInBatch(renderText,
+                collector.submitText(poseStack,
                     textCenterShift,
                     0,
-                    forceWhite ? 0xffffffff : 0x20ffffff,
+                    renderText.getVisualOrderText(),
                     false,
-                    rawPosMatrix,
-                    bufferSource,
                     Font.DisplayMode.SEE_THROUGH,
+                    LightCoordsUtil.FULL_BRIGHT,
+                    forceWhite ? 0xffffffff : 0x20ffffff,
                     alphaMask,
-                    0x00f000f0);
+                    0);
                 if (!forceWhite)
                 {
-                    fontrenderer.drawInBatch(renderText, textCenterShift, 0, 0xffffffff, false, rawPosMatrix, bufferSource, Font.DisplayMode.NORMAL, 0, 0x00f000f0);
+                    collector.submitText(poseStack,
+                        textCenterShift,
+                        0,
+                        renderText.getVisualOrderText(),
+                        false,
+                        Font.DisplayMode.NORMAL,
+                        LightCoordsUtil.FULL_BRIGHT,
+                        0xffffffff,
+                        0,
+                        0);
                 }
                 poseStack.translate(0.0d, fontrenderer.lineHeight + 1, 0.0d);
             }
@@ -1039,225 +1041,60 @@ public abstract class WorldRenderMacros
         }
     }
 
-    public static final class RenderTypes extends RenderType
+    /**
+     * Depth is reversed: closer things have greater depth.
+     */
+    public static final class RenderTypes
     {
-        private RenderTypes(final String nameIn,
-            final VertexFormat formatIn,
-            final VertexFormat.Mode drawModeIn,
-            final int bufferSizeIn,
-            final boolean useDelegateIn,
-            final boolean needsSortingIn,
-            final Runnable setupTaskIn,
-            final Runnable clearTaskIn)
+        private static final List<RenderPipeline> PIPELINES = new ArrayList<>();
+
+        private static final RenderType GLINT_LINES =
+            create("glint_lines", PrimitiveTopology.DEBUG_LINES, BlendFunction.GLINT, CompareOp.ALWAYS_PASS, false, false);
+
+        private static final RenderType GLINT_LINES_WITH_WIDTH =
+            create("glint_lines_with_width", PrimitiveTopology.TRIANGLES, BlendFunction.GLINT, CompareOp.ALWAYS_PASS, true, true);
+
+        private static final RenderType LINES =
+            create("lines", PrimitiveTopology.DEBUG_LINES, BlendFunction.TRANSLUCENT, CompareOp.GREATER_THAN_OR_EQUAL, false, false);
+
+        private static final RenderType LINES_WITH_WIDTH =
+            create("lines_with_width", PrimitiveTopology.TRIANGLES, BlendFunction.TRANSLUCENT, CompareOp.GREATER_THAN_OR_EQUAL, true, true);
+
+        private static final RenderType LINES_WITH_WIDTH_DEPTH_INVERT =
+            create("lines_with_width_depth_invert", PrimitiveTopology.TRIANGLES, BlendFunction.TRANSLUCENT, CompareOp.LESS_THAN, false, true);
+
+        private static final RenderType COLORED_TRIANGLES =
+            create("colored_triangles", PrimitiveTopology.TRIANGLES, BlendFunction.TRANSLUCENT, CompareOp.GREATER_THAN_OR_EQUAL, true, true);
+
+        private static final RenderType COLORED_TRIANGLES_NC_ND =
+            create("colored_triangles_nc_nd", PrimitiveTopology.TRIANGLES, BlendFunction.TRANSLUCENT, CompareOp.ALWAYS_PASS, false, false);
+
+        private RenderTypes()
         {
-            super(nameIn, formatIn, drawModeIn, bufferSizeIn, useDelegateIn, needsSortingIn, setupTaskIn, clearTaskIn);
-            throw new IllegalStateException();
         }
 
-        private static final RenderType GLINT_LINES = create("structurize_glint_lines",
-            DefaultVertexFormat.POSITION_COLOR,
-            VertexFormat.Mode.DEBUG_LINES,
-            1 << 12,
-            false,
-            false,
-            RenderType.CompositeState.builder()
-                .setTextureState(NO_TEXTURE)
-                .setShaderState(POSITION_COLOR_SHADER)
-                .setTransparencyState(GLINT_TRANSPARENCY)
-                .setDepthTestState(NeverDepthTestStateShard.NEVER_DEPTH_TEST)
-                .setCullState(NO_CULL)
-                .setLightmapState(NO_LIGHTMAP)
-                .setOverlayState(NO_OVERLAY)
-                .setLayeringState(NO_LAYERING)
-                .setOutputState(MAIN_TARGET)
-                .setTexturingState(DEFAULT_TEXTURING)
-                .setWriteMaskState(COLOR_WRITE)
-                .createCompositeState(false));
-
-        private static final RenderType GLINT_LINES_WITH_WIDTH = create("structurize_glint_lines_with_width",
-            DefaultVertexFormat.POSITION_COLOR,
-            VertexFormat.Mode.TRIANGLES,
-            1 << 13,
-            false,
-            false,
-            RenderType.CompositeState.builder()
-                .setTextureState(NO_TEXTURE)
-                .setShaderState(POSITION_COLOR_SHADER)
-                .setTransparencyState(GLINT_TRANSPARENCY)
-                .setDepthTestState(AlwaysDepthTestStateShard.ALWAYS_DEPTH_TEST)
-                .setCullState(CULL)
-                .setLightmapState(NO_LIGHTMAP)
-                .setOverlayState(NO_OVERLAY)
-                .setLayeringState(NO_LAYERING)
-                .setOutputState(MAIN_TARGET)
-                .setTexturingState(DEFAULT_TEXTURING)
-                .setWriteMaskState(COLOR_DEPTH_WRITE)
-                .createCompositeState(false));
-
-        private static final RenderType LINES = create("structurize_lines",
-            DefaultVertexFormat.POSITION_COLOR,
-            VertexFormat.Mode.DEBUG_LINES,
-            1 << 14,
-            false,
-            false,
-            RenderType.CompositeState.builder()
-                .setTextureState(NO_TEXTURE)
-                .setShaderState(POSITION_COLOR_SHADER)
-                .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                .setDepthTestState(LEQUAL_DEPTH_TEST)
-                .setCullState(NO_CULL)
-                .setLightmapState(NO_LIGHTMAP)
-                .setOverlayState(NO_OVERLAY)
-                .setLayeringState(NO_LAYERING)
-                .setOutputState(MAIN_TARGET)
-                .setTexturingState(DEFAULT_TEXTURING)
-                .setWriteMaskState(COLOR_WRITE)
-                .createCompositeState(false));
-
-        private static final RenderType LINES_WITH_WIDTH = create("structurize_lines_with_width",
-            DefaultVertexFormat.POSITION_COLOR,
-            VertexFormat.Mode.TRIANGLES,
-            1 << 13,
-            false,
-            false,
-            RenderType.CompositeState.builder()
-                .setTextureState(NO_TEXTURE)
-                .setShaderState(POSITION_COLOR_SHADER)
-                .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                .setDepthTestState(LEQUAL_DEPTH_TEST)
-                .setCullState(CULL)
-                .setLightmapState(NO_LIGHTMAP)
-                .setOverlayState(NO_OVERLAY)
-                .setLayeringState(NO_LAYERING)
-                .setOutputState(MAIN_TARGET)
-                .setTexturingState(DEFAULT_TEXTURING)
-                .setWriteMaskState(COLOR_DEPTH_WRITE)
-                .createCompositeState(false));
-
-        private static final RenderType LINES_WITH_WIDTH_DEPTH_INVERT = create("structurize_lines_with_width_depth_invert",
-            DefaultVertexFormat.POSITION_COLOR,
-            VertexFormat.Mode.TRIANGLES,
-            1 << 12,
-            false,
-            false,
-            RenderType.CompositeState.builder()
-                .setTextureState(NO_TEXTURE)
-                .setShaderState(POSITION_COLOR_SHADER)
-                .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                .setDepthTestState(GREATER_DEPTH_TEST)
-                .setCullState(CULL)
-                .setLightmapState(NO_LIGHTMAP)
-                .setOverlayState(NO_OVERLAY)
-                .setLayeringState(NO_LAYERING)
-                .setOutputState(MAIN_TARGET)
-                .setTexturingState(DEFAULT_TEXTURING)
-                .setWriteMaskState(COLOR_WRITE)
-                .createCompositeState(false));
-
-        private static final RenderType COLORED_TRIANGLES = create("structurize_colored_triangles",
-            DefaultVertexFormat.POSITION_COLOR,
-            VertexFormat.Mode.TRIANGLES,
-            1 << 13,
-            false,
-            false,
-            RenderType.CompositeState.builder()
-                .setTextureState(NO_TEXTURE)
-                .setShaderState(POSITION_COLOR_SHADER)
-                .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                .setDepthTestState(LEQUAL_DEPTH_TEST)
-                .setCullState(CULL)
-                .setLightmapState(NO_LIGHTMAP)
-                .setOverlayState(NO_OVERLAY)
-                .setLayeringState(NO_LAYERING)
-                .setOutputState(MAIN_TARGET)
-                .setTexturingState(DEFAULT_TEXTURING)
-                .setWriteMaskState(COLOR_DEPTH_WRITE)
-                .createCompositeState(false));
-
-        private static final RenderType COLORED_TRIANGLES_NC_ND = create("structurize_colored_triangles_nc_nd",
-            DefaultVertexFormat.POSITION_COLOR,
-            VertexFormat.Mode.TRIANGLES,
-            1 << 12,
-            false,
-            false,
-            RenderType.CompositeState.builder()
-                .setTextureState(NO_TEXTURE)
-                .setShaderState(POSITION_COLOR_SHADER)
-                .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                .setDepthTestState(NeverDepthTestStateShard.NEVER_DEPTH_TEST)
-                .setCullState(NO_CULL)
-                .setLightmapState(NO_LIGHTMAP)
-                .setOverlayState(NO_OVERLAY)
-                .setLayeringState(NO_LAYERING)
-                .setOutputState(MAIN_TARGET)
-                .setTexturingState(DEFAULT_TEXTURING)
-                .setWriteMaskState(COLOR_WRITE)
-                .createCompositeState(false));
-
-        /**
-         * Register our buffers
-         */
-        public static void registerBuffer(final RegisterRenderBuffersEvent event)
+        private static RenderType create(final String name,
+            final PrimitiveTopology topology,
+            final BlendFunction blend,
+            final CompareOp depthTest,
+            final boolean writeDepth,
+            final boolean cull)
         {
-            event.registerRenderBuffer(LINES);
-            event.registerRenderBuffer(LINES_WITH_WIDTH);
-            event.registerRenderBuffer(LINES_WITH_WIDTH_DEPTH_INVERT);
-            event.registerRenderBuffer(GLINT_LINES);
-            event.registerRenderBuffer(GLINT_LINES_WITH_WIDTH);
-            event.registerRenderBuffer(COLORED_TRIANGLES);
-            event.registerRenderBuffer(COLORED_TRIANGLES_NC_ND);
-        }
-    
-        /**
-         * Managed by structurize, ends above buffers in context similar to {@link RenderType#LINES}
-         */
-        public static void finishBuffer(final RenderLevelStageEvent event)
-        {
-            final SubmitNodeCollector.BufferSource bufferSource = Minecraft.getInstance().renderBuffers().bufferSource();
-            final Stage stage = event.getStage();
-
-            if (stage == Stage.AFTER_BLOCK_ENTITIES)
-            {
-                bufferSource.endBatch(LINES_WITH_WIDTH_DEPTH_INVERT);
-
-                bufferSource.endBatch(COLORED_TRIANGLES);
-                bufferSource.endBatch(COLORED_TRIANGLES_NC_ND);
-
-                bufferSource.endBatch(LINES);
-                bufferSource.endBatch(LINES_WITH_WIDTH);
-
-                // fallthrough into levelRenderer master endBatch
-                // bufferSource.endBatch(GLINT_LINES);
-                // bufferSource.endBatch(GLINT_LINES_WITH_WIDTH);
-            }
+            final RenderPipeline pipeline = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+                .withLocation(Constants.resLocStruct("pipeline/" + name))
+                .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+                .withPrimitiveTopology(topology)
+                .withColorTargetState(new ColorTargetState(blend))
+                .withDepthStencilState(new DepthStencilState(depthTest, writeDepth))
+                .withCull(cull)
+                .build();
+            PIPELINES.add(pipeline);
+            return RenderType.create("structurize_" + name, RenderSetup.builder(pipeline).createRenderSetup());
         }
 
-        public static class NeverDepthTestStateShard extends DepthTestStateShard
+        public static void registerPipelines(final RegisterRenderPipelinesEvent event)
         {
-            public static final DepthTestStateShard NEVER_DEPTH_TEST = new NeverDepthTestStateShard();
-
-            private NeverDepthTestStateShard()
-            {
-                super("true_never", -1);
-                setupState = () -> {
-                    RenderSystem.enableDepthTest();
-                    RenderSystem.depthFunc(GL30C.GL_NEVER);
-                };
-            }
-        }
-
-        public static class AlwaysDepthTestStateShard extends DepthTestStateShard
-        {
-            public static final DepthTestStateShard ALWAYS_DEPTH_TEST = new AlwaysDepthTestStateShard();
-
-            private AlwaysDepthTestStateShard()
-            {
-                super("true_always", -1);
-                setupState = () -> {
-                    RenderSystem.enableDepthTest();
-                    RenderSystem.depthFunc(GL30C.GL_ALWAYS);
-                };
-            }
+            PIPELINES.forEach(event::registerPipeline);
         }
     }
 }

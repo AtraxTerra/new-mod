@@ -25,27 +25,23 @@ public class BlockTagSubstitution extends BlockSubstitution implements IAnchorBl
         return new BlockEntityTagSubstitution(blockPos, blockState);
     }
 
-    @NotNull
-    @Override
-    @SuppressWarnings("deprecation")
-    public ItemStack getCloneItemStack(@NotNull final LevelReader level,
-        @NotNull final BlockPos pos,
-        @NotNull final BlockState blockState)
+    public BlockTagSubstitution(final Properties properties)
     {
-        return cloneItemStack(super.getCloneItemStack(level, pos, blockState), level, pos);
+        super(properties);
     }
 
     @Override
-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player)
+    protected ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData)
     {
-        return cloneItemStack(super.getCloneItemStack(state, target, level, pos, player), level, pos);
+        // the captured block is the whole point of this item, it is always included
+        return cloneItemStack(super.getCloneItemStack(level, pos, state, includeData), level, pos);
     }
 
     private ItemStack cloneItemStack(final ItemStack stack, LevelReader level, BlockPos pos)
     {
         if (level.getBlockEntity(pos) instanceof final BlockEntityTagSubstitution entity)
         {
-            entity.saveToItem(stack, level.registryAccess());
+            stack.applyComponents(entity.collectComponents());
         }
         return stack;
     }

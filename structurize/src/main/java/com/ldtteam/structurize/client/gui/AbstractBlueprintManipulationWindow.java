@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.client.gui;
 
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.TextColor;
 import com.google.gson.internal.LazilyParsedNumber;
 import com.ldtteam.blockui.Pane;
@@ -267,11 +268,11 @@ public abstract class AbstractBlueprintManipulationWindow extends AbstractWindow
     }
 
     @Override
-    public boolean onUnhandledKeyTyped(final int ch, final int key)
+    public boolean onUnhandledKeyTyped(final KeyEvent event)
     {
-        if (ch != 0 || getFocus() != null) return super.onUnhandledKeyTyped(ch, key);
+        if (getFocus() != null) return super.onUnhandledKeyTyped(event);
 
-        final InputConstants.Key inputKey = InputConstants.Type.KEYSYM.getOrCreate(key);
+        final InputConstants.Key inputKey = InputConstants.getKey(event);
 
         if (ModKeyMappings.MOVE_FORWARD.get().isActiveAndMatches(inputKey))
         {
@@ -315,7 +316,7 @@ public abstract class AbstractBlueprintManipulationWindow extends AbstractWindow
         }
         else
         {
-            return super.onUnhandledKeyTyped(ch, key);
+            return super.onUnhandledKeyTyped(event);
         }
         return true;
     }

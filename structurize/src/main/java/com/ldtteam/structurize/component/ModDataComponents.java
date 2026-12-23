@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.component;
 
+import net.minecraft.core.registries.Registries;
 import com.ldtteam.structurize.api.constants.Constants;
 import com.ldtteam.structurize.items.AbstractItemWithPosSelector.PosSelection;
 import com.ldtteam.structurize.items.ItemTagTool.TagData;
@@ -13,7 +14,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class ModDataComponents
 {
-    public static final DeferredRegister.DataComponents REGISTRY = DeferredRegister.createDataComponents(Constants.MOD_ID);
+    public static final DeferredRegister.DataComponents REGISTRY = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Constants.MOD_ID);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<PosSelection>> POS_SELECTION =
         savedSynced("pos_selection", PosSelection.CODEC, PosSelection.STREAM_CODEC);

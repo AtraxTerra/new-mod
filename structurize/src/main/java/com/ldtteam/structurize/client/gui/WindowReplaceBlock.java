@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.client.gui;
 
+import net.minecraft.core.Direction;
 import com.ldtteam.blockui.controls.TextField;
 import com.ldtteam.blockui.views.BOWindow;
 import com.ldtteam.structurize.api.ItemStackUtils;
@@ -68,12 +69,12 @@ public class WindowReplaceBlock extends WindowSelectRes
                 missingProperties.removeAll(fromBS.getProperties());
                 if (!missingProperties.isEmpty())
                 {
-                    Minecraft.getInstance().player.displayClientMessage(Component.translatable("structurize.gui.replaceblock.ambiguous_properties",
+                    Minecraft.getInstance().player.sendSystemMessage(Component.translatable("structurize.gui.replaceblock.ambiguous_properties",
                         fromBS.getBlock().getName(),
                         toBS.getBlock().getName(),
                         missingProperties.stream()
                             .map(prop -> getPropertyName(prop) + " - " + prop.getName())
-                            .collect(Collectors.joining(", ", "[", "]"))), false);
+                            .collect(Collectors.joining(", ", "[", "]"))));
                 }
                 if (toBS.is(ModBlocks.NULL_PLACEMENT))
                 {
@@ -104,8 +105,7 @@ public class WindowReplaceBlock extends WindowSelectRes
     {
         return clazz instanceof BooleanProperty ? "Boolean"
             : clazz instanceof IntegerProperty ? "Integer"
-                : clazz instanceof EnumProperty ? "Enum"
-                    : clazz instanceof EnumProperty<Direction> ? "Direction"
-                        : clazz.getClass().getSimpleName();
+                : clazz instanceof EnumProperty ? (clazz.getValueClass() == Direction.class ? "Direction" : "Enum")
+                    : clazz.getClass().getSimpleName();
     }
 }

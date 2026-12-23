@@ -1,32 +1,22 @@
 package com.ldtteam.structurize.event;
 
 import com.ldtteam.structurize.blockentities.ModBlockEntities;
-import com.ldtteam.structurize.blocks.ModBlocks;
 import com.ldtteam.structurize.client.*;
 import com.ldtteam.structurize.api.Log;
 import com.ldtteam.structurize.api.constants.Constants;
-import com.ldtteam.structurize.client.model.OverlaidModelLoader;
 import com.ldtteam.structurize.items.ItemStackTooltip;
-import com.ldtteam.structurize.items.ModItems;
 import com.ldtteam.structurize.storage.ClientStructurePackLoader;
 import com.ldtteam.structurize.util.WorldRenderMacros;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 
 public class ClientLifecycleSubscriber
 {
@@ -39,7 +29,7 @@ public class ClientLifecycleSubscriber
     @SubscribeEvent
     public static void onRegisterReloadListeners(final AddClientReloadListenersEvent event)
     {
-        event.registerReloadListener(new SimplePreparableReloadListener<>()
+        event.addListener(Constants.resLocStruct("blueprint_renderer"), new SimplePreparableReloadListener<>()
         {
             @Override
             protected Object prepare(final ResourceManager manager, final ProfilerFiller profiler)
@@ -56,17 +46,10 @@ public class ClientLifecycleSubscriber
         });
     }
 
-    @OnlyIn(Dist.CLIENT)
     @SubscribeEvent
-    public static void doClientStuff(final EntityRenderersEvent.RegisterRenderers event)
+    public static void registerSpecialModels(final RegisterSpecialModelRendererEvent event)
     {
-        ItemBlockRenderTypes.setRenderLayer(ModBlocks.blockSubstitution.get(), RenderType.translucent());
-    }
-
-    @SubscribeEvent
-    public static void registerGeometry(final ModelEvent.RegisterGeometryLoaders event)
-    {
-        event.register(Constants.resLocStruct("overlaid"), new OverlaidModelLoader());
+        event.register(Constants.resLocStruct("captured_block"), CapturedBlockSpecialRenderer.Unbaked.MAP_CODEC);
     }
 
     @SubscribeEvent
@@ -88,21 +71,8 @@ public class ClientLifecycleSubscriber
     }
 
     @SubscribeEvent
-    public static void registerGlobablRenderBuffers(final RegisterRenderBuffersEvent event)
+    public static void registerPipelines(final RegisterRenderPipelinesEvent event)
     {
-        WorldRenderMacros.RenderTypes.registerBuffer(event);
-    }
-
-    @SubscribeEvent
-    public static void registerClientExtensions(final RegisterClientExtensionsEvent event)
-    {
-        event.registerItem(new IClientItemExtensions()
-        {
-            @Override
-            public BlockEntityWithoutLevelRenderer getCustomRenderer()
-            {
-                return TagSubstitutionRenderer.getInstance();
-            }
-        }, ModItems.blockTagSubstitution.get());
+        WorldRenderMacros.RenderTypes.registerPipelines(event);
     }
 }

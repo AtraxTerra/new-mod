@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.items;
 
+import net.minecraft.world.entity.LivingEntity;
 import com.ldtteam.structurize.api.Utils;
 import com.ldtteam.structurize.component.ModDataComponents;
 import com.mojang.serialization.Codec;
@@ -89,14 +90,12 @@ public abstract class AbstractItemWithPosSelector extends Item
             return InteractionResult.FAIL;
         }
 
-        return new InteractionResult<>(
-            onAirRightClick(
+        return onAirRightClick(
                 compound.startPos().get(),
                 compound.endPos().get(),
                 worldIn,
                 playerIn,
-                itemstack),
-            itemstack);
+                itemstack);
     }
 
     /**
@@ -121,8 +120,13 @@ public abstract class AbstractItemWithPosSelector extends Item
      * {@inheritDoc}
      */
     @Override
-    public boolean canAttackBlock(final BlockState state, final Level worldIn, final BlockPos pos, final Player player)
+    public boolean canDestroyBlock(final ItemStack usedStack, final BlockState state, final Level worldIn, final BlockPos pos, final LivingEntity user)
     {
+        if (!(user instanceof final Player player))
+        {
+            return false;
+        }
+
         ItemStack itemstack = player.getMainHandItem();
         if (!itemstack.getItem().equals(getRegisteredItemInstance()))
         {

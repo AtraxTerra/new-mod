@@ -5,11 +5,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.NotNull;
-import org.joml.Matrix4f;
 
 public class ClientItemStackTooltip implements ClientTooltipComponent
 {
@@ -21,7 +19,7 @@ public class ClientItemStackTooltip implements ClientTooltipComponent
     }
 
     @Override
-    public int getHeight()
+    public int getHeight(final Font font)
     {
         return 20;
     }
@@ -33,18 +31,16 @@ public class ClientItemStackTooltip implements ClientTooltipComponent
     }
 
     @Override
-    public void renderText(@NotNull Font font, final int x, final int y,
-                           @NotNull final Matrix4f pose,
-                           @NotNull final SubmitNodeCollector.BufferSource buffers)
+    public void extractText(final GuiGraphicsExtractor graphics, final Font font, final int x, final int y)
     {
-        font.drawInBatch(this.component.getStack().getHoverName(), x + 20, y + (20 - font.lineHeight) / 2f, 0xffffffff, false, pose, buffers, Font.DisplayMode.NORMAL, 0, 0x00f000f0);
+        graphics.text(font, this.component.getStack().getHoverName(), x + 20, y + (20 - font.lineHeight) / 2, 0xffffffff, false);
     }
 
     @Override
-    public void renderImage(final Font font, final int x, final int y, final GuiGraphicsExtractor target)
+    public void extractImage(final Font font, final int x, final int y, final int w, final int h, final GuiGraphicsExtractor graphics)
     {
-        target.renderItem(this.component.getStack(), x + 2, y + 2);
-        target.renderItemDecorations(getFont(this.component.getStack()), this.component.getStack(), x + 2, y + 2);
+        graphics.item(this.component.getStack(), x + 2, y + 2);
+        graphics.itemDecorations(getFont(this.component.getStack()), this.component.getStack(), x + 2, y + 2);
     }
 
     /**

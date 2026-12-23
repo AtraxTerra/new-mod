@@ -18,7 +18,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.EntityHitResult;
-import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
+import com.ldtteam.common.compat.ItemHandlers;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import org.jetbrains.annotations.Nullable;
@@ -93,7 +93,7 @@ public final class ItemStackUtils
             if (!ItemStackUtils.isEmpty(stack))
             {
                 sink.accept(stack);
-                    deepExtractItemHandler(stack.getCapability(ItemHandler.ITEM), sink);
+                    deepExtractItemHandler(ItemHandlers.of(stack), sink);
             }
         }
     }
@@ -122,7 +122,7 @@ public final class ItemStackUtils
             return Set.of(new InvWrapper(container));
         }
 
-        final IItemHandler unsidedItemHandler = provider.getLevel().getCapability(ItemHandler.BLOCK, pos, state, provider, null);
+        final IItemHandler unsidedItemHandler = ItemHandlers.of(provider.getLevel(), pos, state, provider, null);
         if (unsidedItemHandler != null)
         {
             // weak assumption of unsided being partial view only
@@ -132,7 +132,7 @@ public final class ItemStackUtils
         final Set<IItemHandler> handlerSet = new HashSet<>();
         for (final Direction side : Direction.values())
         {
-            final IItemHandler cap = provider.getLevel().getCapability(ItemHandler.BLOCK, pos, state, provider, side);
+            final IItemHandler cap = ItemHandlers.of(provider.getLevel(), pos, state, provider, side);
             if (cap != null)
             {
                 handlerSet.add(cap);
@@ -238,12 +238,12 @@ public final class ItemStackUtils
         }
         if (itemHandler == null)
         {
-            itemHandler = entity.getCapability(ItemHandler.ENTITY);
+            itemHandler = ItemHandlers.of(entity);
         }
         if (itemHandler == null)
         {
             // weak assumption of unsided being partial view only
-            itemHandler = entity.getCapability(AUTOMATION, null);
+            itemHandler = ItemHandlers.ofAutomation(entity, null);
         }
 
         if (itemHandler != null)
@@ -255,19 +255,19 @@ public final class ItemStackUtils
         {
             final ItemStack stack = itemFrame.getItem();
             entityContent.add(stack);
-            deepExtractItemHandler(stack.getCapability(ItemHandler.ITEM), entityContent::add);
+            deepExtractItemHandler(ItemHandlers.of(stack), entityContent::add);
         }
         else if (entity instanceof final ItemEntity itemEntity)
         {
             final ItemStack stack = itemEntity.getItem();
             entityContent.add(stack);
-            deepExtractItemHandler(stack.getCapability(ItemHandler.ITEM), entityContent::add);
+            deepExtractItemHandler(ItemHandlers.of(stack), entityContent::add);
         }
         else // sided item handler
         {
             for (final Direction side : Direction.values())
             {
-                final IItemHandler cap = entity.getCapability(AUTOMATION, side);
+                final IItemHandler cap = ItemHandlers.ofAutomation(entity, side);
                 if (cap != null)
                 {
                     deepExtractItemHandler(cap, entityContent::add);
@@ -288,7 +288,7 @@ public final class ItemStackUtils
         {
             return itemFrame.getFrameItemStack();
         }
-        return entity.getPickedResult(new EntityHitResult(entity));
+        return entity.getPickResult();
     }
 
     /**

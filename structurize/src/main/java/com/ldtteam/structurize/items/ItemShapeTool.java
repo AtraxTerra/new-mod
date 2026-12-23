@@ -1,5 +1,9 @@
 package com.ldtteam.structurize.items;
 
+import org.jspecify.annotations.Nullable;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.world.item.ItemInstance;
+import net.minecraft.world.item.ItemStackTemplate;
 import com.ldtteam.structurize.api.ItemStackUtils;
 import com.ldtteam.structurize.client.gui.WindowShapeTool;
 import net.minecraft.world.entity.player.Player;
@@ -14,9 +18,9 @@ public class ItemShapeTool extends AbstractItemStructurize
     /**
      * Sets the name, creative tab, and registers the item.
      */
-    public ItemShapeTool()
+    public ItemShapeTool(final Properties properties)
     {
-        super("shapetool", new Properties().stacksTo(1));
+        super("shapetool", properties.stacksTo(1));
     }
 
     @Override
@@ -46,20 +50,10 @@ public class ItemShapeTool extends AbstractItemStructurize
 
 
     @Override
-    public ItemStack getCraftingRemainingItem(final ItemStack itemStack)
+    @Nullable
+    public ItemStackTemplate getCraftingRemainder(final ItemInstance instance)
     {
-        //we want to return the shape tool when use for crafting
-        if (ItemStackUtils.isEmpty(itemStack))
-        {
-            return ItemStack.EMPTY;
-        }
-        return itemStack.copy();
-    }
-
-    @Override
-    public boolean hasCraftingRemainingItem(final ItemStack itemStack)
-    {
-        //we want to return the shape tool when use for crafting
-        return !ItemStackUtils.isEmpty(itemStack);
+        // the tool is kept when used for crafting
+        return new ItemStackTemplate(instance.typeHolder(), instance.count(), instance instanceof final ItemStack stack ? stack.getComponentsPatch() : DataComponentPatch.EMPTY);
     }
 }

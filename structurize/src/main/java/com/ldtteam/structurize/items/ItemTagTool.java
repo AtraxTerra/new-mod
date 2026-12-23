@@ -5,6 +5,7 @@ import com.ldtteam.structurize.client.gui.WindowTagTool;
 import com.ldtteam.structurize.component.ModDataComponents;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -34,11 +35,11 @@ public class ItemTagTool extends AbstractItemWithPosSelector
     /**
      * Creates default scan tool item.
      */
-    public ItemTagTool()
+    public static Properties defaultProperties(final Properties properties)
     {
-        this(new Properties().durability(0)
+        return properties.stacksTo(1)
             .rarity(Rarity.UNCOMMON)
-            .component(ModDataComponents.TAGS_DATA, TagData.EMPTY));
+            .component(ModDataComponents.TAGS_DATA, TagData.EMPTY);
     }
 
     /**
@@ -78,14 +79,12 @@ public class ItemTagTool extends AbstractItemWithPosSelector
     @Override
     public InteractionResult use(Level worldIn, Player playerIn, InteractionHand handIn)
     {
-        return new InteractionResult<>(
-          onAirRightClick(
+        return onAirRightClick(
             null,
             null,
             worldIn,
             playerIn,
-            playerIn.getItemInHand(handIn)),
-          playerIn.getItemInHand(handIn));
+            playerIn.getItemInHand(handIn));
     }
 
     @Override
@@ -123,8 +122,13 @@ public class ItemTagTool extends AbstractItemWithPosSelector
     }
 
     @Override
-    public boolean canAttackBlock(final BlockState state, final Level worldIn, final BlockPos pos, final Player player)
+    public boolean canDestroyBlock(final ItemStack usedStack, final BlockState state, final Level worldIn, final BlockPos pos, final LivingEntity user)
     {
+        if (!(user instanceof final Player player))
+        {
+            return false;
+        }
+
         final ItemStack stack = player.getMainHandItem();
         if (stack.getItem() != ModItems.tagTool.get())
         {

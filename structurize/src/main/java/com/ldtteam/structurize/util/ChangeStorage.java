@@ -102,7 +102,7 @@ public class ChangeStorage
     {
         list.stream().map(entity -> {
             final CompoundTag tag = new CompoundTag();
-            entity.save(tag);
+            EntityIO.save(entity, tag);
             return tag;
         }).forEach(removedEntities::add);
     }
@@ -173,10 +173,10 @@ public class ChangeStorage
             final Optional<EntityType<?>> type = EntityIO.type(world.registryAccess(), data);
             if (type.isPresent())
             {
-                final Entity entity = type.get().create(world);
+                final Entity entity = EntityIO.create(type.get(), world);
                 if (entity != null)
                 {
-                    entity.load(data);
+                    EntityIO.load(entity, data);
                     world.addFreshEntity(entity);
                     if (undoStorage != null)
                     {

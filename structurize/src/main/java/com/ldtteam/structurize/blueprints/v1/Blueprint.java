@@ -794,13 +794,13 @@ public class Blueprint implements IFakeLevelBlockGetter
         final Optional<EntityType<?>> type = EntityIO.type(world.registryAccess(), entityInfo);
         if (type.isPresent())
         {
-            final Entity finalEntity = type.get().create(world);
+            final Entity finalEntity = EntityIO.create(type.get(), world);
 
             if (finalEntity != null)
             {
                 try
                 {
-                    finalEntity.load(entityInfo);
+                    EntityIO.load(finalEntity, entityInfo);
 
                     final Vec3 entityVec = rotationMirror
                         .applyToPos(
@@ -811,7 +811,7 @@ public class Blueprint implements IFakeLevelBlockGetter
                     finalEntity.snapTo(entityVec.x, entityVec.y, entityVec.z, finalEntity.getYRot(), finalEntity.getXRot());
 
                     final CompoundTag newEntityInfo = new CompoundTag();
-                    finalEntity.save(newEntityInfo);
+                    EntityIO.save(finalEntity, newEntityInfo);
                     return newEntityInfo;
                 }
                 catch (final Exception ex)

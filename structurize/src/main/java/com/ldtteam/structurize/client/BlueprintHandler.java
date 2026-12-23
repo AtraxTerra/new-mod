@@ -9,7 +9,7 @@ import com.ldtteam.structurize.storage.rendering.types.BlueprintPreviewData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -71,7 +71,7 @@ public final class BlueprintHandler
      * @param pos         position to render at
      * @param ctx         rendering event
      */
-    public void draw(final BlueprintPreviewData previewData, final BlockPos pos, final RenderLevelStageEvent ctx)
+    public void draw(final BlueprintPreviewData previewData, final BlockPos pos, final SubmitCustomGeometryEvent ctx)
     {
         if (previewData == null || previewData.getBlueprint() == null)
         {
@@ -110,7 +110,7 @@ public final class BlueprintHandler
      */
     public void drawAtListOfPositions(final BlueprintPreviewData previewData,
         final Collection<BlockPos> points,
-        final RenderLevelStageEvent ctx)
+        final SubmitCustomGeometryEvent ctx)
     {
         if (points.isEmpty() || previewData == null || previewData.getBlueprint() == null)
         {

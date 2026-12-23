@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.util;
 
+import net.minecraft.world.item.ItemStackTemplate;
 import com.ldtteam.structurize.api.ItemStackUtils;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -94,7 +95,8 @@ public class InventoryUtils
     public static void consumeStack(final ItemStack tempStack, final IItemHandler handler)
     {
         int count = tempStack.getCount();
-        final ItemStack container = tempStack.getCraftingRemainingItem();
+        final ItemStackTemplate remainder = tempStack.getItem().getCraftingRemainder(tempStack);
+        final ItemStack container = remainder == null ? ItemStack.EMPTY : remainder.create();
 
         for (int i = 0; i < handler.getSlots(); i++)
         {

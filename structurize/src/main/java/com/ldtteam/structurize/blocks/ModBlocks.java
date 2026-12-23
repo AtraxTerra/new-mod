@@ -9,9 +9,10 @@ import com.ldtteam.structurize.items.ModItems;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
 /**
  * Class to register blocks to Structurize
@@ -36,9 +37,9 @@ public final class ModBlocks
      * @param <B> the block subclass for the factory response
      * @return the block entry saved to the registry
      */
-    public static <B extends Block> DeferredBlock<B> registerWithBlockItem(String name, Supplier<B> block)
+    public static <B extends Block> DeferredBlock<B> registerWithBlockItem(String name, Function<BlockBehaviour.Properties, B> block)
     {
-        final DeferredBlock<B> registered = BLOCKS.register(name, block);
+        final DeferredBlock<B> registered = BLOCKS.registerBlock(name, block);
         ModItems.ITEMS.registerSimpleBlockItem(registered);
         return registered;
     }
@@ -52,6 +53,6 @@ public final class ModBlocks
         blockSubstitution       = registerWithBlockItem("blockSubstitution".toLowerCase(), BlockSubstitution::new);
         blockSolidSubstitution  = registerWithBlockItem("blockSolidSubstitution".toLowerCase(), BlockSolidSubstitution::new);
         blockFluidSubstitution  = registerWithBlockItem("blockFluidSubstitution".toLowerCase(), BlockFluidSubstitution::new);
-        blockTagSubstitution    = BLOCKS.register("blockTagSubstitution".toLowerCase(), BlockTagSubstitution::new);
+        blockTagSubstitution    = BLOCKS.registerBlock("blockTagSubstitution".toLowerCase(), BlockTagSubstitution::new);
     }
 }

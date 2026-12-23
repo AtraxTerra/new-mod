@@ -1,5 +1,9 @@
 package com.ldtteam.structurize.items;
 
+import org.jspecify.annotations.Nullable;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.world.item.ItemInstance;
+import net.minecraft.world.item.ItemStackTemplate;
 import com.ldtteam.structurize.api.ItemStackUtils;
 import com.ldtteam.structurize.client.gui.WindowExtendedBuildTool;
 import net.minecraft.client.Minecraft;
@@ -22,9 +26,9 @@ public class ItemBuildTool extends AbstractItemStructurize
     /**
      * Instantiates the buildTool on load.
      */
-    public ItemBuildTool()
+    public ItemBuildTool(final Properties properties)
     {
-        super("sceptergold", new Properties().stacksTo(1));
+        super("sceptergold", properties.stacksTo(1));
     }
 
     @Override
@@ -62,20 +66,10 @@ public class ItemBuildTool extends AbstractItemStructurize
     }
 
     @Override
-    public ItemStack getCraftingRemainingItem(final ItemStack itemStack)
+    @Nullable
+    public ItemStackTemplate getCraftingRemainder(final ItemInstance instance)
     {
-        //we want to return the build tool when use for crafting
-        if (ItemStackUtils.isEmpty(itemStack))
-        {
-            return ItemStack.EMPTY;
-        }
-        return itemStack.copy();
-    }
-
-    @Override
-    public boolean hasCraftingRemainingItem(final ItemStack itemStack)
-    {
-        //we want to return the build tool when use for crafting
-        return !ItemStackUtils.isEmpty(itemStack);
+        // the tool is kept when used for crafting
+        return new ItemStackTemplate(instance.typeHolder(), instance.count(), instance instanceof final ItemStack stack ? stack.getComponentsPatch() : DataComponentPatch.EMPTY);
     }
 }

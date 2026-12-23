@@ -1,5 +1,7 @@
 package com.ldtteam.structurize.items;
 
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import com.ldtteam.common.compat.PlayerSounds;
 import net.minecraft.world.item.component.TooltipDisplay;
 import com.ldtteam.structurize.Structurize;
@@ -77,11 +79,11 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
     /**
      * Creates default scan tool item.
      */
-    public ItemScanTool()
+    public static Properties defaultProperties(final Properties properties)
     {
-        this(new Properties().durability(0)
+        return properties.stacksTo(1)
             .rarity(Rarity.UNCOMMON)
-            .component(ModDataComponents.SCAN_TOOL, ScanToolData.EMPTY));
+            .component(ModDataComponents.SCAN_TOOL, ScanToolData.EMPTY);
     }
 
     /**
@@ -187,11 +189,16 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
     }
 
     @Override
-    public boolean canAttackBlock(final BlockState state, final Level worldIn, final BlockPos pos, final Player player)
+    public boolean canDestroyBlock(final ItemStack usedStack, final BlockState state, final Level worldIn, final BlockPos pos, final LivingEntity user)
     {
+        if (!(user instanceof final Player player))
+        {
+            return false;
+        }
+
         if (!player.isShiftKeyDown())
         {
-            return super.canAttackBlock(state, worldIn, pos, player);
+            return super.canDestroyBlock(usedStack, state, worldIn, pos, user);
         }
 
         if (worldIn.isClientSide())
@@ -394,7 +401,7 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
         if (reader.canRead() && reader.peek() == '/') { reader.read(); }
 
         final CommandDispatcher<CommandSourceStack> dispatcher = player.level().getServer().getCommands().getDispatcher();
-        final ParseResults<CommandSourceStack> parsed = dispatcher.parse(reader, command.getCommandBlock().createCommandSourceStack());
+        final ParseResults<CommandSourceStack> parsed = dispatcher.parse(reader, command.getCommandBlock().createCommandSourceStack(player.level(), CommandSource.NULL));
         if (parsed.getReader().canRead() || parsed.getContext().getNodes().size() < 4
                 || !parsed.getContext().getNodes().get(0).getNode().getName().equals(MOD_ID)
                 || !parsed.getContext().getNodes().get(1).getNode().getName().equals(ScanCommand.NAME))
@@ -480,7 +487,7 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
             if (reader.canRead() && reader.peek() == '/') { reader.read(); }
 
             final CommandDispatcher<CommandSourceStack> dispatcher = player.level().getServer().getCommands().getDispatcher();
-            final ParseResults<CommandSourceStack> parsed = dispatcher.parse(reader, command.getCommandBlock().createCommandSourceStack());
+            final ParseResults<CommandSourceStack> parsed = dispatcher.parse(reader, command.getCommandBlock().createCommandSourceStack(player.level(), CommandSource.NULL));
             if (parsed.getContext().getArguments().containsKey(ScanCommand.FILE_NAME))
             {
                 final CommandContext<CommandSourceStack> cmdContext = parsed.getContext().build(parsed.getReader().getString());
@@ -587,7 +594,7 @@ public class ItemScanTool extends AbstractItemWithPosSelector implements IScroll
         {
             player.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0F, 1.0F);
 
-            final CommandSourceStack source = new CommandSourceStack(CommandSource.NULL, player.position(), Vec2.ZERO, serverLevel, 2,
+            final CommandSourceStack source = new CommandSourceStack(CommandSource.NULL, player.position(), Vec2.ZERO, serverLevel, LevelBasedPermissionSet.GAMEMASTER,
                     player.getName().getString(), stack.getDisplayName(), serverLevel.getServer(), player);
             final CommandDispatcher<CommandSourceStack> dispatcher = serverLevel.getServer().getCommands().getDispatcher();
             try

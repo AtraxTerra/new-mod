@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.client;
 
+import com.ldtteam.structurize.api.constants.Constants;
 import com.ldtteam.blockui.BOScreen;
 import com.ldtteam.structurize.client.gui.AbstractBlueprintManipulationWindow;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -15,7 +16,7 @@ import org.lwjgl.glfw.GLFW;
 
 public class ModKeyMappings
 {
-    private static final String CATEGORY = "key.structurize.categories.general";
+    private static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Constants.resLocStruct("general"));
 
     public static final IKeyConflictContext BLUEPRINT_WINDOW = new IKeyConflictContext()
     {
@@ -71,6 +72,7 @@ public class ModKeyMappings
      */
     public static void register(@NotNull final RegisterKeyMappingsEvent event)
     {
+        event.registerCategory(CATEGORY);
         event.register(TELEPORT.get());
         event.register(MOVE_FORWARD.get());
         event.register(MOVE_BACK.get());

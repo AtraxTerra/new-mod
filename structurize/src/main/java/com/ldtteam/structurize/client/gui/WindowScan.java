@@ -1,5 +1,8 @@
 package com.ldtteam.structurize.client.gui;
 
+import com.ldtteam.common.compat.EntityIO;
+import org.lwjgl.glfw.GLFW;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.world.entity.EntityTypes;
 import com.ldtteam.blockui.Color;
 import com.ldtteam.blockui.Pane;
@@ -362,18 +365,19 @@ public class WindowScan extends AbstractWindowSkeleton
     }
 
     @Override
-    public boolean onUnhandledKeyTyped(final int ch, final int key)
+    public boolean onUnhandledKeyTyped(final KeyEvent event)
     {
-        if (ch >= '0' && ch <= '9')
+        final int digit = event.key() - GLFW.GLFW_KEY_0;
+        if (digit >= 0 && digit <= 9)
         {
             updateBounds();
-            data = data.moveTo(ch - '0');
+            data = data.moveTo(digit);
             loadSlot();
             updateResources();
             return true;
         }
 
-        return super.onUnhandledKeyTyped(ch, key);
+        return super.onUnhandledKeyTyped(event);
     }
 
     private void loadSlot()
@@ -552,7 +556,7 @@ public class WindowScan extends AbstractWindowSkeleton
         }
 
         if (filter.isEmpty()
-            || res.getDescriptionId().toLowerCase(Locale.US).contains(filter.toLowerCase(Locale.US))
+            || res.getItem().getDescriptionId().toLowerCase(Locale.US).contains(filter.toLowerCase(Locale.US))
             || res.getHoverName().getString().toLowerCase(Locale.US).contains(filter.toLowerCase(Locale.US)))
         {
             final ItemStorage stackToStore = new ItemStorage(res, 1, true, false);
@@ -596,7 +600,7 @@ public class WindowScan extends AbstractWindowSkeleton
             public void updateElement(final int index, final Pane rowPane)
             {
                 final EntityType<?> entity = tempEntities.get(index);
-                ItemStack entityIcon = entity.create(Minecraft.getInstance().level).getPickResult();
+                ItemStack entityIcon = EntityIO.create(entity, Minecraft.getInstance().level).getPickResult();
                 if (entity == EntityTypes.GLOW_ITEM_FRAME)
                 {
                     entityIcon = new ItemStack(Items.GLOW_ITEM_FRAME);

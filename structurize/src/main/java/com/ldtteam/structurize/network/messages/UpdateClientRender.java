@@ -1,5 +1,7 @@
 package com.ldtteam.structurize.network.messages;
 
+import net.minecraft.core.SectionPos;
+import net.minecraft.client.multiplayer.ClientLevel;
 import com.ldtteam.common.network.AbstractClientPlayMessage;
 import com.ldtteam.common.network.PlayMessageType;
 import com.ldtteam.structurize.api.constants.Constants;
@@ -59,6 +61,15 @@ public class UpdateClientRender extends AbstractClientPlayMessage
     @Override
     protected void onExecute(final IPayloadContext context, final Player player)
     {
-        Minecraft.getInstance().levelRenderer.setBlocksDirty(from.getX(), from.getY(), from.getZ(), to.getX(), to.getY(), to.getZ());
+        final ClientLevel level = Minecraft.getInstance().level;
+        if (level != null)
+        {
+            level.setSectionRangeDirty(SectionPos.blockToSectionCoord(from.getX()),
+                SectionPos.blockToSectionCoord(from.getY()),
+                SectionPos.blockToSectionCoord(from.getZ()),
+                SectionPos.blockToSectionCoord(to.getX()),
+                SectionPos.blockToSectionCoord(to.getY()),
+                SectionPos.blockToSectionCoord(to.getZ()));
+        }
     }
 }

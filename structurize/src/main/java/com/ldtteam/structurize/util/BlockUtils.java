@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.util;
 
+import net.minecraft.world.attribute.EnvironmentAttributes;
 import com.ldtteam.common.util.BlockToItemHelper;
 import com.ldtteam.domumornamentum.client.model.data.MaterialTextureData;
 import com.ldtteam.domumornamentum.entity.block.MateriallyTexturedBlockEntity;
@@ -173,8 +174,8 @@ public final class BlockUtils
                     chunk,
                     chunk.getOrCreateNoiseChunk(c -> createNoiseBiome(serverLevel, chunkGenerator, c)),
                     serverLevel.getBiomeManager()::getBiome,
-                    serverLevel.registryAccess().lookupOrThrow(Registries.BIOME),
-                    new WorldGenerationContext(chunkGenerator, serverLevel));
+                    new WorldGenerationContext(chunkGenerator, serverLevel),
+                    null);
 
                 final int locX = location.getX();
                 final int locY = location.getY();
@@ -219,7 +220,7 @@ public final class BlockUtils
                 stoneDepthBelow = locY - stoneDepthBelow + 1;
 
                 ctx.updateXZ(locX, locZ);
-                ctx.updateY(stoneDepthAbove, stoneDepthBelow, waterHeight, locX, locY, locZ);
+                ctx.updateY(stoneDepthAbove, stoneDepthBelow, waterHeight, locY);
 
                 return generatorSettings.surfaceRule().apply(ctx).tryApply(locX, locY, locZ);
             }
@@ -271,8 +272,8 @@ public final class BlockUtils
         }
         else if (block instanceof CropBlock)
         {
-            final ItemStack stack = ((CropBlock) block).getCloneItemStack(null, null, blockState);
-            if (stack != null)
+            final ItemStack stack = new ItemStack(block.asItem());
+            if (!stack.isEmpty())
             {
                 return stack.getItem();
             }
@@ -606,7 +607,7 @@ public final class BlockUtils
                 }
             }
         }
-        return world == null || !world.dimensionType().ultraWarm() ? Blocks.WATER.defaultBlockState() : Blocks.LAVA.defaultBlockState();
+        return world == null || !world.environmentAttributes().getDimensionValue(EnvironmentAttributes.WATER_EVAPORATES) ? Blocks.WATER.defaultBlockState() : Blocks.LAVA.defaultBlockState();
     }
 
     /**
@@ -753,10 +754,10 @@ public final class BlockUtils
         @Override
         public boolean isOldChunkAround(ChunkPos pos, int radius)
         {
-            final int minX = pos.x - radius;
-            final int maxX = pos.x + radius;
-            final int minZ = pos.z - radius;
-            final int maxZ = pos.z + radius;
+            final int minX = pos.x() - radius;
+            final int maxX = pos.x() + radius;
+            final int minZ = pos.z() - radius;
+            final int maxZ = pos.z() + radius;
 
             return chunks.contains(minX, minZ) &&
                 chunks.contains(minX, maxZ) &&

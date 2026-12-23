@@ -360,10 +360,10 @@ public class StructurePlacer
                     final Optional<EntityType<?>> type = EntityIO.type(world.registryAccess(), compound);
                     if (type.isPresent())
                     {
-                        final Entity entity = type.get().create(world);
+                        final Entity entity = EntityIO.create(type.get(), world);
                         if (entity != null)
                         {
-                            entity.load(compound);
+                            EntityIO.load(entity, compound);
 
                             entity.setUUID(UUID.randomUUID());
                             final Vec3 posInWorld = entity.position().add(pos.getX(), pos.getY(), pos.getZ());
