@@ -66,6 +66,9 @@
     "flywheel.VisualManagerImplMixin"
   ],
   "mixins": [
+    "createdieselgenerators.TurretBlockEntityMixin",
+    "railways.ConductorEntityMixin",
+    "railways.VentBlockMixin",
     "faunaengine.CommandComponentMixin",
     "faunaengine.FaunaBaseInvoker",
     "faunaengine.FaunaBaseMixin",
@@ -157,6 +160,7 @@
     "create.tracks.TrackBlockMixin",
     "create.tracks.TrackPlacementMixin",
     "create.turntable.TurntableBlockMixin",
+    "create.generators.GeneratingKineticBlockEntityMixin",
     "create.vertical_gearbox.VerticalGearboxItemMixin",
     "create.zapper.ZapperItemMixin"
   ],

@@ -32,6 +32,14 @@ repository when building. The jars contain them, so do not publish the jars with
 - Book of Dragons and its library FAUNA Engine: creatures touch the ground again (with Sable none ever did, and a ridden
   dragon could not take off), roosts can be assembled, moved, cut in two and disassembled with their creatures, and
   creatures find the roosts of the structures around. Its attacks break and burn structures if its options allow it.
+- Create's rails work on moving structures: they join the railway network once assembled, so stations, signals and trains
+  can be used there. A train is assembled at a station of the structure; one already on the rails when the structure is
+  assembled or taken apart derails.
+- Steam 'n' Rails: the server starts (both mods changed the same method), its rails, couplers and bogies work on moving
+  structures, conductors leave vents where they should and reach blocks when a player sees through them.
+- Create Diesel Generators: the engines, tanks and machines keep working on moving structures, the chemical turret aims
+  at what is around, and the shaft of a huge engine starts again after an assembly. The pumpjack stays on the ground, as
+  it needs bedrock below.
 - Riding any animal on a moving structure no longer kicks the player for flying when `allow-flight` is off.
 - Lithium: its replacement of explosions is turned off, as explosions ignored moving structures with it.
 - Tickets on chunks of a moving structure (`/forceload`, chunk loaders) are ignored: they made vanilla chunks load
