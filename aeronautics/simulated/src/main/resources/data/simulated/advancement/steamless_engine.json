@@ -2,7 +2,6 @@
   "parent": "simulated:unpowered_steering",
   "criteria": {
     "0": {
-      "conditions": "simulated:steamless_engine_builtin",
       "trigger": "simulated:steamless_engine_builtin"
     }
   },

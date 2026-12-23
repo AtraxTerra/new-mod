@@ -19,6 +19,7 @@ import dev.simulated_team.simulated.content.items.plunger_launcher.PlungerLaunch
 import dev.simulated_team.simulated.content.physics_staff.PhysicsStaffClientHandler;
 import dev.simulated_team.simulated.index.SimBlocks;
 import dev.simulated_team.simulated.index.SimPartialModels;
+import dev.simulated_team.simulated.index.SimSpriteShifts;
 import dev.simulated_team.simulated.index.SimResourceManagers;
 import dev.simulated_team.simulated.index.ponder.SimPonderPlugin;
 import com.zurrtum.create.client.catnip.render.SuperByteBufferCache;
@@ -32,6 +33,7 @@ public class SimulatedClient {
 
     public static void init() {
         SimPartialModels.init();
+        SimSpriteShifts.init();
         BlockPropertiesTooltip.init();
         SimResourceManagers.init();
         registerRadialWrenchMenuBlacklist();

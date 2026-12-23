@@ -2,7 +2,6 @@
   "parent": "simulated:no_pressure",
   "criteria": {
     "0": {
-      "conditions": "simulated:big_beam_builtin",
       "trigger": "simulated:big_beam_builtin"
     }
   },

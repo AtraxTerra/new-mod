@@ -5,7 +5,6 @@ import dev.simulated_team.simulated.index.SimBlocks;
 import dev.simulated_team.simulated.index.neoforge.NeoForgeSimStats;
 import dev.simulated_team.simulated.index.neoforge.SimNeoForgeRecipeTypes;
 import dev.simulated_team.simulated.index.neoforge.SimParticleTypesImpl;
-import dev.simulated_team.simulated.neoforge.events.SimNeoForgeCommonEvents;
 import dev.simulated_team.simulated.neoforge.service.NeoForgeSimConfigService;
 import dev.simulated_team.simulated.neoforge.service.NeoForgeSimEntityDataSerialization;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,7 +15,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 @Mod(Simulated.MOD_ID)
@@ -32,8 +30,6 @@ public final class SimulatedNeoForge {
         tabRegister.register("main_tab", () -> TAB);
         tabRegister.register(modEventBus);
 
-        NeoForge.EVENT_BUS.register(SimNeoForgeCommonEvents.class);
-        modEventBus.register(SimNeoForgeCommonEvents.ModBusEvents.class);
 
         SimParticleTypesImpl.register(modEventBus);
         SimNeoForgeRecipeTypes.register(modEventBus);

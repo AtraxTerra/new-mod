@@ -1,6 +1,7 @@
 package dev.simulated_team.simulated.registrate.core;
 
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.core.BlockPos;
@@ -23,6 +24,15 @@ public class BlockEntityBuilder<T extends BlockEntity, P> extends Builder<BlockE
     @FunctionalInterface
     public interface BlockEntityFactory<T extends BlockEntity> {
         T create(BlockEntityType<T> type, BlockPos pos, BlockState state);
+    }
+
+    /**
+     * Stands for {@link BlockEntityRendererProvider}, which a dedicated server doesn't have: a lambda can't be linked
+     * there when the client class is its type.
+     */
+    @FunctionalInterface
+    public interface RendererFactory<T extends BlockEntity, S extends BlockEntityRenderState> {
+        BlockEntityRenderer<T, S> create(BlockEntityRendererProvider.Context context);
     }
 
     private final BlockEntityFactory<T> factory;
@@ -48,7 +58,7 @@ public class BlockEntityBuilder<T extends BlockEntity, P> extends Builder<BlockE
         return this;
     }
 
-    public <S extends BlockEntityRenderState> BlockEntityBuilder<T, P> renderer(final Supplier<BlockEntityRendererProvider<? super T, S>> renderer) {
+    public <S extends BlockEntityRenderState> BlockEntityBuilder<T, P> renderer(final Supplier<RendererFactory<? super T, S>> renderer) {
         this.renderer = renderer;
         return this;
     }

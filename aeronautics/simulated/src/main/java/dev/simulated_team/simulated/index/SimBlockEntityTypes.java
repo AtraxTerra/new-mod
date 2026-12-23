@@ -2,7 +2,7 @@ package dev.simulated_team.simulated.index;
 
 import com.zurrtum.create.content.kinetics.transmission.SplitShaftBlockEntity;
 import dev.simulated_team.simulated.client.render.KineticBlockEntityRenderer;
-import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import dev.simulated_team.simulated.registrate.core.BlockEntityBuilder;
 import com.zurrtum.create.client.content.kinetics.base.OrientedRotatingVisual;
 import com.zurrtum.create.client.content.kinetics.base.SingleAxisRotatingVisual;
 import com.zurrtum.create.client.content.kinetics.transmission.SplitShaftVisual;
@@ -303,7 +303,7 @@ public class SimBlockEntityTypes {
     public static final BlockEntityEntry<DirectionalGearshiftBlockEntity> DIRECTIONAL_GEARSHIFT = REGISTRATE
             .blockEntity("directional_gearshift", DirectionalGearshiftBlockEntity::new)
             .visual(() -> SplitShaftVisual::new)
-            .renderer(() -> (BlockEntityRendererProvider<SplitShaftBlockEntity, KineticBlockEntityRenderer.State>) DirectionalGearshiftRenderer::new)
+            .renderer(() -> (BlockEntityBuilder.RendererFactory<SplitShaftBlockEntity, KineticBlockEntityRenderer.State>) DirectionalGearshiftRenderer::new)
             .validBlock(SimBlocks.DIRECTIONAL_GEARSHIFT)
             .register();
 

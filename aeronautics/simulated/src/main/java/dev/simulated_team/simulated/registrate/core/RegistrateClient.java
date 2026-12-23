@@ -43,14 +43,16 @@ final class RegistrateClient {
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static <T extends BlockEntity> void registerRenderer(final EntityRenderersEvent.RegisterRenderers event, final BlockEntityBuilder<T, ?> builder) {
         if (builder.renderer != null) {
-            event.registerBlockEntityRenderer(builder.getEntry(), (BlockEntityRendererProvider) builder.renderer.get());
+            final BlockEntityBuilder.RendererFactory factory = (BlockEntityBuilder.RendererFactory) builder.renderer.get();
+            event.registerBlockEntityRenderer(builder.getEntry(), (BlockEntityRendererProvider) factory::create);
         }
     }
 
     @SuppressWarnings("unchecked")
     private static <T extends Entity> void registerRenderer(final EntityRenderersEvent.RegisterRenderers event, final EntityBuilder<T, ?> builder) {
         if (builder.renderer != null) {
-            event.registerEntityRenderer(builder.getEntry(), (EntityRendererProvider<T>) builder.renderer.get());
+            final EntityBuilder.RendererFactory<T> factory = (EntityBuilder.RendererFactory<T>) builder.renderer.get();
+            event.registerEntityRenderer(builder.getEntry(), factory::create);
         }
     }
 

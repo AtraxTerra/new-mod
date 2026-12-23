@@ -1,6 +1,7 @@
 package dev.simulated_team.simulated.registrate.core;
 
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleEntityVisualizer;
+import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.Entity;
@@ -12,6 +13,14 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class EntityBuilder<T extends Entity, P> extends Builder<EntityType<?>, EntityType<T>, P, EntityBuilder<T, P>> {
+
+    /**
+     * Stands for {@link EntityRendererProvider}, see {@link BlockEntityBuilder.RendererFactory}
+     */
+    @FunctionalInterface
+    public interface RendererFactory<T extends Entity> {
+        EntityRenderer<T, ?> create(EntityRendererProvider.Context context);
+    }
 
     private final EntityType.EntityFactory<T> factory;
     private final MobCategory category;
@@ -31,7 +40,7 @@ public class EntityBuilder<T extends Entity, P> extends Builder<EntityType<?>, E
         return this;
     }
 
-    public EntityBuilder<T, P> renderer(final Supplier<EntityRendererProvider<? super T>> renderer) {
+    public EntityBuilder<T, P> renderer(final Supplier<RendererFactory<? super T>> renderer) {
         this.renderer = renderer;
         return this;
     }

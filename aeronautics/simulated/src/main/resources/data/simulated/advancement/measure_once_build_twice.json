@@ -2,7 +2,6 @@
   "parent": "simulated:not_gonna_sugarcoat_it",
   "criteria": {
     "0": {
-      "conditions": "simulated:measure_once_build_twice_builtin",
       "trigger": "simulated:measure_once_build_twice_builtin"
     }
   },

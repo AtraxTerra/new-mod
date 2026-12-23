@@ -1,0 +1,106 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+import javax.inject.Inject
+
+/*
+ * The images, models and sounds of Simulated, Aeronautics and Offroad are "All Rights Reserved". They are not in this
+ * repository: this script downloads them from the repository of their authors, at the commit this port is made from, and
+ * writes the files which 26.2 needs in addition. Only build a jar for your own use, unless their authors agree.
+ */
+
+def upstream = rootProject.layout.buildDirectory.dir('upstream').get().asFile
+
+if (!rootProject.tasks.names.contains('downloadUpstream')) {
+    rootProject.tasks.register('downloadUpstream') {
+        def commit = '1080f2a98658bd4444586c5b8fd2d7776eadb4ab'
+        def zip = new File(upstream, "simulated-project-${commit}.zip")
+        outputs.file(zip)
+        doLast {
+            zip.parentFile.mkdirs()
+            def part = new File(zip.path + '.part')
+            URI.create("https://codeload.github.com/Creators-of-Aeronautics/Simulated-Project/zip/${commit}").toURL().withInputStream { input ->
+                part.withOutputStream { it << input }
+            }
+            if (!part.renameTo(zip)) throw new GradleException("Can't write ${zip}")
+        }
+    }
+}
+
+def mod = project.name
+def specialItems = [
+        'simulated:creative_physics_staff': 'simulated:physics_staff',
+        'simulated:plunger_launcher'      : 'simulated:plunger_launcher'
+]
+
+tasks.register('modAssets') {
+    def download = rootProject.tasks.named('downloadUpstream')
+    dependsOn download
+    def zip = download.get().outputs.files.singleFile
+    def out = layout.buildDirectory.dir('modAssets').get().asFile
+    inputs.file(zip)
+    inputs.file(rootProject.file('gradle/assets.gradle'))
+    outputs.dir(out)
+    def archives = project.objects.newInstance(AssetTools)
+
+    doLast {
+        archives.fs.delete { it.delete(out) }
+        archives.fs.copy {
+            it.from(archives.archives.zipTree(zip))
+            it.into(out)
+            it.duplicatesStrategy = DuplicatesStrategy.INCLUDE
+            it.includeEmptyDirs = false
+            it.include("*/${mod}/common/src/main/resources/assets/**", "*/${mod}/common/src/generated/resources/assets/**", "*/${mod}/*/src/main/resources/${mod}.png")
+            it.exclude('**/pinwheel/**', '**/assets/minecraft/atlases/**')
+            it.eachFile { f -> f.path = f.path.replaceFirst('^.*?/src/(main|generated)/resources/', '') }
+        }
+
+        def assets = new File(out, 'assets')
+        def json = new JsonSlurper()
+        def write = { String path, Object value ->
+            def f = new File(assets, path)
+            f.parentFile.mkdirs()
+            f.setText(JsonOutput.prettyPrint(JsonOutput.toJson(value)), 'UTF-8')
+        }
+
+        /* every item needs a definition which names its model */
+        new File(assets, "${mod}/models/item").listFiles().findAll { it.name.endsWith('.json') }.each { f ->
+            def name = f.name - '.json'
+            def special = specialItems["${mod}:${name}".toString()]
+            write("${mod}/items/${name}.json", [model: special ? [type: special] : [type: 'minecraft:model', model: "${mod}:item/${name}"]])
+        }
+
+        /* textures outside textures/block have to be named to be on the block atlas */
+        def sprites = new TreeSet<String>()
+        new File(assets, "${mod}/models").eachFileRecurse { f ->
+            if (!f.name.endsWith('.json') || f.parentFile.name == 'item') return
+            json.parse(f, 'UTF-8').textures?.values()?.each { t ->
+                if (t instanceof String && t.startsWith(mod + ':') && !t.startsWith(mod + ':block/')) sprites << t
+            }
+        }
+        if (mod == 'aeronautics') sprites.addAll(['aeronautics:fluid/levitite_blend_still', 'aeronautics:fluid/levitite_blend_flow'])
+        sprites.removeIf { !new File(assets, "${mod}/textures/${it.substring(mod.length() + 1)}.png").exists() }
+        if (sprites) write('minecraft/atlases/blocks.json', [sources: sprites.collect { [type: 'minecraft:single', resource: it] }])
+
+        if (mod == 'aeronautics') {
+            def old = new File(assets, 'aeronautics/textures/models/armor')
+            def textures = new File(assets, 'aeronautics/textures/entity/equipment')
+            ['humanoid': 1, 'humanoid_leggings': 2].each { layer, i ->
+                def to = new File(textures, "${layer}/aviators_goggles.png")
+                to.parentFile.mkdirs()
+                if (!new File(old, "aviators_goggles_layer_${i}.png").renameTo(to)) throw new GradleException('The texture of the goggles is missing')
+            }
+            def layer = [[texture: 'aeronautics:aviators_goggles']]
+            write('aeronautics/equipment/aviators_goggles.json', [layers: [humanoid: layer, humanoid_leggings: layer]])
+        }
+    }
+}
+
+tasks.named('processResources') {
+    from(tasks.named('modAssets')) { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
+}
+
+interface AssetTools {
+    @Inject FileSystemOperations getFs()
+    @Inject ArchiveOperations getArchives()
+}

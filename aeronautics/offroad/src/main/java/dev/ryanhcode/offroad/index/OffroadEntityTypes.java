@@ -1,6 +1,6 @@
 package dev.ryanhcode.offroad.index;
 
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import dev.simulated_team.simulated.registrate.core.EntityBuilder;
 import com.zurrtum.create.content.contraptions.ControlledContraptionEntity;
 import com.zurrtum.create.client.content.contraptions.render.ControlledContraptionEntityRenderer;
 import com.zurrtum.create.client.content.contraptions.render.ControlledContraptionVisual;
@@ -17,7 +17,7 @@ public class OffroadEntityTypes {
     public static final EntityEntry<BoreheadContraptionEntity> BOREHEAD_CONTRAPTION_ENTITY =
             REGISTRATE.entity("borehead_contraption_entity", BoreheadContraptionEntity::new, MobCategory.MISC)
                     .visual(() -> ControlledContraptionVisual::new)
-                    .renderer(() -> (EntityRendererProvider<ControlledContraptionEntity>) ControlledContraptionEntityRenderer::new)
+                    .renderer(() -> (EntityBuilder.RendererFactory<ControlledContraptionEntity>) ControlledContraptionEntityRenderer::new)
                     .transform((builder) -> builder.properties(b -> b
                             .clientTrackingRange(20)
                             .updateInterval(40)

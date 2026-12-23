@@ -39,7 +39,6 @@ public final class Simulated {
         SimBlockEntityTypes.register();
         SimParticleTypes.register();
         SimSoundEvents.init();
-        SimSpriteShifts.init();
         SimPacketManager.init();
         SimEntityTypes.register();
         SimMenuTypes.register();
