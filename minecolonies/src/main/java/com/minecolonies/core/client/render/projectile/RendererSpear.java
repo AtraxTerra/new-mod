@@ -24,7 +24,7 @@ import org.jetbrains.annotations.NotNull;
 @OnlyIn(Dist.CLIENT)
 public class RendererSpear extends EntityRenderer<ThrownTrident>
 {
-    private final Identifier texture = new Identifier(Constants.MOD_ID, "textures/entity/spear.png");
+    private final Identifier texture = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/spear.png");
     private final SpearModel       model ;
 
     /**

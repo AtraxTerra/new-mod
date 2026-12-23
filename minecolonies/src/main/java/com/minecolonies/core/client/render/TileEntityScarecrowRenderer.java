@@ -81,8 +81,8 @@ public class TileEntityScarecrowRenderer implements BlockEntityRenderer<Abstract
     public static final Material       SCARECROW_B;
     static
     {
-        SCARECROW_A = new Material(InventoryMenu.BLOCK_ATLAS, new Identifier(Constants.MOD_ID, "block/blockscarecrowpumpkin"));
-        SCARECROW_B = new Material(InventoryMenu.BLOCK_ATLAS, new Identifier(Constants.MOD_ID, "block/blockscarecrownormal"));
+        SCARECROW_A = new Material(InventoryMenu.BLOCK_ATLAS, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "block/blockscarecrowpumpkin"));
+        SCARECROW_B = new Material(InventoryMenu.BLOCK_ATLAS, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "block/blockscarecrownormal"));
     }
     /**
      * The public constructor for the renderer.

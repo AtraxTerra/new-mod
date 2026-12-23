@@ -20,7 +20,6 @@ import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 
 import static com.minecolonies.api.sounds.ModSoundEvents.CITIZEN_SOUND_EVENT_PREFIX;
-import static com.minecolonies.core.generation.SoundsJson.createSoundJson;
 
 public class DefaultSoundProvider implements DataProvider
 {
@@ -51,9 +50,9 @@ public class DefaultSoundProvider implements DataProvider
                                    .toFile();
         final List<Identifier> mainTypes = new ArrayList<>(ModJobs.getJobs());
         mainTypes.remove(ModJobs.placeHolder.getId());
-        mainTypes.add(new Identifier(Constants.MOD_ID, "unemployed"));
-        mainTypes.add(new Identifier(Constants.MOD_ID, "visitor"));
-        mainTypes.add(new Identifier(Constants.MOD_ID, "child"));
+        mainTypes.add(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "unemployed"));
+        mainTypes.add(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "visitor"));
+        mainTypes.add(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "child"));
 
         if (soundFolder.isDirectory())
         {

@@ -35,7 +35,7 @@ public class ExpeditionLogModuleWindow extends AbstractModuleWindow<ExpeditionLo
 
     public ExpeditionLogModuleWindow(@NotNull final ExpeditionLogModuleView module)
     {
-        super(module, new Identifier(Constants.MOD_ID, "gui/layouthuts/layoutexpeditionlog.xml"));
+        super(module, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "gui/layouthuts/layoutexpeditionlog.xml"));
     }
 
     @Override

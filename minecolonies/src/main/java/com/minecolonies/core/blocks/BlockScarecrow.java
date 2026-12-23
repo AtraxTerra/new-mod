@@ -68,7 +68,7 @@ public class BlockScarecrow extends AbstractBlockMinecoloniesDefault<BlockScarec
     @Override
     public Identifier getRegistryName()
     {
-        return new Identifier(Constants.MOD_ID, REGISTRY_NAME);
+        return Identifier.fromNamespaceAndPath(Constants.MOD_ID, REGISTRY_NAME);
     }
 
     @Override

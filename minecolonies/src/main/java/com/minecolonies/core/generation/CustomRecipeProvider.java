@@ -95,7 +95,7 @@ public abstract class CustomRecipeProvider implements DataProvider
             this.provider = provider;
             this.json.addProperty(CustomRecipe.RECIPE_TYPE_PROP, CustomRecipe.RECIPE_TYPE_RECIPE);
             this.json.addProperty(CustomRecipe.RECIPE_CRAFTER_PROP, crafter + "_" + module);
-            this.id = new Identifier(Constants.MOD_ID, crafter + "/" + id);
+            this.id = Identifier.fromNamespaceAndPath(Constants.MOD_ID, crafter + "/" + id);
         }
 
         @NotNull

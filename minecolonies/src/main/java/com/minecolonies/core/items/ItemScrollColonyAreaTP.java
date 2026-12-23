@@ -52,11 +52,11 @@ public class ItemScrollColonyAreaTP extends AbstractItemScroll
     @Override
     protected ItemStack onItemUseSuccess(final ItemStack itemStack, final Level world, final ServerPlayer player)
     {
-        if (world.random.nextInt(10) == 0)
+        if (world.getRandom().nextInt(10) == 0)
         {
             // Fail chance
             player.sendOverlayMessage(Component.translatableEscape(
-              "minecolonies.scroll.failed" + (world.random.nextInt(FAIL_RESPONSES_TOTAL) + 1)).setStyle(Style.EMPTY.withColor(
+              "minecolonies.scroll.failed" + (world.getRandom().nextInt(FAIL_RESPONSES_TOTAL) + 1)).setStyle(Style.EMPTY.withColor(
               ChatFormatting.GOLD)));
 
             itemStack.shrink(1);

@@ -48,7 +48,7 @@ public abstract class AbstractDrownedEntityPirate extends AbstractEntityMinecolo
     @Override
     public void playAmbientSound()
     {
-        if (level().random.nextInt(OUT_OF_ONE_HUNDRED) <= ONE)
+        if (level().getRandom().nextInt(OUT_OF_ONE_HUNDRED) <= ONE)
         {
             this.playSound(this.isInWater() ? SoundEvents.DROWNED_AMBIENT_WATER : SoundEvents.DROWNED_AMBIENT, this.getSoundVolume(), this.getVoicePitch());
         }

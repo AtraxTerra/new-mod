@@ -1,5 +1,6 @@
 package com.minecolonies.core.entity.ai.combat;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import com.minecolonies.api.colony.ICitizenData;
 import com.minecolonies.api.colony.buildings.IBuilding;
@@ -46,7 +47,7 @@ public class CombatUtils
      */
     public static AbstractArrow createArrowForShooter(final LivingEntity shooter)
     {
-        AbstractArrow arrowEntity = ModEntities.MC_NORMAL_ARROW.create(shooter.level());
+        AbstractArrow arrowEntity = ModEntities.MC_NORMAL_ARROW.create(shooter.level(), EntitySpawnReason.MOB_SUMMONED);
 
         final ItemStack rangedWeapon = shooter.getItemInHand(InteractionHand.MAIN_HAND);
         final Item rangedWeaponItem = rangedWeapon.getItem();
@@ -60,11 +61,11 @@ public class CombatUtils
         }
         else if (rangedWeaponItem instanceof ItemSpear)
         {
-            arrowEntity = ModEntities.SPEAR.create(shooter.level());
+            arrowEntity = ModEntities.SPEAR.create(shooter.level(), EntitySpawnReason.MOB_SUMMONED);
         }
         else if (rangedWeaponItem instanceof TridentItem)
         {
-            arrowEntity = EntityTypes.TRIDENT.create(shooter.level());
+            arrowEntity = EntityTypes.TRIDENT.create(shooter.level(), EntitySpawnReason.MOB_SUMMONED);
         }
 
         arrowEntity.setOwner(shooter);

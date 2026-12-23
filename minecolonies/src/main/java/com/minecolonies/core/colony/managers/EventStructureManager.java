@@ -101,7 +101,7 @@ public class EventStructureManager implements IEventStructureManager
           .resolve(BLUEPRINT_FOLDER)
           .resolve(STRUCTURE_BACKUP_FOLDER)
           .resolve(Integer.toString(colony.getID()))
-          .resolve(colony.getDimension().location().getNamespace() + colony.getDimension().location().getPath())
+          .resolve(colony.getDimension().identifier().getNamespace() + colony.getDimension().identifier().getPath())
                                   .resolve(anchor.toString() + ".blueprint");
 
         final CompoundTag bp = BlueprintUtil.writeBlueprintToNBT(BlueprintUtil.createBlueprint(world, zeroPos, true,
@@ -134,7 +134,7 @@ public class EventStructureManager implements IEventStructureManager
                   .resolve(BLUEPRINT_FOLDER)
                   .resolve(STRUCTURE_BACKUP_FOLDER)
                   .resolve(Integer.toString(colony.getID()))
-                  .resolve(colony.getDimension().location().getNamespace() + colony.getDimension().location().getPath())
+                  .resolve(colony.getDimension().identifier().getNamespace() + colony.getDimension().identifier().getPath())
                   .resolve(entry.getKey().toString() + ".blueprint");
 
 

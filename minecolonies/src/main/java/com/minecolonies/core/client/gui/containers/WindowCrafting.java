@@ -37,9 +37,9 @@ import static com.minecolonies.api.util.constant.translation.BaseGameTranslation
  */
 public class WindowCrafting extends AbstractContainerScreen<ContainerCrafting>
 {
-    private static final Identifier CRAFTING_TABLE_GUI_TEXTURES = new Identifier(MOD_ID, "textures/gui/crafting2x2.png");
+    private static final Identifier CRAFTING_TABLE_GUI_TEXTURES = Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/crafting2x2.png");
 
-    private static final Identifier CRAFTING_TABLE_GUI_TEXTURES3X3 = new Identifier(MOD_ID, "textures/gui/crafting3x3.png");
+    private static final Identifier CRAFTING_TABLE_GUI_TEXTURES3X3 = Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/crafting3x3.png");
 
     /**
      * X offset of the button.

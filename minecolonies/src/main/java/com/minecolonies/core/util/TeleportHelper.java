@@ -86,17 +86,17 @@ public final class TeleportHelper
     {
         BlockPos position = BlockPos.containing(player.getX(), 250, player.getZ()); //start at current position
 
-        position = BlockPosUtil.findLand(position, player.serverLevel());
+        position = BlockPosUtil.findLand(position, player.level());
 
-        ChunkPos chunkpos = new ChunkPos(position);
-        player.serverLevel().getChunkSource().addRegionTicket(TicketType.POST_TELEPORT, chunkpos, 1, player.getId());
+        ChunkPos chunkpos = ChunkPos.containing(position);
+        player.level().getChunkSource().addRegionTicket(TicketType.POST_TELEPORT, chunkpos, 1, player.getId());
         player.stopRiding();
         if (player.isSleeping())
         {
             player.stopSleepInBed(true, true);
         }
 
-        player.teleportTo(player.serverLevel(), position.getX(), position.getY() + 2.0, position.getZ(), player.getYRot(), player.getXRot());
+        player.teleportTo(player.level(), position.getX(), position.getY() + 2.0, position.getZ(), player.getYRot(), player.getXRot());
     }
 
     /**
@@ -164,7 +164,7 @@ public final class TeleportHelper
             return;
         }
 
-        ChunkPos chunkpos = new ChunkPos(position);
+        ChunkPos chunkpos = ChunkPos.containing(position);
         world.getChunkSource().addRegionTicket(TicketType.POST_TELEPORT, chunkpos, 1, player.getId());
         player.stopRiding();
         if (player.isSleeping())

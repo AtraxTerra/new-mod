@@ -19,7 +19,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class SpearItemTileEntityRenderer extends BlockEntityWithoutLevelRenderer
 {
-    private static final Identifier TEXTURE = new Identifier(Constants.MOD_ID, "textures/entity/spear.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/spear.png");
     private              SpearModel       model;
     private final        EntityModelSet   set;
 

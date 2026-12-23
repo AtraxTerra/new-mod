@@ -1,5 +1,6 @@
 package com.minecolonies.core.commands.commandTypes;
 
+import com.ldtteam.common.compat.PermissionLevels;
 import com.minecolonies.api.util.MessageUtils;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -19,7 +20,7 @@ public interface IMCOPCommand extends IMCCommand
     @Override
     default boolean checkPreCondition(final CommandContext<CommandSourceStack> context)
     {
-        if (context.getSource().hasPermission(OP_PERM_LEVEL))
+        if (PermissionLevels.has(context.getSource(), OP_PERM_LEVEL))
         {
             return true;
         }

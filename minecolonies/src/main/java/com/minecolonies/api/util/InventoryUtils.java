@@ -1,5 +1,6 @@
 package com.minecolonies.api.util;
 
+import net.minecraft.core.component.DataComponents;
 import com.minecolonies.api.util.constant.Constants;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -428,7 +429,7 @@ public class InventoryUtils
             if (!ItemStackUtils.isEmpty(stack) && foodPredicate.test(stack))
             {
                 // Found food
-                final FoodProperties itemFood = stack.getItem().getFoodProperties(stack, null);
+                final FoodProperties itemFood = stack.get(DataComponents.FOOD);
                 if (itemFood == null || itemFood.nutrition() <= 0)
                 {
                     continue;
@@ -573,7 +574,7 @@ public class InventoryUtils
     {
         if (player instanceof ServerPlayer)
         {
-            ((ServerPlayer) player).server.getPlayerList().sendAllPlayerInfo((ServerPlayer) player);
+            ((ServerPlayer) player).level().getServer().getPlayerList().sendAllPlayerInfo((ServerPlayer) player);
         }
     }
 

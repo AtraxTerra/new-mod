@@ -139,7 +139,7 @@ public class DefaultBlockTagsProvider extends BlockTagsProvider
                 .add(Blocks.MANGROVE_ROOTS);
 
         tag(ModTags.extraTree)
-                .addOptionalTag(new Identifier("productivebees", "nests/wood_nests"));
+                .addOptionalTag(Identifier.fromNamespaceAndPath("productivebees", "nests/wood_nests"));
 
         // sadly forge doesn't provide the block form of this tag, despite providing an item tag
         tag(ModTags.mushroomBlocks)

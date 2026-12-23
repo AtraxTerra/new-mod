@@ -1,5 +1,6 @@
 package com.minecolonies.core.commands.colonycommands;
 
+import com.ldtteam.common.compat.PermissionLevels;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.core.MineColonies;
 import com.minecolonies.core.commands.arguments.ColonyIdArgument;
@@ -38,7 +39,7 @@ public class CommandColonyInfo implements IMCColonyOfficerCommand
     {
         final IColony colony = ColonyIdArgument.getColony(context, COLONYID_ARG);
 
-        if (!context.getSource().hasPermission(OP_PERM_LEVEL) && !MineColonies.getConfig().getServer().canPlayerUseShowColonyInfoCommand.get())
+        if (!PermissionLevels.has(context.getSource(), OP_PERM_LEVEL) && !MineColonies.getConfig().getServer().canPlayerUseShowColonyInfoCommand.get())
         {
             context.getSource().sendSuccess(() -> Component.translatableEscape(COMMAND_DISABLED_IN_CONFIG), true);
             return 0;

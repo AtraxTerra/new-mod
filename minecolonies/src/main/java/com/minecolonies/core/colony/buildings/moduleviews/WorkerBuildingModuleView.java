@@ -111,7 +111,7 @@ public class WorkerBuildingModuleView extends AbstractBuildingModuleView impleme
     @Override
     public Identifier getIconResourceLocation()
     {
-        return new Identifier(Constants.MOD_ID, "textures/gui/modules/custom.png");
+        return Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/modules/custom.png");
     }
 
     @Override

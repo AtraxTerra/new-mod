@@ -138,11 +138,11 @@ public abstract class AbstractResearchProvider implements DataProvider
 
         for (Tuple<JsonObject, Tuple<String, String>> model : this.research)
         {
-            final Path target = researchesPath.json(new Identifier(model.getB().getA(), model.getB().getB()));
+            final Path target = researchesPath.json(Identifier.fromNamespaceAndPath(model.getB().getA(), model.getB().getB()));
             futures[i++] = DataProvider.saveStable(cache, model.getA(), target);
         }
 
-        futures[i] = DataProvider.saveStable(cache, langJson, langPath.json(new Identifier(Constants.MOD_ID, "default")));
+        futures[i] = DataProvider.saveStable(cache, langJson, langPath.json(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "default")));
 
         return CompletableFuture.allOf(futures);
     }
@@ -409,7 +409,7 @@ public abstract class AbstractResearchProvider implements DataProvider
         {
             final JsonArray reqArray = getRequirementsArray();
             final JsonObject req = new JsonObject();
-            req.addProperty("type", new Identifier(Constants.MOD_ID, "building").toString());
+            req.addProperty("type", Identifier.fromNamespaceAndPath(Constants.MOD_ID, "building").toString());
             req.addProperty("building", buildingName.toString());
             req.addProperty("level", level);
             reqArray.add(req);
@@ -432,7 +432,7 @@ public abstract class AbstractResearchProvider implements DataProvider
         {
             final JsonArray reqArray = getRequirementsArray();
             final JsonObject req = new JsonObject();
-            req.addProperty("type", new Identifier(Constants.MOD_ID, "single-building").toString());
+            req.addProperty("type", Identifier.fromNamespaceAndPath(Constants.MOD_ID, "single-building").toString());
             req.addProperty("building", buildingName.toString());
             req.addProperty("level", level);
             reqArray.add(req);
@@ -456,7 +456,7 @@ public abstract class AbstractResearchProvider implements DataProvider
         {
             final JsonArray reqArray = getRequirementsArray();
             final JsonObject req = new JsonObject();
-            req.addProperty("type", new Identifier(Constants.MOD_ID, "alternate-building").toString());
+            req.addProperty("type", Identifier.fromNamespaceAndPath(Constants.MOD_ID, "alternate-building").toString());
             final JsonArray buildingsArray = new JsonArray();
             for (final Identifier buildingName : buildingNames)
             {
@@ -578,11 +578,11 @@ public abstract class AbstractResearchProvider implements DataProvider
             final JsonElement itemJson;
             if (items.size() == 1)
             {
-                itemJson = Utils.serializeCodecMessToJson(SizedIngredient.FLAT_CODEC, provider, items.getFirst());
+                itemJson = Utils.serializeCodecMessToJson(SizedIngredient.NESTED_CODEC, provider, items.getFirst());
             }
             else
             {
-                itemJson = Utils.serializeCodecMessToJson(SizedIngredient.FLAT_CODEC.listOf(), provider, items);
+                itemJson = Utils.serializeCodecMessToJson(SizedIngredient.NESTED_CODEC.listOf(), provider, items);
             }
             costArray.add(itemJson);
 
@@ -758,7 +758,7 @@ public abstract class AbstractResearchProvider implements DataProvider
         public ResearchEffect(final AbstractColonyBlock<?> buildingBlock)
         {
             final Identifier registryName = BuiltInRegistries.BLOCK.getKey(buildingBlock);
-            this.id = new Identifier(registryName.getNamespace(), "effects/" + registryName.getPath());
+            this.id = Identifier.fromNamespaceAndPath(registryName.getNamespace(), "effects/" + registryName.getPath());
             this.json.addProperty("effect", true);
         }
 

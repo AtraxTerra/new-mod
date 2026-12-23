@@ -201,7 +201,7 @@ public final class SoundUtils
               position.getZ(),
               (float) VOLUME * 2,
               (float) 1.0,
-              player.level().random.nextLong()));
+              player.level().getRandom().nextLong()));
         }
         else
         {
@@ -225,7 +225,7 @@ public final class SoundUtils
               position.getZ(),
               (float) VOLUME * 2,
               (float) 0.3,
-              player.level().random.nextLong()));
+              player.level().getRandom().nextLong()));
         }
         else
         {
@@ -361,6 +361,6 @@ public final class SoundUtils
           playerEntity.getZ(),
           16.0F * volume,
           pitch,
-          playerEntity.level().random.nextLong()));
+          playerEntity.level().getRandom().nextLong()));
     }
 }

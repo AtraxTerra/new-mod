@@ -53,7 +53,7 @@ public class DefaultItemTagsProvider extends ItemTagsProvider
     {
         langJson = new JsonObject();
         return super.run(output).thenCompose(r ->
-                DataProvider.saveStable(output, langJson, langPath.json(new Identifier(Constants.MOD_ID, "tag.item"))));
+                DataProvider.saveStable(output, langJson, langPath.json(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "tag.item"))));
     }
 
     /**
@@ -129,14 +129,14 @@ public class DefaultItemTagsProvider extends ItemTagsProvider
         tag(ModTags.rawMeat, "Raw Meat").addTag(Tags.Items.FOODS_RAW_MEAT);
 
         // this tag is just for backwards compatibility and could be removed in a future Minecraft version
-        final TagKey<Item> shulkerBoxes = ItemTags.create(new Identifier(MOD_ID, "shulker_boxes"));
+        final TagKey<Item> shulkerBoxes = ItemTags.create(Identifier.fromNamespaceAndPath(MOD_ID, "shulker_boxes"));
         tag(shulkerBoxes, "Shulker Boxes").addTag(Tags.Items.SHULKER_BOXES);
 
         // this tag is just for backwards compatibility and could be removed in a future Minecraft version
-        final TagKey<Item> glazedTerracotta = ItemTags.create(new Identifier(MOD_ID, "glazed_terracotta"));
+        final TagKey<Item> glazedTerracotta = ItemTags.create(Identifier.fromNamespaceAndPath(MOD_ID, "glazed_terracotta"));
         tag(glazedTerracotta, "Glazed Terracotta").addTag(Tags.Items.GLAZED_TERRACOTTAS);
 
-        final TagKey<Item> storageBlocks = ItemTags.create(new Identifier(MOD_ID, "storage_blocks"));
+        final TagKey<Item> storageBlocks = ItemTags.create(Identifier.fromNamespaceAndPath(MOD_ID, "storage_blocks"));
         tag(storageBlocks, "Storage Blocks")
           .addTag(Tags.Items.STORAGE_BLOCKS)
           .add(Items.BONE_BLOCK)

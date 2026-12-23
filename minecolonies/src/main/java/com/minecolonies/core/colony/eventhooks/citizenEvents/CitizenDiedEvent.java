@@ -19,7 +19,7 @@ public class CitizenDiedEvent extends AbstractCitizenEvent
     /**
      * This events id, registry entries use res locations as ids.
      */
-    public static final Identifier CITIZEN_DIED_EVENT_ID = new Identifier(Constants.MOD_ID, "citizen_died");
+    public static final Identifier CITIZEN_DIED_EVENT_ID = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "citizen_died");
 
     private String deathCause;
 

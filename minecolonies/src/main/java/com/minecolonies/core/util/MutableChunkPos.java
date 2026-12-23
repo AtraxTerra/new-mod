@@ -57,7 +57,7 @@ public class MutableChunkPos extends ChunkPos
         }
         else if (obj instanceof ChunkPos cp)
         {
-            return this.mutableX == cp.x && this.mutableZ == cp.z;
+            return this.mutableX == cp.x() && this.mutableZ == cp.z();
         }
         else
         {

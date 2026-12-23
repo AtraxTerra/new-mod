@@ -14,7 +14,7 @@ public class WindowBuildingInventory extends AbstractContainerScreen<ContainerBu
     /**
      * Texture res loc.
      */
-    private static final Identifier TEXT = new Identifier(Constants.MOD_ID, "textures/gui/generic_108.png");
+    private static final Identifier TEXT = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/generic_108.png");
 
     /**
      * Offset inside the texture to use.

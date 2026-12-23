@@ -1,5 +1,6 @@
 package com.minecolonies.core.recipes;
 
+import net.minecraft.core.component.DataComponents;
 import com.minecolonies.apiimp.initializer.ModIngredientTypeInitializer;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -68,7 +69,7 @@ public record FoodIngredient(@NotNull Optional<Integer> minHealing,
 
     private boolean matchesFood(@NotNull final ItemStack stack)
     {
-        @NotNull final FoodProperties food = Objects.requireNonNull(stack.getItem().getFoodProperties(stack, null));
+        @NotNull final FoodProperties food = Objects.requireNonNull(stack.get(DataComponents.FOOD));
         return minHealing.map(healing -> food.nutrition() >= healing).orElse(true) &&
                maxHealing.map(healing -> food.nutrition() < healing).orElse(true) &&
                minSaturation.map(saturation -> food.saturation() >= saturation).orElse(true) &&

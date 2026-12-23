@@ -46,7 +46,7 @@ public class BlockColonyFlagBanner extends AbstractColonyFlagBanner<BlockColonyF
         super(DyeColor.WHITE,
             Properties.of().mapColor(MapColor.WOOD)
               .sound(SoundType.WOOD)
-                .noCollission()
+                .noCollision()
                 .strength(1F)
                 .sound(SoundType.WOOD));
     }
@@ -110,6 +110,6 @@ public class BlockColonyFlagBanner extends AbstractColonyFlagBanner<BlockColonyF
     @Override
     public Identifier getRegistryName()
     {
-        return new Identifier(Constants.MOD_ID, REGISTRY_NAME);
+        return Identifier.fromNamespaceAndPath(Constants.MOD_ID, REGISTRY_NAME);
     }
 }

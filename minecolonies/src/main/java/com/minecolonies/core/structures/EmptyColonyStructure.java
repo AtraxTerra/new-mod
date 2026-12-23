@@ -167,7 +167,7 @@ public class EmptyColonyStructure extends Structure
     private static BlockPos.MutableBlockPos isFeatureChunkCave(GenerationContext context)
     {
         BlockPos blockPos = context.chunkPos().getWorldPosition();
-        ChunkPos chunkPos = new ChunkPos(blockPos);
+        ChunkPos chunkPos = ChunkPos.containing(blockPos);
 
         int currentY = 0;
         BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();

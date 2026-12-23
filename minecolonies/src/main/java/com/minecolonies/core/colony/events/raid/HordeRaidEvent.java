@@ -317,7 +317,7 @@ public abstract class HordeRaidEvent implements IColonyRaidEvent, IColonyCampFir
         {
             return null;
         }
-        return campFires.get(colony.getWorld().random.nextInt(campFires.size()));
+        return campFires.get(colony.getWorld().getRandom().nextInt(campFires.size()));
     }
 
     @Override

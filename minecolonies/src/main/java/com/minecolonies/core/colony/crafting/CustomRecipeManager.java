@@ -398,7 +398,7 @@ public class CustomRecipeManager
         recipeMgrFriendlyByteBuf.writeVarInt(lootTables.size());
         for (final Map.Entry<ResourceKey<LootTable>, List<LootTableAnalyzer.LootDrop>> lootEntry : lootTables.entrySet())
         {
-            recipeMgrFriendlyByteBuf.writeIdentifier(lootEntry.getKey().location());
+            recipeMgrFriendlyByteBuf.writeIdentifier(lootEntry.getKey().identifier());
             recipeMgrFriendlyByteBuf.writeVarInt(lootEntry.getValue().size());
             for (final LootTableAnalyzer.LootDrop drop : lootEntry.getValue())
             {

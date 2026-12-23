@@ -70,7 +70,7 @@ public class QuestTranslationProvider implements DataProvider
                     return;
                 }
 
-                final Identifier questPath = new Identifier(questId.getNamespace(), questId.getPath().replace(COLONY_QUESTS_DIR + "/", "").replace(".json", ""));
+                final Identifier questPath = Identifier.fromNamespaceAndPath(questId.getNamespace(), questId.getPath().replace(COLONY_QUESTS_DIR + "/", "").replace(".json", ""));
                 final String baseKey = questPath.getNamespace() + ".quests." + questPath.getPath().replace("/", ".");
                 final JsonObject langJson = new JsonObject();
 
@@ -123,7 +123,7 @@ public class QuestTranslationProvider implements DataProvider
         }
 
         final PackOutput.PathProvider langProvider = packOutput.createPathProvider(PackOutput.Target.RESOURCE_PACK, "lang");
-        final Path langFile = langProvider.file(new Identifier(MOD_ID, "quests"), "json");
+        final Path langFile = langProvider.file(Identifier.fromNamespaceAndPath(MOD_ID, "quests"), "json");
         return DataProvider.saveStable(cache, langJson, langFile);
     }
 

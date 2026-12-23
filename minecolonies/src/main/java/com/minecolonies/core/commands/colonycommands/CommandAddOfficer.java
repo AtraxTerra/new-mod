@@ -1,5 +1,6 @@
 package com.minecolonies.core.commands.colonycommands;
 
+import com.ldtteam.common.compat.PermissionLevels;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.util.constant.translation.CommandTranslationConstants;
 import com.minecolonies.core.MineColonies;
@@ -27,7 +28,7 @@ public class CommandAddOfficer implements IMCColonyOfficerCommand
     @Override
     public int onExecute(final CommandContext<CommandSourceStack> context)
     {
-        if (!context.getSource().hasPermission(OP_PERM_LEVEL) && !MineColonies.getConfig().getServer().canPlayerUseAddOfficerCommand.get())
+        if (!PermissionLevels.has(context.getSource(), OP_PERM_LEVEL) && !MineColonies.getConfig().getServer().canPlayerUseAddOfficerCommand.get())
         {
             context.getSource().sendSuccess(() -> Component.translatableEscape(CommandTranslationConstants.COMMAND_DISABLED_IN_CONFIG), true);
             return 0;
@@ -45,16 +46,16 @@ public class CommandAddOfficer implements IMCColonyOfficerCommand
             return 0;
         }
 
-        if (context.getSource().getServer().getPlayerList().getPlayer(profile.getId()) == null)
+        if (context.getSource().getServer().getPlayerList().getPlayer(profile.id()) == null)
         {
             // could not find player with given name.
-            context.getSource().sendSuccess(() -> Component.translatableEscape(CommandTranslationConstants.COMMAND_PLAYER_NOT_FOUND, profile.getName()), true);
+            context.getSource().sendSuccess(() -> Component.translatableEscape(CommandTranslationConstants.COMMAND_PLAYER_NOT_FOUND, profile.name()), true);
             return 0;
         }
         colony.getPermissions().addPlayer(profile, colony.getPermissions().getRank(colony.getPermissions().OFFICER_RANK_ID));
-        colony.getPackageManager().addImportantColonyPlayer(context.getSource().getServer().getPlayerList().getPlayer(profile.getId()));
+        colony.getPackageManager().addImportantColonyPlayer(context.getSource().getServer().getPlayerList().getPlayer(profile.id()));
 
-        context.getSource().sendSuccess(() -> Component.translatableEscape(CommandTranslationConstants.COMMAND_OFFICER_ADD_SUCCESS, profile.getName(), colony.getName()), true);
+        context.getSource().sendSuccess(() -> Component.translatableEscape(CommandTranslationConstants.COMMAND_OFFICER_ADD_SUCCESS, profile.name(), colony.getName()), true);
         return 1;
     }
 

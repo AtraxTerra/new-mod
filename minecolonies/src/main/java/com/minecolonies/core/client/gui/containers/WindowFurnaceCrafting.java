@@ -41,7 +41,7 @@ import static com.minecolonies.api.util.constant.translation.BaseGameTranslation
  */
 public class WindowFurnaceCrafting extends AbstractContainerScreen<ContainerCraftingFurnace>
 {
-    private static final Identifier CRAFTING_FURNACE = new Identifier(Constants.MOD_ID, "textures/gui/furnace.png");
+    private static final Identifier CRAFTING_FURNACE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/furnace.png");
 
     /**
      * X offset of the button.

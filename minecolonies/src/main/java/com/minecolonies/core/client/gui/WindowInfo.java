@@ -1,5 +1,6 @@
 package com.minecolonies.core.client.gui;
 
+import net.minecraft.locale.Language;
 import com.ldtteam.blockui.Alignment;
 import com.ldtteam.blockui.PaneBuilders;
 import com.ldtteam.blockui.controls.AbstractTextBuilder.TextBuilder;
@@ -26,7 +27,7 @@ public class WindowInfo extends AbstractWindowSkeleton
      */
     public WindowInfo(final IBuildingView building)
     {
-        super(new Identifier(Constants.MOD_ID, "gui/windowinfo.xml"));
+        super(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "gui/windowinfo.xml"));
 
         registerButton(BUTTON_EXIT, () -> building.openGui(false));
 
@@ -41,7 +42,7 @@ public class WindowInfo extends AbstractWindowSkeleton
 
         for (int i = 0;; i++)
         {
-            if (!I18n.exists(translationPrefix + i))
+            if (!Language.getInstance().has(translationPrefix + i))
             {
                 break;
             }

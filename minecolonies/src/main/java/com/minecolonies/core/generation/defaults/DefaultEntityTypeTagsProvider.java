@@ -33,7 +33,7 @@ public class DefaultEntityTypeTagsProvider extends EntityTypeTagsProvider
         tag(ModTags.hostile).add(EntityTypes.SLIME);
         tag(ModTags.raider_targets).add(EntityTypes.VILLAGER, EntityTypes.IRON_GOLEM, ModEntities.MERCENARY, ModEntities.CITIZEN);
         tag(ModTags.mobAttackBlacklist).add(EntityTypes.ENDERMAN, EntityTypes.LLAMA);
-        tag(ModTags.freeToInteractWith).addOptional(new Identifier("corpse", "corpse"));
+        tag(ModTags.freeToInteractWith).addOptional(Identifier.fromNamespaceAndPath("corpse", "corpse"));
 
         final TagAppender<EntityType<?>> raiderTagAppender = tag(ModTags.raiders);
         ModEntities.getRaiders().forEach(raiderType -> raiderTagAppender.add(TagEntry.element(EntityType.getKey(raiderType))));

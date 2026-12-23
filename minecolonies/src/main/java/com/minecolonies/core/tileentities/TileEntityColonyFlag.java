@@ -90,7 +90,7 @@ public class TileEntityColonyFlag extends BlockEntity
     }
 
     @Override
-    public CompoundTag getUpdateTag(@NotNull final HolderLookup.Provider provider) { return this.saveWithId(provider); }
+    public CompoundTag getUpdateTag(@NotNull final HolderLookup.Provider provider) { return TagIO.collect(provider, this::saveWithId); }
 
     @Override
     public void onDataPacket(final Connection net, final ValueInput input)

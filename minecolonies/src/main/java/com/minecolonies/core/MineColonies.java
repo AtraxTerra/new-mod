@@ -187,7 +187,6 @@ public class MineColonies
              }
         }
 
-        modBus.addListener(GatherDataHandler::dataGeneratorSetup);
 
         modBus.register(this.getClass());
 

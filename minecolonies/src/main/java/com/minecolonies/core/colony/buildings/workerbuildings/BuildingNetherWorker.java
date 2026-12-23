@@ -41,7 +41,7 @@ public class BuildingNetherWorker extends AbstractBuilding
      * Settings
      */
     public static final ISettingKey<BoolSetting> CLOSE_PORTAL =
-        new SettingKey<>(BoolSetting.class, new Identifier(com.minecolonies.api.util.constant.Constants.MOD_ID, "closeportal"));
+        new SettingKey<>(BoolSetting.class, Identifier.fromNamespaceAndPath(com.minecolonies.api.util.constant.Constants.MOD_ID, "closeportal"));
 
     /**
      * Constant name for the Netherworker building
@@ -138,7 +138,7 @@ public class BuildingNetherWorker extends AbstractBuilding
     public void onWakeUp()
     {
         super.onWakeUp();
-        snapTime = colony.getWorld().getDayTime();
+        snapTime = colony.getWorld().getOverworldClockTime();
         if (this.currentPeriodDay < getPeriodDays())
         {
             this.currentPeriodDay++;
@@ -219,9 +219,9 @@ public class BuildingNetherWorker extends AbstractBuilding
     {
         if (snapTime == 0)
         {
-            snapTime = colony.getWorld().getDayTime();
+            snapTime = colony.getWorld().getOverworldClockTime();
         }
-        if (Math.abs(colony.getWorld().getDayTime() - snapTime) >= 24000)
+        if (Math.abs(colony.getWorld().getOverworldClockTime() - snapTime) >= 24000)
         {
             //Make sure we're incrementing if day/night cycle isn't running. 
             this.currentPeriodDay++;

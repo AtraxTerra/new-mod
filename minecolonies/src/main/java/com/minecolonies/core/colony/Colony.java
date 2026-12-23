@@ -392,7 +392,7 @@ public class Colony implements IColony
 
         colonyStateMachine = new TickRateStateMachine<>(INACTIVE, e ->
         {
-            Log.getLogger().warn("Exception triggered in colony:{} in dimension:{} history:{}", getID(), getDimension().location(), colonyStateMachine.getHistory().getString(), e);
+            Log.getLogger().warn("Exception triggered in colony:{} in dimension:{} history:{}", getID(), getDimension().identifier(), colonyStateMachine.getHistory().getString(), e);
             colonyStateMachine.setCurrentDelay(20 * 60 * 5);
         });
         colonyStateMachine.setHistoryEnabled(true, 10);
@@ -919,7 +919,7 @@ public class Colony implements IColony
 
         //  Core attributes
         compound.putInt(TAG_ID, id);
-        compound.putString(TAG_DIMENSION, dimensionId.location().toString());
+        compound.putString(TAG_DIMENSION, dimensionId.identifier().toString());
 
         //  Basic data
         compound.putString(TAG_NAME, name);
@@ -1068,7 +1068,7 @@ public class Colony implements IColony
                 NeoForge.EVENT_BUS.register(eventHandler);
 
                 // Recovery for missing static colony claims
-                final IChunkClaimData data = claimData.get(ChunkPos.asLong(getCenter()));
+                final IChunkClaimData data = claimData.get(ChunkPos.pack(getCenter()));
                 if (data == null || !data.getStaticClaimColonies().contains(getID()))
                 {
                     BackUpHelper.reclaimChunks(this);
@@ -1241,7 +1241,7 @@ public class Colony implements IColony
      */
     public static boolean shallUpdate(final Level world, final int averageTicks)
     {
-        return world.getGameTime() % (world.random.nextInt(averageTicks * 2) + 1) == 0;
+        return world.getGameTime() % (world.getRandom().nextInt(averageTicks * 2) + 1) == 0;
     }
 
     /**
@@ -1253,7 +1253,7 @@ public class Colony implements IColony
     {
         if (!wayPoints.isEmpty() && world != null)
         {
-            final int randomPos = world.random.nextInt(wayPoints.size());
+            final int randomPos = world.getRandom().nextInt(wayPoints.size());
             int count = 0;
             for (final Map.Entry<BlockPos, BlockState> entry : wayPoints.entrySet())
             {
@@ -2017,7 +2017,7 @@ public class Colony implements IColony
     public IChunkClaimData claimNewChunk(final ChunkPos pos)
     {
         final ChunkClaimData chunkClaimData = new ChunkClaimData();
-        claimData.put(pos.toLong(), chunkClaimData);
+        claimData.put(pos.pack(), chunkClaimData);
         IColonyManager.getInstance().addNewChunk(this, pos, chunkClaimData);
         this.markDirty();
         return chunkClaimData;

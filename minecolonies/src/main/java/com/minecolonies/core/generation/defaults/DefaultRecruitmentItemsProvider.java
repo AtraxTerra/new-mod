@@ -108,6 +108,6 @@ public class DefaultRecruitmentItemsProvider implements DataProvider
         object.addProperty(RecruitmentItemsListener.KEY_ITEM, itemId.toString());
         object.addProperty(RecruitmentItemsListener.KEY_RARITY, rarity);
 
-        return DataProvider.saveStable(cachedOutput, object, outputProvider.json(new Identifier(Constants.MOD_ID, itemId.getPath())));
+        return DataProvider.saveStable(cachedOutput, object, outputProvider.json(Identifier.fromNamespaceAndPath(Constants.MOD_ID, itemId.getPath())));
     }
 }

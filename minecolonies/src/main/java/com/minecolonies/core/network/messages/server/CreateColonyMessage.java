@@ -93,7 +93,7 @@ public class CreateColonyMessage extends AbstractServerPlayMessage implements IR
     @Override
     protected void onExecute(final IPayloadContext ctxIn, final ServerPlayer sender)
     {
-        final ServerLevel world = sender.serverLevel();
+        final ServerLevel world = sender.level();
         if (!isInRange(sender.blockPosition(), townHall))
         {
             return;

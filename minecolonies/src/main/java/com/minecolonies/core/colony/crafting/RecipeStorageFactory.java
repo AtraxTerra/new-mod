@@ -144,7 +144,7 @@ public class RecipeStorageFactory implements IRecipeStorageFactory
 
         if(recipeStorage.getLootTable() != null)
         {
-            compound.putString(LOOT_TAG, recipeStorage.getLootTable().location().toString());
+            compound.putString(LOOT_TAG, recipeStorage.getLootTable().identifier().toString());
         }
 
         compound.putString(TOOL_TAG, recipeStorage.getRequiredTool().getRegistryName().toString());
@@ -202,7 +202,7 @@ public class RecipeStorageFactory implements IRecipeStorageFactory
         }
 
         final ResourceKey<LootTable> lootTable = nbt.contains(LOOT_TAG) ? ResourceKey.create(Registries.LOOT_TABLE, Identifier.parse(nbt.getStringOr(LOOT_TAG, ""))) : null;
-        final EquipmentTypeEntry requiredTool = ModEquipmentTypes.getRegistry().get(EquipmentTypeEntry.parseResourceLocation(nbt.getStringOr(TOOL_TAG, "")));
+        final EquipmentTypeEntry requiredTool = ModEquipmentTypes.getRegistry().getValue(EquipmentTypeEntry.parseResourceLocation(nbt.getStringOr(TOOL_TAG, "")));
 
         return RecipeStorage.builder()
                 .withToken(token)
@@ -290,7 +290,7 @@ public class RecipeStorageFactory implements IRecipeStorageFactory
         }
 
         final Identifier resLoc = EquipmentTypeEntry.parseResourceLocation(buffer.readIdentifier());
-        final EquipmentTypeEntry requiredTool = ModEquipmentTypes.getRegistry().get(resLoc);
+        final EquipmentTypeEntry requiredTool = ModEquipmentTypes.getRegistry().getValue(resLoc);
 
         ResourceKey<LootTable> lootTable = null;
         if(buffer.readBoolean())

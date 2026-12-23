@@ -4,7 +4,7 @@ import com.minecolonies.api.util.IItemHandlerCapProvider;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
-import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
+import com.ldtteam.common.compat.ItemHandlers;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,6 +18,6 @@ public interface IAmazonEntity extends Enemy, IItemHandlerCapProvider
     default IItemHandler getItemHandlerCap(final Direction direction)
     {
         // LivingEntities have cap registered by forge
-        return ItemHandler.ENTITY.getCapability((LivingEntity) this, null);
+        return ItemHandlers.of((LivingEntity) this);
     }
 }

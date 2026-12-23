@@ -1,5 +1,6 @@
 package com.minecolonies.core.client.gui;
 
+import net.minecraft.locale.Language;
 import com.ldtteam.blockui.controls.Button;
 import com.ldtteam.blockui.controls.Text;
 import com.minecolonies.api.colony.buildings.views.IBuildingView;
@@ -56,7 +57,7 @@ public abstract class AbstractBuildingMainWindow<B extends IBuildingView> extend
         Button buttonInfo = findPaneOfTypeByID(BUTTON_INFO, Button.class);
         if (buttonInfo != null)
         {
-            buttonInfo.setVisible(I18n.exists(PARTIAL_INFO_TEXT + buildingView.getBuildingType().getTranslationKey().replace("com.minecolonies.building.", "") + ".0"));
+            buttonInfo.setVisible(Language.getInstance().has(PARTIAL_INFO_TEXT + buildingView.getBuildingType().getTranslationKey().replace("com.minecolonies.building.", "") + ".0"));
         }
     }
 

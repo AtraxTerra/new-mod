@@ -297,7 +297,7 @@ public class CustomRecipe
         if (recipeJson.has(RECIPE_TOOL_PROP))
         {
             String resLoc = recipeJson.get(RECIPE_TOOL_PROP).getAsString();
-            recipe.requiredTool = ModEquipmentTypes.getRegistry().get(EquipmentTypeEntry.parseResourceLocation(resLoc));
+            recipe.requiredTool = ModEquipmentTypes.getRegistry().getValue(EquipmentTypeEntry.parseResourceLocation(resLoc));
         }
 
         if (recipeJson.has(RECIPE_SECONDARY_PROP))
@@ -418,10 +418,10 @@ public class CustomRecipe
 
         for (final Holder<Item> item : BuiltInRegistries.ITEM.getTagOrEmpty(ItemTags.create(tagId)))
         {
-            final Identifier itemId = item.unwrapKey().orElseThrow().location();
+            final Identifier itemId = item.unwrapKey().orElseThrow().identifier();
             if (!filter.test(itemId)) { continue; }
 
-            final Identifier recipeId = new Identifier(baseId.getNamespace(), baseId.getPath() + '/' + itemId.getNamespace() + '/' + itemId.getPath());
+            final Identifier recipeId = Identifier.fromNamespaceAndPath(baseId.getNamespace(), baseId.getPath() + '/' + itemId.getNamespace() + '/' + itemId.getPath());
             final JsonObject recipeJson = populateTemplate(baseId, baseRecipeJson, itemId, logStatus);
             if (recipeJson != null)
             {
@@ -885,7 +885,7 @@ public class CustomRecipe
         packetBuffer.writeBoolean(getLootTable() != null);
         if(getLootTable() != null)
         {
-            packetBuffer.writeIdentifier(getLootTable().location());
+            packetBuffer.writeIdentifier(getLootTable().identifier());
         }
         packetBuffer.writeIdentifier(getRequiredTool().getRegistryName());
         packetBuffer.writeVarInt(getMinBuildingLevel());
@@ -931,7 +931,7 @@ public class CustomRecipe
         {
             lootTable = null;
         }
-        final EquipmentTypeEntry requiredTool = ModEquipmentTypes.getRegistry().get(buffer.readIdentifier());
+        final EquipmentTypeEntry requiredTool = ModEquipmentTypes.getRegistry().getValue(buffer.readIdentifier());
         final int minBldgLevel = buffer.readVarInt();
         final int maxBldgLevel = buffer.readVarInt();
         final boolean mustExist = buffer.readBoolean();

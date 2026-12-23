@@ -1,5 +1,6 @@
 package com.minecolonies.core.commands.commandTypes;
 
+import com.ldtteam.common.compat.PermissionLevels;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.core.commands.arguments.ColonyIdArgument;
 import com.mojang.brigadier.context.CommandContext;
@@ -20,7 +21,7 @@ public interface IMCColonyOfficerCommand extends IMCCommand
     @Override
     default boolean checkPreCondition(final CommandContext<CommandSourceStack> context)
     {
-        if (context.getSource().hasPermission(OP_PERM_LEVEL))
+        if (PermissionLevels.has(context.getSource(), OP_PERM_LEVEL))
         {
             return true;
         }

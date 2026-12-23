@@ -72,7 +72,7 @@ public class BuildingFarmer extends AbstractBuilding
      * The beekeeper mode.
      */
     public static final ISettingKey<BoolSetting> FERTILIZE =
-      new SettingKey<>(BoolSetting.class, new Identifier(com.minecolonies.api.util.constant.Constants.MOD_ID, "fertilize"));
+      new SettingKey<>(BoolSetting.class, Identifier.fromNamespaceAndPath(com.minecolonies.api.util.constant.Constants.MOD_ID, "fertilize"));
 
     /**
      * Descriptive string of the profession.
@@ -447,7 +447,7 @@ public class BuildingFarmer extends AbstractBuilding
             final Registry<Biome> biomeRegistry = mc.level.registryAccess().lookupOrThrow(preferredBiome.registry());
             final Object[] biomes = StreamSupport.stream(biomeRegistry.getTagOrEmpty(preferredBiome).spliterator(), false)
                     .map(b -> {
-                        final MutableComponent name = Component.translatable(b.unwrapKey().get().location().toLanguageKey("biome"));
+                        final MutableComponent name = Component.translatable(b.unwrapKey().get().identifier().toLanguageKey("biome"));
                         return b.value() == currentBiome ? name.withStyle(ChatFormatting.DARK_GREEN) : name;
                     })
                     .toArray();

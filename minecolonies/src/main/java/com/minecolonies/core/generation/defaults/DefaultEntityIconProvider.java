@@ -75,7 +75,7 @@ public class DefaultEntityIconProvider implements DataProvider
             {
                 if (IsEntitySkin(id))
                 {
-                    final Identifier iconId = new Identifier(id.getNamespace(),
+                    final Identifier iconId = Identifier.fromNamespaceAndPath(id.getNamespace(),
                             id.getPath().replace("textures/entity/", "").replace(".png", ""));
                     icons.add(generateIcon(outputProvider, iconId, stream, cache));
                 }

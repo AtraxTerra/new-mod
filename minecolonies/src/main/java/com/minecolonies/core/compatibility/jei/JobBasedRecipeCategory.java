@@ -69,7 +69,7 @@ public abstract class JobBasedRecipeCategory<T> extends AbstractRecipeCategory<T
 {
     private static final Map<EquipmentTypeEntry, List<ItemStack>> TOOL_CACHE = new HashMap<>();
 
-    protected static final Identifier TEXTURE = new Identifier(Constants.MOD_ID, "textures/gui/jei_recipe.png");
+    protected static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/jei_recipe.png");
     @NotNull protected final IJob<?> job;
     @NotNull private final ItemStack catalyst;
     @NotNull private final IDrawableStatic background;

@@ -1,5 +1,6 @@
 package com.minecolonies.core.colony.buildings;
 
+import net.minecraft.core.UUIDUtil;
 import com.ldtteam.structurize.blueprints.v1.Blueprint;
 import com.minecolonies.api.colony.ICitizenData;
 import com.minecolonies.api.colony.IColony;
@@ -67,15 +68,15 @@ public abstract class AbstractBuildingGuards extends AbstractBuilding implements
      * Settings.
      */
     public static final ISettingKey<BoolSetting>       RETREAT      =
-      new SettingKey<>(BoolSetting.class, new Identifier(com.minecolonies.api.util.constant.Constants.MOD_ID, "retreat"));
+      new SettingKey<>(BoolSetting.class, Identifier.fromNamespaceAndPath(com.minecolonies.api.util.constant.Constants.MOD_ID, "retreat"));
     public static final ISettingKey<BoolSetting>            HIRE_TRAINEE =
-      new SettingKey<>(BoolSetting.class, new Identifier(com.minecolonies.api.util.constant.Constants.MOD_ID, "hiretrainee"));
+      new SettingKey<>(BoolSetting.class, Identifier.fromNamespaceAndPath(com.minecolonies.api.util.constant.Constants.MOD_ID, "hiretrainee"));
     public static final ISettingKey<GuardPatrolModeSetting> PATROL_MODE =
-      new SettingKey<>(GuardPatrolModeSetting.class, new Identifier(com.minecolonies.api.util.constant.Constants.MOD_ID, "patrolmode"));
+      new SettingKey<>(GuardPatrolModeSetting.class, Identifier.fromNamespaceAndPath(com.minecolonies.api.util.constant.Constants.MOD_ID, "patrolmode"));
     public static final ISettingKey<GuardFollowModeSetting> FOLLOW_MODE =
-      new SettingKey<>(GuardFollowModeSetting.class, new Identifier(com.minecolonies.api.util.constant.Constants.MOD_ID, "followmode"));
+      new SettingKey<>(GuardFollowModeSetting.class, Identifier.fromNamespaceAndPath(com.minecolonies.api.util.constant.Constants.MOD_ID, "followmode"));
     public static final ISettingKey<GuardTaskSetting>       GUARD_TASK  =
-      new SettingKey<>(GuardTaskSetting.class, new Identifier(com.minecolonies.api.util.constant.Constants.MOD_ID, "guardtask"));
+      new SettingKey<>(GuardTaskSetting.class, Identifier.fromNamespaceAndPath(com.minecolonies.api.util.constant.Constants.MOD_ID, "guardtask"));
 
 
     //manual patroll. retreat, hire from training
@@ -238,7 +239,7 @@ public abstract class AbstractBuildingGuards extends AbstractBuilding implements
 
         if (compound.contains(NBT_PLAYER_UUID))
         {
-            followPlayerUUID = compound.getUUID(NBT_PLAYER_UUID);
+            followPlayerUUID = compound.read(NBT_PLAYER_UUID, UUIDUtil.CODEC).orElseThrow();
         }
 
     }
@@ -265,7 +266,7 @@ public abstract class AbstractBuildingGuards extends AbstractBuilding implements
 
         if (followPlayerUUID != null)
         {
-            compound.putUUID(NBT_PLAYER_UUID, followPlayerUUID);
+            compound.store(NBT_PLAYER_UUID, UUIDUtil.CODEC, followPlayerUUID);
         }
 
         return compound;
@@ -432,7 +433,7 @@ public abstract class AbstractBuildingGuards extends AbstractBuilding implements
                     this.pathResult = null;
                 }
             }
-            else if (colony.getWorld().random.nextBoolean())
+            else if (colony.getWorld().getRandom().nextBoolean())
             {
                 final PathJobRandomPos job = new PathJobRandomPos(colony.getWorld(), lastPatrolPoint, 20, 40, null);
                 this.pathResult = job.getResult();

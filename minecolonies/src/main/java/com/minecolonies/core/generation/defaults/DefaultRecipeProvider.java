@@ -268,7 +268,7 @@ public class DefaultRecipeProvider extends RecipeProvider
                                            @NotNull final String text2)
     {
         if (text2.isEmpty()) return base;
-        return new Identifier(MOD_ID, base.getPath() + text1 + text2);
+        return Identifier.fromNamespaceAndPath(MOD_ID, base.getPath() + text1 + text2);
     }
 
     private static Identifier append(@NotNull final ItemLike item,
@@ -443,13 +443,13 @@ public class DefaultRecipeProvider extends RecipeProvider
                 .requires(Items.FERN)
                 .requires(Items.FERN)
                 .unlockedBy("has_fern", has(Items.FERN))
-                .save(consumer, new Identifier(MOD_ID, "doublefern"));
+                .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "doublefern"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, Items.TALL_GRASS)
                 .requires(Items.SHORT_GRASS)
                 .requires(Items.SHORT_GRASS)
                 .unlockedBy("has_grass", has(Items.SHORT_GRASS))
-                .save(consumer, new Identifier(MOD_ID, "doublegrass"));
+                .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "doublegrass"));
     }
 
     private void buildFood(@NotNull final RecipeOutput consumer)
@@ -457,92 +457,92 @@ public class DefaultRecipeProvider extends RecipeProvider
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(ModItems.breadDough), RecipeCategory.FOOD,
             Items.BREAD, 0.35f, 300)
                 .unlockedBy("has_dough", has(ModItems.breadDough))
-                .save(consumer, append(new Identifier(MOD_ID, "baked_bread"), "_", ""));
+                .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_bread"), "_", ""));
 
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(ModItems.cakeBatter), RecipeCategory.FOOD,
                 Items.CAKE, 0.35f, 300)
                 .unlockedBy("has_dough", has(ModItems.cakeBatter))
-                .save(consumer, append(new Identifier(MOD_ID, "baked_cake"), "_", ""));
+                .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_cake"), "_", ""));
 
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(ModItems.cookieDough),  RecipeCategory.FOOD,
                 Items.COOKIE, 0.0475f, 300 / 8)
                 .unlockedBy("has_dough", has(ModItems.cookieDough))
-                .save(consumer, append(new Identifier(MOD_ID, "baked_cookies"), "_", ""));
+                .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_cookies"), "_", ""));
 
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(ModItems.rawPumpkinPie),  RecipeCategory.FOOD,
                 Items.PUMPKIN_PIE, 0.35f, 300)
                 .unlockedBy("has_dough", has(ModItems.rawPumpkinPie))
-                .save(consumer, append(new Identifier(MOD_ID, "baked_pumpkin_pie"), "_", ""));
+                .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_pumpkin_pie"), "_", ""));
 
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(ModItems.manchet_dough),  RecipeCategory.FOOD,
             ModItems.manchet_bread, 0.35f, 300)
           .unlockedBy("has_dough", has(ModItems.manchet_dough))
-          .save(consumer, append(new Identifier(MOD_ID, "baked_manchet_bread"), "_", ""));
+          .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_manchet_bread"), "_", ""));
 
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(ModItems.muffin_dough),  RecipeCategory.FOOD,
             ModItems.muffin, 0.35f, 300)
           .unlockedBy("has_dough", has(ModItems.muffin_dough))
-          .save(consumer, append(new Identifier(MOD_ID, "baked_muffin"), "_", ""));
+          .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_muffin"), "_", ""));
 
         SimpleCookingRecipeBuilder.smoking(Ingredient.of(ModItems.breadDough), RecipeCategory.FOOD,
             Items.BREAD, 0.35f, 100)
           .unlockedBy("has_dough", has(ModItems.breadDough))
-          .save(consumer, append(new Identifier(MOD_ID, "baked_bread"), "_", "smoking"));
+          .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_bread"), "_", "smoking"));
 
         SimpleCookingRecipeBuilder.smoking(Ingredient.of(ModItems.cakeBatter), RecipeCategory.FOOD,
             Items.CAKE, 0.35f, 100)
           .unlockedBy("has_dough", has(ModItems.cakeBatter))
-          .save(consumer, append(new Identifier(MOD_ID, "baked_cake"), "_", "smoking"));
+          .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_cake"), "_", "smoking"));
 
         SimpleCookingRecipeBuilder.smoking(Ingredient.of(ModItems.cookieDough),  RecipeCategory.FOOD,
             Items.COOKIE, 0.0475f, 100 / 8)
           .unlockedBy("has_dough", has(ModItems.cookieDough))
-          .save(consumer, append(new Identifier(MOD_ID, "baked_cookies"), "_", "smoking"));
+          .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_cookies"), "_", "smoking"));
 
         SimpleCookingRecipeBuilder.smoking(Ingredient.of(ModItems.rawPumpkinPie),  RecipeCategory.FOOD,
             Items.PUMPKIN_PIE, 0.35f, 100)
           .unlockedBy("has_dough", has(ModItems.rawPumpkinPie))
-          .save(consumer, append(new Identifier(MOD_ID, "baked_pumpkin_pie"), "_", "smoking"));
+          .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_pumpkin_pie"), "_", "smoking"));
 
         SimpleCookingRecipeBuilder.smoking(Ingredient.of(ModItems.manchet_dough),  RecipeCategory.FOOD,
             ModItems.manchet_bread, 0.35f, 100)
           .unlockedBy("has_dough", has(ModItems.manchet_dough))
-          .save(consumer, append(new Identifier(MOD_ID, "baked_manchet_bread"), "_", "smoking"));
+          .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_manchet_bread"), "_", "smoking"));
 
         SimpleCookingRecipeBuilder.smoking(Ingredient.of(ModItems.muffin_dough),  RecipeCategory.FOOD,
             ModItems.muffin, 0.35f, 100)
           .unlockedBy("has_dough", has(ModItems.muffin_dough))
-          .save(consumer, append(new Identifier(MOD_ID, "baked_muffin"), "_", "smoking"));
+          .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_muffin"), "_", "smoking"));
 
         SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(ModItems.breadDough), RecipeCategory.FOOD,
             Items.BREAD, 0.35f, 600)
           .unlockedBy("has_dough", has(ModItems.breadDough))
-          .save(consumer, append(new Identifier(MOD_ID, "baked_bread"), "_", "campfire_cooking"));
+          .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_bread"), "_", "campfire_cooking"));
 
         SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(ModItems.cakeBatter), RecipeCategory.FOOD,
             Items.CAKE, 0.35f, 600)
           .unlockedBy("has_dough", has(ModItems.cakeBatter))
-          .save(consumer, append(new Identifier(MOD_ID, "baked_cake"), "_", "campfire_cooking"));
+          .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_cake"), "_", "campfire_cooking"));
 
         SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(ModItems.cookieDough),  RecipeCategory.FOOD,
             Items.COOKIE, 0.0475f, 600 / 8)
           .unlockedBy("has_dough", has(ModItems.cookieDough))
-          .save(consumer, append(new Identifier(MOD_ID, "baked_cookies"), "_", "campfire_cooking"));
+          .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_cookies"), "_", "campfire_cooking"));
 
         SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(ModItems.rawPumpkinPie),  RecipeCategory.FOOD,
             Items.PUMPKIN_PIE, 0.35f, 600)
           .unlockedBy("has_dough", has(ModItems.rawPumpkinPie))
-          .save(consumer, append(new Identifier(MOD_ID, "baked_pumpkin_pie"), "_", "campfire_cooking"));
+          .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_pumpkin_pie"), "_", "campfire_cooking"));
 
         SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(ModItems.manchet_dough),  RecipeCategory.FOOD,
             ModItems.manchet_bread, 0.35f, 600)
           .unlockedBy("has_dough", has(ModItems.manchet_dough))
-          .save(consumer, append(new Identifier(MOD_ID, "baked_manchet_bread"), "_", "campfire_cooking"));
+          .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_manchet_bread"), "_", "campfire_cooking"));
 
         SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(ModItems.muffin_dough),  RecipeCategory.FOOD,
             ModItems.muffin, 0.35f, 600)
           .unlockedBy("has_dough", has(ModItems.muffin_dough))
-          .save(consumer, append(new Identifier(MOD_ID, "baked_muffin"), "_", "campfire_cooking"));
+          .save(consumer, append(Identifier.fromNamespaceAndPath(MOD_ID, "baked_muffin"), "_", "campfire_cooking"));
     }
 
     private void buildOtherItems(@NotNull final RecipeOutput consumer)
@@ -575,7 +575,7 @@ public class DefaultRecipeProvider extends RecipeProvider
                 .define('C', Items.CHAIN)
                 .define('N', Items.IRON_NUGGET)
                 .unlockedBy("has_iron", has(Items.IRON_INGOT))
-                .save(consumer, new Identifier(MOD_ID, "chainmailhelmet"));
+                .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "chainmailhelmet"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC,Items.CHAINMAIL_CHESTPLATE)
                 .pattern("C C")
@@ -584,7 +584,7 @@ public class DefaultRecipeProvider extends RecipeProvider
                 .define('C', Items.CHAIN)
                 .define('N', Items.IRON_NUGGET)
                 .unlockedBy("has_iron", has(Items.IRON_INGOT))
-                .save(consumer, new Identifier(MOD_ID, "chainmailchestplate"));
+                .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "chainmailchestplate"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC,Items.CHAINMAIL_LEGGINGS)
                 .pattern("CNC")
@@ -593,7 +593,7 @@ public class DefaultRecipeProvider extends RecipeProvider
                 .define('C', Items.CHAIN)
                 .define('N', Items.IRON_NUGGET)
                 .unlockedBy("has_iron", has(Items.IRON_INGOT))
-                .save(consumer, new Identifier(MOD_ID, "chainmailleggings"));
+                .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "chainmailleggings"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC,Items.CHAINMAIL_BOOTS)
                 .pattern("C C")
@@ -601,7 +601,7 @@ public class DefaultRecipeProvider extends RecipeProvider
                 .define('C', Items.CHAIN)
                 .define('N', Items.IRON_NUGGET)
                 .unlockedBy("has_iron", has(Items.IRON_INGOT))
-                .save(consumer, new Identifier(MOD_ID, "chainmailboots"));
+                .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "chainmailboots"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, ModItems.spear)
                 .pattern("  I")
@@ -611,7 +611,7 @@ public class DefaultRecipeProvider extends RecipeProvider
                 .define('S', Items.STICK)
                 .define('B', buildTool.get())
                 .unlockedBy("has_stick", has(Items.STICK))
-                .save(consumer, new Identifier(MOD_ID, "spear"));
+                .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "spear"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC,ModItems.clipboard)
                 .pattern("XTX")
@@ -663,7 +663,7 @@ public class DefaultRecipeProvider extends RecipeProvider
                 .define('X', Items.EMERALD)
                 .define('S', Items.STICK)
                 .unlockedBy("has_stick", has(Items.STICK))
-                .save(consumer, new Identifier(MOD_ID, "shapetool"));
+                .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "shapetool"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC,ModItems.supplyCamp)
                 .pattern("   ")
@@ -693,10 +693,10 @@ public class DefaultRecipeProvider extends RecipeProvider
 
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(ModItems.scimitar), RecipeCategory.MISC, Items.IRON_NUGGET, 0.1f, 200)
                 .unlockedBy("has_scimitar", has(ModItems.scimitar))
-                .save(consumer, new Identifier(MOD_ID, "iron_nugget_from_iron_scimitar_smelting"));
+                .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "iron_nugget_from_iron_scimitar_smelting"));
         SimpleCookingRecipeBuilder.blasting(Ingredient.of(ModItems.scimitar), RecipeCategory.MISC, Items.IRON_NUGGET, 0.1f, 100)
                 .unlockedBy("has_scimitar", has(ModItems.scimitar))
-                .save(consumer, new Identifier(MOD_ID, "iron_nugget_from_iron_scimitar_blasting"));
+                .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "iron_nugget_from_iron_scimitar_blasting"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.MISC,ModItems.colonyMap)
                 .pattern("XXX")
@@ -711,63 +711,63 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(ModItems.large_empty_bottle)
           .requires(Tags.Items.BUCKETS_WATER)
           .unlockedBy("has_bottle", has(ModItems.large_empty_bottle))
-          .save(consumer, new Identifier(MOD_ID, "large_water_bottle"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "large_water_bottle"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, ModItems.butter, 3)
           .pattern("MMM")
           .pattern("MMM")
           .define('M', ModItems.large_milk_bottle)
           .unlockedBy("has_milk", has(ModItems.large_milk_bottle))
-          .save(consumer, new Identifier(MOD_ID, "butter"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "butter"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, ModItems.butter, 3)
           .pattern("MMM")
           .pattern("MMM")
           .define('M', ModItems.large_soy_milk_bottle)
           .unlockedBy("has_soy_milk", has(ModItems.large_soy_milk_bottle))
-          .save(consumer, new Identifier(MOD_ID, "soy_butter"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "soy_butter"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, ModItems.cheddar_cheese, 2)
           .pattern("MM")
           .pattern("MM")
           .define('M', ModItems.large_milk_bottle)
           .unlockedBy("has_milk", has(ModItems.large_milk_bottle))
-          .save(consumer, new Identifier(MOD_ID, "cheddar_cheese"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "cheddar_cheese"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, ModItems.feta_cheese)
           .pattern("MM")
           .define('M', ModItems.large_milk_bottle)
           .unlockedBy("has_milk", has(ModItems.large_milk_bottle))
-          .save(consumer, new Identifier(MOD_ID, "feta_cheese"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "feta_cheese"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, ModItems.creamcheese, 2)
           .pattern(" M ")
           .pattern("MMM")
           .define('M', ModItems.large_milk_bottle)
           .unlockedBy("has_milk", has(ModItems.large_milk_bottle))
-          .save(consumer, new Identifier(MOD_ID, "cream_cheese"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "cream_cheese"));
 
         ShapedRecipeBuilder.shaped(RecipeCategory.FOOD, ModItems.creamcheese, 2)
           .pattern(" M ")
           .pattern("MMM")
           .define('M', ModItems.large_soy_milk_bottle)
           .unlockedBy("has_soy_milk", has(ModItems.large_soy_milk_bottle))
-          .save(consumer, new Identifier(MOD_ID, "soy_cream_cheese"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "soy_cream_cheese"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.tofu, 2)
           .requires(ModBlocks.blockSoyBean, 2)
           .unlockedBy("has_soy", has(ModBlocks.blockSoyBean))
-          .save(consumer, new Identifier(MOD_ID, "tofu"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "tofu"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.soysauce)
           .requires(ModBlocks.blockSoyBean)
           .unlockedBy("has_soy", has(ModBlocks.blockSoyBean))
-          .save(consumer, new Identifier(MOD_ID, "soysauce"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "soysauce"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.cornmeal, 3)
           .requires(ModBlocks.blockCorn, 4)
           .unlockedBy("has_corn", has(ModBlocks.blockCorn))
-          .save(consumer, new Identifier(MOD_ID, "cornmeal"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "cornmeal"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.cabochis)
           .requires(ModBlocks.blockOnion)
@@ -775,7 +775,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.BOWL)
           .requires(ModItems.manchet_bread)
           .unlockedBy("has_cabbage", has(ModBlocks.blockCabbage))
-          .save(consumer, new Identifier(MOD_ID, "cabochis"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "cabochis"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.congee)
           .requires(ModBlocks.blockCabbage)
@@ -783,18 +783,18 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.BOWL)
           .requires(ModItems.cooked_rice)
           .unlockedBy("has_cabbage", has(ModBlocks.blockCabbage))
-          .save(consumer, new Identifier(MOD_ID, "congee"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "congee"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.cooked_rice)
           .requires(ModBlocks.blockRice)
           .requires(Items.BOWL)
           .unlockedBy("has_rice", has(ModBlocks.blockRice))
-          .save(consumer, new Identifier(MOD_ID, "cooked_rice"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "cooked_rice"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.raw_noodle)
           .requires(ModBlocks.blockDurum)
           .unlockedBy("has_durum", has(ModBlocks.blockDurum))
-          .save(consumer, new Identifier(MOD_ID, "raw_noodle"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "raw_noodle"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.pasta_plain)
           .requires(ModItems.raw_noodle)
@@ -802,7 +802,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.BOWL)
           .requires(ModBlocks.blockGarlic)
           .unlockedBy("has_durum", has(ModBlocks.blockDurum))
-          .save(consumer, new Identifier(MOD_ID, "pasta_plain"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "pasta_plain"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.pasta_tomato)
           .requires(ModItems.raw_noodle)
@@ -811,7 +811,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.BOWL)
           .requires(ModBlocks.blockGarlic)
           .unlockedBy("has_durum", has(ModBlocks.blockDurum))
-          .save(consumer, new Identifier(MOD_ID, "pasta_tomato"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "pasta_tomato"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.pottage)
           .requires(ModBlocks.blockDurum)
@@ -821,14 +821,14 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.POTATO)
           .requires(Items.CARROT)
           .unlockedBy("has_durum", has(ModBlocks.blockDurum))
-          .save(consumer, new Identifier(MOD_ID, "pottage"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "pottage"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.rice_ball, 1)
           .requires(ModItems.tofu)
           .requires(ModItems.cooked_rice, 2)
           .requires(Items.DRIED_KELP)
           .unlockedBy("has_rice", has(ModBlocks.blockRice))
-          .save(consumer, new Identifier(MOD_ID, "rice_ball"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "rice_ball"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.pepper_hummus, 2)
           .requires(ModBlocks.blockBellPepper)
@@ -838,7 +838,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(ModBlocks.blockChickpea)
           .requires(ModBlocks.blockChickpea)
           .unlockedBy("has_chickpea", has(ModBlocks.blockChickpea))
-          .save(consumer, new Identifier(MOD_ID, "pepper_hummus"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "pepper_hummus"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.mint_jelly, 2)
           .requires(ModBlocks.blockMint)
@@ -847,7 +847,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(ModItems.large_water_bottle)
           .requires(Items.SUGAR)
           .unlockedBy("has_mint", has(ModBlocks.blockMint))
-          .save(consumer, new Identifier(MOD_ID, "mint_jelly"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "mint_jelly"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.mint_tea, 2)
           .requires(ModBlocks.blockMint)
@@ -855,14 +855,14 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(ModItems.large_water_bottle)
           .requires(Items.HONEY_BOTTLE)
           .unlockedBy("has_mint", has(ModBlocks.blockMint))
-          .save(consumer, new Identifier(MOD_ID, "mint_tea"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "mint_tea"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.cheese_ravioli, 2)
           .requires(ModBlocks.blockDurum)
           .requires(ModBlocks.blockDurum)
           .requires(ModItems.cheddar_cheese)
           .unlockedBy("has_durum", has(ModBlocks.blockDurum))
-          .save(consumer, new Identifier(MOD_ID, "cheese_ravioli"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "cheese_ravioli"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.chicken_broth, 2)
           .requires(ModBlocks.blockGarlic)
@@ -871,7 +871,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.BOWL, 2)
           .requires(ModItems.large_water_bottle)
           .unlockedBy("has_durum", has(ModBlocks.blockDurum))
-          .save(consumer, new Identifier(MOD_ID, "chicken_broth"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "chicken_broth"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.corn_chowder, 2)
           .requires(ModBlocks.blockGarlic)
@@ -879,7 +879,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.BOWL, 2)
           .requires(ModItems.large_milk_bottle)
           .unlockedBy("has_corn", has(ModBlocks.blockCorn))
-          .save(consumer, new Identifier(MOD_ID, "corn_chowder"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "corn_chowder"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.corn_chowder, 2)
           .requires(ModBlocks.blockGarlic)
@@ -888,7 +888,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.BOWL, 2)
           .requires(ModItems.large_soy_milk_bottle)
           .unlockedBy("has_corn", has(ModBlocks.blockCorn))
-          .save(consumer, new Identifier(MOD_ID, "soy_corn_chowder"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "soy_corn_chowder"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.spicy_grilled_chicken, 2)
           .requires(ModBlocks.blockGarlic)
@@ -896,13 +896,13 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.CHICKEN)
           .requires(ModBlocks.blockNetherPepper)
           .unlockedBy("has_nether_pepper", has(ModBlocks.blockNetherPepper))
-          .save(consumer, new Identifier(MOD_ID, "spicy_grilled_chicken"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "spicy_grilled_chicken"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.meat_ravioli, 1)
           .requires(ModBlocks.blockDurum)
           .requires(Items.BEEF)
           .unlockedBy("has_durum", has(ModBlocks.blockDurum))
-          .save(consumer, new Identifier(MOD_ID, "meat_ravioli"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "meat_ravioli"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.kebab, 1)
           .requires(ModBlocks.blockOnion)
@@ -910,7 +910,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.STICK)
           .requires(Items.MUTTON)
           .unlockedBy("has_nether_pepper", has(ModBlocks.blockNetherPepper))
-          .save(consumer, new Identifier(MOD_ID, "mutton_kebab"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "mutton_kebab"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.pea_soup, 2)
           .requires(ModBlocks.blockOnion)
@@ -918,7 +918,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(ModItems.large_milk_bottle)
           .requires(Items.BOWL, 2)
           .unlockedBy("has_peas", has(ModBlocks.blockPeas))
-          .save(consumer, new Identifier(MOD_ID, "pea_soup"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "pea_soup"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.pea_soup, 2)
           .requires(ModBlocks.blockGarlic)
@@ -927,7 +927,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(ModItems.large_soy_milk_bottle)
           .requires(Items.BOWL, 2)
           .unlockedBy("has_peas", has(ModBlocks.blockPeas))
-          .save(consumer, new Identifier(MOD_ID, "soy_pea_soup"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "soy_pea_soup"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.polenta, 2)
           .requires(ModItems.cornmeal)
@@ -935,7 +935,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(ModItems.large_water_bottle)
           .requires(Items.BOWL, 2)
           .unlockedBy("has_corn", has(ModBlocks.blockCorn))
-          .save(consumer, new Identifier(MOD_ID, "polenta"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "polenta"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.potato_soup, 2)
           .requires(ModBlocks.blockGarlic)
@@ -943,43 +943,43 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.POTATO)
           .requires(Items.BOWL, 2)
           .unlockedBy("has_potato", has(Items.POTATO))
-          .save(consumer, new Identifier(MOD_ID, "potato_soup"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "potato_soup"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.squash_soup, 2)
           .requires(ModBlocks.blockOnion)
           .requires(ModBlocks.blockButternutSquash)
           .requires(Items.BOWL, 2)
           .unlockedBy("has_squash", has(ModBlocks.blockButternutSquash))
-          .save(consumer, new Identifier(MOD_ID, "squash_soup"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "squash_soup"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.tortillas, 2)
           .requires(ModItems.cornmeal)
           .requires(ModItems.cornmeal)
           .unlockedBy("has_corn", has(ModBlocks.blockCorn))
-          .save(consumer, new Identifier(MOD_ID, "tortillas"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "tortillas"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.veggie_ravioli, 2)
           .requires(ModBlocks.blockDurum)
           .requires(ModBlocks.blockDurum)
           .requires(Items.BEETROOT)
           .unlockedBy("has_durum", has(ModBlocks.blockDurum))
-          .save(consumer, new Identifier(MOD_ID, "veggie_ravioli"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "veggie_ravioli"));
 
         ZeroWasteRecipe.build(RecipeCategory.FOOD, ModItems.large_soy_milk_bottle, 1)
           .requires(ModItems.large_water_bottle)
           .requires(ModBlocks.blockSoyBean)
           .unlockedBy("has_soy", has(ModBlocks.blockSoyBean))
-          .save(consumer, new Identifier(MOD_ID, "soy_milk"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "soy_milk"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.yogurt, 1)
           .requires(ModItems.large_milk_bottle, 2)
           .unlockedBy("has_milk", has(ModItems.large_milk_bottle))
-          .save(consumer, new Identifier(MOD_ID, "yogurt"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "yogurt"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.yogurt, 1)
           .requires(ModItems.large_soy_milk_bottle)
           .unlockedBy("has_soy_milk", has(ModItems.large_soy_milk_bottle))
-          .save(consumer, new Identifier(MOD_ID, "soy_yogurt"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "soy_yogurt"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.baked_salmon, 2)
           .requires(ModBlocks.blockGarlic, 3)
@@ -987,7 +987,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.SALMON)
           .requires(Items.SALMON)
           .unlockedBy("has_garlic", has(ModBlocks.blockGarlic))
-          .save(consumer, new Identifier(MOD_ID, "baked_salmon"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "baked_salmon"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.eggdrop_soup, 1)
           .requires(ModBlocks.blockOnion, 2)
@@ -997,7 +997,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.CHICKEN)
           .requires(Items.BOWL)
           .unlockedBy("has_onion", has(ModBlocks.blockOnion))
-          .save(consumer, new Identifier(MOD_ID, "eggdrop_soup"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "eggdrop_soup"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.fish_n_chips, 1)
           .requires(ModBlocks.blockGarlic)
@@ -1006,7 +1006,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Tags.Items.FOODS_RAW_FISH)
           .requires(Items.POTATO)
           .unlockedBy("has_durum", has(ModBlocks.blockDurum))
-          .save(consumer, new Identifier(MOD_ID, "fish_n_chips"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "fish_n_chips"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.kimchi, 1)
           .requires(ModBlocks.blockCabbage)
@@ -1016,7 +1016,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.CARROT)
           .requires(Items.BOWL)
           .unlockedBy("has_nether_pepper", has(ModBlocks.blockNetherPepper))
-          .save(consumer, new Identifier(MOD_ID, "kimchi"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "kimchi"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.pierogi, 1)
           .requires(ModBlocks.blockGarlic)
@@ -1025,7 +1025,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(ModItems.cheddar_cheese)
           .requires(Items.POTATO)
           .unlockedBy("has_cheddar", has(ModItems.cheddar_cheese))
-          .save(consumer, new Identifier(MOD_ID, "pierogi"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "pierogi"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.veggie_quiche, 2)
           .requires(ModBlocks.blockGarlic)
@@ -1035,7 +1035,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(ModBlocks.blockButternutSquash)
           .requires(ModItems.large_water_bottle)
           .unlockedBy("has_squash", has(ModBlocks.blockButternutSquash))
-          .save(consumer, new Identifier(MOD_ID, "veggie_quiche"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "veggie_quiche"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.veggie_soup, 1)
           .requires(ModBlocks.blockGarlic)
@@ -1045,7 +1045,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.CARROT)
           .requires(Items.BOWL)
           .unlockedBy("has_eggplant", has(ModBlocks.blockEggplant))
-          .save(consumer, new Identifier(MOD_ID, "veggie_soup"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "veggie_soup"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.yogurt_with_berries, 2)
           .requires(ModItems.yogurt)
@@ -1055,7 +1055,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.SWEET_BERRIES)
           .requires(Items.BOWL, 2)
           .unlockedBy("has_yogurt", has(ModItems.yogurt))
-          .save(consumer, new Identifier(MOD_ID, "yogurt_with_berries"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "yogurt_with_berries"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.mutton_dinner, 1)
           .requires(ModBlocks.blockPeas)
@@ -1063,7 +1063,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.MUTTON)
           .requires(Items.POTATO)
           .unlockedBy("has_mutton", has(Items.MUTTON))
-          .save(consumer, new Identifier(MOD_ID, "mutton_dinner"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "mutton_dinner"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.apple_pie, 1)
           .requires(ModBlocks.blockDurum)
@@ -1073,7 +1073,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.APPLE)
           .requires(Items.SUGAR)
           .unlockedBy("has_apple", has(Items.APPLE))
-          .save(consumer, new Identifier(MOD_ID, "apple_pie"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "apple_pie"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.cheese_pizza, 2)
           .requires(ModBlocks.blockDurum)
@@ -1084,7 +1084,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(ModBlocks.blockGarlic)
           .requires(ModItems.cheddar_cheese)
           .unlockedBy("has_cheddar", has(ModItems.cheddar_cheese))
-          .save(consumer, new Identifier(MOD_ID, "cheese_pizza"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "cheese_pizza"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.plain_cheesecake, 1)
           .requires(ModItems.creamcheese)
@@ -1095,7 +1095,7 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.EGG)
           .requires(Items.EGG)
           .unlockedBy("has_butter", has(ModItems.butter))
-          .save(consumer, new Identifier(MOD_ID, "plain_cheesecake"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "plain_cheesecake"));
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.FOOD, ModItems.fried_rice, 1)
           .requires(ModBlocks.blockOnion)
@@ -1106,6 +1106,6 @@ public class DefaultRecipeProvider extends RecipeProvider
           .requires(Items.EGG)
           .requires(ModTags.rawMeat)
           .unlockedBy("has_onion", has(ModBlocks.blockOnion))
-          .save(consumer, new Identifier(MOD_ID, "fried_rice"));
+          .save(consumer, Identifier.fromNamespaceAndPath(MOD_ID, "fried_rice"));
     }
 }

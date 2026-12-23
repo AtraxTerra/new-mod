@@ -173,7 +173,7 @@ public class ItemNbtCalculator implements DataProvider
                 });
             }
 
-            final Path path = packOutput.createPathProvider(PackOutput.Target.DATA_PACK, "compatibility").file(new Identifier(MOD_ID, "itemnbtmatching"), "json");
+            final Path path = packOutput.createPathProvider(PackOutput.Target.DATA_PACK, "compatibility").file(Identifier.fromNamespaceAndPath(MOD_ID, "itemnbtmatching"), "json");
             final JsonArray jsonArray = new JsonArray();
             for (final Map.Entry<String, Set<String>> entry : keyMapping.entrySet())
             {

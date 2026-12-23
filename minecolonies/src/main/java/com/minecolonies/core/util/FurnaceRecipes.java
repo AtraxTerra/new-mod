@@ -1,5 +1,6 @@
 package com.minecolonies.core.util;
 
+import com.ldtteam.common.compat.Ingredients;
 import com.google.common.collect.ImmutableList;
 import com.minecolonies.api.compatibility.IFurnaceRecipes;
 import com.minecolonies.api.crafting.ItemStorage;
@@ -39,7 +40,7 @@ public class FurnaceRecipes implements IFurnaceRecipes
             final NonNullList<Ingredient> list = recipe.getIngredients();
             if (list.size() == 1)
             {
-                for(final ItemStack smeltable: list.get(0).getItems())
+                for(final ItemStack smeltable: Ingredients.items(list.get(0)))
                 {
                     if (!smeltable.isEmpty())
                     {

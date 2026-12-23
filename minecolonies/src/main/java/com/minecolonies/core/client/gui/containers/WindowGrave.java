@@ -18,7 +18,7 @@ public class WindowGrave extends AbstractContainerScreen<ContainerGrave>
     /**
      * The resource LOCATION of the texture.
      */
-    private static final Identifier CHEST_GUI_TEXTURE = new Identifier(Constants.MOD_ID, "textures/gui/generic_108.png");
+    private static final Identifier CHEST_GUI_TEXTURE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/generic_108.png");
 
     /**
      * The LOCATION of the additional styles.
@@ -155,7 +155,7 @@ public class WindowGrave extends AbstractContainerScreen<ContainerGrave>
         }
         else
         {
-            return new Identifier(Constants.MOD_ID, String.format(LOCATION, Integer.toString(inventoryRows * SLOTS_EACH_ROW)));
+            return Identifier.fromNamespaceAndPath(Constants.MOD_ID, String.format(LOCATION, Integer.toString(inventoryRows * SLOTS_EACH_ROW)));
         }
     }
 

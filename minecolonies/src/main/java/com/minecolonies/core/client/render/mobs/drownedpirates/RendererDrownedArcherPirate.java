@@ -16,10 +16,10 @@ public class RendererDrownedArcherPirate extends RenderMinecoloniesMonster<Abstr
     /**
      * Texture of the entity.
      */
-    private static final Identifier TEXTURE1 = new Identifier("minecolonies", "textures/entity/raiders/drowned_pirate5.png");
-    private static final Identifier TEXTURE2 = new Identifier("minecolonies", "textures/entity/raiders/drowned_pirate6.png");
-    private static final Identifier TEXTURE3 = new Identifier("minecolonies", "textures/entity/raiders/drowned_pirate7.png");
-    private static final Identifier TEXTURE4 = new Identifier("minecolonies", "textures/entity/raiders/drowned_pirate8.png");
+    private static final Identifier TEXTURE1 = Identifier.fromNamespaceAndPath("minecolonies", "textures/entity/raiders/drowned_pirate5.png");
+    private static final Identifier TEXTURE2 = Identifier.fromNamespaceAndPath("minecolonies", "textures/entity/raiders/drowned_pirate6.png");
+    private static final Identifier TEXTURE3 = Identifier.fromNamespaceAndPath("minecolonies", "textures/entity/raiders/drowned_pirate7.png");
+    private static final Identifier TEXTURE4 = Identifier.fromNamespaceAndPath("minecolonies", "textures/entity/raiders/drowned_pirate8.png");
 
     /**
      * Constructor method for renderer

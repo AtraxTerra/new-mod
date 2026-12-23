@@ -15,7 +15,7 @@ public class RendererBarbarian extends RenderMinecoloniesMonster<AbstractEntityM
     /**
      * Texture of the entity.
      */
-    private static final Identifier TEXTURE = new Identifier("minecolonies", "textures/entity/raiders/barbarian1.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("minecolonies", "textures/entity/raiders/barbarian1.png");
 
     /**
      * Constructor method for renderer

@@ -143,10 +143,10 @@ public class PlaySoundForCitizenMessage extends AbstractClientPlayMessage
     @Override
     protected void toBytes(final RegistryFriendlyByteBuf buf)
     {
-        buf.writeIdentifier(this.soundEvent.getLocation());
+        buf.writeIdentifier(this.soundEvent.location());
         buf.writeInt(soundSource.ordinal());
         buf.writeBlockPos(pos);
-        buf.writeUtf(dimensionID.location().toString());
+        buf.writeUtf(dimensionID.identifier().toString());
         buf.writeFloat(volume);
         buf.writeFloat(pitch);
         buf.writeInt(length);

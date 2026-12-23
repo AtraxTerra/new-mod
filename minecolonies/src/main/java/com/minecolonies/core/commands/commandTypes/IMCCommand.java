@@ -1,5 +1,6 @@
 package com.minecolonies.core.commands.commandTypes;
 
+import com.ldtteam.common.compat.PermissionLevels;
 import com.minecolonies.api.util.Log;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -86,7 +87,7 @@ public interface IMCCommand
      */
     default boolean checkPreCondition(final CommandContext<CommandSourceStack> context)
     {
-        return context.getSource().getEntity() instanceof Player || context.getSource().hasPermission(OP_PERM_LEVEL);
+        return context.getSource().getEntity() instanceof Player || PermissionLevels.has(context.getSource(), OP_PERM_LEVEL);
     }
 
     /**

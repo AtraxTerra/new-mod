@@ -228,9 +228,9 @@ public class EventManager implements IEventManager
             for (final Tag base : eventListNBT)
             {
                 final CompoundTag tagCompound = (CompoundTag) base;
-                final Identifier eventTypeID = new Identifier(MOD_ID, tagCompound.getStringOr(TAG_NAME, ""));
+                final Identifier eventTypeID = Identifier.fromNamespaceAndPath(MOD_ID, tagCompound.getStringOr(TAG_NAME, ""));
 
-                final ColonyEventTypeRegistryEntry registryEntry = MinecoloniesAPIProxy.getInstance().getColonyEventRegistry().get(eventTypeID);
+                final ColonyEventTypeRegistryEntry registryEntry = MinecoloniesAPIProxy.getInstance().getColonyEventRegistry().getValue(eventTypeID);
                 if (registryEntry == null)
                 {
                     Log.getLogger().warn("Event is missing registryEntry!:" + eventTypeID.getPath());

@@ -24,7 +24,7 @@ public final class InteractionResponseHandlerManager implements IInteractionResp
     {
         final Identifier handlerType =
           compound.contains(NbtTagConstants.TAG_HANDLER_TYPE)
-            ? new Identifier(Constants.MOD_ID, compound.getStringOr(NbtTagConstants.TAG_HANDLER_TYPE, ""))
+            ? Identifier.fromNamespaceAndPath(Constants.MOD_ID, compound.getStringOr(NbtTagConstants.TAG_HANDLER_TYPE, ""))
             : ModInteractionResponseHandlers.STANDARD;
         final IInteractionResponseHandler handler = IInteractionResponseHandlerRegistry.getInstance().get(handlerType).getProducer().apply(citizen);
         if (handler != null)

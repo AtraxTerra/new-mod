@@ -209,7 +209,7 @@ public class WindowBannerPicker extends Screen
             final PatternButton button = new PatternButton(posX, posY, PATTERN_HEIGHT, patterns.get(i));
             this.addRenderableWidget(button);
 
-            if (!isFeatureUnlocked.get() && patterns.get(i).unwrapKey().get().location().getNamespace().equals(Constants.MOD_ID))
+            if (!isFeatureUnlocked.get() && patterns.get(i).unwrapKey().get().identifier().getNamespace().equals(Constants.MOD_ID))
             {
                 button.setTooltip(Tooltip.create(Component.translatable("com.minecolonies.core.gui.banner.patreon")));
                 button.blocked = true;
@@ -341,7 +341,7 @@ public class WindowBannerPicker extends Screen
 
         List<BannerPatternLayers.Layer> list = new ArrayList<>();
         list.add(new BannerPatternLayers.Layer(Utils.getRegistryValue(BannerPatterns.BASE, colony.getWorld()), DyeColor.GRAY));
-        if (!isFeatureUnlocked.get() && pattern.unwrapKey().get().location().getNamespace().equals(Constants.MOD_ID))
+        if (!isFeatureUnlocked.get() && pattern.unwrapKey().get().identifier().getNamespace().equals(Constants.MOD_ID))
         {
             list.add(new BannerPatternLayers.Layer(pattern, DyeColor.BLACK));
         }

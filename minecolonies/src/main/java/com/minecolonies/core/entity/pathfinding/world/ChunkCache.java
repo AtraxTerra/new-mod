@@ -7,6 +7,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.server.level.ChunkHolder;
 import net.minecraft.server.level.ServerChunkCache;
+import net.minecraft.world.attribute.EnvironmentAttributeReader;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.ChunkPos;
@@ -57,7 +58,7 @@ public class ChunkCache implements LevelReader
      * Dimension limits
      */
     private final int minBuildHeight;
-    private final int maxBuildHeight;
+    private final int height;
 
     public ChunkCache(Level worldIn, BlockPos posFromIn, BlockPos posToIn)
     {
@@ -75,7 +76,7 @@ public class ChunkCache implements LevelReader
             {
                 if (WorldUtil.isEntityChunkLoaded(world, new ChunkPos(k, l)) && worldIn.getChunkSource() instanceof ServerChunkCache serverChunkCache)
                 {
-                    final ChunkHolder holder = serverChunkCache.chunkMap.getVisibleChunkIfPresent(ChunkPos.asLong(k, l));
+                    final ChunkHolder holder = serverChunkCache.chunkMap.getVisibleChunkIfPresent(ChunkPos.pack(k, l));
                     if (holder != null)
                     {
                         this.chunkArray[k - this.chunkX][l - this.chunkZ] = (LevelChunk) holder.getChunkIfPresent(ChunkStatus.FULL);
@@ -86,7 +87,7 @@ public class ChunkCache implements LevelReader
         this.dimType = worldIn.dimensionType();
 
         minBuildHeight = worldIn.getMinY();
-        maxBuildHeight = worldIn.getMaxY() + 1;
+        height = worldIn.getHeight();
     }
 
     /**
@@ -126,9 +127,9 @@ public class ChunkCache implements LevelReader
     }
 
     @Override
-    public int getMaxY() + 1
+    public int getHeight()
     {
-        return maxBuildHeight;
+        return height;
     }
 
     @NotNull
@@ -175,6 +176,12 @@ public class ChunkCache implements LevelReader
         }
 
         return Fluids.EMPTY.defaultFluidState();
+    }
+
+    @Override
+    public EnvironmentAttributeReader environmentAttributes()
+    {
+        return world.environmentAttributes();
     }
 
     @Override

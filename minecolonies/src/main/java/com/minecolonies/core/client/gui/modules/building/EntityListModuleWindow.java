@@ -63,7 +63,7 @@ public class EntityListModuleWindow extends AbstractModuleWindow<IEntityListModu
      */
     public EntityListModuleWindow(final IEntityListModuleView moduleView)
     {
-        super(moduleView, new Identifier(Constants.MOD_ID, "gui/layouthuts/layoutfilterableentitylist.xml"));
+        super(moduleView, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "gui/layouthuts/layoutfilterableentitylist.xml"));
         this.isInverted = moduleView.isInverted();
         this.id = moduleView.getId();
 

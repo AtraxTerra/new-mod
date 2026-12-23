@@ -227,21 +227,21 @@ public class ScanCommand extends AbstractCommand
                     }
                     if (isHut)
                     {
-                        jigsawBlockEntity.setPool(ResourceKey.create(Registries.TEMPLATE_POOL, new Identifier("minecolonies", "" + piecesName+ "/roads")));
-                        jigsawBlockEntity.setName(new Identifier("minecolonies", "building_entrance"));
-                        jigsawBlockEntity.setTarget(new Identifier("minecolonies", "building_entrance"));
+                        jigsawBlockEntity.setPool(ResourceKey.create(Registries.TEMPLATE_POOL, Identifier.fromNamespaceAndPath("minecolonies", "" + piecesName+ "/roads")));
+                        jigsawBlockEntity.setName(Identifier.fromNamespaceAndPath("minecolonies", "building_entrance"));
+                        jigsawBlockEntity.setTarget(Identifier.fromNamespaceAndPath("minecolonies", "building_entrance"));
                     }
-                    else if (jigsawBlockEntity.getPool().location().getPath().contains("building"))
+                    else if (jigsawBlockEntity.getPool().identifier().getPath().contains("building"))
                     {
-                        jigsawBlockEntity.setPool(ResourceKey.create(Registries.TEMPLATE_POOL, new Identifier("minecolonies", "" + piecesName+ "/buildings")));
-                        jigsawBlockEntity.setName(new Identifier("minecolonies", "building_entrance"));
-                        jigsawBlockEntity.setTarget(new Identifier("minecolonies", "building_entrance"));
+                        jigsawBlockEntity.setPool(ResourceKey.create(Registries.TEMPLATE_POOL, Identifier.fromNamespaceAndPath("minecolonies", "" + piecesName+ "/buildings")));
+                        jigsawBlockEntity.setName(Identifier.fromNamespaceAndPath("minecolonies", "building_entrance"));
+                        jigsawBlockEntity.setTarget(Identifier.fromNamespaceAndPath("minecolonies", "building_entrance"));
                     }
                     else
                     {
-                        jigsawBlockEntity.setPool(ResourceKey.create(Registries.TEMPLATE_POOL, new Identifier("minecolonies", "" + piecesName+ "/roads")));
-                        jigsawBlockEntity.setName(new Identifier("minecolonies", "street"));
-                        jigsawBlockEntity.setTarget(new Identifier("minecolonies", "street"));
+                        jigsawBlockEntity.setPool(ResourceKey.create(Registries.TEMPLATE_POOL, Identifier.fromNamespaceAndPath("minecolonies", "" + piecesName+ "/roads")));
+                        jigsawBlockEntity.setName(Identifier.fromNamespaceAndPath("minecolonies", "street"));
+                        jigsawBlockEntity.setTarget(Identifier.fromNamespaceAndPath("minecolonies", "street"));
                     }
                 }
                 jigsawBlockEntity.setChanged();
@@ -255,7 +255,7 @@ public class ScanCommand extends AbstractCommand
         StructureTemplate structuretemplate;
         try
         {
-            final Identifier location = new Identifier(Constants.MOD_ID, fileName.replace(".blueprint", "").replace(" ", "").toLowerCase(Locale.US));
+            final Identifier location = Identifier.fromNamespaceAndPath(Constants.MOD_ID, fileName.replace(".blueprint", "").replace(" ", "").toLowerCase(Locale.US));
             structuretemplate = structuretemplatemanager.getOrCreate(location);
             structuretemplate.fillFromWorld(world, newZero, new BlockPos(box.getXSpan(), box.getYSpan() - yDif, box.getZSpan()), false, Blocks.STRUCTURE_VOID);
             new SaveStructureNBTMessage(structuretemplate.save(new CompoundTag()), fileName.replace(".blueprint", ".nbt").toLowerCase(Locale.US)).sendToPlayer((ServerPlayer) player);
@@ -283,10 +283,10 @@ public class ScanCommand extends AbstractCommand
         final Player player;
         if (profile != null && world.getServer() != null)
         {
-            player = world.getServer().getPlayerList().getPlayer(profile.getId());
+            player = world.getServer().getPlayerList().getPlayer(profile.id());
             if (player == null)
             {
-                source.sendFailure(Component.translatableEscape(PLAYER_NOT_FOUND, profile.getName()));
+                source.sendFailure(Component.translatableEscape(PLAYER_NOT_FOUND, profile.name()));
                 return 0;
             }
         } 

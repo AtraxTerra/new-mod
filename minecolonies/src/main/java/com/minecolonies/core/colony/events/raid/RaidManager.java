@@ -363,9 +363,9 @@ public class RaidManager implements IRaiderManager
             }
 
             // No rotation till spawners are moved into schematics
-            final RotationMirror shipRotMir = RotationMirror.of(Rotation.values()[colony.getWorld().random.nextInt(4)], Mirror.NONE);
+            final RotationMirror shipRotMir = RotationMirror.of(Rotation.values()[colony.getWorld().getRandom().nextInt(4)], Mirror.NONE);
             final Holder<Biome> biome = colony.getWorld().getBiome(colony.getCenter());
-            final int rand = colony.getWorld().random.nextInt(100);
+            final int rand = colony.getWorld().getRandom().nextInt(100);
             if (raidSettings.allowShips() && (raidSettings.raidType() == null && (biome.is(BiomeTags.IS_TAIGA) || rand < IGNORE_BIOME_CHANCE)
                 || Objects.equals(raidSettings.raidType(), NorsemenRaidEvent.NORSEMEN_RAID_EVENT_TYPE_ID.getPath()))
                 && ShipBasedRaiderUtils.canSpawnShipAt(colony, targetSpawnPoint, amount, shipRotMir, NorsemenShipRaidEvent.SHIP_NAME))
@@ -511,7 +511,7 @@ public class RaidManager implements IRaiderManager
         final BlockPos calcCenter = new BlockPos(locationSum.getX() / amount, locationSum.getY() / amount, locationSum.getZ() / amount);
 
         // Get a random point on a circle around the colony,far out for the direction
-        final int degree = colony.getWorld().random.nextInt(360);
+        final int degree = colony.getWorld().getRandom().nextInt(360);
         int x = (int) Math.round(500 * Math.cos(Math.toRadians(degree)));
         int z = (int) Math.round(500 * Math.sin(Math.toRadians(degree)));
         final BlockPos advanceTowards = calcCenter.offset(x, 0, z);
@@ -875,7 +875,7 @@ public class RaidManager implements IRaiderManager
             return true;
         }
 
-        return world.random.nextDouble() < 1.0 / (MineColonies.getConfig().getServer().averageNumberOfNightsBetweenRaids.get() - MineColonies.getConfig()
+        return world.getRandom().nextDouble() < 1.0 / (MineColonies.getConfig().getServer().averageNumberOfNightsBetweenRaids.get() - MineColonies.getConfig()
                                                                                                                                    .getServer().minimumNumberOfNightsBetweenRaids.get());
     }
 
@@ -891,7 +891,7 @@ public class RaidManager implements IRaiderManager
             final Object[] buildingArray = buildingList.toArray();
             if (buildingArray.length != 0)
             {
-                final int rand = colony.getWorld().random.nextInt(buildingArray.length);
+                final int rand = colony.getWorld().getRandom().nextInt(buildingArray.length);
                 final IBuilding building = (IBuilding) buildingArray[rand];
 
                 if (lastBuilding != null)

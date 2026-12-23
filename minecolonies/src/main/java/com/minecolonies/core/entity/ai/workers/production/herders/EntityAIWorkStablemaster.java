@@ -87,7 +87,7 @@ public class EntityAIWorkStablemaster extends AbstractEntityAIHerder<JobStablema
      * Get horse icon
      */
     private final static VisibleCitizenStatus FIND_HORSE =
-      new VisibleCitizenStatus(new Identifier(Constants.MOD_ID, "textures/icons/work/stablemaster.png"), "com.minecolonies.gui.visiblestatus.stablemaster");
+      new VisibleCitizenStatus(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/icons/work/stablemaster.png"), "com.minecolonies.gui.visiblestatus.stablemaster");
 
     /**
      * Creates the abstract part of the AI. Always use this constructor!
@@ -588,8 +588,8 @@ public class EntityAIWorkStablemaster extends AbstractEntityAIHerder<JobStablema
             {
                 if (!walkToSafePos(building.getNextStallPosition())) 
                 {
-                    horseToRetrieve.clearRestriction();
-                    horseToRetrieve.restrictTo(worker.blockPosition(), 3);
+                    horseToRetrieve.clearHome();
+                    horseToRetrieve.setHomeTo(worker.blockPosition(), 3);
                     return HERDER_GATHER_MOUNTS;
                 }
                 
@@ -686,7 +686,7 @@ public class EntityAIWorkStablemaster extends AbstractEntityAIHerder<JobStablema
         }
 
         horse.setLeashedTo(worker, true);
-        horse.restrictTo(worker.blockPosition(), 3);
+        horse.setHomeTo(worker.blockPosition(), 3);
 
         return true;
     }
@@ -705,7 +705,7 @@ public class EntityAIWorkStablemaster extends AbstractEntityAIHerder<JobStablema
             return;
         }
 
-        horse.clearRestriction();
+        horse.clearHome();
 
         if (!horse.isLeashed())
         {

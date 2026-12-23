@@ -82,7 +82,7 @@ public class BuildingResearchRequirement implements IResearchRequirement
     public static Identifier parseFallbackBuildingKey(final String key)
     {
         final Identifier buildingResourceLocation = Identifier.tryParse(key);
-        return Objects.requireNonNullElseGet(buildingResourceLocation, () -> new Identifier(Constants.MOD_ID, key));
+        return Objects.requireNonNullElseGet(buildingResourceLocation, () -> Identifier.fromNamespaceAndPath(Constants.MOD_ID, key));
     }
 
     /**
@@ -123,7 +123,7 @@ public class BuildingResearchRequirement implements IResearchRequirement
     @Override
     public MutableComponent getDesc()
     {
-        final BuildingEntry buildingEntry = IBuildingRegistry.getInstance().get(building);
+        final BuildingEntry buildingEntry = IBuildingRegistry.getInstance().getValue(building);
         final MutableComponent buildingName = buildingEntry != null ? Component.translatable(buildingEntry.getTranslationKey()) : Component.empty();
 
         if (singleBuilding)

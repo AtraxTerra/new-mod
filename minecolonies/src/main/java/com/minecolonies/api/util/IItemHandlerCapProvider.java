@@ -4,7 +4,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.capabilities.Capabilities.ItemHandler;
+import com.ldtteam.common.compat.ItemHandlers;
 import net.neoforged.neoforge.items.IItemHandler;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,7 +40,7 @@ public interface IItemHandlerCapProvider
 
     public static IItemHandlerCapProvider wrap(final BlockEntity blockEntity)
     {
-        return direction -> ItemHandler.BLOCK.getCapability(blockEntity.getLevel(), blockEntity.getBlockPos(), blockEntity.getBlockState(), blockEntity, direction);
+        return direction -> ItemHandlers.of(blockEntity.getLevel(), blockEntity.getBlockPos(), blockEntity.getBlockState(), blockEntity, direction);
     }
 
     /**
@@ -48,12 +48,12 @@ public interface IItemHandlerCapProvider
      */
     public static IItemHandlerCapProvider wrap(final Entity entity, final boolean sided)
     {
-        return sided ? direction -> ItemHandler.ENTITY_AUTOMATION.getCapability(entity, direction) :
-            direction -> ItemHandler.ENTITY.getCapability(entity, null);
+        return sided ? direction -> ItemHandlers.ofAutomation(entity, direction) :
+            direction -> ItemHandlers.of(entity);
     }
 
     public static IItemHandlerCapProvider wrap(final ItemStack itemStack)
     {
-        return direction -> ItemHandler.ITEM.getCapability(itemStack, null);
+        return direction -> ItemHandlers.of(itemStack);
     }
 }

@@ -26,12 +26,11 @@ import java.util.function.Predicate;
 
 import static com.minecolonies.api.util.constant.Constants.MOD_ID;
 import static com.minecolonies.core.generation.DataGeneratorConstants.COLONY_STORIES_DIR;
-import static net.neoforged.fml.common.EventBusSubscriber.Bus.MOD;
 
 /**
  * Loads and listens to colony story changes.
  */
-@EventBusSubscriber(value = Dist.CLIENT, modid = Constants.MOD_ID, bus = MOD)
+@EventBusSubscriber(value = Dist.CLIENT, modid = Constants.MOD_ID)
 public class ColonyStoryListener extends SimpleJsonResourceReloadListener
 {
     /**
@@ -42,19 +41,19 @@ public class ColonyStoryListener extends SimpleJsonResourceReloadListener
     /**
      * Names for abandoned colonies.
      */
-    public static final Identifier ABANDONED_COLONY_NAME = new Identifier(MOD_ID, "abandoned_name");
+    public static final Identifier ABANDONED_COLONY_NAME = Identifier.fromNamespaceAndPath(MOD_ID, "abandoned_name");
     /**
      * Stories for abandoned colonies.
      */
-    public static final Identifier ABANDONED_COLONY_STORY = new Identifier(MOD_ID, "abandoned");
+    public static final Identifier ABANDONED_COLONY_STORY = Identifier.fromNamespaceAndPath(MOD_ID, "abandoned");
     /**
      * Stories for supply camps.
      */
-    public static final Identifier SUPPLY_CAMP_STORY = new Identifier(MOD_ID, "camp");
+    public static final Identifier SUPPLY_CAMP_STORY = Identifier.fromNamespaceAndPath(MOD_ID, "camp");
     /**
      * Stories for supply ships.
      */
-    public static final Identifier SUPPLY_SHIP_STORY = new Identifier(MOD_ID, "ship");
+    public static final Identifier SUPPLY_SHIP_STORY = Identifier.fromNamespaceAndPath(MOD_ID, "ship");
 
     /**
      * List of story and lore elements loaded from data.

@@ -1,5 +1,6 @@
 package com.minecolonies.api.util;
 
+import net.minecraft.core.component.DataComponents;
 import com.minecolonies.api.colony.ICitizenData;
 import com.minecolonies.api.colony.buildings.IBuilding;
 import com.minecolonies.api.crafting.ItemStorage;
@@ -69,9 +70,9 @@ public class FoodUtils
 
         if (buildingLevel < 3)
         {
-            return stack.getItem().getFoodProperties(stack, null) != null;
+            return stack.get(DataComponents.FOOD) != null;
         }
-        final FoodProperties foodProperties = stack.getItem().getFoodProperties(stack, null);
+        final FoodProperties foodProperties = stack.get(DataComponents.FOOD);
         return foodProperties != null && foodProperties.nutrition() >= buildingLevel + 1;
     }
 
@@ -82,7 +83,7 @@ public class FoodUtils
      */
     public static int getBuildingLevelForFood(final ItemStack resource)
     {
-        return Math.max(2, Math.min(resource.getFoodProperties(null).nutrition() - 1, MAX_BUILDING_LEVEL));
+        return Math.max(2, Math.min(resource.get(DataComponents.FOOD).nutrition() - 1, MAX_BUILDING_LEVEL));
     }
 
     /**
@@ -129,7 +130,7 @@ public class FoodUtils
             return foodItem.getTier();
         }
 
-        final FoodProperties foodValue = food.getFoodProperties(null);
+        final FoodProperties foodValue = food.get(DataComponents.FOOD);
         if (foodValue == null || foodValue.nutrition() < 12 || foodValue.saturation() < 0.8)
         {
             return 0;

@@ -293,7 +293,7 @@ public class DefaultSifterCraftingProvider extends CustomRecipeAndLootTableProvi
                         .secondaryOutputs(Stream.concat(Stream.of(mesh.getMesh()), loot)
                                 .map(ItemStack::new)
                                 .collect(Collectors.toList()))
-                        .lootTable(new Identifier(MOD_ID, "recipes/" + name))
+                        .lootTable(Identifier.fromNamespaceAndPath(MOD_ID, "recipes/" + name))
                         .minBuildingLevel(mesh.getMinBuildingLevel())
                         .build(consumer);
             }
@@ -331,7 +331,7 @@ public class DefaultSifterCraftingProvider extends CustomRecipeAndLootTableProvi
                 for (final SifterMeshDetails mesh : inputEntry.getValue())
                 {
                     final String name = mesh.getName() + "/" + BuiltInRegistries.ITEM.getKey(inputEntry.getKey()).getPath();
-                    builder.accept(table(new Identifier(MOD_ID, "recipes/" + name)), mesh.getLootTable());
+                    builder.accept(table(Identifier.fromNamespaceAndPath(MOD_ID, "recipes/" + name)), mesh.getLootTable());
                 }
             }
         }, LootContextParamSets.ALL_PARAMS));

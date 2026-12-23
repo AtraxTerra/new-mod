@@ -1,5 +1,6 @@
 package com.minecolonies.core.quests;
 
+import net.minecraft.core.UUIDUtil;
 import com.minecolonies.api.colony.ICitizenData;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.quests.*;
@@ -282,7 +283,7 @@ public class QuestInstance implements IQuestInstance
 
         if (assignedPlayer != null)
         {
-            compoundNBT.putUUID(TAG_PLAYER, assignedPlayer);
+            compoundNBT.store(TAG_PLAYER, UUIDUtil.CODEC, assignedPlayer);
         }
 
         return compoundNBT;
@@ -311,7 +312,7 @@ public class QuestInstance implements IQuestInstance
 
         if (nbt.contains(TAG_PLAYER))
         {
-            assignedPlayer = nbt.getUUID(TAG_PLAYER);
+            assignedPlayer = nbt.read(TAG_PLAYER, UUIDUtil.CODEC).orElseThrow();
         }
     }
 

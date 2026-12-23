@@ -118,7 +118,7 @@ public class TileEntityScarecrow extends AbstractTileEntityScarecrow
     @Override
     public CompoundTag getUpdateTag(@NotNull final HolderLookup.Provider provider)
     {
-        return saveWithId(provider);
+        return TagIO.collect(provider, this::saveWithId);
     }
 
     /**

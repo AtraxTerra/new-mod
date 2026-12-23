@@ -68,7 +68,7 @@ public class BlockBarrel extends AbstractBlockBarrel<BlockBarrel> implements Ent
     @Override
     public Identifier getRegistryName()
     {
-        return new Identifier(Constants.MOD_ID, BLOCK_NAME);
+        return Identifier.fromNamespaceAndPath(Constants.MOD_ID, BLOCK_NAME);
     }
 
     @Override

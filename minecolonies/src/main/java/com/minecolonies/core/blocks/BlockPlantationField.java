@@ -96,7 +96,7 @@ public class BlockPlantationField extends AbstractBlockMinecoloniesHorizontal<Bl
     @Override
     public Identifier getRegistryName()
     {
-        return new Identifier(Constants.MOD_ID, BLOCK_NAME);
+        return Identifier.fromNamespaceAndPath(Constants.MOD_ID, BLOCK_NAME);
     }
 
     @Override

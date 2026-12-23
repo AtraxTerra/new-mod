@@ -1,5 +1,6 @@
 package com.minecolonies.core.colony.managers;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.minecolonies.api.IMinecoloniesAPI;
 import com.minecolonies.api.MinecoloniesAPIProxy;
 import com.minecolonies.api.colony.ICitizenData;
@@ -306,7 +307,7 @@ public class CitizenManager implements ICitizenManager
             }
         }
 
-        final EntityCitizen entity = (EntityCitizen) ModEntities.CITIZEN.create(world);
+        final EntityCitizen entity = (EntityCitizen) ModEntities.CITIZEN.create(world, EntitySpawnReason.MOB_SUMMONED);
 
         entity.setUUID(citizenData.getUUID());
         entity.setPos(spawnPoint.getX() + HALF_BLOCK, spawnPoint.getY() + SLIGHTLY_UP, spawnPoint.getZ() + HALF_BLOCK);
@@ -603,7 +604,7 @@ public class CitizenManager implements ICitizenManager
                 final ICitizenData newCitizen = createAndRegisterCivilianData();
                 if (firstCitizen)
                 {
-                    colony.getQuestManager().injectAvailableQuest(new QuestInstance(new Identifier(MOD_ID, "tutorial/welcome"), colony, List.of(new CitizenTriggerReturnData(newCitizen))));
+                    colony.getQuestManager().injectAvailableQuest(new QuestInstance(Identifier.fromNamespaceAndPath(MOD_ID, "tutorial/welcome"), colony, List.of(new CitizenTriggerReturnData(newCitizen))));
                 }
 
                 // For first citizen, give a random chance of male or female.

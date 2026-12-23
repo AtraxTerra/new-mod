@@ -1,5 +1,6 @@
 package com.minecolonies.core.client.render;
 
+import net.minecraft.core.UUIDUtil;
 import com.minecolonies.api.colony.ICitizenDataView;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import com.minecolonies.api.util.Log;
@@ -102,7 +103,7 @@ public class CitizenArmorLayer<T extends AbstractEntityCitizen, M extends Humano
                 poseStack.scale(1.0F, -1.0F, -1.0F);
 
                 final CompoundTag compoundTag = new CompoundTag();
-                compoundTag.putUUID("Id", citizenDataView.getCustomTextureUUID());
+                compoundTag.store("Id", UUIDUtil.CODEC, citizenDataView.getCustomTextureUUID());
 
                 SkullBlock.Type type = SkullBlock.Types.PLAYER;
                 SkullModelBase skullmodelbase = this.skullModels.get(type);

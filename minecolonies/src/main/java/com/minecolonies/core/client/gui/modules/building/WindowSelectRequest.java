@@ -54,7 +54,7 @@ public class WindowSelectRequest extends AbstractModuleWindow<CraftingModuleView
      */
     public WindowSelectRequest(final CraftingModuleView moduleView, final Predicate<IRequest<?>> predicate, final Consumer<@Nullable IRequest<?>> reopenWithRequest)
     {
-        super(moduleView, new Identifier(Constants.MOD_ID, "gui/layouthuts/layoutselectrequest.xml"));
+        super(moduleView, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "gui/layouthuts/layoutselectrequest.xml"));
         this.predicate = predicate;
         this.reopenWithRequest = reopenWithRequest;
 

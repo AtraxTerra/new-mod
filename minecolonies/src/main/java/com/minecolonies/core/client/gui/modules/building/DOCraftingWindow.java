@@ -73,7 +73,7 @@ public class DOCraftingWindow extends AbstractModuleWindow<DOCraftingModuleView>
      */
     public DOCraftingWindow(final DOCraftingModuleView moduleView)
     {
-        super(moduleView, new Identifier(Constants.MOD_ID, "gui/layouthuts/layoutdocrafting.xml"));
+        super(moduleView, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "gui/layouthuts/layoutdocrafting.xml"));
 
         validator = this.moduleView.getIngredientValidator();
         inputs = this.window.findPaneOfTypeByID(LIST_RESOURCES, ScrollingList.class);

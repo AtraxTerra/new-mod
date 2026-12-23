@@ -17,7 +17,7 @@ import static com.minecolonies.core.entity.ai.workers.guard.EntityAIDruid.RENDER
 
 public class MaleDruidModel extends CitizenModel<AbstractEntityCitizen>
 {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new Identifier("modid", "modelentitydruidmale"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath("modid", "modelentitydruidmale"), "main");
 
     public MaleDruidModel(ModelPart root)
     {

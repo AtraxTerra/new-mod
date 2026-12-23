@@ -7,3 +7,13 @@ dependencies {
 neoForge {
     mods { minecolonies { sourceSet sourceSets.main } }
 }
+
+// Not ported, their dependencies or the api they need are not available for this Minecraft version:
+// - JEI and JourneyMap integration
+// - data generators, the generated json files are migrated by tools/migrate_data.py instead
+sourceSets.main.java {
+    exclude 'com/minecolonies/core/compatibility/jei/**'
+    exclude 'com/minecolonies/core/compatibility/journeymap/**'
+    exclude { !it.directory && it.path.startsWith('com/minecolonies/core/generation/') && it.name != 'DataGeneratorConstants.java' }
+    exclude 'com/minecolonies/core/event/GatherDataHandler.java'
+}

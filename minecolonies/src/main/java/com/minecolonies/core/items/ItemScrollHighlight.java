@@ -60,11 +60,11 @@ public class ItemScrollHighlight extends AbstractItemScroll
         {
             ctx.getItemInHand().shrink(1);
 
-            if (ctx.getLevel().random.nextInt(10) == 0)
+            if (ctx.getLevel().getRandom().nextInt(10) == 0)
             {
                 ctx.getPlayer()
                   .sendOverlayMessage(Component.translatableEscape(
-                    "minecolonies.scroll.failed" + (ctx.getLevel().random.nextInt(FAIL_RESPONSES_TOTAL) + 1)).setStyle(Style.EMPTY.withColor(
+                    "minecolonies.scroll.failed" + (ctx.getLevel().getRandom().nextInt(FAIL_RESPONSES_TOTAL) + 1)).setStyle(Style.EMPTY.withColor(
                     ChatFormatting.GOLD)));
                 ctx.getPlayer().addEffect(new MobEffectInstance(MobEffects.GLOWING, TICKS_SECOND * 300));
                 SoundUtils.playSoundForPlayer((ServerPlayer) ctx.getPlayer(), SoundEvents.ENDER_CHEST_OPEN, 0.3f, 1.0f);
@@ -79,7 +79,7 @@ public class ItemScrollHighlight extends AbstractItemScroll
                 if (citizenData.getEntity().isPresent())
                 {
                     citizenData.getEntity().get().addEffect(new MobEffectInstance(MobEffects.GLOWING, TICKS_SECOND * 120));
-                    citizenData.getEntity().get().addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, TICKS_SECOND * 120));
+                    citizenData.getEntity().get().addEffect(new MobEffectInstance(MobEffects.SPEED, TICKS_SECOND * 120));
                 }
             }
 

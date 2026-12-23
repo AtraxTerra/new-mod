@@ -54,7 +54,7 @@ public class BuildingStable extends AbstractBuildingGuards
      * Setting key for the patrol interval.
      */
     public static final ISettingKey<IntSetting> PATROL_INTERVAL =
-      new SettingKey<>(IntSetting.class, new Identifier(com.minecolonies.api.util.constant.Constants.MOD_ID, "patrolinterval"));
+      new SettingKey<>(IntSetting.class, Identifier.fromNamespaceAndPath(com.minecolonies.api.util.constant.Constants.MOD_ID, "patrolinterval"));
 
     /**
      * The last time the guards patrolled from this stable.
@@ -271,7 +271,7 @@ public class BuildingStable extends AbstractBuildingGuards
         }
 
         final List<BlockPos> patrolPoints = targetBuilding.getLocationsFromTag(TAG_PATROL_POINT);
-        final RandomSource rand = getColony().getWorld().random;
+        final RandomSource rand = getColony().getWorld().getRandom();
 
         if (patrolPoints != null && !patrolPoints.isEmpty())
         {

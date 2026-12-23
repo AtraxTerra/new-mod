@@ -32,7 +32,7 @@ public class ServerColonySaveData extends SavedData implements IServerColonySave
     /**
      * World save data name.
      */
-    public static final String NAME = new Identifier(Constants.MOD_ID, "colony_manager").toDebugFileName();
+    public static final String NAME = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "colony_manager").toDebugFileName();
 
     /**
      * Worldsavedata factory.

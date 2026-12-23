@@ -98,7 +98,7 @@ public class AbstractTileEntityNamedGrave extends BlockEntity
     @Override
     public CompoundTag getUpdateTag(@NotNull final HolderLookup.Provider provider)
     {
-        return this.saveWithId(provider);
+        return TagIO.collect(provider, this::saveWithId);
     }
 
     @Override

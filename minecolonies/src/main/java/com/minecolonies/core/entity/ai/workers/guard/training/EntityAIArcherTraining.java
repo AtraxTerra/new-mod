@@ -1,5 +1,6 @@
 package com.minecolonies.core.entity.ai.workers.guard.training;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.minecolonies.api.entity.ModEntities;
 import com.minecolonies.api.entity.ai.statemachine.AITarget;
 import com.minecolonies.api.entity.ai.statemachine.states.IAIState;
@@ -68,7 +69,7 @@ public class EntityAIArcherTraining extends AbstractEntityAITraining<JobArcherTr
      * Shooting icon
      */
     private final static VisibleCitizenStatus ARCHER_TRAIN =
-      new VisibleCitizenStatus(new Identifier(Constants.MOD_ID, "textures/icons/work/archer_uni.png"), "com.minecolonies.gui.visiblestatus.archer_uni");
+      new VisibleCitizenStatus(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/icons/work/archer_uni.png"), "com.minecolonies.gui.visiblestatus.archer_uni");
 
     /**
      * Current target to shoot at.
@@ -167,7 +168,7 @@ public class EntityAIArcherTraining extends AbstractEntityAITraining<JobArcherTr
             WorkerUtil.faceBlock(currentShootingTarget, worker);
             worker.swing(InteractionHand.MAIN_HAND);
 
-            final Arrow arrow = ModEntities.MC_NORMAL_ARROW.create(world);
+            final Arrow arrow = ModEntities.MC_NORMAL_ARROW.create(world, EntitySpawnReason.MOB_SUMMONED);
             arrow.setBaseDamage(0);
             arrow.setOwner(worker);
             arrow.setPos(worker.getX(), worker.getY() + 1, worker.getZ());

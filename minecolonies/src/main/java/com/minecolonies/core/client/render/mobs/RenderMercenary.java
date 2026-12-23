@@ -20,7 +20,7 @@ public class RenderMercenary extends MobRenderer<PathfinderMob, MercenaryModel>
     /**
      * Texture of the entity.
      */
-    private static final Identifier TEXTURE = new Identifier(Constants.MOD_ID, "textures/entity/citizen/default/settlermale1_b.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/entity/citizen/default/settlermale1_b.png");
 
     /**
      * Renders the mercenary mobs, with an held item and armorset.

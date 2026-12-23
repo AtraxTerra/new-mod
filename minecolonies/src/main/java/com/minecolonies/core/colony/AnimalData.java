@@ -1,5 +1,6 @@
 package com.minecolonies.core.colony;
 
+import net.minecraft.core.UUIDUtil;
 import java.lang.ref.WeakReference;
 import java.util.Optional;
 import java.util.UUID;
@@ -157,7 +158,7 @@ public class AnimalData implements IAnimalData
 
         if (owner != null)
         {
-            compoundNBT.putUUID(NbtTagConstants.TAG_OWNER, owner);
+            compoundNBT.store(NbtTagConstants.TAG_OWNER, UUIDUtil.CODEC, owner);
         }
 
         return compoundNBT;
@@ -182,8 +183,8 @@ public class AnimalData implements IAnimalData
 
         maxHealth = nbtTagCompound.contains(NbtTagConstants.TAG_MAX_HEALTH) ? nbtTagCompound.getFloatOr(NbtTagConstants.TAG_MAX_HEALTH, 0F) : 0.0f;
         setCombatCooldown(nbtTagCompound.contains(NbtTagConstants.TAG_COMBAT_COOLDOWN) ? nbtTagCompound.getFloatOr(NbtTagConstants.TAG_COMBAT_COOLDOWN, 0F) : 0.0f);
-        uuid = nbtTagCompound.contains(NbtTagConstants.TAG_UUID) ? nbtTagCompound.getUUID(NbtTagConstants.TAG_UUID) : UUID.randomUUID();
-        owner = nbtTagCompound.contains(NbtTagConstants.TAG_OWNER) ? nbtTagCompound.getUUID(NbtTagConstants.TAG_OWNER) : null;
+        uuid = nbtTagCompound.contains(NbtTagConstants.TAG_UUID) ? nbtTagCompound.read(NbtTagConstants.TAG_UUID, UUIDUtil.CODEC).orElseThrow() : UUID.randomUUID();
+        owner = nbtTagCompound.contains(NbtTagConstants.TAG_OWNER) ? nbtTagCompound.read(NbtTagConstants.TAG_OWNER, UUIDUtil.CODEC).orElseThrow() : null;
     }
 
     /**

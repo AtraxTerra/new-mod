@@ -100,7 +100,7 @@ public class WindowPostBoxMain extends AbstractWindowSkeleton
      */
     public WindowPostBoxMain(final PostBox.View postBoxView)
     {
-        super(new Identifier(Constants.MOD_ID, "gui/windowpostboxrequest.xml"));
+        super(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "gui/windowpostboxrequest.xml"));
         this.postBoxView = postBoxView;
         this.requestTreeWindowModule = registerLayoutModule(PostBoxRequestTreeWindowModule::new, postBoxView, 261, 44);
         registerPostboxTabs(this, postBoxView);
@@ -214,7 +214,7 @@ public class WindowPostBoxMain extends AbstractWindowSkeleton
 
         tabsWindowModule.renderTabButton(nextTabIndex++,
             TabsWindowModule.TabImageSide.LEFT,
-            new Identifier(Constants.MOD_ID, "textures/gui/modules/main.png"),
+            Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/modules/main.png"),
             Component.translatable(LABEL_MAIN_TAB_NAME),
             button -> buildingView.getWindow().open());
 
@@ -251,7 +251,7 @@ public class WindowPostBoxMain extends AbstractWindowSkeleton
     private void updateResources()
     {
         final Predicate<ItemStack> filterPredicate =
-            stack -> filter.isEmpty() || stack.getDescriptionId().toLowerCase(Locale.US).contains(filter.toLowerCase(Locale.US)) || stack.getHoverName()
+            stack -> filter.isEmpty() || stack.getItem().getDescriptionId().toLowerCase(Locale.US).contains(filter.toLowerCase(Locale.US)) || stack.getHoverName()
                 .getString()
                 .toLowerCase(Locale.US)
                 .contains(filter.toLowerCase(Locale.US)) || (stack.getItem() instanceof EnchantedBookItem && stack.getTagEnchantments()

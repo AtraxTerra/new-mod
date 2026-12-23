@@ -45,7 +45,7 @@ public class ColonyBorderRenderer
             return;
         }
 
-        final ChunkPos playerChunkPos = new ChunkPos(ctx.clientPlayer.blockPosition());
+        final ChunkPos playerChunkPos = ChunkPos.containing(ctx.clientPlayer.blockPosition());
 
         if (lastColony != ctx.nearestColony || !lastPlayerChunkPos.equals(playerChunkPos))
         {
@@ -72,7 +72,7 @@ public class ColonyBorderRenderer
                         coloniesMap.put(chunkPos, cap.getOwningColony());
                     }
 
-                    if (ctx.nearestColony.getTicketedChunks().contains(chunkPos.toLong()))
+                    if (ctx.nearestColony.getTicketedChunks().contains(chunkPos.pack()))
                     {
                         chunkticketsMap.put(chunkPos, nearestColonyId);
                     }

@@ -1,5 +1,6 @@
 package com.minecolonies.api.compatibility;
 
+import com.ldtteam.common.compat.Ingredients;
 import com.ldtteam.common.compat.StackIO;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -435,7 +436,7 @@ public class CompatibilityManager implements ICompatibilityManager
         final Set<ItemStorage> filteredEdibles = new HashSet<>();
         for (final ItemStorage storage : edibles)
         {
-            if ((storage.getItemStack().getFoodProperties(null) != null && storage.getItemStack().getFoodProperties(null).nutrition() >= minNutrition))
+            if ((storage.getItemStack().get(DataComponents.FOOD) != null && storage.getItemStack().get(DataComponents.FOOD).nutrition() >= minNutrition))
             {
                 filteredEdibles.add(storage);
             }
@@ -625,11 +626,11 @@ public class CompatibilityManager implements ICompatibilityManager
         {
             if (entry.getValue().getCategory() == MobCategory.MONSTER)
             {
-                monsterSet.add(entry.getKey().location());
+                monsterSet.add(entry.getKey().identifier());
             }
             else if (entry.getValue().is(ModTags.hostile))
             {
-                monsterSet.add(entry.getKey().location());
+                monsterSet.add(entry.getKey().identifier());
             }
         }
 
@@ -761,7 +762,7 @@ public class CompatibilityManager implements ICompatibilityManager
     {
         for (final RecipeHolder<CompostRecipe> recipe : recipes)
         {
-            for (final ItemStack stack : recipe.value().getInput().getItems())
+            for (final ItemStack stack : Ingredients.items(recipe.value().getInput()))
             {
                 // there can be duplicates due to overlapping tags.  weakest one wins.
                 compostRecipes.merge(stack.getItem(), recipe,

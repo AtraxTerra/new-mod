@@ -1,5 +1,8 @@
 package com.minecolonies.api.util;
 
+import net.minecraft.locale.Language;
+import net.minecraft.core.component.DataComponents;
+import com.ldtteam.common.compat.Ingredients;
 import com.ldtteam.common.compat.StackIO;
 import com.google.gson.JsonParser;
 import com.google.common.collect.Lists;
@@ -149,7 +152,7 @@ public final class ItemStackUtils
     public static final Predicate<ItemStack> IS_ANY_FOOD =
             stack ->
             {
-                final FoodProperties foodProperties = stack.getFoodProperties(null);
+                final FoodProperties foodProperties = stack.get(DataComponents.FOOD);
                 return ItemStackUtils.isNotEmpty(stack) && foodProperties != null && foodProperties.nutrition() > 0
                         && foodProperties.saturation() > 0;
             };
@@ -964,14 +967,14 @@ public final class ItemStackUtils
             return Component.empty();
         }
 
-        final ItemStack[] items = ingredient.getItems();
+        final ItemStack[] items = Ingredients.items(ingredient);
         final Optional<TagKey<Item>> tag = getTagEquivalent(items);
 
         return Component.translatable("%sx %s", ingredient.count(), tag.map(t ->
         {
             final String standardKey = Tags.getTagTranslationKey(t);
             final String localKey = "com.minecolonies.coremod.research.tags." + t.location();
-            return I18n.exists(localKey) && !I18n.exists(standardKey)
+            return Language.getInstance().has(localKey) && !Language.getInstance().has(standardKey)
                     ? (Component) Component.translatable(localKey)
                     : Component.translatable("com.minecolonies.coremod.research.tags.other",
                             Component.translatableWithFallback(Tags.getTagTranslationKey(t), t.location().toString()));
@@ -1054,7 +1057,7 @@ public final class ItemStackUtils
         }
         catch (final Exception e)
         {
-            Log.getLogger().warn("Could not get attribute value for '{}' on item '{}'", attribute.value().getDescriptionId(), itemStack.getDescriptionId(), e);
+            Log.getLogger().warn("Could not get attribute value for '{}' on item '{}'", attribute.value().getDescriptionId(), itemStack.getItem().getDescriptionId(), e);
             return 0;
         }
     }

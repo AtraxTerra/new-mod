@@ -555,7 +555,7 @@ public class EntityAIWorkFisherman extends AbstractEntityAISkill<JobFisherman, B
               SoundEvents.FISHING_BOBBER_THROW,
               SoundSource.NEUTRAL,
               0.5F,
-              (float) (0.4D / (this.world.random.nextFloat() * 0.4D + 0.8D)));
+              (float) (0.4D / (this.world.getRandom().nextFloat() * 0.4D + 0.8D)));
 
             this.entityFishHook = new NewBobberEntity(ModEntities.FISHHOOK, worker, worker.level(),
               EnchantmentHelper.getFishingLuckBonus((ServerLevel) worker.level(), worker.getMainHandItem(), worker),

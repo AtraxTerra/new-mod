@@ -239,9 +239,9 @@ public class FarmField extends AbstractBuildingExtension
      */
     public enum Stage
     {
-        EMPTY(new Identifier("minecraft", "textures/item/iron_hoe.png")), 
-        HOED(new Identifier("minecraft", "textures/item/wheat_seeds.png")), 
-        PLANTED(new Identifier(Constants.MOD_ID, "textures/item/crops/durum.png"));
+        EMPTY(Identifier.fromNamespaceAndPath("minecraft", "textures/item/iron_hoe.png")), 
+        HOED(Identifier.fromNamespaceAndPath("minecraft", "textures/item/wheat_seeds.png")), 
+        PLANTED(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/item/crops/durum.png"));
 
         protected final Identifier stageIcon;
 

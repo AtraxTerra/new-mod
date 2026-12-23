@@ -285,7 +285,7 @@ public class TileEntityColonyBuilding extends AbstractTileEntityColonyBuilding i
     @Override
     public CompoundTag getUpdateTag(@NotNull final HolderLookup.Provider provider)
     {
-        return saveWithId(provider);
+        return TagIO.collect(provider, this::saveWithId);
     }
 
     @Override
@@ -618,7 +618,7 @@ public class TileEntityColonyBuilding extends AbstractTileEntityColonyBuilding i
     {
         if (registryName != null && !registryName.getPath().isEmpty())
         {
-            return new Identifier(registryName.getNamespace(), registryName.getPath().replace("home", "residence"));
+            return Identifier.fromNamespaceAndPath(registryName.getNamespace(), registryName.getPath().replace("home", "residence"));
         }
         return getBlockState().getBlock() instanceof AbstractBlockHut<?> ? ((AbstractBlockHut<?>) getBlockState().getBlock()).getBuildingEntry().getRegistryName() : null;
     }

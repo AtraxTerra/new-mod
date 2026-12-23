@@ -39,10 +39,10 @@ public class MinecoloniesMinecart extends Minecart
      */
     private static final Map<RailShape, Pair<Vec3i, Vec3i>> MATRIX = Util.make(Maps.newEnumMap(RailShape.class), (entry) ->
     {
-        Vec3i westVec = Direction.WEST.getNormal();
-        Vec3i eastVec = Direction.EAST.getNormal();
-        Vec3i northVec = Direction.NORTH.getNormal();
-        Vec3i southVec = Direction.SOUTH.getNormal();
+        Vec3i westVec = Direction.WEST.getUnitVec3i();
+        Vec3i eastVec = Direction.EAST.getUnitVec3i();
+        Vec3i northVec = Direction.NORTH.getUnitVec3i();
+        Vec3i southVec = Direction.SOUTH.getUnitVec3i();
 
         entry.put(RailShape.NORTH_SOUTH, Pair.of(northVec, southVec));
         entry.put(RailShape.EAST_WEST, Pair.of(westVec, eastVec));

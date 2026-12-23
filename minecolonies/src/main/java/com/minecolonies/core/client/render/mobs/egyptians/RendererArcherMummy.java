@@ -15,7 +15,7 @@ public class RendererArcherMummy extends RenderMinecoloniesMonster<AbstractEntit
     /**
      * Texture of the entity.
      */
-    private static final Identifier TEXTURE = new Identifier("minecolonies", "textures/entity/raiders/archer_mummy.png");
+    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("minecolonies", "textures/entity/raiders/archer_mummy.png");
 
     /**
      * Constructor method for renderer

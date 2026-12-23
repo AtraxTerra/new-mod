@@ -397,7 +397,7 @@ public class DefaultEnchanterCraftingProvider extends CustomRecipeAndLootTablePr
                     .maxBuildingLevel(buildingLevel)
                     .inputs(tome)
                     .secondaryOutputs(Collections.singletonList(new ItemStack(Items.ENCHANTED_BOOK)))
-                    .lootTable(new Identifier(MOD_ID, "recipes/" + ENCHANTER + buildingLevel))
+                    .lootTable(Identifier.fromNamespaceAndPath(MOD_ID, "recipes/" + ENCHANTER + buildingLevel))
                     .build(consumer);
         }
 
@@ -447,7 +447,7 @@ public class DefaultEnchanterCraftingProvider extends CustomRecipeAndLootTablePr
             for (int i = 0; i < levels.size(); i++)
             {
                 final int buildingLevel = i + 1;
-                builder.accept(table(new Identifier(MOD_ID, "recipes/" + ENCHANTER + buildingLevel)), levels.get(i));
+                builder.accept(table(Identifier.fromNamespaceAndPath(MOD_ID, "recipes/" + ENCHANTER + buildingLevel)), levels.get(i));
             }
         }, LootContextParamSets.ALL_PARAMS));
     }

@@ -24,9 +24,9 @@ import static com.minecolonies.api.util.constant.Constants.MOD_ID;
  */
 public class DefaultRecipeLootProvider implements LootTableSubProvider
 {
-    public static final Identifier LOOT_TABLE_GLASS_BOTTLE = new Identifier(MOD_ID, "recipes/glass_bottle");
-    public static final Identifier LOOT_TABLE_LARGE_BOTTLE = new Identifier(MOD_ID, "recipes/large_bottle");
-    public static final Identifier LOOT_TABLE_GRAVEL = new Identifier(MOD_ID, "recipes/gravel");
+    public static final Identifier LOOT_TABLE_GLASS_BOTTLE = Identifier.fromNamespaceAndPath(MOD_ID, "recipes/glass_bottle");
+    public static final Identifier LOOT_TABLE_LARGE_BOTTLE = Identifier.fromNamespaceAndPath(MOD_ID, "recipes/large_bottle");
+    public static final Identifier LOOT_TABLE_GRAVEL = Identifier.fromNamespaceAndPath(MOD_ID, "recipes/gravel");
 
     public DefaultRecipeLootProvider(@NotNull final HolderLookup.Provider provider)
     {

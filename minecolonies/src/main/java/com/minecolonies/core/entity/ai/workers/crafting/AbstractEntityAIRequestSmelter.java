@@ -131,7 +131,7 @@ public abstract class AbstractEntityAIRequestSmelter<J extends AbstractJobCrafte
                 {
                     for (int i = 0; i < accelerationTicks; i++)
                     {
-                        if (furnace.isLit())
+                        if ((furnace.litTimeRemaining > 0))
                         {
                             FurnaceBlockEntity.serverTick(furnace.getLevel(), entity.getBlockPos(), entity.getBlockState(), furnace);
                         }
@@ -527,7 +527,7 @@ public abstract class AbstractEntityAIRequestSmelter<J extends AbstractJobCrafte
         for (final BlockPos pos : building.getModule(FURNACE).getFurnaces())
         {
             final BlockEntity entity = world.getBlockEntity(pos);
-            if (entity instanceof FurnaceBlockEntity furnace && !furnace.isLit() && furnace.getItem(FUEL_SLOT).isEmpty())
+            if (entity instanceof FurnaceBlockEntity furnace && !(furnace.litTimeRemaining > 0) && furnace.getItem(FUEL_SLOT).isEmpty())
             {
                 return pos;
             }
@@ -547,7 +547,7 @@ public abstract class AbstractEntityAIRequestSmelter<J extends AbstractJobCrafte
         for (final BlockPos pos : building.getModule(FURNACE).getFurnaces())
         {
             final BlockEntity entity = world.getBlockEntity(pos);
-            if (entity instanceof FurnaceBlockEntity furnace && (!furnace.isLit() || furnace.getItem(SMELTABLE_SLOT).isEmpty()))
+            if (entity instanceof FurnaceBlockEntity furnace && (!(furnace.litTimeRemaining > 0) || furnace.getItem(SMELTABLE_SLOT).isEmpty()))
             {
                 int countInResultSlot = 0;
                 if (!isEmpty(furnace.getItem(RESULT_SLOT)))
@@ -650,7 +650,7 @@ public abstract class AbstractEntityAIRequestSmelter<J extends AbstractJobCrafte
                 final BlockEntity entity = world.getBlockEntity(pos);
                 if (entity instanceof FurnaceBlockEntity furnace)
                 {
-                    if (furnace.isLit() && !furnace.getItem(SMELTABLE_SLOT).isEmpty())
+                    if ((furnace.litTimeRemaining > 0) && !furnace.getItem(SMELTABLE_SLOT).isEmpty())
                     {
                         count += 1;
                     }

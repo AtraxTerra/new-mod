@@ -29,7 +29,7 @@ public class WindowCitizenInventory extends AbstractContainerScreen<ContainerCit
     /**
      * Texture res loc.
      */
-    private static final Identifier TEXT = new Identifier(Constants.MOD_ID, "textures/gui/citizen_container.png");
+    private static final Identifier TEXT = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/citizen_container.png");
 
     /**
      * Offset inside the texture to use.

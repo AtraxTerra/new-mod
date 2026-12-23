@@ -1,5 +1,6 @@
 package com.minecolonies.api.crafting;
 
+import com.ldtteam.common.compat.Ingredients;
 import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.colony.requestsystem.token.IToken;
 import com.minecolonies.api.equipment.ModEquipmentTypes;
@@ -528,7 +529,7 @@ public class GenericRecipe implements IGenericRecipe
             }, 3, 3);
             for (int slot = 0; slot < inputs.size(); ++slot)
             {
-                final ItemStack[] stacks = inputs.get(slot).getItems();
+                final ItemStack[] stacks = Ingredients.items(inputs.get(slot));
                 if (stacks.length > 0)
                 {
                     inv.setItem(slot, stacks[0].copy());

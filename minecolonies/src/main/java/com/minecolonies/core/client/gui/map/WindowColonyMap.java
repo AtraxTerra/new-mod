@@ -201,7 +201,7 @@ public class WindowColonyMap extends AbstractWindowSkeleton
      */
     public WindowColonyMap(final boolean atTownHall, final ITownHallView building)
     {
-        super(new Identifier(Constants.MOD_ID, "gui/map/windowcolonymap.xml"));
+        super(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "gui/map/windowcolonymap.xml"));
         this.atTownHall = atTownHall;
         this.building = building;
         playerPos = Minecraft.getInstance().player.blockPosition();
@@ -461,7 +461,7 @@ public class WindowColonyMap extends AbstractWindowSkeleton
     private void addCenterPos()
     {
         final Image citizenImage = new Image();
-        citizenImage.setImage(new Identifier(Constants.MOD_ID, "textures/gui/red_wax_home.png"), false);
+        citizenImage.setImage(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/gui/red_wax_home.png"), false);
         citizenImage.setSize(16, 16);
         putPaneTopLeftCornerAtWorldPos(citizenImage, playerPos);
 
@@ -672,7 +672,7 @@ public class WindowColonyMap extends AbstractWindowSkeleton
                 if (data.isSick())
                 {
                     final Image sickIcon = new Image();
-                    sickIcon.setImage(new Identifier("minecolonies", "textures/icons/small_sick_icon.png"), false);
+                    sickIcon.setImage(Identifier.fromNamespaceAndPath("minecolonies", "textures/icons/small_sick_icon.png"), false);
                     sickIcon.setSize(4, 8);
                     sickIcon.setPosition(3,-3);
                     citizenView.addChild(sickIcon);

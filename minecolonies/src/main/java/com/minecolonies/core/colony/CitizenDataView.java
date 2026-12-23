@@ -59,12 +59,12 @@ public class CitizenDataView implements ICitizenDataView
     /**
      * The resource location for the blocking overlay.
      */
-    private static final Identifier BLOCKING_RESOURCE = new Identifier(Constants.MOD_ID, "textures/icons/blocking.png");
+    private static final Identifier BLOCKING_RESOURCE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/icons/blocking.png");
 
     /**
      * The resource location for the pending overlay.
      */
-    private static final Identifier PENDING_RESOURCE = new Identifier(Constants.MOD_ID, "textures/icons/warning.png");
+    private static final Identifier PENDING_RESOURCE = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/icons/warning.png");
 
     /**
      * Attributes.

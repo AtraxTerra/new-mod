@@ -47,7 +47,7 @@ public final class ChunkDataHelper
             final IColony colony = IColonyManager.getInstance().getColonyByDimension(closeColony, world.dimension());
             if (colony != null)
             {
-                colony.addLoadedChunk(ChunkPos.asLong(chunk.getPos().x(), chunk.getPos().z()), chunk);
+                colony.addLoadedChunk(ChunkPos.pack(chunk.getPos().x(), chunk.getPos().z()), chunk);
             }
         }
     }
@@ -66,7 +66,7 @@ public final class ChunkDataHelper
             final IColony colony = IColonyManager.getInstance().getColonyByDimension(closeColony, world.dimension());
             if (colony != null)
             {
-                colony.removeLoadedChunk(ChunkPos.asLong(chunk.getPos().x(), chunk.getPos().z()));
+                colony.removeLoadedChunk(ChunkPos.pack(chunk.getPos().x(), chunk.getPos().z()));
             }
         }
     }
@@ -161,7 +161,7 @@ public final class ChunkDataHelper
     {
         final ServerLevel world = colony.getWorld();
         final BlockPos colonyCenterCompare = new BlockPos(colony.getCenter().getX(), 0, colony.getCenter().getZ());
-        final ChunkPos colonyCenterChunk = new ChunkPos(colonyCenterCompare);
+        final ChunkPos colonyCenterChunk = ChunkPos.containing(colonyCenterCompare);
 
         final int chunkX = center.getX() >> 4;
         final int chunkZ = center.getZ() >> 4;
@@ -216,7 +216,7 @@ public final class ChunkDataHelper
         final int maxColonySize = MineColonies.getConfig().getServer().maxColonySize.get();
         final BlockPos colonyCenterCompare = new BlockPos(colony.getCenter().getX(), 0, colony.getCenter().getZ());
 
-        for (final ChunkPos chunk : ChunkPos.rangeClosed(new ChunkPos(corners.getA()), new ChunkPos(corners.getB())).toList())
+        for (final ChunkPos chunk : ChunkPos.rangeClosed(ChunkPos.containing(corners.getA()), ChunkPos.containing(corners.getB())).toList())
         {
             final BlockPos pos = chunk.getWorldPosition();
             if (maxColonySize != 0 && pos.distSqr(colonyCenterCompare) > Math.pow(maxColonySize * BLOCKS_PER_CHUNK, 2))
@@ -300,7 +300,7 @@ public final class ChunkDataHelper
             if (forceOwnerChange)
             {
                 chunkClaimData.setOwningColony(id, chunk);
-                colony.addLoadedChunk(ChunkPos.asLong(chunk.getPos().x(), chunk.getPos().z()), chunk);
+                colony.addLoadedChunk(ChunkPos.pack(chunk.getPos().x(), chunk.getPos().z()), chunk);
             }
         }
         else

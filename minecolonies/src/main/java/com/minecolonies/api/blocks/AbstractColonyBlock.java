@@ -288,7 +288,7 @@ public abstract class AbstractColonyBlock<B extends AbstractColonyBlock<B>> exte
      */
     public Identifier getRegistryName()
     {
-        return new Identifier(Constants.MOD_ID, getHutName());
+        return Identifier.fromNamespaceAndPath(Constants.MOD_ID, getHutName());
     }
 
     @Override

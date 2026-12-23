@@ -1,5 +1,7 @@
 package com.minecolonies.core.client.gui.modules.building;
 
+import net.minecraft.core.component.DataComponents;
+import com.ldtteam.common.compat.Ingredients;
 import com.ldtteam.blockui.Pane;
 import com.ldtteam.blockui.PaneBuilders;
 import com.ldtteam.blockui.controls.*;
@@ -106,7 +108,7 @@ public class RestaurantMenuModuleWindow extends AbstractModuleWindow<RestaurantM
      */
     public RestaurantMenuModuleWindow(final RestaurantMenuModuleView moduleView)
     {
-        super(moduleView, new Identifier(Constants.MOD_ID, "gui/layouthuts/layoutfoodstock.xml"));
+        super(moduleView, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "gui/layouthuts/layoutfoodstock.xml"));
 
         menuList = this.window.findPaneOfTypeByID("resourcesstock", ScrollingList.class);
 
@@ -415,7 +417,7 @@ public class RestaurantMenuModuleWindow extends AbstractModuleWindow<RestaurantM
             }
             for (final Ingredient ingredient : recipe.get().value().getIngredients())
             {
-                final ItemStack[] inputs = ingredient.getItems();
+                final ItemStack[] inputs = Ingredients.items(ingredient);
                 if (inputs.length >= 1)
                 {
                     final ItemStorage input = new ItemStorage(inputs[0]);
@@ -443,7 +445,7 @@ public class RestaurantMenuModuleWindow extends AbstractModuleWindow<RestaurantM
     private void updateResources()
     {
         final Predicate<ItemStack> filterPredicate = stack -> filter.isEmpty()
-                                                                || stack.getDescriptionId().toLowerCase(Locale.US).contains(filter.toLowerCase(Locale.US))
+                                                                || stack.getItem().getDescriptionId().toLowerCase(Locale.US).contains(filter.toLowerCase(Locale.US))
                                                                 || stack.getHoverName().getString().toLowerCase(Locale.US).contains(filter.toLowerCase(Locale.US));
         currentDisplayedList.clear();
         for (final ItemStorage storage : groupedItemList)
@@ -466,8 +468,8 @@ public class RestaurantMenuModuleWindow extends AbstractModuleWindow<RestaurantM
     protected void applySorting(final List<ItemStorage> displayedList)
     {
         displayedList.sort((o1, o2) -> {
-            int score = FoodUtils.getFoodTier(o1.getItemStack()) * -100 - o1.getItemStack().getFoodProperties(null).nutrition();
-            int score2 = FoodUtils.getFoodTier(o2.getItemStack())* -100 - o2.getItemStack().getFoodProperties(null).nutrition();
+            int score = FoodUtils.getFoodTier(o1.getItemStack()) * -100 - o1.getItemStack().get(DataComponents.FOOD).nutrition();
+            int score2 = FoodUtils.getFoodTier(o2.getItemStack())* -100 - o2.getItemStack().get(DataComponents.FOOD).nutrition();
 
             final int scoreComparison = Integer.compare(score, score2);
             if (scoreComparison != 0)

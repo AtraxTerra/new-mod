@@ -239,7 +239,7 @@ public class DefaultNetherWorkerLootProvider extends CustomRecipeAndLootTablePro
                     .maxBuildingLevel(buildingLevel)
                     .inputs(inputs)
                     .secondaryOutputs(loot.map(ItemStack::new).collect(Collectors.toList()))
-                    .lootTable(new Identifier(MOD_ID, "recipes/" + NETHERWORKER + "/trip" + buildingLevel))
+                    .lootTable(Identifier.fromNamespaceAndPath(MOD_ID, "recipes/" + NETHERWORKER + "/trip" + buildingLevel))
                     .build(consumer);
         }
 
@@ -259,7 +259,7 @@ public class DefaultNetherWorkerLootProvider extends CustomRecipeAndLootTablePro
             for (int i = 0; i < levels.size(); ++i)
             {
                 final int buildingLevel = i + 1;
-                builder.accept(table(new Identifier(MOD_ID, "recipes/" + NETHERWORKER + "/trip" + buildingLevel)), levels.get(i));
+                builder.accept(table(Identifier.fromNamespaceAndPath(MOD_ID, "recipes/" + NETHERWORKER + "/trip" + buildingLevel)), levels.get(i));
             }
         }, LootContextParamSets.ALL_PARAMS));
     }

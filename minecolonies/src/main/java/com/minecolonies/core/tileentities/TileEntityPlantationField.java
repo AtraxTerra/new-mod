@@ -316,7 +316,7 @@ public class TileEntityPlantationField extends AbstractTileEntityPlantationField
     @Override
     public CompoundTag getUpdateTag(@NotNull final HolderLookup.Provider provider)
     {
-        return this.saveWithId(provider);
+        return TagIO.collect(provider, this::saveWithId);
     }
 
     @Override

@@ -242,7 +242,7 @@ public class ColonyIdArgument extends MultipleOptionsArgument<Integer>
             final Optional<GameProfile> profile = Optional.ofNullable(source.getServer().getProfileCache()).flatMap(m -> m.get(value));
             if (profile.isPresent())
             {
-                return resolveByOwner(source, profile.get().getId());
+                return resolveByOwner(source, profile.get().id());
             }
             throw ERROR_UNKNOWN_PLAYER.create();
         }

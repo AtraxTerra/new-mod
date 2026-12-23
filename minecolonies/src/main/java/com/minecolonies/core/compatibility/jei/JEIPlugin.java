@@ -85,7 +85,7 @@ public class JEIPlugin implements IModPlugin
     @Override
     public Identifier getPluginUid()
     {
-        return new Identifier(Constants.MOD_ID, Constants.MOD_ID);
+        return Identifier.fromNamespaceAndPath(Constants.MOD_ID, Constants.MOD_ID);
     }
 
     private final List<JobBasedRecipeCategory<?>> categories = new ArrayList<>();

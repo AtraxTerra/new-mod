@@ -1,5 +1,6 @@
 package com.minecolonies.core.client.gui.modules;
 
+import net.minecraft.core.component.DataComponents;
 import com.ldtteam.blockui.Pane;
 import com.ldtteam.blockui.PaneBuilders;
 import com.ldtteam.blockui.controls.Button;
@@ -42,7 +43,7 @@ public class FoodItemListModuleWindow extends ItemListModuleWindow
       final IBuildingView building,
       final IItemListModuleView moduleView)
     {
-        super(moduleView, new Identifier(Constants.MOD_ID, "gui/foodlist.xml"));
+        super(moduleView, Identifier.fromNamespaceAndPath(Constants.MOD_ID, "gui/foodlist.xml"));
         groupedItemList.removeIf(c -> c.getItemStack().is(ModTags.excludedFood) || !FoodUtils.canEatLevel(c.getItemStack(), building.getBuildingLevel() - 1));
     }
 
@@ -52,8 +53,8 @@ public class FoodItemListModuleWindow extends ItemListModuleWindow
         displayedList.sort((o1, o2) -> {
             int score = buildingView.getModuleViewMatching(ItemListModuleView.class, view -> view.getId().equals(id)).isAllowedItem(o1) ? 500 : -500;
             int score2 = buildingView.getModuleViewMatching(ItemListModuleView.class, view -> view.getId().equals(id)).isAllowedItem(o2) ? 500 : -500;
-            score += o1.getItem() instanceof IMinecoloniesFoodItem foodItem ? foodItem.getTier()* -100 : -o1.getItemStack().getFoodProperties(null).nutrition();
-            score2 += o2.getItem() instanceof IMinecoloniesFoodItem foodItem2 ? foodItem2.getTier()* -100 : -o2.getItemStack().getFoodProperties(null).nutrition();
+            score += o1.getItem() instanceof IMinecoloniesFoodItem foodItem ? foodItem.getTier()* -100 : -o1.getItemStack().get(DataComponents.FOOD).nutrition();
+            score2 += o2.getItem() instanceof IMinecoloniesFoodItem foodItem2 ? foodItem2.getTier()* -100 : -o2.getItemStack().get(DataComponents.FOOD).nutrition();
             return score - score2;
         });
     }

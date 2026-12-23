@@ -98,7 +98,7 @@ public class CommandRaid implements IMCOPCommand
     {
         final String raidTypeString = StringArgumentType.getString(context, RAID_TYPE_ARG);
         final Identifier raidType = Identifier.fromNamespaceAndPath(Constants.MOD_ID, raidTypeString);
-        final ColonyEventTypeRegistryEntry colonyEventTypeRegistryEntry = IMinecoloniesAPI.getInstance().getColonyEventRegistry().get(raidType);
+        final ColonyEventTypeRegistryEntry colonyEventTypeRegistryEntry = IMinecoloniesAPI.getInstance().getColonyEventRegistry().getValue(raidType);
         if (colonyEventTypeRegistryEntry != null && colonyEventTypeRegistryEntry.isRaidEvent())
         {
             return raidTypeString;

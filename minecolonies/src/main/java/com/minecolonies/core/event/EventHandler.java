@@ -147,7 +147,7 @@ public class EventHandler
     @SubscribeEvent
     public static void onLootTableLoad(@NotNull final LootTableLoadEvent event)
     {
-        if (event.getName().equals(BuiltInLootTables.SIMPLE_DUNGEON.location()))
+        if (event.getName().equals(BuiltInLootTables.SIMPLE_DUNGEON.identifier()))
         {
             final LootPool.Builder pool = LootPool.lootPool();
             for (final MinecoloniesCropBlock crop : ModBlocks.getCrops())

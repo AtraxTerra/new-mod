@@ -69,7 +69,7 @@ public class PlayMusicAtPosMessage extends AbstractClientPlayMessage
     {
         buf.writeIdentifier(BuiltInRegistries.SOUND_EVENT.getKey(this.soundEvent));
         buf.writeBlockPos(pos);
-        buf.writeUtf(dimensionID.location().toString());
+        buf.writeUtf(dimensionID.identifier().toString());
         buf.writeFloat(volume);
         buf.writeFloat(pitch);
     }

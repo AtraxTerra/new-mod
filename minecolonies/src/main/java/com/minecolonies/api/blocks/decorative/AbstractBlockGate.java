@@ -492,7 +492,7 @@ public abstract class AbstractBlockGate extends DoorBlock implements LiquidBlock
      */
     public AbstractBlockGate registerBlock(final Registry<Block> registry)
     {
-        Registry.register(registry, new Identifier(Constants.MOD_ID, this.name), this);
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, this.name), this);
         return this;
     }
 
@@ -504,7 +504,7 @@ public abstract class AbstractBlockGate extends DoorBlock implements LiquidBlock
      */
     public void registerBlockItem(final Registry<Item> registry, final Item.Properties properties)
     {
-        Registry.register(registry, new Identifier(Constants.MOD_ID, this.name), new BlockItem(this, properties));
+        Registry.register(registry, Identifier.fromNamespaceAndPath(Constants.MOD_ID, this.name), new BlockItem(this, properties));
     }
 
     @Override

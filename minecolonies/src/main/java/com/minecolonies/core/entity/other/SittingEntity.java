@@ -1,5 +1,6 @@
 package com.minecolonies.core.entity.other;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.storage.ValueOutput;
 import com.ldtteam.common.compat.TagIO;
 import net.minecraft.world.level.storage.ValueInput;
@@ -219,7 +220,7 @@ public class SittingEntity extends Entity
         }
         existingSittingEntities.computeIfAbsent(entity.level().dimension(), k -> new HashSet<>()).add(pos);
 
-        final SittingEntity sittingEntity = (SittingEntity) ModEntities.SITTINGENTITY.create(entity.level());
+        final SittingEntity sittingEntity = (SittingEntity) ModEntities.SITTINGENTITY.create(entity.level(), EntitySpawnReason.MOB_SUMMONED);
 
         // Find the lowest box and sit on that
         final BlockState state = entity.level().getBlockState(pos);

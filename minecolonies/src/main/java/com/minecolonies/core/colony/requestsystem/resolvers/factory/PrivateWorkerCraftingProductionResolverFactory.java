@@ -67,7 +67,7 @@ public class PrivateWorkerCraftingProductionResolverFactory implements IRequestR
     {
         final IToken<?> token = controller.deserializeTag(provider, nbt.getCompoundOrEmpty(NBT_TOKEN));
         final ILocation location = controller.deserializeTag(provider, nbt.getCompoundOrEmpty(NBT_LOCATION));
-        final JobEntry entry = IJobRegistry.getInstance().get(Identifier.parse(nbt.getStringOr(NBT_JOB, "")));
+        final JobEntry entry = IJobRegistry.getInstance().getValue(Identifier.parse(nbt.getStringOr(NBT_JOB, "")));
 
         return new PrivateWorkerCraftingProductionResolver(location, token, entry);
     }

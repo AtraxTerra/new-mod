@@ -50,7 +50,7 @@ public class CavalryOverlayLayer extends RenderLayer<Horse, HorseModel<Horse>>
 
         int segments = net.minecraft.util.Mth.clamp((int) Math.floor(readiness * 5f + 0.0001f), 0, 5);
 
-        Identifier OVERLAY_TEX = new Identifier(
+        Identifier OVERLAY_TEX = Identifier.fromNamespaceAndPath(
             Constants.MOD_ID,
             "textures/entity/horse/cavalry_overlay_layer" + segments + ".png"
         );

@@ -104,7 +104,7 @@ public class WindowBuildDecoration extends AbstractWindowSkeleton
       final RotationMirror rotationMirror,
       final Function<BlockPos, AbstractServerPlayMessage> buildRequestMessage)
     {
-        super(new Identifier(Constants.MOD_ID, "gui/windowbuildbuilding.xml"));
+        super(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "gui/windowbuildbuilding.xml"));
         this.path = path;
         this.structurePos = pos;
 
@@ -264,7 +264,7 @@ public class WindowBuildDecoration extends AbstractWindowSkeleton
             return;
         }
         final int hashCode = res.getComponentsPatch().hashCode();
-        final String key = res.getDescriptionId() + "-" + hashCode;
+        final String key = res.getItem().getDescriptionId() + "-" + hashCode;
         ItemStorage resource = resources.get(key);
         if (resource == null)
         {

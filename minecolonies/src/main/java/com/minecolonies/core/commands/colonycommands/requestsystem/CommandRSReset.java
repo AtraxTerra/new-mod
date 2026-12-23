@@ -1,5 +1,6 @@
 package com.minecolonies.core.commands.colonycommands.requestsystem;
 
+import com.ldtteam.common.compat.PermissionLevels;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.util.constant.translation.CommandTranslationConstants;
 import com.minecolonies.core.MineColonies;
@@ -24,7 +25,7 @@ public class CommandRSReset implements IMCCommand
     {
         final IColony colony = ColonyIdArgument.getColony(context, COLONYID_ARG);
 
-        if (!context.getSource().hasPermission(OP_PERM_LEVEL) && !MineColonies.getConfig().getServer().canPlayerUseResetCommand.get())
+        if (!PermissionLevels.has(context.getSource(), OP_PERM_LEVEL) && !MineColonies.getConfig().getServer().canPlayerUseResetCommand.get())
         {
             context.getSource().sendSuccess(() -> Component.translatableEscape(CommandTranslationConstants.COMMAND_DISABLED_IN_CONFIG), true);
             return 0;

@@ -1,5 +1,6 @@
 package com.minecolonies.core.colony.crafting;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.google.common.collect.ImmutableMap;
 import com.minecolonies.api.MinecoloniesAPIProxy;
 import com.minecolonies.api.colony.buildings.modules.ICraftingBuildingModule;
@@ -120,7 +121,7 @@ public final class RecipeAnalyzer
             try
             {
                 // sadly there doesn't seem to be a better way to discover the actual classes for each type, because Java
-                final Entity entity = entityType.create(level);
+                final Entity entity = entityType.create(level, EntitySpawnReason.MOB_SUMMONED);
                 if (entity instanceof Animal animal)
                 {
                     animals.add(animal);

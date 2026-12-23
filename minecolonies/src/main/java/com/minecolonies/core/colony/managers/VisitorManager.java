@@ -1,5 +1,6 @@
 package com.minecolonies.core.colony.managers;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.minecolonies.api.colony.ICitizenData;
 import com.minecolonies.api.colony.ICivilianData;
 import com.minecolonies.api.colony.IColony;
@@ -254,7 +255,7 @@ public class VisitorManager implements IVisitorManager
                 BlockPos calculatedSpawn = EntityUtils.getSpawnPoint(world, spawnLocation);
                 if (calculatedSpawn != null)
                 {
-                    VisitorCitizen citizenEntity = (VisitorCitizen) ModEntities.VISITOR.create(colony.getWorld());
+                    VisitorCitizen citizenEntity = (VisitorCitizen) ModEntities.VISITOR.create(colony.getWorld(), EntitySpawnReason.MOB_SUMMONED);
 
                     if (citizenEntity == null)
                     {

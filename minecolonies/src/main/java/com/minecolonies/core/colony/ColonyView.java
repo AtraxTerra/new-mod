@@ -282,7 +282,7 @@ public final class ColonyView implements IColonyView
     {
         //  General Attributes
         buf.writeUtf(colony.getName());
-        buf.writeUtf(colony.getDimension().location().toString());
+        buf.writeUtf(colony.getDimension().identifier().toString());
         buf.writeBlockPos(colony.getCenter());
         //  Citizenry
         buf.writeInt(colony.getCitizenManager().getMaxCitizens());

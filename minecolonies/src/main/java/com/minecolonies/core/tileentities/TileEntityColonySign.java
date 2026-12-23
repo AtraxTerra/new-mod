@@ -167,7 +167,7 @@ public class TileEntityColonySign extends BlockEntity implements ITickable
     @Override
     public CompoundTag getUpdateTag(final HolderLookup.Provider provider)
     {
-        return this.saveWithId(provider);
+        return TagIO.collect(provider, this::saveWithId);
     }
 
     @Override

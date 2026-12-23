@@ -1,5 +1,6 @@
 package com.minecolonies.core.colony.permissions;
 
+import com.ldtteam.common.compat.PermissionLevels;
 import com.minecolonies.api.IMinecoloniesAPI;
 import com.minecolonies.api.colony.permissions.*;
 import com.minecolonies.api.eventbus.events.colony.ColonyPlayerRankChangedModEvent;
@@ -408,7 +409,7 @@ public class Permissions implements IPermissions
 
             if (player != null && rank != null)
             {
-                players.put(id, new ColonyPlayer(id, player.getName(), rank));
+                players.put(id, new ColonyPlayer(id, player.name(), rank));
             }
             else if (!name.isEmpty() && rank != null)
             {
@@ -458,7 +459,7 @@ public class Permissions implements IPermissions
 
             if (player != null)
             {
-                players.put(ownerUUID, new ColonyPlayer(ownerUUID, player.getName(), ranks.get(OWNER_RANK_ID)));
+                players.put(ownerUUID, new ColonyPlayer(ownerUUID, player.name(), ranks.get(OWNER_RANK_ID)));
             }
         }
         else if (owner == null)
@@ -696,7 +697,7 @@ public class Permissions implements IPermissions
         {
             return true;
         }
-        else if (player.hasPermissions(IMinecoloniesAPI.getInstance().getConfig().getServer().permissionEventMinBypassPermLevel.get()) && player.isCreative())
+        else if (PermissionLevels.has(player, IMinecoloniesAPI.getInstance().getConfig().getServer().permissionEventMinBypassPermLevel.get()) && player.isCreative())
         {
             Log.getLogger().debug("Permission check got bypassed, original event was. Player: {}, Name: {}, Action: {}", player.getUUID(), player.getName().getString(), action);
             return hasPermission(OP_RANK, action);
@@ -812,7 +813,7 @@ public class Permissions implements IPermissions
         // Adds new subscribers
         if (!world.isClientSide() && gameprofile != null)
         {
-            final ServerPlayer playerEntity = (ServerPlayer) world.getPlayerByUUID(gameprofile.getId());
+            final ServerPlayer playerEntity = (ServerPlayer) world.getPlayerByUUID(gameprofile.id());
             if (playerEntity != null)
             {
                 if (rank.getId() == OFFICER_RANK_ID)
@@ -839,7 +840,7 @@ public class Permissions implements IPermissions
             }
         }
 
-        return gameprofile != null && !ownerUUID.equals(gameprofile.getId()) && addPlayer(gameprofile, rank);
+        return gameprofile != null && !ownerUUID.equals(gameprofile.id()) && addPlayer(gameprofile, rank);
     }
 
     /**
@@ -852,7 +853,7 @@ public class Permissions implements IPermissions
     @Override
     public boolean addPlayer(@NotNull final GameProfile gameprofile, final Rank rank)
     {
-        @NotNull final ColonyPlayer p = new ColonyPlayer(gameprofile.getId(), gameprofile.getName(), rank);
+        @NotNull final ColonyPlayer p = new ColonyPlayer(gameprofile.id(), gameprofile.name(), rank);
 
         players.remove(p.getID());
         players.put(p.getID(), p);

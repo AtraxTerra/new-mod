@@ -78,9 +78,9 @@ public class EventDescriptionManager implements IEventDescriptionManager
         for (final Tag event : eventDescListNBT)
         {
             final CompoundTag eventCompound = (CompoundTag) event;
-            final Identifier eventTypeID = new Identifier(MOD_ID, eventCompound.getStringOr(TAG_NAME, ""));
+            final Identifier eventTypeID = Identifier.fromNamespaceAndPath(MOD_ID, eventCompound.getStringOr(TAG_NAME, ""));
 
-            final ColonyEventDescriptionTypeRegistryEntry registryEntry = MinecoloniesAPIProxy.getInstance().getColonyEventDescriptionRegistry().get(eventTypeID);
+            final ColonyEventDescriptionTypeRegistryEntry registryEntry = MinecoloniesAPIProxy.getInstance().getColonyEventDescriptionRegistry().getValue(eventTypeID);
             if (registryEntry == null)
             {
                 Log.getLogger().warn("Event is missing registryEntry!:" + eventTypeID.getPath());

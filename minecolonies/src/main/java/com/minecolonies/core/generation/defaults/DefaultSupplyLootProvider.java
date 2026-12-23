@@ -33,8 +33,8 @@ public class DefaultSupplyLootProvider implements LootTableSubProvider
     /**
      * Resource locations, path and names must fit the existing json file.
      */
-    public final static Identifier SUPPLY_CAMP_LT = new Identifier(MOD_ID, "chests/supplycamp");
-    public final static Identifier SUPPLY_SHIP_LT = new Identifier(MOD_ID, "chests/supplyship");
+    public final static Identifier SUPPLY_CAMP_LT = Identifier.fromNamespaceAndPath(MOD_ID, "chests/supplycamp");
+    public final static Identifier SUPPLY_SHIP_LT = Identifier.fromNamespaceAndPath(MOD_ID, "chests/supplyship");
 
     public DefaultSupplyLootProvider(@NotNull final HolderLookup.Provider provider)
     {

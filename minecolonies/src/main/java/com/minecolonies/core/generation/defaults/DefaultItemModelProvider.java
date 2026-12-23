@@ -39,14 +39,14 @@ public class DefaultItemModelProvider extends ItemModelProvider
         {
             getBuilder(foodItem.toString())
               .parent(new ModelFile.UncheckedModelFile("item/generated"))
-              .texture("layer0", new Identifier(MOD_ID, "item/food/" + BuiltInRegistries.ITEM.wrapAsHolder(foodItem).getKey().location().getPath()));
+              .texture("layer0", Identifier.fromNamespaceAndPath(MOD_ID, "item/food/" + BuiltInRegistries.ITEM.wrapAsHolder(foodItem).getKey().location().getPath()));
         }
 
         for (final Item foodItem : ModItems.getAllFoods())
         {
             getBuilder(foodItem.toString())
               .parent(new ModelFile.UncheckedModelFile("item/generated"))
-              .texture("layer0", new Identifier(MOD_ID, "item/food/" + BuiltInRegistries.ITEM.wrapAsHolder(foodItem).getKey().location().getPath()));
+              .texture("layer0", Identifier.fromNamespaceAndPath(MOD_ID, "item/food/" + BuiltInRegistries.ITEM.wrapAsHolder(foodItem).getKey().location().getPath()));
         }
     }
 }

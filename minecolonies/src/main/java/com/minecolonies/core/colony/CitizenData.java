@@ -1,5 +1,6 @@
 package com.minecolonies.core.colony;
 
+import net.minecraft.core.UUIDUtil;
 import com.minecolonies.api.IMinecoloniesAPI;
 import com.minecolonies.api.MinecoloniesAPIProxy;
 import com.minecolonies.api.colony.CitizenNameFile;
@@ -1442,7 +1443,7 @@ public class CitizenData implements ICitizenData
 
         if (textureUUID != null)
         {
-            nbtTagCompound.putUUID(TAG_TEXTURE_UUID, textureUUID);
+            nbtTagCompound.store(TAG_TEXTURE_UUID, UUIDUtil.CODEC, textureUUID);
         }
 
         nbtTagCompound.putDouble(TAG_HEIGHT, heightModifier);
@@ -1619,7 +1620,7 @@ public class CitizenData implements ICitizenData
 
         if (nbtTagCompound.contains(TAG_TEXTURE_UUID))
         {
-            this.textureUUID = nbtTagCompound.getUUID(TAG_TEXTURE_UUID);
+            this.textureUUID = nbtTagCompound.read(TAG_TEXTURE_UUID, UUIDUtil.CODEC).orElseThrow();
         }
 
         if (nbtTagCompound.contains(TAG_HEIGHT))
@@ -2147,7 +2148,7 @@ public class CitizenData implements ICitizenData
     {
         if (uuid == null)
         {
-            uuid = UUID.nameUUIDFromBytes((getId() + ":" + getColony().getID() + ":" + getColony().getDimension().location()).getBytes());
+            uuid = UUID.nameUUIDFromBytes((getId() + ":" + getColony().getID() + ":" + getColony().getDimension().identifier()).getBytes());
         }
         return uuid;
     }

@@ -39,9 +39,9 @@ public class QuestDialogueInteraction extends StandardInteraction
     /**
      * Three icon options.
      */
-    private static final Identifier QUEST_START_ICON = new Identifier(Constants.MOD_ID, "textures/icons/queststart.png");
-    private static final Identifier QUEST_NEXT_TASK_ICON = new Identifier(Constants.MOD_ID, "textures/icons/nexttask.png");
-    private static final Identifier QUEST_WAITING_TASK_ICON = new Identifier(Constants.MOD_ID, "textures/icons/opentask.png");
+    private static final Identifier QUEST_START_ICON = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/icons/queststart.png");
+    private static final Identifier QUEST_NEXT_TASK_ICON = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/icons/nexttask.png");
+    private static final Identifier QUEST_WAITING_TASK_ICON = Identifier.fromNamespaceAndPath(Constants.MOD_ID, "textures/icons/opentask.png");
 
     /**
      * Currently open colony quest.

@@ -1,5 +1,6 @@
 package com.minecolonies.core.entity.other;
 
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.minecolonies.api.entity.ModEntities;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import com.minecolonies.core.colony.jobs.guard.JobDruid;
@@ -144,7 +145,7 @@ public class DruidPotionEntity extends ThrownPotion
      */
     public static void throwPotionAt(final ItemStack potionStack, final LivingEntity target, final AbstractEntityCitizen thrower, final Level world, final float velocity, final float inaccuracy, final BiPredicate<LivingEntity,MobEffect> entitySelectionPredicate)
     {
-        final DruidPotionEntity potionentity = (DruidPotionEntity) ModEntities.DRUID_POTION.create(world);
+        final DruidPotionEntity potionentity = (DruidPotionEntity) ModEntities.DRUID_POTION.create(world, EntitySpawnReason.MOB_SUMMONED);
         potionentity.setOwner(thrower);
         potionentity.setEntitySelectionPredicate(entitySelectionPredicate);
         potionentity.setItem(potionStack);

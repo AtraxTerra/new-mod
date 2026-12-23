@@ -25,9 +25,9 @@ public final class ModLootConditions
 {
     public final static DeferredRegister<LootItemConditionType> DEFERRED_REGISTER = DeferredRegister.create(Registries.LOOT_CONDITION_TYPE, Constants.MOD_ID);
 
-    public static final Identifier ENTITY_IN_BIOME_TAG_ID = new Identifier(MOD_ID, "entity_in_biome_tag");
-    public static final Identifier RESEARCH_UNLOCKED_ID = new Identifier(MOD_ID, "research_unlocked");
-    public static final Identifier GENERATE_SUPPLY_LOOT_ID = new Identifier(MOD_ID, "generate_supply_loot");
+    public static final Identifier ENTITY_IN_BIOME_TAG_ID = Identifier.fromNamespaceAndPath(MOD_ID, "entity_in_biome_tag");
+    public static final Identifier RESEARCH_UNLOCKED_ID = Identifier.fromNamespaceAndPath(MOD_ID, "research_unlocked");
+    public static final Identifier GENERATE_SUPPLY_LOOT_ID = Identifier.fromNamespaceAndPath(MOD_ID, "generate_supply_loot");
 
     public static final DeferredHolder<LootItemConditionType, LootItemConditionType> entityInBiomeTag;
     public static final DeferredHolder<LootItemConditionType, LootItemConditionType> researchUnlocked;

@@ -149,11 +149,11 @@ public class ModTags
      */
     private static void initCrafterRules(@NotNull final String crafterName)
     {
-        final Identifier products = new Identifier(MOD_ID, crafterName.concat(PRODUCT));
-        final Identifier ingredients = new Identifier(MOD_ID, crafterName.concat(INGREDIENT));
-        final Identifier productsExcluded = new Identifier(MOD_ID, crafterName.concat(PRODUCT_EXCLUDED));
-        final Identifier ingredientsExcluded = new Identifier(MOD_ID, crafterName.concat(INGREDIENT_EXCLUDED));
-        final Identifier doIngredients = new Identifier(MOD_ID, crafterName.concat(DO_INGREDIENT));
+        final Identifier products = Identifier.fromNamespaceAndPath(MOD_ID, crafterName.concat(PRODUCT));
+        final Identifier ingredients = Identifier.fromNamespaceAndPath(MOD_ID, crafterName.concat(INGREDIENT));
+        final Identifier productsExcluded = Identifier.fromNamespaceAndPath(MOD_ID, crafterName.concat(PRODUCT_EXCLUDED));
+        final Identifier ingredientsExcluded = Identifier.fromNamespaceAndPath(MOD_ID, crafterName.concat(INGREDIENT_EXCLUDED));
+        final Identifier doIngredients = Identifier.fromNamespaceAndPath(MOD_ID, crafterName.concat(DO_INGREDIENT));
 
         crafterProduct.put(crafterName, ItemTags.create(products));
         crafterProductExclusions.put(crafterName, ItemTags.create(productsExcluded));

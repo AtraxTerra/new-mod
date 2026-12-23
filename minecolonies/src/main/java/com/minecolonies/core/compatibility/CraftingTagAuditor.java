@@ -1,5 +1,6 @@
 package com.minecolonies.core.compatibility;
 
+import net.minecraft.core.component.DataComponents;
 import com.minecolonies.api.IMinecoloniesAPI;
 import com.minecolonies.api.colony.IColonyManager;
 import com.minecolonies.api.colony.buildings.modules.ICraftingBuildingModule;
@@ -132,7 +133,7 @@ public class CraftingTagAuditor
         {
             writeItemData(writer, item);
 
-            item.getTags()
+            item.tags()
                     .map(t -> t.location().toString())
                     .sorted()
                     .forEach(t ->
@@ -158,9 +159,9 @@ public class CraftingTagAuditor
         writer.newLine();
 
         for (final Map.Entry<ResourceKey<Block>, Block> entry : BuiltInRegistries.BLOCK.entrySet()
-                .stream().sorted(Comparator.comparing(e -> e.getKey().location().toString())).toList())
+                .stream().sorted(Comparator.comparing(e -> e.getKey().identifier().toString())).toList())
         {
-            writer.write(entry.getKey().location().toString());
+            writer.write(entry.getKey().identifier().toString());
             writer.write(',');
             writer.write('"');
             writer.write(Component.translatableEscape(entry.getValue().getDescriptionId()).getString().replace("\"", "\"\""));
@@ -187,9 +188,9 @@ public class CraftingTagAuditor
         writer.newLine();
 
         for (final Map.Entry<ResourceKey<Block>, Block> entry : server.registryAccess().lookupOrThrow(Registries.BLOCK).entrySet()
-                .stream().sorted(Comparator.comparing(e -> e.getKey().location().toString())).toList())
+                .stream().sorted(Comparator.comparing(e -> e.getKey().identifier().toString())).toList())
         {
-            writer.write(entry.getKey().location().toString());
+            writer.write(entry.getKey().identifier().toString());
             writer.write(',');
             writer.write('"');
             writer.write(Component.translatable(entry.getValue().getDescriptionId()).getString().replace("\"", "\"\""));
@@ -220,9 +221,9 @@ public class CraftingTagAuditor
         writer.newLine();
 
         for (final Map.Entry<ResourceKey<Block>, Block> entry : server.registryAccess().lookupOrThrow(Registries.BLOCK).entrySet()
-            .stream().sorted(Comparator.comparing(e -> e.getKey().location().toString())).toList())
+            .stream().sorted(Comparator.comparing(e -> e.getKey().identifier().toString())).toList())
         {
-            writer.write(entry.getKey().location().toString());
+            writer.write(entry.getKey().identifier().toString());
             writer.write(',');
             writer.write('"');
             writer.write(Component.translatable(entry.getValue().getDescriptionId()).getString().replace("\"", "\"\""));
@@ -452,7 +453,7 @@ public class CraftingTagAuditor
         {
             if (!ItemStackUtils.ISFOOD.test(item)) continue;
 
-            final FoodProperties properties = item.getItem().getFoodProperties(item, null);
+            final FoodProperties properties = item.get(DataComponents.FOOD);
             if (properties == null) continue;
 
             writeItemData(writer, item);
@@ -471,7 +472,7 @@ public class CraftingTagAuditor
             writer.write(',');
             writer.write(Double.toString(FULL_SATURATION / FoodUtils.getFoodValue(item, properties, 0)));
             writer.write(',');
-            writer.write('"' + item.getTags()
+            writer.write('"' + item.tags()
                 .map(t -> t.location().toString())
                 .sorted()
                 .collect(Collectors.joining(",")) + '"');

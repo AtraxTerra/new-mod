@@ -1039,7 +1039,7 @@ public class Tree
      */
     public static boolean checkIfInColony(final BlockPos pos, final IColony colony, final LevelReader world, final boolean allowInsideBuilding)
     {
-        if (!colony.getLoadedChunks().contains(ChunkPos.asLong(pos)))
+        if (!colony.getLoadedChunks().contains(ChunkPos.pack(pos)))
         {
             return false;
         }

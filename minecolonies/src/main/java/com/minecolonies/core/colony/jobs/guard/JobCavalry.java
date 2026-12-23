@@ -1,5 +1,6 @@
 package com.minecolonies.core.colony.jobs.guard;
 
+import net.minecraft.core.UUIDUtil;
 import com.minecolonies.core.colony.jobs.AbstractJobGuard;
 import com.minecolonies.core.util.citizenutils.CitizenItemUtils;
 import net.minecraft.resources.Identifier;
@@ -92,7 +93,7 @@ public class JobCavalry extends AbstractJobGuard<JobCavalry>
 
         if (myMount != null)
         {
-            compound.putUUID(TAG_MOUNT, myMount);
+            compound.store(TAG_MOUNT, UUIDUtil.CODEC, myMount);
         }
 
         return compound;
@@ -102,7 +103,7 @@ public class JobCavalry extends AbstractJobGuard<JobCavalry>
     public void deserializeNBT(@NotNull final HolderLookup.Provider provider, final CompoundTag compound)
     {
         super.deserializeNBT(provider, compound);
-        myMount = compound.contains(TAG_MOUNT) ? compound.getUUID(TAG_MOUNT) : null;
+        myMount = compound.contains(TAG_MOUNT) ? compound.read(TAG_MOUNT, UUIDUtil.CODEC).orElseThrow() : null;
     }
 
     /**

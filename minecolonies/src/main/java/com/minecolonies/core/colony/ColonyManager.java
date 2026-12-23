@@ -918,19 +918,19 @@ public final class ColonyManager implements IColonyManager
     {
         final Map<Long, ChunkClaimData> map = this.chunkClaimData.computeIfAbsent(dimension, (k) -> new Long2ObjectOpenHashMap<>());
         return Maps.asMap(map.keySet().stream().map(ChunkPos::new).collect(Collectors.toSet()),
-                p -> map.getOrDefault(p.toLong(), null));
+                p -> map.getOrDefault(p.pack(), null));
     }
 
     @Nullable
     @Override
     public IChunkClaimData getClaimData(final ResourceKey<Level> dimension, final ChunkPos pos)
     {
-        return this.chunkClaimData.computeIfAbsent(dimension, (k) -> new Long2ObjectOpenHashMap<>()).getOrDefault(pos.toLong(), null);
+        return this.chunkClaimData.computeIfAbsent(dimension, (k) -> new Long2ObjectOpenHashMap<>()).getOrDefault(pos.pack(), null);
     }
 
     @Override
     public void addNewChunk(final Colony colony, final ChunkPos pos, final ChunkClaimData chunkClaimData)
     {
-        this.chunkClaimData.computeIfAbsent(colony.getDimension(), (k) -> new Long2ObjectOpenHashMap<>()).put(pos.toLong(), chunkClaimData);
+        this.chunkClaimData.computeIfAbsent(colony.getDimension(), (k) -> new Long2ObjectOpenHashMap<>()).put(pos.pack(), chunkClaimData);
     }
 }
