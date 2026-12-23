@@ -47,7 +47,8 @@ public final class BlueprintUtils
         return blueprint.getBlockInfoAsList()
             .stream()
             .map(blockInfo -> BlueprintBlockInfoTransformHandler.getInstance().Transform(blockInfo))
-            .filter(BlockInfo::hasTileEntityData)
+            // some blueprints have leftover block entity data at positions without such block
+            .filter(blockInfo -> blockInfo.hasTileEntityData() && blockInfo.getState().hasBlockEntity())
             .map(blockInfo -> {
                 @Nullable
                 final BlockEntity be = constructTileEntity(blockInfo, beLevel, blueprint.getRegistryAccess());

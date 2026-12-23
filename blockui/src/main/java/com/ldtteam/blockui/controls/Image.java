@@ -1,5 +1,6 @@
 package com.ldtteam.blockui.controls;
 
+import com.ldtteam.blockui.mod.Log;
 import com.ldtteam.blockui.BOGuiGraphics;
 import com.ldtteam.blockui.Pane;
 import com.ldtteam.blockui.PaneParams;
@@ -21,6 +22,7 @@ import java.util.Objects;
 public class Image extends Pane
 {
     protected Identifier resourceLocation = null;
+    private boolean missingTextureLogged = false;
     protected int u = 0;
     protected int v = 0;
     protected int uWidth = 0;
@@ -54,8 +56,8 @@ public class Image extends Pane
             vHeight = a.get(1);
         });
 
+        // may be missing here, layouts leave it out for images which get set from code
         resourceLocation = params.getResource("source");
-        requireNonNull(resourceLocation, "Missing image texture (if dynamic in code use: minecraft:missingno)");
     }
 
     /**
@@ -85,7 +87,7 @@ public class Image extends Pane
         {
             return;
         }
-        requireNonNull(resourceLocation, "Missing image texture");
+        requireNonNull(rl, "Missing image texture");
 
         this.resourceLocation = rl;
         this.u = u;
@@ -122,7 +124,15 @@ public class Image extends Pane
     @Override
     public void drawSelf(final BOGuiGraphics target, final double mx, final double my)
     {
-        requireNonNull(resourceLocation, "Missing image texture");
+        if (resourceLocation == null)
+        {
+            if (!missingTextureLogged)
+            {
+                missingTextureLogged = true;
+                Log.getLogger().warn("Missing image texture: {} | {}", id, window == null ? null : window.getXmlResourceLocation());
+            }
+            return;
+        }
 
         if (resolvedBlit == null)
         {
@@ -157,18 +167,22 @@ public class Image extends Pane
             return (ps, x, y, w, h, c) -> blit(ps, MissingTextureAtlasSprite.getLocation(), x, y, w, h, c);
         }
 
+        // not every namespace has its own gui atlas
+        final Identifier atlasId = BlockUI.NAMESPACE_TO_ATLAS_MAP.get(resLoc.getNamespace());
+        if (atlasId != null)
+        {
+            final TextureAtlas guiAtlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(atlasId);
+            final TextureAtlasSprite atlasSprite = guiAtlas.getSprite(resLoc);
+
+            // unless we sprited missing texture pass to sprite blit (intentional object equality)
+            if (atlasSprite != guiAtlas.missingSprite())
+            {
+                return resolveSprite(atlasSprite, atlasSprite.contents().getAdditionalMetadata(GuiMetadataSection.TYPE).orElse(GuiMetadataSection.DEFAULT).scaling());
+            }
+        }
+
         // this is called by most of image classes -> parse our textures
         OutOfJarTexture.assertLoadedDefaultManagers(resLoc);
-
-        final TextureAtlas guiAtlas =
-            Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(BlockUI.NAMESPACE_TO_ATLAS_MAP.get(resLoc.getNamespace()));
-        final TextureAtlasSprite atlasSprite = guiAtlas.getSprite(resLoc);
-
-        // unless we sprited missing texture pass to sprite blit (intentional object equality)
-        if (atlasSprite != guiAtlas.missingSprite())
-        {
-            return resolveSprite(atlasSprite, atlasSprite.contents().getAdditionalMetadata(GuiMetadataSection.TYPE).orElse(GuiMetadataSection.DEFAULT).scaling());
-        }
 
         // if full blit do normal blit
         if (u == 0 && v == 0 && uWidth == 0 && vHeight == 0)

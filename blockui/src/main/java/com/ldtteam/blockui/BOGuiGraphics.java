@@ -8,6 +8,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.Nullable;
@@ -57,6 +59,15 @@ public class BOGuiGraphics extends GuiGraphicsExtractor
     {
         super.text(minecraft.font, text, x, y, color, shadow);
         return x + minecraft.font.width(text); // should return end pos
+    }
+
+    /**
+     * Vanilla skips fully transparent text now, it used to draw colors without alpha as opaque.
+     */
+    @Override
+    public void text(final Font font, final FormattedCharSequence str, final int x, final int y, final int color, final boolean dropShadow)
+    {
+        super.text(font, str, x, y, (color & 0xFC000000) == 0 ? ARGB.opaque(color) : color, dropShadow);
     }
 
     public void setCursor(final CursorType cursor)
