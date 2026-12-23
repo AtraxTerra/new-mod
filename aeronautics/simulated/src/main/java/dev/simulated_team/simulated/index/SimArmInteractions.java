@@ -53,6 +53,14 @@ public class SimArmInteractions {
             return engine != null ? insert(engine, stack, limit, false) : super.insert(armBlockEntity, stack, limit);
         }
 
+        /**
+         * Create Fly before 6.0.9-3 calls this one, and has neither of the two above
+         */
+        public ItemStack insert(final ArmBlockEntity armBlockEntity, final ItemStack stack, final boolean simulate) {
+            final PortableEngineBlockEntity engine = this.getEngine();
+            return engine != null ? engine.inventory.insertSlot(stack.copy(), 0, simulate) : stack;
+        }
+
         private static int insert(final PortableEngineBlockEntity engine, final ItemStack stack, final int limit, final boolean simulate) {
             final int count = Math.min(stack.getCount(), limit);
             return count - engine.inventory.insertSlot(stack.copyWithCount(count), 0, simulate).getCount();

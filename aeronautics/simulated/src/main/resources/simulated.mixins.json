@@ -19,6 +19,7 @@
     "dynamic_stress.KineticStatsMixin",
     "extra_kinetics.goggle_tooltips.KineticTooltipBehaviourMixin",
     "fixes.EntityBlockMultipleLayerMixin",
+    "fixes.SuperByteBufferMixin",
     "handle.ExtendoGripRenderHandlerMixin",
     "handle.HumanoidModelMixin",
     "handle.LocalPlayerMixin",

@@ -1,7 +1,6 @@
 package dev.simulated_team.simulated.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.client.AllPartialModels;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
@@ -33,7 +32,7 @@ public class SplitShaftRenderer extends KineticBlockEntityRenderer<SplitShaftBlo
             angle *= be.getRotationSpeedModifier(direction);
             angle += getRotationOffsetForPosition(be, be.getBlockPos(), axis);
 
-            final SuperByteBuffer shaft = CachedBuffers.partialFacing(AllPartialModels.ENCASED_SHAFT_HALF, be.getBlockState(), direction);
+            final SuperByteBuffer shaft = CachedBuffers.partialFacing(EncasedShaft.HALF, be.getBlockState(), direction);
             kineticRotationTransform(shaft, be, axis, angle * Mth.DEG_TO_RAD, light).renderInto(ms.last(), buffer.getBuffer(SimSheets.solid()));
         }
     }
