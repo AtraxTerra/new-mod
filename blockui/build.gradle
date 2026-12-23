@@ -1,3 +1,13 @@
 neoForge {
     mods { blockui { sourceSet sourceSets.main } }
+    unitTest {
+        enable()
+        testedMod = mods.blockui
+    }
+}
+
+dependencies {
+    // the tests use JUnit 4
+    testImplementation 'junit:junit:4.13.2'
+    testRuntimeOnly 'org.junit.vintage:junit-vintage-engine:5.13.4'
 }

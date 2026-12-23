@@ -39,7 +39,7 @@ Lancer le client de développement : `./gradlew :minecolonies:runClient`
 
 ## État du portage
 
-Vérifié automatiquement par `./gradlew :minecolonies:test` :
+Vérifié automatiquement par `./gradlew test` :
 
 - les quatre mods se chargent et s'enregistrent ;
 - toutes les données (recettes, butins, tags, recherches, quêtes, etc.) se chargent sans erreur ni avertissement ;

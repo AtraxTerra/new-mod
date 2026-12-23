@@ -34,5 +34,12 @@ subprojects {
         filesMatching('META-INF/neoforge.mods.toml') { expand(props) }
     }
 
+    dependencies {
+        testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    tasks.withType(Test).configureEach { useJUnitPlatform() }
+
     tasks.named('jar') { from(project.file('LICENSE')) }
 }

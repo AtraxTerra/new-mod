@@ -18,13 +18,7 @@ neoForge {
     }
 }
 
-dependencies {
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-}
-
 tasks.named('test') {
-    useJUnitPlatform()
     maxHeapSize = '3g'
     systemProperty 'minecolonies.root', rootDir.path
 }
