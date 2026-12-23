@@ -16,7 +16,7 @@ license="MIT"
     [[dependencies.mysticalagriculture]]
         modId="neoforge"
         mandatory=true
-        versionRange="[26.2.0.95,)"
+        versionRange="[26.2.0.93,)"
         ordering="NONE"
         side="BOTH"
     [[dependencies.mysticalagriculture]]

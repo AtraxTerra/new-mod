@@ -16,18 +16,17 @@ JDK 25 requis.
 
     ./gradlew build
 
-Les deux jars à placer dans `mods/`, côté client et côté serveur (NeoForge 26.2.0.95 ou plus récent) :
+Les deux jars à placer dans `mods/`, côté client et côté serveur (NeoForge 26.2.0.93 ou plus récent) :
 
 - `cucumber/build/libs/Cucumber-26.2-9.0.8.jar`
 - `mysticalagriculture/build/libs/MysticalAgriculture-26.2-9.0.12.jar`
 
-JEI est facultatif. Essais : `./gradlew :mysticalagriculture:runClient` et `:mysticalagriculture:runServer`.
+JEI et Jade sont facultatifs. Essais : `./gradlew :mysticalagriculture:runClient` et `:mysticalagriculture:runServer`.
 
 ## Différences avec l'original
 
 - Adaptation à l'API 26.2 (rendu, recul des attaques, tags, critères).
 - Le générateur de soulium ne fait plus planter le client : l'entité affichée reçoit un identifiant,
   et les monstres impossibles à créer en difficulté Paisible sont ignorés.
-- Jade : intégration non compilée, faute de version connue pour 26.2.
 - Almost Unified : appelé par réflexion, non testé.
 - Le guide en jeu dépend de Patchouli, qui n'a pas de version 26.2 sur son dépôt Maven.

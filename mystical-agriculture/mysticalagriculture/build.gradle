@@ -6,6 +6,8 @@ evaluationDependsOn(':cucumber')
 
 dependencies {
     implementation project(':cucumber')
+    compileOnly "maven.modrinth:jade:${jade_version}"
+    runtimeOnly "maven.modrinth:jade:${jade_version}"
     runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 }
 
@@ -36,9 +38,4 @@ neoForge {
 sourceSets.main.resources {
     srcDir 'src/generated/resources'
     exclude '.cache/**'
-}
-
-sourceSets.main.java {
-    // Jade has no known release for this Minecraft version
-    exclude 'com/blakebr0/mysticalagriculture/compat/JadeCompat.java'
 }
