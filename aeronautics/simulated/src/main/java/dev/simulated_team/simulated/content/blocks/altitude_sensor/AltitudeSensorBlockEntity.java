@@ -1,5 +1,8 @@
 package dev.simulated_team.simulated.content.blocks.altitude_sensor;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.content.equipment.clipboard.ClipboardCloneable;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -123,17 +126,20 @@ public class AltitudeSensorBlockEntity extends SmartBlockEntity implements IHave
 	}
 
 	@Override
-	protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-		super.read(tag, registries, clientPacket);
+	protected void read(final ValueInput view, final boolean clientPacket) {
+		final CompoundTag tag = TagIO.read(view);
+		super.read(view, clientPacket);
 		this.highSignal = tag.getFloatOr("high_signal", 0F);
 		this.lowSignal = tag.getFloatOr("low_signal", 0F);
 	}
 
 	@Override
-	protected void write(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-		super.write(tag, registries, clientPacket);
+	protected void write(final ValueOutput view, final boolean clientPacket) {
+		final CompoundTag tag = new CompoundTag();
+		super.write(view, clientPacket);
 		tag.putFloat("high_signal", this.highSignal);
 		tag.putFloat("low_signal", this.lowSignal);
+		TagIO.write(view, tag);
 	}
 
 	@Override
@@ -189,6 +195,6 @@ public class AltitudeSensorBlockEntity extends SmartBlockEntity implements IHave
 	}
 
 	@Override
-	public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+	public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
 	}
 }

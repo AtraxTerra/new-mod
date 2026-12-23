@@ -82,8 +82,8 @@ public class RedstoneAccumulatorBlock extends AbstractDiodeBlock implements IBE<
         final Direction facing = state.getValue(RedstoneAccumulatorBlock.FACING).getOpposite();
         final BlockPos offset = pos.relative(facing.getOpposite());
 
-        final BlockPos leftSide = pos.offset(facing.getCounterClockWise().getNormal());
-        final BlockPos rightSide = pos.offset(facing.getClockWise().getNormal());
+        final BlockPos leftSide = pos.offset(facing.getCounterClockWise().getUnitVec3i());
+        final BlockPos rightSide = pos.offset(facing.getClockWise().getUnitVec3i());
 
         final boolean leftSignal = level.getSignal(leftSide, facing.getClockWise().getOpposite()) > 0;
         final boolean rightSignal = level.getSignal(rightSide, facing.getCounterClockWise().getOpposite()) > 0;

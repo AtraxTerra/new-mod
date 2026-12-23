@@ -1,6 +1,6 @@
 package dev.simulated_team.simulated.content.blocks.swivel_bearing.link_block;
 
-import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.KineticBlockEntityRenderer;
 import dev.simulated_team.simulated.content.blocks.swivel_bearing.SwivelBearingBlock;
 import dev.simulated_team.simulated.index.SimPartialModels;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;

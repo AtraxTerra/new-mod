@@ -96,9 +96,9 @@ public class EndSeaRenderer {
         final Vector3dc renderOrigin = EndSeaShadowRenderer.getLastRenderOrigin();
 
         final PoseStack poseStack = new PoseStack();
-        poseStack.translate(renderOrigin.x() - camera.getPosition().x, 0.0, renderOrigin.z() - camera.getPosition().z);
+        poseStack.translate(renderOrigin.x() - camera.position().x, 0.0, renderOrigin.z() - camera.position().z);
         poseStack.scale(EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS, 1.0f, EndSeaShadowRenderer.SHADOW_VOLUME_RADIUS);
-        poseStack.translate(0.0, physics.startY() - camera.getPosition().y, 0.0);
+        poseStack.translate(0.0, physics.startY() - camera.position().y, 0.0);
 
         final ShaderUniform volumeSize = shader.getUniform("ShadowVolumeSize");
         if (volumeSize != null) {

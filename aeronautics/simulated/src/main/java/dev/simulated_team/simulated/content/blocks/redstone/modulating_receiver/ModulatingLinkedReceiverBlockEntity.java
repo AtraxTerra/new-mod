@@ -1,6 +1,9 @@
 package dev.simulated_team.simulated.content.blocks.redstone.modulating_receiver;
 
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.content.equipment.clipboard.ClipboardCloneable;
 import dev.simulated_team.simulated.content.blocks.redstone.AbstractLinkedReceiverBlockEntity;
 import net.minecraft.client.Minecraft;
@@ -94,16 +97,19 @@ public class ModulatingLinkedReceiverBlockEntity extends AbstractLinkedReceiverB
     }
 
     @Override
-    public void write(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
+    public void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag compound = new CompoundTag();
         compound.putInt("MinRange", this.minRange);
         compound.putInt("MaxRange", this.maxRange);
         compound.putDouble("DistanceToClosest", this.distanceToClosest);
 
-        super.write(compound, registries, clientPacket);
+        super.write(view, clientPacket);
+        TagIO.write(view, compound);
     }
 
     @Override
-    protected void read(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag compound = TagIO.read(view);
         this.distanceToClosest = compound.getDoubleOr("DistanceToClosest", 0D);
 
         if (!clientPacket ||
@@ -113,7 +119,7 @@ public class ModulatingLinkedReceiverBlockEntity extends AbstractLinkedReceiverB
             this.maxRange = compound.getIntOr("MaxRange", 0);
         }
 
-        super.read(compound, registries, clientPacket);
+        super.read(view, clientPacket);
     }
 
     @Override

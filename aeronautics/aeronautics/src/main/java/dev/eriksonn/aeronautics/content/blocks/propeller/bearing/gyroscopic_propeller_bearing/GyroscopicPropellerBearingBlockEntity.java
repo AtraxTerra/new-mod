@@ -1,5 +1,8 @@
 package dev.eriksonn.aeronautics.content.blocks.propeller.bearing.gyroscopic_propeller_bearing;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.client.content.contraptions.DirectionalExtenderScrollOptionSlot;
 import com.zurrtum.create.content.contraptions.bearing.BearingBlock;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
@@ -53,16 +56,19 @@ public class GyroscopicPropellerBearingBlockEntity extends PropellerBearingBlock
     }
 
     @Override
-    public void write(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
+    public void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag compound = new CompoundTag();
         compound.putBoolean("IsPowered", this.powered);
-        super.write(compound, registries, clientPacket);
+        super.write(view, clientPacket);
+        TagIO.write(view, compound);
     }
 
     @Override
-    protected void read(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag compound = TagIO.read(view);
         this.powered = compound.getBooleanOr("IsPowered", false);
 
-        super.read(compound, registries, clientPacket);
+        super.read(view, clientPacket);
     }
 
     public void tick() {

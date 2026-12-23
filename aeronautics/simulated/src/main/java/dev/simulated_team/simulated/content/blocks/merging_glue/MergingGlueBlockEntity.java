@@ -1,5 +1,8 @@
 package dev.simulated_team.simulated.content.blocks.merging_glue;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import dev.ryanhcode.sable.Sable;
@@ -179,24 +182,27 @@ public class MergingGlueBlockEntity extends SmartBlockEntity implements BlockEnt
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 
     @Override
-    protected void write(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag tag = new CompoundTag();
+        super.write(view, clientPacket);
 
         tag.putBoolean("Controller", this.isController);
 
         if (this.partnerPosition != null) {
             tag.putLong("PartnerPosition", this.partnerPosition.asLong());
         }
+        TagIO.write(view, tag);
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag tag = TagIO.read(view);
+        super.read(view, clientPacket);
 
         this.isController = tag.getBooleanOr("Controller", false);
 
@@ -264,8 +270,8 @@ public class MergingGlueBlockEntity extends SmartBlockEntity implements BlockEnt
             this.endPartnerOrientation.rotateY(turns * ninety);
             this.endRotation = SimAssemblyHelper.rotationFrom90DegRots(-turns);
         } else {
-            final Vec3i normal = direction.getNormal();
-            final Vec3i partnerNormal = partnerDirection.getNormal();
+            final Vec3i normal = direction.getUnitVec3i();
+            final Vec3i partnerNormal = partnerDirection.getUnitVec3i();
 
             double angle = Math.atan2(partnerNormal.getX(), partnerNormal.getZ()) - Math.atan2(normal.getX(), normal.getZ());
             if (direction.getAxis() == partnerDirection.getAxis()) {

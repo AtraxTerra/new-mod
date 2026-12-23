@@ -1,5 +1,8 @@
 package dev.simulated_team.simulated.content.blocks.auger_shaft;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.content.kinetics.base.IRotate;
 import com.zurrtum.create.content.kinetics.base.KineticBlock;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
@@ -294,8 +297,10 @@ public class AugerShaftBlockEntity extends KineticBlockEntity implements ItemRec
     }
 
     @Override
-    protected void write(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag compound = new CompoundTag();
+        final HolderLookup.Provider registries = TagIO.registries(this.getLevel());
+        super.write(view, clientPacket);
 
         compound.put("Inventory", this.inventory.write(registries));
         compound.put("ActorInventory", this.actorInventory.write(registries));
@@ -303,11 +308,14 @@ public class AugerShaftBlockEntity extends KineticBlockEntity implements ItemRec
         if (!clientPacket) {
             compound.putFloat("Progress", this.updateTracker.getValue());
         }
+        TagIO.write(view, compound);
     }
 
     @Override
-    protected void read(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag compound = TagIO.read(view);
+        final HolderLookup.Provider registries = view.lookup();
+        super.read(view, clientPacket);
 
         this.inventory.read(registries, compound.getCompoundOrEmpty("Inventory"));
         this.actorInventory.read(registries, compound.getCompoundOrEmpty("ActorInventory"));
@@ -344,7 +352,7 @@ public class AugerShaftBlockEntity extends KineticBlockEntity implements ItemRec
 
         final int count = this.inventory.slot.getStack().getCount();
         if (count > 0) {
-            CreateLang.translate("tooltip.chute.contains", Component.translatable(this.inventory.slot.getStack().getDescriptionId())
+            CreateLang.translate("tooltip.chute.contains", Component.translatable(this.inventory.slot.getStack().getItem().getDescriptionId())
                             .getString(), count)
                     .style(ChatFormatting.GREEN)
                     .forGoggles(tooltip);

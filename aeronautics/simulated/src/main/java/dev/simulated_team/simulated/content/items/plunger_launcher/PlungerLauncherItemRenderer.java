@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.items.plunger_launcher;
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.content.equipment.zapper.ShootableGadgetRenderHandler;
@@ -19,7 +20,7 @@ import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -96,11 +97,11 @@ public class PlungerLauncherItemRenderer extends CustomRenderedItemModelRenderer
             }
         }
 
-        body.light(light).renderInto(ms, buffer.getBuffer(RenderType.solid()));
-        joint.light(light).renderInto(ms, buffer.getBuffer(RenderType.solid()));
+        body.light(light).renderInto(ms.last(), buffer.getBuffer(SimSheets.solid()));
+        joint.light(light).renderInto(ms.last(), buffer.getBuffer(SimSheets.solid()));
 
         ms.translate(0, 0, 3 / 16f);
-        spool.light(light).renderInto(ms, buffer.getBuffer(RenderType.solid()));
+        spool.light(light).renderInto(ms.last(), buffer.getBuffer(SimSheets.solid()));
         ms.popPose();
     }
 
@@ -121,7 +122,7 @@ public class PlungerLauncherItemRenderer extends CustomRenderedItemModelRenderer
 
                 final Vec3 focusPos1 = LaunchedPlungerEntityRenderer.getFirstPersonFocusPos(0f);
                 for (int i = 0; i < Math.random() * 4; i++) {
-                    final Vec3 m2 = VecHelper.offsetRandomly(player.getViewVector(0), player.level().random, 0.5f);
+                    final Vec3 m2 = VecHelper.offsetRandomly(player.getViewVector(0), player.level().getRandom(), 0.5f);
                     player.level().addParticle(new AirParticleData(1, 1 / 4f), focusPos1.x, focusPos1.y, focusPos1.z, m2.x, m2.y, m2.z);
                 }
 

@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.content.blocks.rope.strand.client;
 
+import net.minecraft.util.LightCoordsUtil;
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.AllBlocks;
@@ -17,7 +19,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,7 +45,7 @@ public class RopeStrandRenderer {
 
         final SuperByteBuffer middle = CachedBuffers.partialFacing(SimPartialModels.ROPE, AllBlocks.ROPE.getDefaultState(), Direction.NORTH);
         final SuperByteBuffer knot = CachedBuffers.partialFacing(SimPartialModels.ROPE_KNOT, AllBlocks.ROPE.getDefaultState(), Direction.NORTH);
-        final VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+        final VertexConsumer vb = buffer.getBuffer(SimSheets.solid());
 
         final SubLevel subLevel = Sable.HELPER.getContaining(be);
         Pose3dc containingPose = null;
@@ -89,17 +91,17 @@ public class RopeStrandRenderer {
                 ps.mulPose(orientation);
                 ps.translate(-0.5, -0.5, -0.5);
                 final BlockPos pos = BlockPos.containing(globalRenderPos.x, globalRenderPos.y, globalRenderPos.z);
-                final int worldLight = LevelRenderer.getLightColor(level, pos);
+                final int worldLight = LightCoordsUtil.getLightCoords(level, pos);
 
                 if (i > 1) {
                     knot.light(worldLight)
-                            .renderInto(ps, vb);
+                            .renderInto(ps.last(), vb);
                 }
                 ps.translate(0.0, 0.5, 0.0);
                 ps.scale(1.0f, (float) length, 1.0f);
 
                 middle.light(worldLight)
-                        .renderInto(ps, vb);
+                        .renderInto(ps.last(), vb);
                 ps.popPose();
             }
             ps.popPose();

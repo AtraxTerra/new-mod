@@ -1,5 +1,9 @@
 package dev.simulated_team.simulated.content.blocks.gimbal_sensor;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
+import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.Create;
@@ -88,7 +92,7 @@ public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGo
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         behaviours.add((this.axisBehaviour = new GimbalSensorScrollValueBehaviour(this)).between(-90, 90));
         this.axisBehaviour.primaryValue = 45;
         this.axisBehaviour.secondaryValue = 45;
@@ -112,7 +116,7 @@ public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGo
         if (subLevel == null)
             return;
 
-        final Vector3d ld = JOMLConversion.toJOML(Vec3.atLowerCornerOf(Direction.DOWN.getNormal()));
+        final Vector3d ld = JOMLConversion.toJOML(Vec3.atLowerCornerOf(Direction.DOWN.getUnitVec3i()));
         subLevel.logicalPose().orientation().transformInverse(ld);
 
         this.XAngle = ld.y() < 0 || ld.z() * ld.z() > 0.001 ? atan2(ld.z(), -ld.y()) : 0;
@@ -126,9 +130,9 @@ public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGo
     }
 
     public void randomNudge() {
-        final Vec3 v = (VecHelper.offsetRandomly(new Vec3(0, 0, 0), this.level.random, 0.2f));
+        final Vec3 v = (VecHelper.offsetRandomly(new Vec3(0, 0, 0), this.level.getRandom(), 0.2f));
         this.angleVelocities.set(v.x, v.y, v.z);
-        this.eulerAngles.set(0, 0, this.level.random.nextFloat() * Math.PI * 2);
+        this.eulerAngles.set(0, 0, this.level.getRandom().nextFloat() * Math.PI * 2);
     }
 
     void animateClientRotation(final SubLevel subLevel, final Pose3dc pose) {
@@ -147,7 +151,7 @@ public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGo
 
         this.addCompassTorque(pose, acceleration, target);
         if (this.compassTarget.isRandom())
-            acceleration.z += (2 * this.level.random.nextFloat() - 1) * 2.1;
+            acceleration.z += (2 * this.level.getRandom().nextFloat() - 1) * 2.1;
 
         acceleration.div(this.angleInertia);
         final Vector3d relativeVelocity = this.angleVelocities.add(shellVelocity, new Vector3d());
@@ -300,8 +304,9 @@ public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGo
     }
 
     @Override
-    protected void write(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag tag = new CompoundTag();
+        super.write(view, clientPacket);
 
         final CompoundTag powers = new CompoundTag();
         for (final Map.Entry<Direction, Integer> entry : this.redstoneMap.entrySet()) {
@@ -320,11 +325,13 @@ public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGo
         tag.putDouble("zz_angle", this.ZAngle);
 
         tag.put("Powers", powers);
+        TagIO.write(view, tag);
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag tag = TagIO.read(view);
+        super.read(view, clientPacket);
 
         if (tag.contains("Powers")) {
             final CompoundTag powers = (CompoundTag) tag.get("Powers");
@@ -403,17 +410,20 @@ public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGo
         }
 
         @Override
-        public void write(final CompoundTag nbt, final HolderLookup.Provider registries, final boolean clientPacket) {
+        public void write(final ValueOutput view, final boolean clientPacket) {
+            final CompoundTag nbt = new CompoundTag();
             nbt.putInt("ScrollValue1", this.primaryValue);
             nbt.putInt("ScrollValue2", this.secondaryValue);
-            super.write(nbt, registries, clientPacket);
+            super.write(view, clientPacket);
+            TagIO.write(view, nbt);
         }
 
         @Override
-        public void read(final CompoundTag nbt, final HolderLookup.Provider registries, final boolean clientPacket) {
+        public void read(final ValueInput view, final boolean clientPacket) {
+            final CompoundTag nbt = TagIO.read(view);
             this.primaryValue = nbt.getIntOr("ScrollValue1", 0);
             this.secondaryValue = nbt.getIntOr("ScrollValue2", 0);
-            super.read(nbt, registries, clientPacket);
+            super.read(view, clientPacket);
         }
 
         @Override
@@ -562,7 +572,7 @@ public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGo
             if (!this.isRandom) {
                 this.target.set(0, 0, -1);
             } else {
-                final RandomSource r = level.random;
+                final RandomSource r = level.getRandom();
                 if (this.randomTargetTimer-- < 0) {
 
                     final float radius = 1.0f;
@@ -570,7 +580,7 @@ public class GimbalSensorBlockEntity extends SmartBlockEntity implements IHaveGo
                             (r.nextFloat() - .5f) * 2 * radius,
                             (r.nextFloat() - .5f) * 2 * radius,
                             (r.nextFloat() - .5f) * 2 * radius);
-                    this.randomTargetTimer = level.random.nextInt(5, 15);
+                    this.randomTargetTimer = level.getRandom().nextInt(5, 15);
                 }
                 final float nudge = 0.3f;
                 this.randomTarget.add(

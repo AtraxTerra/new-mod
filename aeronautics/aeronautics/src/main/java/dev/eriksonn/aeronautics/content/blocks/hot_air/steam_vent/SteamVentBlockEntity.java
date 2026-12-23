@@ -1,5 +1,8 @@
 package dev.eriksonn.aeronautics.content.blocks.hot_air.steam_vent;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.client.content.contraptions.DirectionalExtenderScrollOptionSlot;
@@ -77,7 +80,7 @@ public class SteamVentBlockEntity extends SmartBlockEntity implements BlockEntit
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         final AeroBlockConfigs config = AeroConfig.server().blocks;
         this.setMaxCapacity(config.steamVentMaxHotAir.get());
         this.steamAmountBehaviour = new SteamVentValueBehaviour(SCROLL_OPTION_TITLE, this,
@@ -278,19 +281,22 @@ public class SteamVentBlockEntity extends SmartBlockEntity implements BlockEntit
     }
 
     @Override
-    protected void write(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag tag = new CompoundTag();
+        super.write(view, clientPacket);
 
         tag.putInt("SignalStrength", this.signalStrength);
         tag.putInt("RawSignalStrength", this.rawSignalStrength);
         if (clientPacket) {
             ClientBalloonInfo.writeToNBT(tag, (ServerBalloon) this.currentBalloon);
         }
+        TagIO.write(view, tag);
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag tag = TagIO.read(view);
+        super.read(view, clientPacket);
 
         this.signalStrength = tag.getIntOr("SignalStrength", 0);
         this.rawSignalStrength = tag.getIntOr("RawSignalStrength", 0);

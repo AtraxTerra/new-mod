@@ -1,5 +1,8 @@
 package dev.simulated_team.simulated.content.blocks.lasers.laser_pointer;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.content.equipment.clipboard.ClipboardCloneable;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -46,7 +49,7 @@ public class LaserPointerBlockEntity extends AbstractLaserBlockEntity implements
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         final int rangeMax = SimConfigService.INSTANCE.server().blocks.laserPointerRange.get();
         this.range = new ScrollValueBehaviour(
                 SimLang.translate("laser_pointer.max_length").component(), this, new RangeValueBoxTransform()
@@ -99,23 +102,26 @@ public class LaserPointerBlockEntity extends AbstractLaserBlockEntity implements
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag tag = TagIO.read(view);
         this.laserColor = tag.contains("LaserColor") ? tag.getIntOr("LaserColor", 0) : SimColors.MEDIA_OURPLE;
         this.bestPower = tag.getIntOr("BestPower", 0);
         this.rainbow = tag.getBooleanOr("Rainbow", false);
 
         this.currentHitPos = this.readHitPos(tag);
-        super.read(tag, registries, clientPacket);
+        super.read(view, clientPacket);
     }
 
     @Override
-    protected void write(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag tag = new CompoundTag();
         tag.putInt("LaserColor", this.laserColor);
         tag.putInt("BestPower", this.bestPower);
         tag.putBoolean("Rainbow", this.isRainbow());
 
         this.writeHitPos(tag);
-        super.write(tag, registries, clientPacket);
+        super.write(view, clientPacket);
+        TagIO.write(view, tag);
     }
 
     private void writeHitPos(final CompoundTag tag) {

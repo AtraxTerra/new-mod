@@ -14,7 +14,7 @@ import com.zurrtum.create.catnip.math.Pointing;
 import com.zurrtum.create.client.ponder.api.PonderPalette;
 import com.zurrtum.create.client.ponder.api.element.ElementLink;
 import com.zurrtum.create.client.ponder.api.element.EntityElement;
-import net.createmod.ponder.api.scene.*;
+import com.zurrtum.create.client.ponder.api.scene.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
@@ -125,13 +125,13 @@ public class AugerShaftScenes {
                 .attachKeyFrame()
                 .colored(PonderPalette.RED)
                 .text("Items cannot be inserted or extracted from the Auger Cog...")
-                .pointAt(invalidSideFunnel.getCenter())
+                .pointAt(Vec3.atCenterOf(invalidSideFunnel))
                 .placeNearTarget();
         scene.idle(80);
         overlay.showOutlineWithText(select.position(invalidFunnel), 60)
                 .colored(PonderPalette.RED)
                 .text("...or either end of the Auger")
-                .pointAt(invalidFunnel.getCenter())
+                .pointAt(Vec3.atCenterOf(invalidFunnel))
                 .placeNearTarget();
         scene.idle(80);
         world.showSection(validFunnel, Direction.DOWN);

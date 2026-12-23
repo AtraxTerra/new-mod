@@ -1,5 +1,8 @@
 package dev.eriksonn.aeronautics.content.blocks.propeller.small;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import dev.eriksonn.aeronautics.content.blocks.propeller.behaviour.PropellerActorBehaviour;
@@ -33,7 +36,7 @@ public abstract class BasePropellerBlockEntity extends KineticBlockEntity implem
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
 
         this.prop = this.createBehavior();
@@ -137,15 +140,18 @@ public abstract class BasePropellerBlockEntity extends KineticBlockEntity implem
     }
 
     @Override
-    protected void write(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag compound = new CompoundTag();
+        super.write(view, clientPacket);
 
         compound.putFloat("RotationSpeed", this.rotationSpeed);
+        TagIO.write(view, compound);
     }
 
     @Override
-    protected void read(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag compound = TagIO.read(view);
+        super.read(view, clientPacket);
 
         this.rotationSpeed = compound.getFloatOr("RotationSpeed", 0F);
     }

@@ -53,7 +53,7 @@ public class ClientHandleHandler extends BlockHoldInteraction {
     @Override
     public boolean activeTick(final Level level, final LocalPlayer player) {
         final BlockPos interactionPos = this.getInteractionPos();
-        final ChunkPos chunk = new ChunkPos(interactionPos);
+        final ChunkPos chunk = ChunkPos.containing(interactionPos);
 
         final SubLevelContainer container = SubLevelContainer.getContainer(level);
         assert container != null;
@@ -81,7 +81,7 @@ public class ClientHandleHandler extends BlockHoldInteraction {
         final Minecraft minecraft = Minecraft.getInstance();
 
         // force constant swinging for "animation" in first person
-        if (!minecraft.gameRenderer.getMainCamera().isDetached()) {
+        if (!minecraft.gameRenderer.mainCamera().isDetached()) {
             player.swingTime = 0;
             player.swinging = true;
             player.swingingArm = InteractionHand.MAIN_HAND;

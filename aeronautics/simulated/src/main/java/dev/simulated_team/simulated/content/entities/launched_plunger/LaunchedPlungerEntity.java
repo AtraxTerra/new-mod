@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.entities.launched_plunger;
 
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.level.storage.ValueOutput;
 import dev.ryanhcode.sable.compat.TagIO;
 import net.minecraft.world.level.storage.ValueInput;
@@ -154,7 +155,7 @@ public class LaunchedPlungerEntity extends ThrowableProjectile {
 
         if (this.getData(IS_PLUNGED)) {
             this.setDeltaMovement(Vec3.ZERO);
-            this.lookAt(EntityAnchorArgument.Anchor.FEET, this.position().add(Vec3.atLowerCornerOf(this.getData(PLUNGED_DIRECTION).getNormal()).scale(0.05f)));
+            this.lookAt(EntityAnchorArgument.Anchor.FEET, this.position().add(Vec3.atLowerCornerOf(this.getData(PLUNGED_DIRECTION).getUnitVec3i()).scale(0.05f)));
 
             if (this.firstTick) {
                 this.plungedTime = 20;
@@ -194,7 +195,7 @@ public class LaunchedPlungerEntity extends ThrowableProjectile {
         Vec3 pos = this.getPosition(partialTick);
 
         if (this.isPlunged()) {
-            pos = pos.add(Vec3.atLowerCornerOf(this.getData(PLUNGED_DIRECTION).getNormal()).scale(0.6));
+            pos = pos.add(Vec3.atLowerCornerOf(this.getData(PLUNGED_DIRECTION).getUnitVec3i()).scale(0.6));
         }
 
         return pos;
@@ -207,7 +208,7 @@ public class LaunchedPlungerEntity extends ThrowableProjectile {
         Vec3 pos = this.position();
 
         if (this.isPlunged()) {
-            pos = pos.add(Vec3.atLowerCornerOf(this.getData(PLUNGED_DIRECTION).getNormal()).scale(0.6));
+            pos = pos.add(Vec3.atLowerCornerOf(this.getData(PLUNGED_DIRECTION).getUnitVec3i()).scale(0.6));
         }
 
         return pos;
@@ -356,7 +357,7 @@ public class LaunchedPlungerEntity extends ThrowableProjectile {
         this.removeConstraint();
 
         if (!this.level().isClientSide()) {
-            this.playSound(SimSoundEvents.PLUNGER_RELEASE.event(), 1.0f, 0.9f + 0.2f * this.level().random.nextFloat());
+            this.playSound(SimSoundEvents.PLUNGER_RELEASE.event(), 1.0f, 0.9f + 0.2f * this.level().getRandom().nextFloat());
             LaunchedPlungerServerHandler.removeLaunchedPlunger(this.level(), this);
         }
 
@@ -372,7 +373,7 @@ public class LaunchedPlungerEntity extends ThrowableProjectile {
     protected void addAdditionalSaveData(final ValueOutput output) {
         final CompoundTag compoundTag = new CompoundTag();
         final Optional<UUID> other = this.getData(OTHER_PLUNGER);
-        other.ifPresent(value -> compoundTag.putUUID("OtherPlunger", value));
+        other.ifPresent(value -> compoundTag.store("OtherPlunger", UUIDUtil.CODEC, value));
 
         compoundTag.put("PlungedBlockPos", NbtUtils.writeBlockPos(this.getData(PLUNGED_BLOCK_POS)));
         compoundTag.put("TargetPos", VecHelper.writeNBT(this.getData(TARGET_POS)));
@@ -397,7 +398,7 @@ public class LaunchedPlungerEntity extends ThrowableProjectile {
         this.setData(IS_FIRST, compoundTag.getBooleanOr("IsFirst", false));
 
         if (compoundTag.contains("OtherPlunger")) {
-            this.setData(OTHER_PLUNGER, Optional.of(compoundTag.getUUID("OtherPlunger")));
+            this.setData(OTHER_PLUNGER, Optional.of(compoundTag.read("OtherPlunger", UUIDUtil.CODEC).orElseThrow()));
         }
 
         super.readAdditionalSaveData(input);

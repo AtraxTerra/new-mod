@@ -1,5 +1,8 @@
 package dev.simulated_team.simulated.content.blocks.nameplate;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.content.equipment.clipboard.ClipboardCloneable;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -109,7 +112,7 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
      * this method is only called on the server. Data is synced to the client when data is sent afterwards
      */
     public void checkAndUpdateController(final DyeColor color, final Direction facing) {
-        final BlockPos leftPos = this.getBlockPos().offset(facing.getClockWise(Direction.Axis.Y).getNormal());
+        final BlockPos leftPos = this.getBlockPos().offset(facing.getClockWise(Direction.Axis.Y).getUnitVec3i());
 
         final boolean wasController = this.controller;
         final BlockState leftState = this.getLevel().getBlockState(leftPos);
@@ -177,8 +180,8 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
             return getClosestDistance(nbe.findController(), point);
         }
 
-        final Vec3i dir = nbe.getBlockState().getValue(NameplateBlock.FACING).getCounterClockWise().getNormal();
-        Vec3 A = nbe.getBlockPos().getCenter();
+        final Vec3i dir = nbe.getBlockState().getValue(NameplateBlock.FACING).getCounterClockWise().getUnitVec3i();
+        Vec3 A = Vec3.atCenterOf(nbe.getBlockPos());
         Vec3 B = A.add(dir.getX() * nbe.controllerWidth, dir.getY() * nbe.controllerWidth, dir.getZ() * nbe.controllerWidth);
         final SubLevel subLevel = Sable.HELPER.getContaining(nbe);
         if (subLevel != null) {
@@ -313,8 +316,9 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
     }
 
     @Override
-    protected void write(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag tag = new CompoundTag();
+        super.write(view, clientPacket);
 
         tag.putInt("TextColor", this.textColor.getId());
         tag.putBoolean("Glow", this.glowing);
@@ -328,11 +332,13 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
         } else {
             tag.put("ControllerPos", NbtUtils.writeBlockPos(this.controllerPos));
         }
+        TagIO.write(view, tag);
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag tag = TagIO.read(view);
+        super.read(view, clientPacket);
 
         this.textColor = DyeColor.byId(tag.getIntOr("TextColor", 0));
         this.glowing = tag.getBooleanOr("Glow", false);
@@ -362,7 +368,7 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
         }
 
         final Direction facing = this.getBlockState().getValue(NameplateBlock.FACING);
-        final Vec3i off = facing.getCounterClockWise(Direction.Axis.Y).getNormal();
+        final Vec3i off = facing.getCounterClockWise(Direction.Axis.Y).getUnitVec3i();
 
         final AABB bounds = AABB.encapsulatingFullBlocks(this.getBlockPos(), this.getBlockPos().offset(off.multiply(this.controllerWidth - 1)));
         return bounds;
@@ -406,7 +412,7 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 }

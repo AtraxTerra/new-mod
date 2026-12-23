@@ -1,5 +1,9 @@
 package dev.simulated_team.simulated.content.blocks.steering_wheel;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
+import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.AllSoundEvents;
@@ -80,7 +84,7 @@ public class SteeringWheelBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         behaviours.add(new HoldTipBehaviour(this, SteeringWheelBlockEntity::holdTipGetter));
         behaviours.add(this.angleInput = new SteeringWheelScrollValueBehaviour(this).between(1, 360));
         this.angleInput.value = 180;
@@ -223,8 +227,9 @@ public class SteeringWheelBlockEntity extends GeneratingKineticBlockEntity {
     }
 
     @Override
-    protected void write(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag compound = new CompoundTag();
+        super.write(view, clientPacket);
 
         compound.putFloat("Angle", this.angle);
         compound.putFloat("TargetAngle", this.targetAngle);
@@ -237,17 +242,21 @@ public class SteeringWheelBlockEntity extends GeneratingKineticBlockEntity {
         }
 
         compound.put("Material", NbtUtils.writeBlockState(this.material));
+        TagIO.write(view, compound);
     }
 
     @Override
-    public void writeSafe(final CompoundTag compound, final HolderLookup.Provider registries) {
-        super.writeSafe(compound, registries);
+    public void writeSafe(final ValueOutput view) {
+        final CompoundTag compound = new CompoundTag();
+        super.writeSafe(view);
         compound.put("Material", NbtUtils.writeBlockState(this.material));
+        TagIO.write(view, compound);
     }
 
     @Override
-    protected void read(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag compound = TagIO.read(view);
+        super.read(view, clientPacket);
         // todo pr create to validate this for all scroll value behaviours
         this.angleInput.value = Mth.clamp(this.angleInput.value, 1, 360);
 

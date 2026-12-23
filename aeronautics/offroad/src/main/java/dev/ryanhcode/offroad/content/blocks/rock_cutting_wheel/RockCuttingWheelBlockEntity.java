@@ -39,7 +39,7 @@ public class RockCuttingWheelBlockEntity extends SmartBlockEntity {
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
     }
 
     @Override

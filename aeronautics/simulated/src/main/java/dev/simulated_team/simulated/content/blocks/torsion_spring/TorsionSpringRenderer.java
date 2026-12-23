@@ -1,15 +1,16 @@
 package dev.simulated_team.simulated.content.blocks.torsion_spring;
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.AllPartialModels;
 import com.zurrtum.create.content.contraptions.bearing.BearingBlock;
-import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.KineticBlockEntityRenderer;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import dev.simulated_team.simulated.index.SimPartialModels;
 import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -38,11 +39,11 @@ public class TorsionSpringRenderer extends KineticBlockEntityRenderer<TorsionSpr
             spring.rotateCentered(AngleHelper.rad(AngleHelper.horizontalAngle(facing.getOpposite())), Direction.UP);
         }
         spring.rotateCentered(AngleHelper.rad(-90 - AngleHelper.verticalAngle(facing)), Direction.EAST);
-        spring.renderInto(ms, buffer.getBuffer(RenderType.solid()));
+        spring.renderInto(ms.last(), buffer.getBuffer(SimSheets.solid()));
 
         final SuperByteBuffer shaftOut = CachedBuffers.partialFacing(AllPartialModels.SHAFT_HALF, be.getBlockState(), facing);
         kineticRotationTransform(shaftOut, be, facing.getAxis(), getAngleForBe(be.getExtraKinetics(), be.getBlockPos(), facing.getAxis()), light);
-        shaftOut.renderInto(ms, buffer.getBuffer(RenderType.solid()));
+        shaftOut.renderInto(ms.last(), buffer.getBuffer(SimSheets.solid()));
     }
 
     @Override

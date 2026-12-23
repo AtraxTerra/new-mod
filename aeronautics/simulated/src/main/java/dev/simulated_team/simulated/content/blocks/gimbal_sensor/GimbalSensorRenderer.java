@@ -1,9 +1,10 @@
 package dev.simulated_team.simulated.content.blocks.gimbal_sensor;
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
-import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.SafeBlockEntityRenderer;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import dev.simulated_team.simulated.index.SimPartialModels;
@@ -11,7 +12,7 @@ import dev.simulated_team.simulated.util.SimColors;
 import dev.simulated_team.simulated.util.SimDirectionUtil;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -30,7 +31,7 @@ public class GimbalSensorRenderer extends SafeBlockEntityRenderer<GimbalSensorBl
             return;
         }
 
-        final VertexConsumer vb = buffer.getBuffer(RenderType.cutout());
+        final VertexConsumer vb = buffer.getBuffer(SimSheets.cutout());
         final Quaternionf Q = be.getBaseQuaternion();
 
         // Render Redstone Indicators
@@ -47,7 +48,7 @@ public class GimbalSensorRenderer extends SafeBlockEntityRenderer<GimbalSensorBl
             // int color = (signalStrength > 0) ? 0xCD0000 : 0x630002; // Digital indicators (on/off only)
             indicator.light(light)
                     .color(color)
-                    .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                    .renderInto(ms.last(), buffer.getBuffer(SimSheets.cutout()));
 
             ms.popPose();
         }
@@ -65,6 +66,6 @@ public class GimbalSensorRenderer extends SafeBlockEntityRenderer<GimbalSensorBl
         final SuperByteBuffer buf = CachedBuffers.partial(model, te.getBlockState());
         buf.rotateCentered(Q);
         buf.translate(0.5, 0.5, 0.5);
-        buf.light(light).renderInto(ms, vb);
+        buf.light(light).renderInto(ms.last(), vb);
     }
 }

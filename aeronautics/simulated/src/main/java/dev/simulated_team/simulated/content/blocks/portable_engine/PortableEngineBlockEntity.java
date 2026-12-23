@@ -1,6 +1,9 @@
 package dev.simulated_team.simulated.content.blocks.portable_engine;
 
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.content.contraptions.IControlContraption;
@@ -96,7 +99,7 @@ public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity impl
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         this.movementDirection = new ScrollOptionBehaviour(WindmillBearingBlockEntity.RotationDirection.class,
                 Component.translatable("create.contraptions.windmill.rotation_direction"), this, new PortableEngineValueBoxTransform());
         this.movementDirection.withCallback(t -> this.onDirectionChanged());
@@ -261,13 +264,13 @@ public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity impl
         if (!isLitState && isLit) {
             this.level.setBlock(this.getBlockPos(), this.getBlockState().setValue(LIT, true), 2);
             this.level.playSound(null, this.worldPosition, SimSoundEvents.PORTABLE_ENGINE_ROARS.event(), SoundSource.BLOCKS,
-                    .125f + this.level.random.nextFloat() * .125f, .75f - this.level.random.nextFloat() * .25f);
+                    .125f + this.level.getRandom().nextFloat() * .125f, .75f - this.level.getRandom().nextFloat() * .25f);
 
             Vec3 pos = VecHelper.getCenterOf(this.worldPosition);
 
             final Direction direction = this.getBlockState()
                     .getValue(BlockStateProperties.HORIZONTAL_FACING);
-            final Vec3i N = direction.getNormal();
+            final Vec3i N = direction.getUnitVec3i();
             final Vec3 N2 = new Vec3(N.getX(), N.getY(), N.getZ());
             pos = pos.add(-N.getX() * 0.53, -0.1, -N.getZ() * 0.53);
             final Vec3 speed = VecHelper.offsetRandomly(Vec3.ZERO, RandomSource.create(), 0.01f).add(N2.scale(-0.03));
@@ -324,7 +327,7 @@ public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity impl
         boolean openHatch = false;
 
         final BlockPos pos = this.getBlockPos();
-        final Vec3 center = pos.getCenter();
+        final Vec3 center = Vec3.atCenterOf(pos);
         final List<Player> players = this.level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(7.0));
 
         for (final Player player : players) {
@@ -355,7 +358,7 @@ public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity impl
         Vec3 hatchPos = VecHelper.getCenterOf(this.worldPosition);
 
         final Direction direction = this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
-        final Vec3i facingDirI = direction.getNormal();
+        final Vec3i facingDirI = direction.getUnitVec3i();
         final Vec3 facingDir = new Vec3(facingDirI.getX(), facingDirI.getY(), facingDirI.getZ());
         final Vec3 rightDir = facingDir.yRot((float) (Math.PI / 2.0));
 
@@ -401,8 +404,10 @@ public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity impl
         }
     }
 
-    public void write(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    public void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag compound = new CompoundTag();
+        final HolderLookup.Provider registries = TagIO.registries(this.getLevel());
+        super.write(view, clientPacket);
         compound.putBoolean("SuperHeated", this.superHeated);
         compound.putFloat("GeneratedSpeed", this.generatedSpeed);
         compound.putBoolean("EatingCake", this.eatingCake);
@@ -410,10 +415,13 @@ public class PortableEngineBlockEntity extends GeneratingKineticBlockEntity impl
         compound.put("Inventory", this.inventory.write(registries));
 
         compound.putInt("BurnTime", this.burnTime);
+        TagIO.write(view, compound);
     }
 
-    protected void read(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag compound = TagIO.read(view);
+        final HolderLookup.Provider registries = view.lookup();
+        super.read(view, clientPacket);
         this.superHeated = compound.getBooleanOr("SuperHeated", false);
 
         this.inventory.read(registries, compound.getCompoundOrEmpty("Inventory"));

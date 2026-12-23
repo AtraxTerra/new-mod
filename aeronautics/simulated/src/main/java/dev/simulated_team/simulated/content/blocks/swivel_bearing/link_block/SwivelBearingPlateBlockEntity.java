@@ -1,5 +1,9 @@
 package dev.simulated_team.simulated.content.blocks.swivel_bearing.link_block;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
+import net.minecraft.core.UUIDUtil;
 import com.zurrtum.create.content.kinetics.base.IRotate;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import dev.ryanhcode.sable.Sable;
@@ -88,21 +92,24 @@ public class SwivelBearingPlateBlockEntity extends KineticBlockEntity implements
     }
 
     @Override
-    protected void write(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag compound = new CompoundTag();
+        super.write(view, clientPacket);
 
         if (this.parent != null) {
             compound.put("ParentPos", NbtUtils.writeBlockPos(this.parent));
         }
 
         if (this.parentSubLevelId != null) {
-            compound.putUUID("ParentSubLevelId", this.parentSubLevelId);
+            compound.store("ParentSubLevelId", UUIDUtil.CODEC, this.parentSubLevelId);
         }
+        TagIO.write(view, compound);
     }
 
     @Override
-    protected void read(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag compound = TagIO.read(view);
+        super.read(view, clientPacket);
 
         if (compound.contains("parent")) {
             this.parent = NbtUtils.readBlockPos(compound, "parent").get();
@@ -114,7 +121,7 @@ public class SwivelBearingPlateBlockEntity extends KineticBlockEntity implements
         }
 
         if (compound.contains("ParentSubLevelId")) {
-            this.parentSubLevelId = compound.getUUID("ParentSubLevelId");
+            this.parentSubLevelId = compound.read("ParentSubLevelId", UUIDUtil.CODEC).orElseThrow();
         }
     }
 

@@ -1,5 +1,8 @@
 package dev.simulated_team.simulated.content.blocks.redstone;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.Create;
 import com.zurrtum.create.content.redstone.link.IRedstoneLinkable;
 import com.zurrtum.create.client.content.redstone.link.LinkBehaviour;
@@ -43,7 +46,7 @@ public abstract class AbstractLinkedReceiverBlockEntity extends SmartBlockEntity
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         this.createLink();
         behaviours.add(this.link);
     }
@@ -136,16 +139,19 @@ public abstract class AbstractLinkedReceiverBlockEntity extends SmartBlockEntity
     }
 
     @Override
-    public void write(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
+    public void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag compound = new CompoundTag();
         compound.putInt("Receive", this.getReceivedSignal());
         compound.putDouble("ReceivedValue", this.rawSignalValue);
         compound.putBoolean("ReceivedChanged", this.receivedSignalChanged);
-        super.write(compound, registries, clientPacket);
+        super.write(view, clientPacket);
+        TagIO.write(view, compound);
     }
 
     @Override
-    protected void read(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag compound = TagIO.read(view);
+        super.read(view, clientPacket);
         this.receivedSignal = compound.getIntOr("Receive", 0);
         this.rawSignalValue = compound.getDoubleOr("ReceivedValue", 0D);
         this.receivedSignalChanged = compound.getBooleanOr("ReceivedChanged", false);

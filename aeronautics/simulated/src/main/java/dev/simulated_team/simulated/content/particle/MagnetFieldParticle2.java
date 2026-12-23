@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.particle;
 
+import net.minecraft.util.LightCoordsUtil;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -19,7 +20,7 @@ public class MagnetFieldParticle2 extends SimpleAnimatedParticle {
                                    final double prevX, final double prevY, final double prevZ,
                                    final double nextX, final double nextY, final double nextZ,
                                    final SpriteSet sprite, final boolean negative,final int timeUntilEnd) {
-        super(world, x, y, z, sprite, world.random.nextFloat() * .5f);
+        super(world, x, y, z, sprite, world.getRandom().nextFloat() * .5f);
         this.hasPhysics = false;
         this.lifetime = 5;
 
@@ -77,7 +78,7 @@ public class MagnetFieldParticle2 extends SimpleAnimatedParticle {
         //quaternionf.set(1,1,-1,1);
         //quaternionf.set(new Quaternionf().slerp(quaternionf,partialTicks));
 
-        final Vec3 vec3 = renderInfo.getPosition();
+        final Vec3 vec3 = renderInfo.position();
         final float x = (float)(this.x - vec3.x());
         final float y = (float)(this.y - vec3.y());
         final float z = (float)(this.z - vec3.z());
@@ -117,7 +118,7 @@ public class MagnetFieldParticle2 extends SimpleAnimatedParticle {
 
     public int getLightColor(final float partialTick) {
         final BlockPos blockpos = new BlockPos((int) this.x, (int) this.y, (int) this.z);
-        return this.level.isLoaded(blockpos) ? LevelRenderer.getLightColor(this.level, blockpos) : 0;
+        return this.level.isLoaded(blockpos) ? LightCoordsUtil.getLightCoords(this.level, blockpos) : 0;
     }
 
     private void selectSprite(final int index) {

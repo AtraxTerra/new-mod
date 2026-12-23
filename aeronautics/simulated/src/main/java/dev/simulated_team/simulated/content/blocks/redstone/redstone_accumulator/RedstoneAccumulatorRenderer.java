@@ -3,14 +3,14 @@ package dev.simulated_team.simulated.content.blocks.redstone.redstone_accumulato
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.SmartBlockEntityRenderer;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.index.SimPartialModels;
 import foundry.veil.api.client.render.VeilRenderBridge;
 import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -41,7 +41,7 @@ public class RedstoneAccumulatorRenderer extends SmartBlockEntityRenderer<Redsto
         render.light(light);
         render.translate(0.5, 0, 0.5);
         render.rotateYDegrees(AngleHelper.horizontalAngle(facing)).pushPose();
-        render.renderInto(ms, buffer.getBuffer(DIODE_RENDER_TYPE));
+        render.renderInto(ms.last(), buffer.getBuffer(DIODE_RENDER_TYPE));
     }
 
     private int getLitAmount(final RedstoneAccumulatorBlockEntity be, final float partialTicks) {

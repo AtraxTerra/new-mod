@@ -1,9 +1,10 @@
 package dev.simulated_team.simulated.index;
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormatElement;
-import com.simibubi.create.foundation.render.RenderTypes;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import dev.simulated_team.simulated.Simulated;
 import foundry.veil.api.client.render.VeilRenderBridge;
 import net.minecraft.util.Util;
@@ -131,11 +132,11 @@ public final class SimRenderTypes extends RenderType {
     }
 
     public static RenderType itemGlowingSolid(boolean shadersActive) {
-        return shadersActive ? Sheets.solidBlockSheet() : RenderTypes.itemGlowingSolid();
+        return shadersActive ? SimSheets.solid() : RenderTypes.itemGlowingSolid();
     }
 
     public static RenderType itemGlowingTranslucent(boolean shadersActive) {
-        return shadersActive ? Sheets.translucentCullBlockSheet() : RenderTypes.itemGlowingTranslucent();
+        return shadersActive ? SimSheets.translucent() : RenderTypes.itemGlowingTranslucent();
     }
 
     public static RenderType spring(final Identifier texture) {

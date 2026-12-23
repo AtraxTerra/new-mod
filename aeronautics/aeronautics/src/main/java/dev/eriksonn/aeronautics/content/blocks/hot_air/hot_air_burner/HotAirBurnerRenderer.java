@@ -1,9 +1,10 @@
 package dev.eriksonn.aeronautics.content.blocks.hot_air.hot_air_burner;
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.math.Axis;
-import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.SmartBlockEntityRenderer;
 import dev.eriksonn.aeronautics.Aeronautics;
 import dev.eriksonn.aeronautics.index.AeroPartialModels;
 import dev.ryanhcode.sable.Sable;
@@ -15,7 +16,7 @@ import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import com.zurrtum.create.client.ponder.api.level.PonderLevel;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
@@ -35,10 +36,10 @@ public class HotAirBurnerRenderer extends SmartBlockEntityRenderer<HotAirBurnerB
     protected void renderSafe(final HotAirBurnerBlockEntity be, final float partialTicks, final PoseStack ms, final MultiBufferSource buffer, final int light, final int overlay) {
         final float signalStrength = Math.max(0, be.getSignalStrength() / 15F);
         final SuperByteBuffer indicator = CachedBuffers.partial(AeroPartialModels.HOT_AIR_BURNER_INDICATOR, be.getBlockState());
-        final VertexConsumer vb = buffer.getBuffer(RenderType.cutoutMipped());
+        final VertexConsumer vb = buffer.getBuffer(SimSheets.cutout());
         indicator.light(light)
                 .color(SimColors.redstone(signalStrength))
-                .renderInto(ms, vb);
+                .renderInto(ms.last(), vb);
 
         if (signalStrength <= 0.0) {
             return;

@@ -1,6 +1,7 @@
 package dev.simulated_team.simulated.neoforge.events;
 
 
+import net.neoforged.neoforge.energy.EnergyStorage;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.command.SimCommand;
 import dev.simulated_team.simulated.content.end_sea.EndSeaPhysicsData;

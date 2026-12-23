@@ -1,15 +1,16 @@
 package dev.simulated_team.simulated.content.blocks.redstone.modulating_receiver;
 
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.SmartBlockEntityRenderer;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import dev.simulated_team.simulated.index.SimPartialModels;
 import com.zurrtum.create.catnip.data.Iterate;
 import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -59,7 +60,7 @@ public class ModulatingLinkedReceiverRenderer extends SmartBlockEntityRenderer<M
             superBuffer.rotateCentered(AngleHelper.rad(-90 - AngleHelper.verticalAngle(facing)), Direction.EAST);
 
             superBuffer.light(light);
-            superBuffer.renderInto(ms, bufferSource.getBuffer(RenderType.solid()));
+            superBuffer.renderInto(ms.last(), bufferSource.getBuffer(SimSheets.solid()));
         }
     }
 }

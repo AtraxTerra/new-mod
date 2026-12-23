@@ -1,15 +1,16 @@
 package dev.eriksonn.aeronautics.content.blocks.hot_air.steam_vent;
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.SmartBlockEntityRenderer;
 import dev.simulated_team.simulated.util.SimColors;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.GasEmitterRenderHandler;
 import dev.eriksonn.aeronautics.index.AeroPartialModels;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,7 +25,7 @@ public class SteamVentRenderer extends SmartBlockEntityRenderer<SteamVentBlockEn
     protected void renderSafe(final SteamVentBlockEntity blockEntity, final float partialTicks, final PoseStack ms, final MultiBufferSource buffer, final int light, final int overlay) {
         super.renderSafe(blockEntity, partialTicks, ms, buffer, light, overlay);
 
-        final VertexConsumer cutoutConsumer = buffer.getBuffer(RenderType.cutoutMipped());
+        final VertexConsumer cutoutConsumer = buffer.getBuffer(SimSheets.cutout());
         final float signalStrength = Math.max(0, blockEntity.signalStrength / 15F);
 
         final BlockState state = blockEntity.getBlockState();
@@ -32,7 +33,7 @@ public class SteamVentRenderer extends SmartBlockEntityRenderer<SteamVentBlockEn
                 .partial(AeroPartialModels.STEAM_VENT_REDSTONE, state)
                 .light(light)
                 .color(SimColors.redstone(signalStrength))
-                .renderInto(ms, cutoutConsumer);
+                .renderInto(ms.last(), cutoutConsumer);
 
         final GasEmitterRenderHandler renderHandler = blockEntity.getRenderHandler();
         final int alpha = renderHandler.getAlpha(partialTicks);
@@ -40,7 +41,7 @@ public class SteamVentRenderer extends SmartBlockEntityRenderer<SteamVentBlockEn
         if (alpha > 2) {
 
             final float position = renderHandler.getPosition(partialTicks);
-            final VertexConsumer translucentConsumer = buffer.getBuffer(RenderType.translucent());
+            final VertexConsumer translucentConsumer = buffer.getBuffer(SimSheets.translucent());
             final SuperByteBuffer base = CachedBuffers.partial(AeroPartialModels.STEAM_VENT_BASE, state);
             final SuperByteBuffer jet = CachedBuffers.partial(AeroPartialModels.STEAM_VENT_JET, state);
 
@@ -49,13 +50,13 @@ public class SteamVentRenderer extends SmartBlockEntityRenderer<SteamVentBlockEn
             base.disableDiffuse()
                     .light(LightCoordsUtil.FULL_BRIGHT)
                     .color(255, 255, 255, alpha)
-                    .renderInto(ms, translucentConsumer);
+                    .renderInto(ms.last(), translucentConsumer);
 
             ms.translate(0.0f, (position - 1) / 3.0f, 0.0f);
             jet.disableDiffuse()
                     .light(LightCoordsUtil.FULL_BRIGHT)
                     .color(255, 255, 255, alpha)
-                    .renderInto(ms, translucentConsumer);
+                    .renderInto(ms.last(), translucentConsumer);
 
             ms.popPose();
         }

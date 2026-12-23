@@ -1,5 +1,8 @@
 package dev.ryanhcode.offroad.content.blocks.wheel_mount;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.api.schematic.requirement.SpecialBlockEntityItemRequirement;
@@ -107,7 +110,7 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         behaviours.add(this.strength = new SuspensionStrengthValueBehaviour(SCROLL_OPTION_TITLE, this, new SuspensionStrengthValueBox(0)));
         this.strength.value = 10;
     }
@@ -464,7 +467,9 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
     }
 
     @Override
-    protected void write(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag tag = new CompoundTag();
+        final HolderLookup.Provider registries = TagIO.registries(this.getLevel());
         tag.put("CurrentStack", this.getHeldItem().saveOptional(registries));
 
         if (clientPacket) {
@@ -473,11 +478,14 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
             tag.putInt("SteeringSignalStrengthRight", this.lastServerSteeringSignalRight);
         }
 
-        super.write(tag, registries, clientPacket);
+        super.write(view, clientPacket);
+        TagIO.write(view, tag);
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag tag = TagIO.read(view);
+        final HolderLookup.Provider registries = view.lookup();
         final ItemStack stack = ItemStack.parseOptional(registries, tag.getCompoundOrEmpty("CurrentStack"));
 
         this.inventory.suppressUpdate = true;
@@ -493,7 +501,7 @@ public class WheelMountBlockEntity extends KineticBlockEntity implements BlockEn
             this.onStackChanged();
         }
 
-        super.read(tag, registries, clientPacket);
+        super.read(view, clientPacket);
     }
 
     @Override

@@ -41,7 +41,7 @@ public abstract class CreateWorldScreenMixin {
             return;
         }
 
-        final Identifier location = key.get().location();
+        final Identifier location = key.get().identifier();
         final SimulatedWorldPreset simPreset = SimWorldPresets.PRESETS.get(location);
 
         if (simPreset != null) {
@@ -62,7 +62,7 @@ public abstract class CreateWorldScreenMixin {
             return;
         }
 
-        ((PrimaryLevelDataExtension) worldData).setPreset(key.get().location());
+        ((PrimaryLevelDataExtension) worldData).setPreset(key.get().identifier());
         if (holder.is(SimWorldPresets.END_SEA.id())) {
             ((PrimaryLevelDataExtension) worldData).setEndDragonFight(new EndDragonFight.Data(false, true, true, false, Optional.empty(), Optional.empty(), Optional.empty()));
         }

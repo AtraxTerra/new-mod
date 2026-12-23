@@ -1,5 +1,9 @@
 package dev.simulated_team.simulated.content.blocks.torsion_spring;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
+import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.content.kinetics.base.GeneratingKineticBlockEntity;
@@ -79,7 +83,7 @@ public class TorsionSpringBlockEntity extends KineticBlockEntity implements Extr
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         behaviours.add(this.angleInput = new TorsionSpringScrollValueBehaviour(this).between(1, 360));
         this.angleInput.onlyActiveWhen(this::showValue);
@@ -133,16 +137,19 @@ public class TorsionSpringBlockEntity extends KineticBlockEntity implements Extr
     }
 
     @Override
-    protected void write(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag compound = new CompoundTag();
+        super.write(view, clientPacket);
 
         if (this.sequencedAngleLimit >= 0)
             compound.putDouble("SequencedAngleLimit", this.sequencedAngleLimit);
+        TagIO.write(view, compound);
     }
 
     @Override
-    protected void read(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag compound = TagIO.read(view);
+        super.read(view, clientPacket);
         this.sequencedAngleLimit = compound.contains("SequencedAngleLimit") ? compound.getDoubleOr("SequencedAngleLimit", 0D) : -1;
     }
 
@@ -351,8 +358,9 @@ public class TorsionSpringBlockEntity extends KineticBlockEntity implements Extr
         }
 
         @Override
-        protected void write(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-            super.write(compound, registries, clientPacket);
+        protected void write(final ValueOutput view, final boolean clientPacket) {
+            final CompoundTag compound = new CompoundTag();
+            super.write(view, clientPacket);
             compound.putDouble("OldAngle", this.oldAngle);
             compound.putDouble("Angle", this.angle);
             compound.putDouble("TargetAngle", this.targetAngle);
@@ -365,11 +373,13 @@ public class TorsionSpringBlockEntity extends KineticBlockEntity implements Extr
 
             if (this.sequencedAngleLimit >= 0)
                 compound.putDouble("SequencedAngleLimit", this.sequencedAngleLimit);
+            TagIO.write(view, compound);
         }
 
         @Override
-        protected void read(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-            super.read(compound, registries, clientPacket);
+        protected void read(final ValueInput view, final boolean clientPacket) {
+            final CompoundTag compound = TagIO.read(view);
+            super.read(view, clientPacket);
             this.oldAngle = compound.getDoubleOr("OldAngle", 0D);
             this.angle = compound.getDoubleOr("Angle", 0D);
             this.targetAngle = compound.getDoubleOr("TargetAngle", 0D);
@@ -424,7 +434,7 @@ public class TorsionSpringBlockEntity extends KineticBlockEntity implements Extr
         @Override
         public Vec3 getLocalOffset(final LevelAccessor level, final BlockPos pos, final BlockState state) {
             return super.getLocalOffset(level, pos, state)
-                    .add(Vec3.atLowerCornerOf(state.getValue(TorsionSpringBlock.FACING).getNormal()).scale(-5 / 16f));
+                    .add(Vec3.atLowerCornerOf(state.getValue(TorsionSpringBlock.FACING).getUnitVec3i()).scale(-5 / 16f));
         }
 
         @Override

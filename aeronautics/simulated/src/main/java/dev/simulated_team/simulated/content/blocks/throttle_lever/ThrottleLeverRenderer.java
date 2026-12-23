@@ -1,9 +1,10 @@
 package dev.simulated_team.simulated.content.blocks.throttle_lever;
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.content.redstone.analogLever.AnalogLeverBlock;
-import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.SafeBlockEntityRenderer;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import com.zurrtum.create.client.flywheel.lib.transform.PoseTransformStack;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
@@ -15,7 +16,7 @@ import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -63,7 +64,7 @@ public class ThrottleLeverRenderer extends SafeBlockEntityRenderer<ThrottleLever
         }
 
         if (!VisualizationManager.supportsVisualization(be.getLevel())) {
-            final VertexConsumer vb = bufferSource.getBuffer(RenderType.cutoutMipped());
+            final VertexConsumer vb = bufferSource.getBuffer(SimSheets.cutout());
 
             final SuperByteBuffer handle = CachedBuffers.partial(SimPartialModels.THROTTLE_LEVER_HANDLE, leverState);
             final SuperByteBuffer button = CachedBuffers.partial(SimPartialModels.THROTTLE_LEVER_BUTTON, leverState);
@@ -81,18 +82,18 @@ public class ThrottleLeverRenderer extends SafeBlockEntityRenderer<ThrottleLever
             this.transformHandleExternal(handle, angle, face);
             handle
                     .light(light)
-                    .renderInto(ms, vb);
+                    .renderInto(ms.last(), vb);
 
             this.transformHandleExternal(button, angle, face)
                     .translate(0, 14 / 16f, 8 / 16f)
                     .rotateXDegrees((float) buttonAngle)
                     .translateBack(0, 14 / 16f, 8 / 16f)
                     .light(light)
-                    .renderInto(ms, vb);
+                    .renderInto(ms.last(), vb);
 
             diode.light(light)
                     .color(color)
-                    .renderInto(ms, vb);
+                    .renderInto(ms.last(), vb);
         }
 
         final Minecraft minecraft = Minecraft.getInstance();

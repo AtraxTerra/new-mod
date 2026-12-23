@@ -1,9 +1,11 @@
 package dev.ryanhcode.offroad.content.blocks.rock_cutting_wheel;
 
+import net.minecraft.util.LightCoordsUtil;
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
 import com.simibubi.create.content.contraptions.render.ContraptionMatrices;
-import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.SafeBlockEntityRenderer;
 import com.zurrtum.create.client.foundation.virtualWorld.VirtualRenderWorld;
 import dev.simulated_team.simulated.content.blocks.util.AbstractDirectionalAxisBlock;
 import dev.ryanhcode.offroad.index.OffroadPartialModels;
@@ -12,7 +14,7 @@ import com.zurrtum.create.catnip.animation.LerpedFloat;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -49,9 +51,9 @@ public class RockCuttingWheelRenderer extends SafeBlockEntityRenderer<RockCuttin
         transformBuffer(facing, state.getValue(AbstractDirectionalAxisBlock.AXIS_ALONG_FIRST_COORDINATE), wheel);
         wheel.rotateYCenteredDegrees(((LerpedFloat) context.temporaryData).getValue(AnimationTickHolder.getPartialTicks(context.world)));
 
-        wheel.light(LevelRenderer.getLightColor(renderWorld, context.localPos))
+        wheel.light(LightCoordsUtil.getLightCoords(renderWorld, context.localPos))
                 .useLevelLight(context.world, matrices.getWorld())
-                .renderInto(matrices.getViewProjection(), buffer.getBuffer(RenderType.solid()));
+                .renderInto(matrices.getViewProjection(), buffer.getBuffer(SimSheets.solid()));
     }
 
     @Override
@@ -66,7 +68,7 @@ public class RockCuttingWheelRenderer extends SafeBlockEntityRenderer<RockCuttin
             wheel.rotateYCenteredDegrees(blockEntity.getAnimatedSpeed(partialTicks));
         }
 
-        wheel.light(light).renderInto(ms, buffer.getBuffer(RenderType.solid()));
+        wheel.light(light).renderInto(ms.last(), buffer.getBuffer(SimSheets.solid()));
         ms.popPose();
     }
 }

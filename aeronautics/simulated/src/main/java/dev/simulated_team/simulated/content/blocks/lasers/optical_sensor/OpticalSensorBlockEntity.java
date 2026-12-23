@@ -1,5 +1,9 @@
 package dev.simulated_team.simulated.content.blocks.lasers.optical_sensor;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
+import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.content.equipment.clipboard.ClipboardCloneable;
@@ -83,7 +87,7 @@ public class OpticalSensorBlockEntity extends AbstractLaserBlockEntity implement
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         behaviours.add(this.filter = new FilteringBehaviour(this, new FilterValueBoxTransform()));
         final int maxRange = SimConfigService.INSTANCE.server().blocks.opticalSensorRange.get();
         behaviours.add(this.range = new RangeScrollValueBehaviour(
@@ -201,15 +205,18 @@ public class OpticalSensorBlockEntity extends AbstractLaserBlockEntity implement
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag tag = TagIO.read(view);
+        super.read(view, clientPacket);
         this.opacity = Math.clamp(tag.contains("Opacity") ? tag.getFloatOr("Opacity", 0F) : 1, 0, 1);
     }
 
     @Override
-    protected void write(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag tag = new CompoundTag();
+        super.write(view, clientPacket);
         tag.putFloat("Opacity", this.opacity);
+        TagIO.write(view, tag);
     }
 
     @Override

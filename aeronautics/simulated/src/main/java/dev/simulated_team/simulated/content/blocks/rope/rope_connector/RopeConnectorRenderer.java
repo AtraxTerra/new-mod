@@ -1,16 +1,17 @@
 package dev.simulated_team.simulated.content.blocks.rope.rope_connector;
 
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.AllBlocks;
-import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.SafeBlockEntityRenderer;
 import dev.simulated_team.simulated.content.blocks.rope.RopeStrandHolderBehavior;
 import dev.simulated_team.simulated.content.blocks.rope.strand.client.RopeStrandRenderer;
 import dev.simulated_team.simulated.index.SimPartialModels;
 import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
@@ -58,12 +59,12 @@ public class RopeConnectorRenderer extends SafeBlockEntityRenderer<RopeConnector
         final float yRot = AngleHelper.horizontalAngle(facing) + (axisAlongFirstCoordinate || facing.getAxis() != Direction.Axis.Y ? 0.0f : 90.0f);
         final float zRot = facing == Direction.UP ? 270 : facing == Direction.DOWN ? 90 : 0;
 
-        knotBuffer.translate(attachmentPoint.subtract(blockPos.getCenter()));
+        knotBuffer.translate(attachmentPoint.subtract(Vec3.atCenterOf(blockPos)));
         knotBuffer.rotateCentered((float) ((zRot) / 180 * Math.PI), Direction.SOUTH);
         knotBuffer.rotateCentered((float) ((yRot) / 180 * Math.PI), Direction.UP);
         knotBuffer.rotateCentered((float) ((zRotLast) / 180 * Math.PI), Direction.SOUTH);
 
         knotBuffer.rotateCentered((float) (Math.PI / 2.0), Direction.UP);
-        knotBuffer.renderInto(ms, buffer.getBuffer(RenderType.solid()));
+        knotBuffer.renderInto(ms.last(), buffer.getBuffer(SimSheets.solid()));
     }
 }

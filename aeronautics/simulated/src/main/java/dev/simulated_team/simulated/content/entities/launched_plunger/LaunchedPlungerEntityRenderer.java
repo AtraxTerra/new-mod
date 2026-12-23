@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.content.entities.launched_plunger;
 
+import net.minecraft.util.LightCoordsUtil;
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -26,7 +28,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -74,7 +76,7 @@ public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlunge
 
     public static Vec3 getFirstPersonFocusPos(final float pt) {
         final GameRenderer gameRenderer = Minecraft.getInstance().gameRenderer;
-        final Camera camera = gameRenderer.getMainCamera();
+        final Camera camera = gameRenderer.mainCamera();
 
         final Vector3d focusPoint = new Vector3d(PlungerLauncherItemRenderer.focusPos);
         final Quaternionf orientation = camera.rotation();
@@ -94,7 +96,7 @@ public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlunge
         }
 
         mat.transform(v4);
-        final Vec3 cameraPosition = camera.getPosition();
+        final Vec3 cameraPosition = camera.position();
         focusPoint.set(v4.x, v4.y, v4.z);
         orientation.transform(focusPoint);
 
@@ -116,11 +118,11 @@ public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlunge
         Vec3 perpendicularNormal = Vec3.ZERO;
         final Direction dir = entity.getData(LaunchedPlungerEntity.PLUNGED_DIRECTION);
         if (entity.isPlunged()) {
-            selfNormal = Vec3.atLowerCornerOf(dir.getNormal());
+            selfNormal = Vec3.atLowerCornerOf(dir.getUnitVec3i());
             if (dir.getAxis().isHorizontal()) {
-                perpendicularNormal = Vec3.atLowerCornerOf(Direction.UP.getNormal());
+                perpendicularNormal = Vec3.atLowerCornerOf(Direction.UP.getUnitVec3i());
             } else {
-                perpendicularNormal = Vec3.atLowerCornerOf(Direction.NORTH.getNormal());
+                perpendicularNormal = Vec3.atLowerCornerOf(Direction.NORTH.getUnitVec3i());
             }
         } else {
             selfNormal = entity.calculateViewVector(-Mth.lerp(pt, entity.xRotO, entity.getXRot()),-Mth.lerp(pt, entity.yRotO, entity.getYRot())).reverse();
@@ -159,7 +161,7 @@ public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlunge
             Vec3 otherNormal = Vec3.ZERO;
             if (other.isPlunged()) {
                 final Direction otherDir = other.getData(LaunchedPlungerEntity.PLUNGED_DIRECTION);
-                otherNormal = Vec3.atLowerCornerOf(otherDir.getNormal());
+                otherNormal = Vec3.atLowerCornerOf(otherDir.getUnitVec3i());
             } else {
                 otherNormal = other.calculateViewVector(-Mth.lerp(pt, other.xRotO, other.getXRot()),-Mth.lerp(pt, other.yRotO, other.getYRot())).reverse();
             }
@@ -255,13 +257,13 @@ public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlunge
         stack.scale(1.75f, 1.75f, 1.75f);
         stack.translate(0, 0, 2.5f / 16f);
 
-        final VertexConsumer vb = multiBufferSource.getBuffer(RenderType.solid());
+        final VertexConsumer vb = multiBufferSource.getBuffer(SimSheets.solid());
         final SuperByteBuffer body = CachedBuffers.partial(SimPartialModels.LAUNCHED_PLUNGER_BODY, Blocks.AIR.defaultBlockState());
         final SuperByteBuffer spool = CachedBuffers.partial(SimPartialModels.LAUNCHED_PLUNGER_SPOOL, Blocks.AIR.defaultBlockState());
         final SuperByteBuffer joint = CachedBuffers.partial(SimPartialModels.LAUNCHED_PLUNGER_JOINT, Blocks.AIR.defaultBlockState());
 
         stack.rotateZDegrees(90f);
-        body.light(light).renderInto(poseStack, vb);
+        body.light(light).renderInto(poseStack.last(), vb);
 
         FACE_NORMAL.set(selfNormal.x, selfNormal.y, selfNormal.z);
         SELF.set(pos.x, pos.y, pos.z);
@@ -279,10 +281,10 @@ public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlunge
 
         poseStack.pushPose();
         stack.rotateZDegrees((float) Math.toDegrees(angle));
-        joint.light(light).renderInto(poseStack, vb);
+        joint.light(light).renderInto(poseStack.last(), vb);
         stack.translate(0, 0, 3f / 16f);
         stack.rotateXDegrees((float) distanceIncludingSublevels * 90f * 2.6f);
-        spool.light(light).renderInto(poseStack, vb);
+        spool.light(light).renderInto(poseStack.last(), vb);
         poseStack.popPose();
 
         poseStack.popPose();
@@ -291,7 +293,7 @@ public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlunge
     public static void renderRope(final List<Vec3> positions, final MultiBufferSource multiBufferSource, final BlockAndTintGetter level, final PoseStack poseStack) {
         final Vec3 first = positions.getFirst();
         final Vector3d origin = new Vector3d();
-        final Vec3 cameraPosition = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        final Vec3 cameraPosition = Minecraft.getInstance().gameRenderer.mainCamera().getPosition();
 
         final RenderType renderType = SimRenderTypes.rope();
         final VertexConsumer builder = multiBufferSource.getBuffer(renderType);
@@ -330,8 +332,8 @@ public class LaunchedPlungerEntityRenderer extends EntityRenderer<LaunchedPlunge
                 NEXT_ORIENTATION.set(ORIENTATION);
             }
 
-            final int lightStart = LevelRenderer.getLightColor(level, LIGHT_POS.set(x + cameraPosition.x, y + cameraPosition.y, z + cameraPosition.z));
-            final int lightEnd = LevelRenderer.getLightColor(level, LIGHT_POS.set(nextX + cameraPosition.x, nextY + cameraPosition.y, nextZ + cameraPosition.z));
+            final int lightStart = LightCoordsUtil.getLightCoords(level, LIGHT_POS.set(x + cameraPosition.x, y + cameraPosition.y, z + cameraPosition.z));
+            final int lightEnd = LightCoordsUtil.getLightCoords(level, LIGHT_POS.set(nextX + cameraPosition.x, nextY + cameraPosition.y, nextZ + cameraPosition.z));
 
             final double length = Math.sqrt((nextX - x) * (nextX - x) + (nextY - y) * (nextY - y) + (nextZ - z) * (nextZ - z));
             nextV = v + (float) (length * (17 / 16f));

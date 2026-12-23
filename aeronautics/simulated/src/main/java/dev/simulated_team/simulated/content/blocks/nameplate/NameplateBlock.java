@@ -128,8 +128,8 @@ public class NameplateBlock extends HorizontalDirectionalBlock implements IBE<Na
     public Position getPositionState(final LevelAccessor level, final BlockPos pos, final Direction facing) {
         Position outPos = Position.SINGLE;
 
-        final BlockState leftState = level.getBlockState(pos.offset(facing.getClockWise(Direction.Axis.Y).getNormal()));
-        final BlockState rightState = level.getBlockState(pos.offset(facing.getCounterClockWise(Direction.Axis.Y).getNormal()));
+        final BlockState leftState = level.getBlockState(pos.offset(facing.getClockWise(Direction.Axis.Y).getUnitVec3i()));
+        final BlockState rightState = level.getBlockState(pos.offset(facing.getCounterClockWise(Direction.Axis.Y).getUnitVec3i()));
 
         final boolean left = leftState.getBlock() instanceof final NameplateBlock npb && npb.getColor() == this.getColor();
         final boolean right = rightState.getBlock() instanceof final NameplateBlock npb && npb.getColor() == this.getColor();

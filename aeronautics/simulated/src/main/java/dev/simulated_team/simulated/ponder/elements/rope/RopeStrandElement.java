@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.ponder.elements.rope;
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.AllBlocks;
@@ -18,7 +19,7 @@ import com.zurrtum.create.client.ponder.foundation.PonderScene;
 import com.zurrtum.create.client.ponder.foundation.element.AnimatedSceneElementBase;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -78,7 +79,7 @@ public class RopeStrandElement extends AnimatedSceneElementBase implements Anima
     protected void renderLast(final PonderLevel world, final MultiBufferSource buffer, final GuiGraphicsExtractor graphics, final float fade, final float pt) {
         final SuperByteBuffer middle = CachedBuffers.partialFacing(SimPartialModels.ROPE, AllBlocks.ROPE.getDefaultState(), Direction.NORTH);
         final SuperByteBuffer knot = CachedBuffers.partialFacing(SimPartialModels.ROPE_KNOT, AllBlocks.ROPE.getDefaultState(), Direction.NORTH);
-        final VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+        final VertexConsumer vb = buffer.getBuffer(SimSheets.solid());
         final PoseStack ps = graphics.pose();
 
         final PonderRopePose currentPose = new PonderRopePose();
@@ -126,20 +127,20 @@ public class RopeStrandElement extends AnimatedSceneElementBase implements Anima
             final int worldLight = LightCoordsUtil.FULL_BLOCK;
 
             knot.light(worldLight)
-                    .renderInto(ps, vb);
+                    .renderInto(ps.last(), vb);
 
             ps.pushPose();
             ps.translate(0.0, 0.5, 0.0);
             ps.scale(1.0f, (float) length, 1.0f);
 
             middle.light(worldLight)
-                    .renderInto(ps, vb);
+                    .renderInto(ps.last(), vb);
             ps.popPose();
 
             if(renderPoint1 == renderPoints.getLast()) {
                 ps.translate(0, length, 0);
                 knot.light(worldLight)
-                        .renderInto(ps, vb);
+                        .renderInto(ps.last(), vb);
             }
 
             ps.popPose();

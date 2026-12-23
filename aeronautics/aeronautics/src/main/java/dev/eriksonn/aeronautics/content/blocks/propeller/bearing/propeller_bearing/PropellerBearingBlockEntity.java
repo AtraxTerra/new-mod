@@ -1,5 +1,8 @@
 package dev.eriksonn.aeronautics.content.blocks.propeller.bearing.propeller_bearing;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.AllBlockTags;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllSoundEvents;
@@ -119,7 +122,7 @@ public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity im
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         //remove normal mech bearing value box
         this.movementMode.setValue(2);
@@ -228,7 +231,8 @@ public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity im
     }
 
     @Override
-    public void write(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
+    public void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag compound = new CompoundTag();
         compound.putFloat("LastGenerated", this.lastGeneratedSpeed);
         compound.putFloat("RotationSpeed", this.getRotationSpeed());
 
@@ -237,11 +241,13 @@ public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity im
             this.slowdownController.serializeIntoNBT(compound);
         }
 
-        super.write(compound, registries, clientPacket);
+        super.write(view, clientPacket);
+        TagIO.write(view, compound);
     }
 
     @Override
-    protected void read(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag compound = TagIO.read(view);
         if (!this.wasMoved) {
             this.lastGeneratedSpeed = compound.getFloatOr("LastGenerated", 0F);
         }
@@ -252,7 +258,7 @@ public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity im
             this.slowdownController.deserializeFromNBT(compound);
         }
 
-        super.read(compound, registries, clientPacket);
+        super.read(view, clientPacket);
     }
 
     @Override

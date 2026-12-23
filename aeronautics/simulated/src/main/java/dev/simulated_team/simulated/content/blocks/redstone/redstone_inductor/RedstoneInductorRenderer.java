@@ -1,14 +1,15 @@
 package dev.simulated_team.simulated.content.blocks.redstone.redstone_inductor;
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.zurrtum.create.client.foundation.blockEntity.renderer.ColoredOverlayBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.ColoredOverlayBlockEntityRenderer;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import dev.simulated_team.simulated.index.SimPartialModels;
 import dev.simulated_team.simulated.util.SimColors;
 import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -30,7 +31,7 @@ public class RedstoneInductorRenderer extends ColoredOverlayBlockEntityRenderer<
         final Direction facing = be.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
         render.translate(0.5, 0, 0.5);
         render.rotateYDegrees(AngleHelper.horizontalAngle(facing)).pushPose();
-        render.renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+        render.renderInto(ms.last(), buffer.getBuffer(SimSheets.cutout()));
     }
 
     @Override

@@ -1,8 +1,9 @@
 package dev.simulated_team.simulated.content.blocks.nav_table;
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.zurrtum.create.client.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.SmartBlockEntityRenderer;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
 import dev.simulated_team.simulated.content.blocks.nav_table.navigation_target.RenderableNavigationTarget;
@@ -13,7 +14,7 @@ import dev.simulated_team.simulated.util.SimDirectionUtil;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -60,7 +61,7 @@ public class NavTableRenderer extends SmartBlockEntityRenderer<NavTableBlockEnti
                 final int color = SimColors.redstone(signalStrength); // Analog indicators (mixes between colors smoothly)
                 indicator.light(light)
                         .color(color)
-                        .renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+                        .renderInto(ms.last(), buffer.getBuffer(SimSheets.cutout()));
 
                 ms.popPose();
             }
@@ -72,7 +73,7 @@ public class NavTableRenderer extends SmartBlockEntityRenderer<NavTableBlockEnti
             final SuperByteBuffer pointer = CachedBuffers.partial(SimPartialModels.NAV_TABLE_POINTER, navState);
 
             pointer.rotateY(arrowAngle);
-            pointer.light(light).renderInto(ms, buffer.getBuffer(RenderType.cutout()));
+            pointer.light(light).renderInto(ms.last(), buffer.getBuffer(SimSheets.cutout()));
             ms.popPose();
         }
 
@@ -92,7 +93,7 @@ public class NavTableRenderer extends SmartBlockEntityRenderer<NavTableBlockEnti
         } else {
             if (heldItem.is(SimTags.Items.ROTATE_WITH_NAV_ARROW))
                 ms.mulPose(Axis.ZP.rotation(arrowAngle));
-            itemRenderer.renderStatic(heldItem, ItemDisplayContext.FIXED, light, overlay, ms, buffer, navBE.getLevel(), 0);
+            buffer.item(heldItem, ItemDisplayContext.FIXED, light, overlay, ms, navBE.getLevel());
         }
         ms.popPose();
 

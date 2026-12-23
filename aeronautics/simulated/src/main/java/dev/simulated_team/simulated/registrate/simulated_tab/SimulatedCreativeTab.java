@@ -9,7 +9,7 @@ import dev.simulated_team.simulated.mixin.accessor.CreativeModeInventoryScreenAc
 import dev.simulated_team.simulated.mixin_interface.SpriteContentsExtension;
 import dev.simulated_team.simulated.mixin_interface.TickerExtension;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
-import foundry.veil.api.client.color.Color;
+import com.zurrtum.create.catnip.theme.Color;
 import foundry.veil.api.client.color.Colorc;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;

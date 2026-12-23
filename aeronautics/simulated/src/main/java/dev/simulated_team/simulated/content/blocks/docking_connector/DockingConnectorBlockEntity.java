@@ -1,5 +1,9 @@
 package dev.simulated_team.simulated.content.blocks.docking_connector;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
+import net.minecraft.core.UUIDUtil;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import dev.ryanhcode.sable.Sable;
@@ -88,7 +92,7 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         this.magnetBehaviour = new MagnetBehaviour(this, MAGNET_CONTROLLER);
         behaviours.add(this.magnetBehaviour);
     }
@@ -258,7 +262,7 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
 
         final SubLevel subLevel = Sable.HELPER.getContaining(this);
 
-        final SimMovementContext context = SimMovementContext.getMovementContext(this.level, this.getBlockPos().getCenter());
+        final SimMovementContext context = SimMovementContext.getMovementContext(this.level, Vec3.atCenterOf(this.getBlockPos()));
         final List<SimMovementContext> contexts = controller.findNearby(context);
 
         for (final SimMovementContext movementContext : contexts) {
@@ -273,7 +277,7 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
         }
 
         // connection in the same block grid
-        final BlockPos sameGridConnection = this.getBlockPos().offset(direction.getNormal().multiply(3));
+        final BlockPos sameGridConnection = this.getBlockPos().offset(direction.getUnitVec3i().multiply(3));
 
         if (this.isExtended() && this.level.getBlockEntity(sameGridConnection) instanceof final DockingConnectorBlockEntity other) {
             if (other.getBlockState().getValue(BlockStateProperties.FACING).getOpposite() == direction && other.isExtended()) {
@@ -436,7 +440,9 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
     }
 
     @Override
-    protected void write(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag tag = new CompoundTag();
+        final HolderLookup.Provider registries = TagIO.registries(this.getLevel());
         tag.putBoolean("IsPowered", this.powered);
         tag.putFloat("Extension", this.extension.getValue());
         tag.putFloat("Target", this.extension.getChaseTarget());
@@ -447,17 +453,20 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
         }
 
         if (this.otherConnectorSubLevelId != null) {
-            tag.putUUID("OtherConnectorSubLevelId", this.otherConnectorSubLevelId);
+            tag.store("OtherConnectorSubLevelId", UUIDUtil.CODEC, this.otherConnectorSubLevelId);
         }
 
         tag.put("Inventory", this.inventory.write(registries));
         tag.put("Tank", this.tank.write());
         tag.put("Battery", this.battery.write());
-        super.write(tag, registries, clientPacket);
+        super.write(view, clientPacket);
+        TagIO.write(view, tag);
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag tag = TagIO.read(view);
+        final HolderLookup.Provider registries = view.lookup();
         this.powered = tag.getBooleanOr("IsPowered", false);
         this.extension.setValue(tag.getFloatOr("Extension", 0F));
         this.extension.updateChaseTarget(tag.getFloatOr("Target", 0F));
@@ -474,13 +483,13 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
         }
 
         if (tag.contains("OtherConnectorSubLevelId")) {
-            this.otherConnectorSubLevelId = tag.getUUID("OtherConnectorSubLevelId");
+            this.otherConnectorSubLevelId = tag.read("OtherConnectorSubLevelId", UUIDUtil.CODEC).orElseThrow();
         }
 
         this.inventory.read(registries, tag.getCompoundOrEmpty("Inventory"));
         this.tank.read(tag.getCompoundOrEmpty("Tank"));
         this.battery.read(tag.getCompoundOrEmpty("Battery"));
-        super.read(tag, registries, clientPacket);
+        super.read(view, clientPacket);
     }
 
     @Override
@@ -514,18 +523,18 @@ public class DockingConnectorBlockEntity extends SmartBlockEntity implements Sim
 
     @Override
     public Vector3d setMagneticMoment(final Vector3d v) {
-        v.set(JOMLConversion.toJOML(Vec3.atLowerCornerOf(this.getBlockState().getValue(DockingConnectorBlock.FACING).getNormal())));
+        v.set(JOMLConversion.toJOML(Vec3.atLowerCornerOf(this.getBlockState().getValue(DockingConnectorBlock.FACING).getUnitVec3i())));
         v.mul(Math.sqrt(SimConfigService.INSTANCE.server().physics.dockingConnectorStrength.get()));
         return v;
     }
 
     @Override
     public Vec3 getMagnetPosition() {
-        return Vec3.atCenterOf(this.getBlockPos()).add(Vec3.atLowerCornerOf(this.getBlockState().getValue(RedstoneMagnetBlock.FACING).getNormal()).scale(1.4));
+        return Vec3.atCenterOf(this.getBlockPos()).add(Vec3.atLowerCornerOf(this.getBlockState().getValue(RedstoneMagnetBlock.FACING).getUnitVec3i()).scale(1.4));
     }
 
     public Vec3 getTipPosition() {
-        return Vec3.atCenterOf(this.getBlockPos()).add(Vec3.atLowerCornerOf(this.getBlockState().getValue(RedstoneMagnetBlock.FACING).getNormal()).scale(1.5));
+        return Vec3.atCenterOf(this.getBlockPos()).add(Vec3.atLowerCornerOf(this.getBlockState().getValue(RedstoneMagnetBlock.FACING).getUnitVec3i()).scale(1.5));
     }
 
     @Override

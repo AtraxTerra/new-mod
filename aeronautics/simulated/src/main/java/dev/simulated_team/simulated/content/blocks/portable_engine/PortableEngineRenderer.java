@@ -1,9 +1,10 @@
 package dev.simulated_team.simulated.content.blocks.portable_engine;
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.client.AllPartialModels;
-import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.KineticBlockEntityRenderer;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
 import dev.simulated_team.simulated.index.SimPartialModels;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
@@ -11,7 +12,7 @@ import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -39,7 +40,7 @@ public class PortableEngineRenderer extends KineticBlockEntityRenderer<PortableE
         renderRotatingBuffer(be, this.getRotatedModel(be, state), ms, buffer.getBuffer(type), light);
 
         FilteringRenderer.renderOnBlockEntity(be, partialTicks, ms, buffer, light, overlay);
-        final VertexConsumer cutout = buffer.getBuffer(RenderType.cutout());
+        final VertexConsumer cutout = buffer.getBuffer(SimSheets.cutout());
 
         final Direction direction = be.getBlockState()
                 .getValue(BlockStateProperties.HORIZONTAL_FACING);
@@ -55,14 +56,14 @@ public class PortableEngineRenderer extends KineticBlockEntityRenderer<PortableE
 
         final float hatchOpenProgress = 1.0f - getHatchOpenProgress(be, partialTicks);
         if (visualStrength > 0) {
-            final VertexConsumer translucent = buffer.getBuffer(RenderType.translucent());
+            final VertexConsumer translucent = buffer.getBuffer(SimSheets.translucent());
             engineParts = be.isSuperHeated() ? SimPartialModels.ENGINE_PARTS_SUPERHEATED : SimPartialModels.ENGINE_PARTS_HEATED;
 
             this.renderPipes(be, partialTicks, ms, LightCoordsUtil.FULL_BRIGHT, blockState, direction, translucent, (int) (visualStrength * 255), engineParts, true);
         }
 
         if (lit) {
-            final VertexConsumer translucent = buffer.getBuffer(RenderType.translucent());
+            final VertexConsumer translucent = buffer.getBuffer(SimSheets.translucent());
             this.renderHatch(be, partialTicks, ms, LightCoordsUtil.FULL_BRIGHT, blockState, direction, translucent, (int) (hatchOpenProgress * 255), engineParts, lit, true);
         }
     }
@@ -83,21 +84,21 @@ public class PortableEngineRenderer extends KineticBlockEntityRenderer<PortableE
                 .translate(-0.0f, -hatchPivotY, -hatchPivotZ)
                 .light(light)
                 .color(255, 255, 255, alpha)
-                .renderInto(ms, consumer);
+                .renderInto(ms.last(), consumer);
 
         final SuperByteBuffer hatchTop = this.rotateToFacing(CachedBuffers.partial(parts.hatchTop, blockState), direction);
         if (lit) hatchTop.disableDiffuse();
         hatchTop
                 .light(light)
                 .color(255, 255, 255, alpha)
-                .renderInto(ms, consumer);
+                .renderInto(ms.last(), consumer);
 
         if (renderInner) {
             final SuperByteBuffer mouth = this.rotateToFacing(CachedBuffers.partial(parts.mouth, blockState), direction.getOpposite());
             if (lit) mouth.disableDiffuse();
             mouth
                     .light(light)
-                    .renderInto(ms, consumer);
+                    .renderInto(ms.last(), consumer);
         }
     }
 
@@ -130,7 +131,7 @@ public class PortableEngineRenderer extends KineticBlockEntityRenderer<PortableE
                 .translateBack(pipeCenterRight)
                 .light(light)
                 .color(255, 255, 255, alpha)
-                .renderInto(ms, consumer);
+                .renderInto(ms.last(), consumer);
 
         final SuperByteBuffer outletRight = this.rotateToFacing(CachedBuffers.partial(parts.outletRight, blockState), direction);
         if (lit) outletRight.disableDiffuse();
@@ -143,7 +144,7 @@ public class PortableEngineRenderer extends KineticBlockEntityRenderer<PortableE
                 .translateBack(outletRotationPointRight)
                 .light(light)
                 .color(255, 255, 255, alpha)
-                .renderInto(ms, consumer);
+                .renderInto(ms.last(), consumer);
 
         final SuperByteBuffer pipeLeft = this.rotateToFacing(CachedBuffers.partial(parts.pipeLeft, blockState), direction);
         if (lit) pipeLeft.disableDiffuse();
@@ -153,7 +154,7 @@ public class PortableEngineRenderer extends KineticBlockEntityRenderer<PortableE
                 .translateBack(pipeCenterLeft)
                 .light(light)
                 .color(255, 255, 255, alpha)
-                .renderInto(ms, consumer);
+                .renderInto(ms.last(), consumer);
 
         final SuperByteBuffer outletLeft = this.rotateToFacing(CachedBuffers.partial(parts.outletLeft, blockState), direction);
         if (lit) outletLeft.disableDiffuse();
@@ -166,7 +167,7 @@ public class PortableEngineRenderer extends KineticBlockEntityRenderer<PortableE
                 .translateBack(outletRotationPointLeft)
                 .light(light)
                 .color(255, 255, 255, alpha)
-                .renderInto(ms, consumer);
+                .renderInto(ms.last(), consumer);
     }
 
     @Override

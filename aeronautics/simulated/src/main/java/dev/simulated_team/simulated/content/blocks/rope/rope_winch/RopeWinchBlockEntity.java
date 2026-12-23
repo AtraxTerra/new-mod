@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.content.blocks.rope.rope_winch;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.content.redstone.thresholdSwitch.ThresholdSwitchObservable;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -48,19 +50,19 @@ public class RopeWinchBlockEntity extends KineticBlockEntity implements RopeStra
         return this.ropeHolder;
     }
 
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         behaviours.add(this.ropeHolder = new RopeStrandHolderBehavior(this));
     }
 
     @Override
-    protected void read(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        super.read(view, clientPacket);
     }
 
     @Override
-    protected void write(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        super.write(view, clientPacket);
     }
 
     @Override
@@ -104,8 +106,8 @@ public class RopeWinchBlockEntity extends KineticBlockEntity implements RopeStra
             }
 
             if (this.stretchTimer == 0) {
-                this.stretchTimer = this.level.random.nextIntBetweenInclusive(5 * 20, 15 * 20);
-                this.level.playSound(null, this.getBlockPos(), SimSoundEvents.ROPE_WINCH_STRETCH.event(), SoundSource.BLOCKS, 0.1f, 0.8f + this.level.random.nextFloat() * 0.2f);
+                this.stretchTimer = this.level.getRandom().nextIntBetweenInclusive(5 * 20, 15 * 20);
+                this.level.playSound(null, this.getBlockPos(), SimSoundEvents.ROPE_WINCH_STRETCH.event(), SoundSource.BLOCKS, 0.1f, 0.8f + this.level.getRandom().nextFloat() * 0.2f);
             }
 
             movementSpeed = Math.max(0.0f, movementSpeed);
@@ -176,7 +178,7 @@ public class RopeWinchBlockEntity extends KineticBlockEntity implements RopeStra
 
     @Override
     public Vec3 getAttachmentPoint(final BlockPos pos, final BlockState state) {
-        return pos.getCenter();
+        return Vec3.atCenterOf(pos);
     }
 
     @Override

@@ -1,16 +1,17 @@
 package dev.eriksonn.aeronautics.content.blocks.propeller.small;
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.client.AllPartialModels;
 import com.zurrtum.create.content.contraptions.bearing.BearingBlock;
-import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.KineticBlockEntityRenderer;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -34,7 +35,7 @@ public abstract class SimplePropellerRenderer<T extends BasePropellerBlockEntity
         final BlockState state = be.getBlockState();
         final Direction dir = state.getValue(BlockStateProperties.FACING);
 
-        final VertexConsumer vb = buffer.getBuffer(RenderType.solid());
+        final VertexConsumer vb = buffer.getBuffer(SimSheets.solid());
 
         final SuperByteBuffer propeller = CachedBuffers.partialFacing(this.getCurrentModel(be), state);
 
@@ -50,7 +51,7 @@ public abstract class SimplePropellerRenderer<T extends BasePropellerBlockEntity
 
         propeller.translate(0, 0, -3 / 16f).rotateCentered(AngleHelper.rad(-90 - AngleHelper.verticalAngle(dir)), Direction.EAST);
 
-        propeller.renderInto(ms, vb);
+        propeller.renderInto(ms.last(), vb);
     }
 
     public abstract PartialModel getCurrentModel(T be);

@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.physics_staff;
 
+import net.minecraft.core.UUIDUtil;
 import dev.ryanhcode.sable.api.physics.PhysicsPipeline;
 import dev.ryanhcode.sable.api.physics.constraint.ConstraintJointAxis;
 import dev.ryanhcode.sable.api.physics.constraint.PhysicsConstraintHandle;
@@ -196,7 +197,7 @@ public class PhysicsStaffServerHandler extends SavedData {
 
     private void loadLocks(final ListTag list) {
         for (final Tag tag : list) {
-            final UUID uuid = NbtUtils.loadUUID(tag);
+            final UUID uuid = UUIDUtil.uuidFromIntArray(tag.asIntArray().orElseThrow());
             this.locks.put(uuid, new Lock(uuid, null));
         }
     }

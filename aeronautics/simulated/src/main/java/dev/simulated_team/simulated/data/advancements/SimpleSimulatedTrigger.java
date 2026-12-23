@@ -2,7 +2,7 @@ package dev.simulated_team.simulated.data.advancements;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.advancements.CriterionTriggerInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.PlayerAdvancements;

@@ -1,11 +1,12 @@
 package dev.simulated_team.simulated.content.entities.diagram;
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import dev.simulated_team.simulated.index.SimPartialModels;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -33,7 +34,7 @@ public class DiagramEntityRenderer extends EntityRenderer<DiagramEntity> {
 
 		sbb.disableDiffuse()
 			.light(light)
-			.renderInto(ms, buffer.getBuffer(Sheets.solidBlockSheet()));
+			.renderInto(ms.last(), buffer.getBuffer(SimSheets.solid()));
 		super.render(entity, yaw, pt, ms, buffer, light);
 	}
 

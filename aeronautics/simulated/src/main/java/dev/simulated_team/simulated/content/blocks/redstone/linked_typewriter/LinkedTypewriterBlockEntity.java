@@ -1,5 +1,9 @@
 package dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
+import net.minecraft.core.UUIDUtil;
 import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.content.equipment.clipboard.ClipboardCloneable;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -56,7 +60,7 @@ public class LinkedTypewriterBlockEntity extends SmartBlockEntity implements Men
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> list) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> list) {
     }
 
     @Override
@@ -231,25 +235,30 @@ public class LinkedTypewriterBlockEntity extends SmartBlockEntity implements Men
     }
 
     @Override
-    protected void write(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag tag = new CompoundTag();
+        final HolderLookup.Provider registries = TagIO.registries(this.getLevel());
+        super.write(view, clientPacket);
 
         tag.putString("typedEntry", this.typedEntry);
         tag.put("Keys", this.entryMap.saveKeys(registries));
 
         if (this.currentUser != null) {
-            tag.putUUID("CurrentUser", this.currentUser);
+            tag.store("CurrentUser", UUIDUtil.CODEC, this.currentUser);
         }
+        TagIO.write(view, tag);
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag tag = TagIO.read(view);
+        final HolderLookup.Provider registries = view.lookup();
+        super.read(view, clientPacket);
 
         this.typedEntry = tag.getStringOr("typedEntry", "");
         this.entryMap = LinkedTypewriterEntries.readKeys(registries, tag.getListOrEmpty("Keys"), this.getBlockPos());
         if (tag.contains("CurrentUser")) {
-            this.currentUser = tag.getUUID("CurrentUser");
+            this.currentUser = tag.read("CurrentUser", UUIDUtil.CODEC).orElseThrow();
         } else {
             this.currentUser = null;
         }

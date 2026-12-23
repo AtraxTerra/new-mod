@@ -1,5 +1,8 @@
 package dev.simulated_team.simulated.content.blocks.physics_assembler;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.content.contraptions.AssemblyException;
 import com.zurrtum.create.client.content.contraptions.IDisplayAssemblyExceptions;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -92,7 +95,7 @@ public class PhysicsAssemblerBlockEntity extends SmartBlockEntity implements IDi
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         behaviours.add(this.holdTipBehaviour = new HoldTipBehaviour(this, ASSEMBLE_TIP));
     }
 
@@ -372,16 +375,21 @@ public class PhysicsAssemblerBlockEntity extends SmartBlockEntity implements IDi
     }
 
     @Override
-    public void write(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    public void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag compound = new CompoundTag();
+        final HolderLookup.Provider registries = TagIO.registries(this.getLevel());
+        super.write(view, clientPacket);
 
         AssemblyException.write(compound, registries, this.lastException);
         compound.putBoolean("IsPrimary", this.primaryAssembler);
+        TagIO.write(view, compound);
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag tag = TagIO.read(view);
+        final HolderLookup.Provider registries = view.lookup();
+        super.read(view, clientPacket);
 
         this.lastException = AssemblyException.read(tag, registries);
         this.primaryAssembler = tag.getBooleanOr("IsPrimary", false);

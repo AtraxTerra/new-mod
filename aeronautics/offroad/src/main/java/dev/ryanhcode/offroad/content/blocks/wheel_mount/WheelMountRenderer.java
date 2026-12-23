@@ -1,10 +1,11 @@
 package dev.ryanhcode.offroad.content.blocks.wheel_mount;
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.zurrtum.create.client.AllPartialModels;
-import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.KineticBlockEntityRenderer;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
@@ -16,7 +17,7 @@ import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.Direction;
@@ -41,7 +42,7 @@ public class WheelMountRenderer extends KineticBlockEntityRenderer<WheelMountBlo
         renderRotatingBuffer(be, this.getRotatedModel(be, state), ms, buffer.getBuffer(type), light);
 
         FilteringRenderer.renderOnBlockEntity(be, partialTicks, ms, buffer, light, overlay);
-        final VertexConsumer vb = buffer.getBuffer(RenderType.cutoutMipped());
+        final VertexConsumer vb = buffer.getBuffer(SimSheets.cutout());
 
         final Direction direction = be.getBlockState()
                 .getValue(BlockStateProperties.HORIZONTAL_FACING)
@@ -90,9 +91,9 @@ public class WheelMountRenderer extends KineticBlockEntityRenderer<WheelMountBlo
         ms.translate(0.5, 0.5, 0.5);
         ms.mulPose(Axis.XP.rotation((float) teleAngle));
         ms.translate(-0.5, -0.5, -0.5);
-        teleOuter.light(light).renderInto(ms, vb);
+        teleOuter.light(light).renderInto(ms.last(), vb);
         ms.translate(0.0, 0.0, -(teleDistance - 1.0));
-        teleInner.light(light).renderInto(ms, vb);
+        teleInner.light(light).renderInto(ms.last(), vb);
         ms.popPose();
 
         ms.pushPose();
@@ -102,7 +103,7 @@ public class WheelMountRenderer extends KineticBlockEntityRenderer<WheelMountBlo
         ms.rotateAround(Axis.YP.rotation((float) be.getLerpedYaw(partialTicks)), 0.0F, 0.0F, (float) (-horizontalWheelPosition + 6.0 / 16.0));
         ms.translate(-0.5, -0.5, -0.5);
 
-        teleMount.light(light).renderInto(ms, vb);
+        teleMount.light(light).renderInto(ms.last(), vb);
 
         ms.translate(0.5, 0.5, 0.5);
         ms.translate(0.0, 0.0, -26.0 / 16.0f);
@@ -127,7 +128,7 @@ public class WheelMountRenderer extends KineticBlockEntityRenderer<WheelMountBlo
                 final SuperByteBuffer wheel = CachedBuffers.partial(PartialModel.of(model), state);
                 wheel.light(light)
                         .translate(-0.5f, 0.0f, -0.5f)
-                        .renderInto(ms, vb);
+                        .renderInto(ms.last(), vb);
             } else {
                 ms.translate(tireLike.offset().x, tireLike.offset().y, tireLike.offset().z);
                 Minecraft.getInstance().getItemRenderer()
@@ -157,24 +158,24 @@ public class WheelMountRenderer extends KineticBlockEntityRenderer<WheelMountBlo
         final float springExtension = (float) springDistance;
         final float springSpan = springExtension - 4.0f / 16.0f;
 
-        springTop.light(light).renderInto(ms, vb);
+        springTop.light(light).renderInto(ms.last(), vb);
         springMiddle.light(light)
                 .translate(0.0f, 13.0f / 16.0f, 0.0f)
                 .scale(1.0f, springSpan / (14.0f / 16.0f), 1.0f)
                 .translateBack(0.0f, 13.0f / 16.0f, 0.0f)
-                .renderInto(ms, vb);
+                .renderInto(ms.last(), vb);
         springBottom.light(light)
                 .translate(0.0, -(springSpan + -14.0 / 16.0), 0.0)
-                .renderInto(ms, vb);
+                .renderInto(ms.last(), vb);
         ms.popPose();
 
         diodeLeft.light(light)
                 .color(SimColors.redstone(be.clientSteeringSignalLeft / 15.0f))
-                .renderInto(ms, vb);
+                .renderInto(ms.last(), vb);
 
         diodeRight.light(light)
                 .color(SimColors.redstone(be.clientSteeringSignalRight / 15.0f))
-                .renderInto(ms, vb);
+                .renderInto(ms.last(), vb);
         ms.popPose();
     }
 

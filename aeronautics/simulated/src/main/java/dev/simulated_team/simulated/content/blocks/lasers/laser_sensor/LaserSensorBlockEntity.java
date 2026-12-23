@@ -1,5 +1,8 @@
 package dev.simulated_team.simulated.content.blocks.lasers.laser_sensor;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -43,7 +46,7 @@ public class LaserSensorBlockEntity extends SmartBlockEntity implements Clearabl
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         behaviours.add(this.filter = new FilteringBehaviour(this, new FilterValueBoxTransform()).withPredicate(this::isItemValidFilter));
     }
 
@@ -100,19 +103,22 @@ public class LaserSensorBlockEntity extends SmartBlockEntity implements Clearabl
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag tag = TagIO.read(view);
+        super.read(view, clientPacket);
 
         this.currentPower = tag.getIntOr("CurrentPower", 0);
         this.updateCooldown = Math.clamp(tag.getIntOr("UpdateCooldown", 0), 0, MAX_COOLDOWN);
     }
 
     @Override
-    protected void write(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag tag = new CompoundTag();
+        super.write(view, clientPacket);
 
         tag.putInt("CurrentPower", this.currentPower);
         tag.putInt("UpdateCooldown", this.updateCooldown);
+        TagIO.write(view, tag);
     }
 
     @Override

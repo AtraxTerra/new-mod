@@ -1,11 +1,12 @@
 package dev.eriksonn.aeronautics.content.blocks.mounted_potato_cannon;
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.zurrtum.create.content.kinetics.base.DirectionalAxisKineticBlock;
-import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.KineticBlockEntityRenderer;
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.filtering.FilteringRenderer;
-import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.SafeBlockEntityRenderer;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import com.zurrtum.create.client.flywheel.lib.transform.PoseTransformStack;
 import com.zurrtum.create.client.flywheel.lib.transform.TransformStack;
@@ -15,7 +16,7 @@ import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -40,7 +41,7 @@ public class MountedPotatoCannonRenderer extends SafeBlockEntityRenderer<Mounted
 	}
 
 	private void renderComponents(final MountedPotatoCannonBlockEntity be, final float partialTicks, final PoseStack ms, final MultiBufferSource buffer, final int light, final int overlay) {
-		final VertexConsumer vb = buffer.getBuffer(RenderType.cutoutMipped());
+		final VertexConsumer vb = buffer.getBuffer(SimSheets.cutout());
 
 		final boolean drawParts = !VisualizationManager.supportsVisualization(be.getLevel());
 		if (drawParts) {
@@ -57,18 +58,18 @@ public class MountedPotatoCannonRenderer extends SafeBlockEntityRenderer<Mounted
 		transform(barrel, blockState, true)
 				.translate(0, 0, barrelOffset)
 				.light(light)
-				.renderInto(ms, vb);
+				.renderInto(ms.last(), vb);
 
 		final SuperByteBuffer bellow = CachedBuffers.partial(AeroPartialModels.CANNON_BELLOW, blockState);
 		transform(bellow, blockState, true)
 				.translate(0, bellowOffset, 0)
 				.light(light)
-				.renderInto(ms, vb);
+				.renderInto(ms.last(), vb);
 
 		transform(bellow, blockState, true)
 				.rotateCentered((float) (Math.PI), Direction.SOUTH)
 				.light(light)
-				.translate(0, bellowOffset, 0).renderInto(ms, vb);
+				.translate(0, bellowOffset, 0).renderInto(ms.last(), vb);
 
 		if (drawParts) {
 			final SuperByteBuffer cogwheel = CachedBuffers.partial(AeroPartialModels.CANNON_COG, blockState);
@@ -76,7 +77,7 @@ public class MountedPotatoCannonRenderer extends SafeBlockEntityRenderer<Mounted
 			transform(cogwheel, blockState, true)
 					.rotateCentered(Mth.DEG_TO_RAD * (angle % 360), Direction.SOUTH)
 					.light(light)
-					.renderInto(ms, vb);
+					.renderInto(ms.last(), vb);
 		}
 	}
 
@@ -125,7 +126,7 @@ public class MountedPotatoCannonRenderer extends SafeBlockEntityRenderer<Mounted
 		final Quaternionf Q = new Quaternionf((float) Math.sin(itemRotationId * 0.4f), (float) Math.cos(itemRotationId * 1.4f), (float) Math.sin(itemRotationId * 3.0f), (float) Math.cos(itemRotationId * 5.0f));
 		Q.normalize();
 		msr.rotate(Q);
-		itemRenderer.renderStatic(be.getInventory().slot.getStack(), ItemDisplayContext.FIXED, light, overlay, ms, buffer, be.getLevel(), 0);
+		buffer.item(be.getInventory().slot.getStack(), ItemDisplayContext.FIXED, light, overlay, ms, be.getLevel());
 		ms.popPose();
 	}
 }

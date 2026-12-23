@@ -1,5 +1,8 @@
 package dev.simulated_team.simulated.content.blocks.nav_table;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import dev.ryanhcode.sable.Sable;
@@ -64,7 +67,7 @@ public class NavTableBlockEntity extends SmartBlockEntity implements Clearable {
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
 
     }
 
@@ -189,13 +192,13 @@ public class NavTableBlockEntity extends SmartBlockEntity implements Clearable {
         // ponder rendering logic where only the visual arrow direction is cared about
         if (this.level.isClientSide() && this.isVirtual()) {
             final Direction facing = this.getBlockState().getValue(NavTableBlock.FACING);
-            final Vec3i normal = facing.getNormal();
+            final Vec3i normal = facing.getUnitVec3i();
 
             final double andleRad = Math.toRadians(this.lerpedAngleDegrees.getValue());
             Vec3 targetPos = new Vec3(Math.cos(andleRad), 0, Math.sin(andleRad));
             targetPos = NavigationTarget.getPlaneProjectedPos(targetPos, normal);
 
-            final double dot = -targetPos.dot(Vec3.atLowerCornerOf(direction.getNormal()));
+            final double dot = -targetPos.dot(Vec3.atLowerCornerOf(direction.getUnitVec3i()));
             return (int) (Math.asin(dot) / Math.PI * 30 + 0.5);
         }
 
@@ -249,7 +252,9 @@ public class NavTableBlockEntity extends SmartBlockEntity implements Clearable {
     }
 
     @Override
-    protected void write(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag tag = new CompoundTag();
+        final HolderLookup.Provider registries = TagIO.registries(this.getLevel());
         tag.put("CurrentStack", this.getHeldItem().saveOptional(registries));
 
         if (this.currentTarget != null) {
@@ -258,11 +263,14 @@ public class NavTableBlockEntity extends SmartBlockEntity implements Clearable {
 
         tag.putFloat("RelativeAngle", this.relativeAngle);
 
-        super.write(tag, registries, clientPacket);
+        super.write(view, clientPacket);
+        TagIO.write(view, tag);
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag tag = TagIO.read(view);
+        final HolderLookup.Provider registries = view.lookup();
         final ItemStack stack = ItemStack.parseOptional(registries, tag.getCompoundOrEmpty("CurrentStack"));
         this.inventory.slot.setStack(stack);
 
@@ -278,7 +286,7 @@ public class NavTableBlockEntity extends SmartBlockEntity implements Clearable {
             this.lerpedAngleDegrees.chase(this.relativeAngle, 0.8f, LerpedFloat.Chaser.EXP);
         }
 
-        super.read(tag, registries, clientPacket);
+        super.read(view, clientPacket);
     }
 
     private void writeCurrentTarget(final CompoundTag tag) {

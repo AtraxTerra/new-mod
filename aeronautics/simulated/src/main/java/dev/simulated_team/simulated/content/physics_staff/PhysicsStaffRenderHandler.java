@@ -12,7 +12,7 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.simulated_team.simulated.SimulatedClient;
 import dev.simulated_team.simulated.index.SimItems;
 import dev.simulated_team.simulated.index.SimRenderTypes;
-import foundry.veil.api.client.color.Color;
+import com.zurrtum.create.catnip.theme.Color;
 import foundry.veil.api.client.render.MatrixStack;
 import foundry.veil.api.event.VeilRenderLevelStageEvent;
 import com.zurrtum.create.client.catnip.outliner.Outliner;
@@ -23,7 +23,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -65,7 +65,7 @@ public class PhysicsStaffRenderHandler {
             return;
         }
 
-        final Vec3 cameraPos = camera.getPosition();
+        final Vec3 cameraPos = camera.position();
 
         final Level level = player.level();
         renderAllLocks(bufferSource, ps, level, cameraPos);

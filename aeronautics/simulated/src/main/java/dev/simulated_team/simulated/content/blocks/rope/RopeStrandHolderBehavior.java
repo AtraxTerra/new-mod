@@ -1,5 +1,9 @@
 package dev.simulated_team.simulated.content.blocks.rope;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
+import net.minecraft.core.UUIDUtil;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DataResult;
 import com.zurrtum.create.AllBlocks;
@@ -151,7 +155,7 @@ public class RopeStrandHolderBehavior extends BlockEntityBehaviour {
         final ServerLevel level = (ServerLevel) this.getLevel();
         if (level == null) return List.of();
 
-        final ChunkPos chunk = new ChunkPos(this.getPos());
+        final ChunkPos chunk = ChunkPos.containing(this.getPos());
 
         return level.getChunkSource().chunkMap.getPlayers(chunk, false);
     }
@@ -207,19 +211,19 @@ public class RopeStrandHolderBehavior extends BlockEntityBehaviour {
         final BlockEntity blockEntity = level.getBlockEntity(blockAttachment);
 
         if (blockEntity == null) {
-            this.destroyRope(null, blockAttachment.getCenter(), tileDrops);
+            this.destroyRope(null, Vec3.atCenterOf(blockAttachment), tileDrops);
             return;
         }
 
         if (!(blockEntity instanceof final SmartBlockEntity smartBlockEntity)) {
-            this.destroyRope(null, blockAttachment.getCenter(), tileDrops);
+            this.destroyRope(null, Vec3.atCenterOf(blockAttachment), tileDrops);
             return;
         }
 
         final RopeStrandHolderBehavior holderBehavior = smartBlockEntity.getBehaviour(RopeStrandHolderBehavior.TYPE);
 
         if (holderBehavior == null) {
-            this.destroyRope(null, blockAttachment.getCenter(), tileDrops);
+            this.destroyRope(null, Vec3.atCenterOf(blockAttachment), tileDrops);
         }
     }
 
@@ -429,27 +433,30 @@ public class RopeStrandHolderBehavior extends BlockEntityBehaviour {
     }
 
     @Override
-    public void write(final CompoundTag nbt, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(nbt, registries, clientPacket);
+    public void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag nbt = new CompoundTag();
+        super.write(view, clientPacket);
         nbt.putBoolean("OwnStrand", this.strandOwner);
 
         if (this.attachedRopeID != null) {
-            nbt.putUUID("HasRopeAttached", this.attachedRopeID);
+            nbt.store("HasRopeAttached", UUIDUtil.CODEC, this.attachedRopeID);
         }
 
         final ServerRopeStrand strand = this.getOwnedStrand();
         if (strand != null && this.strandOwner && !clientPacket) {
             nbt.put("Strand", ServerRopeStrand.CODEC.encodeStart(NbtOps.INSTANCE, strand).getOrThrow());
         }
+        TagIO.write(view, nbt);
     }
 
     @Override
-    public void read(final CompoundTag nbt, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(nbt, registries, clientPacket);
+    public void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag nbt = TagIO.read(view);
+        super.read(view, clientPacket);
         this.strandOwner = nbt.getBooleanOr("OwnStrand", false);
 
         if (nbt.contains("HasRopeAttached")) {
-            this.attachedRopeID = nbt.getUUID("HasRopeAttached");
+            this.attachedRopeID = nbt.read("HasRopeAttached", UUIDUtil.CODEC).orElseThrow();
         } else {
             this.attachedRopeID = null;
         }

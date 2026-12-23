@@ -1,5 +1,8 @@
 package dev.ryanhcode.offroad.content.blocks.borehead_bearing;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.content.contraptions.AssemblyException;
 import com.zurrtum.create.content.contraptions.ControlledContraptionEntity;
 import com.zurrtum.create.content.contraptions.bearing.BearingContraption;
@@ -101,7 +104,7 @@ public class BoreheadBearingBlockEntity extends MechanicalBearingBlockEntity imp
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         super.addBehaviours(behaviours);
         this.movementMode.setValue(2);
         behaviours.remove(this.movementMode);
@@ -552,8 +555,9 @@ public class BoreheadBearingBlockEntity extends MechanicalBearingBlockEntity imp
     }
 
     @Override
-    public void write(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    public void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag compound = new CompoundTag();
+        super.write(view, clientPacket);
         compound.putFloat("RotationSpeed", this.getRotationSpeed());
         if (clientPacket) {
             compound.putInt("BlockBreakingAmount", this.visitedPositions.size());
@@ -588,11 +592,13 @@ public class BoreheadBearingBlockEntity extends MechanicalBearingBlockEntity imp
                 compound.putInt("NextAvailableIndex", this.nextAvailableIndex);
             }
         }
+        TagIO.write(view, compound);
     }
 
     @Override
-    protected void read(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(compound, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag compound = TagIO.read(view);
+        super.read(view, clientPacket);
         this.setRotationSpeed(compound.getFloatOr("RotationSpeed", 0F));
 
         this.disassemblySlowdown = compound.getBooleanOr("DisassemblySlowdown", false);

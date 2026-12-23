@@ -1,5 +1,8 @@
 package dev.eriksonn.aeronautics.content.blocks.hot_air.hot_air_burner;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.client.api.goggles.IHaveHoveringInformation;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -85,7 +88,7 @@ public class HotAirBurnerBlockEntity extends SmartBlockEntity
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         this.setMaxCapacity(AeroConfig.server().blocks.hotAirBurnerMaxHotAir.get());
 
         this.hotAirAmountBehaviour = new HotAirBurnerValueBehaviour(SCROLL_OPTION_TITLE, this,
@@ -214,7 +217,8 @@ public class HotAirBurnerBlockEntity extends SmartBlockEntity
     }
 
     @Override
-    public void write(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
+    public void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag compound = new CompoundTag();
         compound.putBoolean("IsPowered", this.powered);
         compound.putInt("SignalStrength", this.signalStrength);
 
@@ -222,11 +226,13 @@ public class HotAirBurnerBlockEntity extends SmartBlockEntity
             ClientBalloonInfo.writeToNBT(compound, (ServerBalloon) this.getBalloon());
         }
 
-        super.write(compound, registries, clientPacket);
+        super.write(view, clientPacket);
+        TagIO.write(view, compound);
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag tag = TagIO.read(view);
         this.powered = tag.getBooleanOr("IsPowered", false);
         this.signalStrength = tag.getIntOr("SignalStrength", 0);
 
@@ -235,7 +241,7 @@ public class HotAirBurnerBlockEntity extends SmartBlockEntity
             this.clientBalloonInfo = ClientBalloonInfo.readFromNBT(tag);
         }
 
-        super.read(tag, registries, clientPacket);
+        super.read(view, clientPacket);
     }
 
     @Override

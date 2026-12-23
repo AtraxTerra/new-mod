@@ -1,5 +1,8 @@
 package dev.simulated_team.simulated.content.blocks.redstone.redstone_inductor;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.content.equipment.clipboard.ClipboardCloneable;
@@ -48,7 +51,7 @@ public class RedstoneInductorBlockEntity extends SmartBlockEntity implements IHa
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> behaviours) {
         this.inputDelay = new RedstoneInductorValueBehaviour(CreateLang.translateDirect("logistics.redstone_interval"), this, new RedstoneInductorValueBoxTransform());
         this.inputDelay.between(0, 60 * 20 * 60);
         this.inputDelay.value = 10;
@@ -130,18 +133,21 @@ public class RedstoneInductorBlockEntity extends SmartBlockEntity implements IHa
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag tag = TagIO.read(view);
         this.outputSignal = tag.getIntOr("OutputSignal", 0);
         this.delayTicks = tag.getIntOr("DelayTicks", 0);
         this.lerpedState.chase(this.outputSignal, 0.4, LerpedFloat.Chaser.EXP);
-        super.read(tag, registries, clientPacket);
+        super.read(view, clientPacket);
     }
 
     @Override
-    protected void write(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag tag = new CompoundTag();
         tag.putInt("OutputSignal", this.outputSignal);
         tag.putInt("DelayTicks", this.delayTicks);
-        super.write(tag, registries, clientPacket);
+        super.write(view, clientPacket);
+        TagIO.write(view, tag);
     }
 
     @Override

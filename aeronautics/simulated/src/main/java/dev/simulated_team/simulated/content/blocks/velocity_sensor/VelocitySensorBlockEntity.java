@@ -1,5 +1,9 @@
 package dev.simulated_team.simulated.content.blocks.velocity_sensor;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import dev.ryanhcode.sable.compat.TagIO;
+import com.zurrtum.create.foundation.blockEntity.behaviour.ValueSettings;
 import com.google.common.collect.ImmutableList;
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
@@ -62,7 +66,7 @@ public class VelocitySensorBlockEntity extends SmartBlockEntity implements IHave
     }
 
     @Override
-    public void addBehaviours(final List<BlockEntityBehaviour> list) {
+    public void addBehaviours(final List<BlockEntityBehaviour<?>> list) {
         this.maxSpeed = new VelocitySensorScrollValueBehaviour(SimLang.translate("velocity_sensor.description").component(), this, new VelocitySensorValueBoxTransform());
         this.maxSpeed.between(1, 50);
         this.maxSpeed.value = 10;
@@ -79,7 +83,7 @@ public class VelocitySensorBlockEntity extends SmartBlockEntity implements IHave
 
     @Override
     public void tick() {
-        this.currentNormal = JOMLConversion.toJOML(Vec3.atLowerCornerOf(AbstractDirectionalAxisBlock.getDirectionOfAxis(this.getBlockState()).getNormal()));
+        this.currentNormal = JOMLConversion.toJOML(Vec3.atLowerCornerOf(AbstractDirectionalAxisBlock.getDirectionOfAxis(this.getBlockState()).getUnitVec3i()));
         super.tick();
 
         final SubLevel subLevel = this.subLevelReference.get();
@@ -142,21 +146,24 @@ public class VelocitySensorBlockEntity extends SmartBlockEntity implements IHave
             return new Vector3d();
         }
 
-        final Vector3d jomlPos = JOMLConversion.toJOML(this.worldPosition.getCenter());
+        final Vector3d jomlPos = JOMLConversion.toJOML(Vec3.atCenterOf(this.worldPosition));
         return subLevel.logicalPose().transformPosition(jomlPos, new Vector3d()).sub(subLevel.lastPose().transformPosition(jomlPos, new Vector3d()), jomlPos).mul(20.0F);
     }
 
     @Override
-    protected void write(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(final ValueOutput view, final boolean clientPacket) {
+        final CompoundTag tag = new CompoundTag();
+        super.write(view, clientPacket);
 
         tag.putFloat("AdjustedVelocity", this.getAdjustedVelocity());
         tag.putInt("SignedRedstoneStrength", this.signedRedstoneStrength);
+        TagIO.write(view, tag);
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(final ValueInput view, final boolean clientPacket) {
+        final CompoundTag tag = TagIO.read(view);
+        super.read(view, clientPacket);
 
         this.adjustedVelocity = tag.getFloatOr("AdjustedVelocity", 0F);
         this.signedRedstoneStrength = Mth.clamp(-15, 15, tag.getIntOr("SignedRedstoneStrength", 0));
@@ -246,15 +253,18 @@ public class VelocitySensorBlockEntity extends SmartBlockEntity implements IHave
         }
 
         @Override
-        public void read(final CompoundTag nbt, final HolderLookup.Provider registries, final boolean clientPacket) {
+        public void read(final ValueInput view, final boolean clientPacket) {
+            final CompoundTag nbt = TagIO.read(view);
             this.towards = nbt.getBooleanOr("ScrollValueTowards", false);
-            super.read(nbt, registries, clientPacket);
+            super.read(view, clientPacket);
         }
 
         @Override
-        public void write(final CompoundTag nbt, final HolderLookup.Provider registries, final boolean clientPacket) {
+        public void write(final ValueOutput view, final boolean clientPacket) {
+            final CompoundTag nbt = new CompoundTag();
             nbt.putBoolean("ScrollValueTowards", this.towards);
-            super.write(nbt, registries, clientPacket);
+            super.write(view, clientPacket);
+            TagIO.write(view, nbt);
         }
     }
 }

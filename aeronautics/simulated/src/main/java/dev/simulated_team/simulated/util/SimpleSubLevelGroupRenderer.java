@@ -1,5 +1,7 @@
 package dev.simulated_team.simulated.util;
 
+import net.minecraft.client.renderer.rendertype.RenderType;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -15,7 +17,7 @@ import dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.flywheel.SubLevelE
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.render.SubLevelRenderData;
-import dev.ryanhcode.sable.sublevel.render.dispatcher.SubLevelRenderDispatcher;
+import dev.ryanhcode.sable.sublevel.render.SubLevelRenderDispatcher;
 import dev.ryanhcode.sable.sublevel.render.dispatcher.VanillaSubLevelRenderDispatcher;
 import dev.ryanhcode.sable.sublevel.render.vanilla.VanillaSingleSubLevelRenderData;
 import dev.simulated_team.simulated.mixin_interface.diagram.LightTextureExtension;

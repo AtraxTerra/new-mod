@@ -1,8 +1,9 @@
 package dev.simulated_team.simulated.content.blocks.steering_wheel;
 
+import dev.simulated_team.simulated.client.render.SimSheets;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.zurrtum.create.client.AllPartialModels;
-import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
+import dev.simulated_team.simulated.client.render.KineticBlockEntityRenderer;
 import com.zurrtum.create.client.content.kinetics.waterwheel.WaterWheelRenderer;
 import com.zurrtum.create.client.foundation.model.BakedModelHelper;
 import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
@@ -15,7 +16,7 @@ import com.zurrtum.create.client.catnip.render.SuperByteBuffer;
 import com.zurrtum.create.client.catnip.render.SuperByteBufferCache;
 import com.zurrtum.create.catnip.theme.Color;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
+import dev.simulated_team.simulated.client.render.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -72,7 +73,7 @@ public class SteeringWheelRenderer extends KineticBlockEntityRenderer<SteeringWh
 
         model.light(light);
         model.color(Color.WHITE);
-        model.renderInto(ms, buffer.getBuffer(RenderType.solid()));
+        model.renderInto(ms.last(), buffer.getBuffer(SimSheets.solid()));
     }
 
     private SuperByteBuffer getWheelModel(final SteeringWheelBlockEntity be) {
