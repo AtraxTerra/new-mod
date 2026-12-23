@@ -18,8 +18,8 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Tuple;
+import net.minecraft.resources.Identifier;
+import com.ldtteam.common.compat.Tuple;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.FlintAndSteelItem;
@@ -41,7 +41,7 @@ public class BuildingNetherWorker extends AbstractBuilding
      * Settings
      */
     public static final ISettingKey<BoolSetting> CLOSE_PORTAL =
-        new SettingKey<>(BoolSetting.class, new ResourceLocation(com.minecolonies.api.util.constant.Constants.MOD_ID, "closeportal"));
+        new SettingKey<>(BoolSetting.class, new Identifier(com.minecolonies.api.util.constant.Constants.MOD_ID, "closeportal"));
 
     /**
      * Constant name for the Netherworker building
@@ -156,12 +156,12 @@ public class BuildingNetherWorker extends AbstractBuilding
         super.deserializeNBT(provider, compound);
         if (compound.contains(TAG_CURRENT_TRIPS))
         {
-            this.currentTrips = compound.getInt(TAG_CURRENT_TRIPS);
+            this.currentTrips = compound.getIntOr(TAG_CURRENT_TRIPS, 0);
         }
 
         if (compound.contains(TAG_CURRENT_DAY))
         {
-            this.currentPeriodDay = compound.getInt(TAG_CURRENT_DAY);
+            this.currentPeriodDay = compound.getIntOr(TAG_CURRENT_DAY, 0);
         }
     }
 

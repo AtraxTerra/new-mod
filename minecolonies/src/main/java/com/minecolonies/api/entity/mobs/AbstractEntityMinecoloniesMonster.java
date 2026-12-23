@@ -1,5 +1,8 @@
 package com.minecolonies.api.entity.mobs;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import com.ldtteam.common.compat.TagIO;
+import net.minecraft.world.level.storage.ValueInput;
 import com.minecolonies.api.IMinecoloniesAPI;
 import com.minecolonies.api.MinecoloniesAPIProxy;
 import com.minecolonies.api.entity.ai.combat.CombatAIStates;
@@ -262,7 +265,7 @@ public abstract class AbstractEntityMinecoloniesMonster extends AbstractFastMine
             collisionCounter--;
         }
 
-        if (level().isClientSide)
+        if (level().isClientSide())
         {
             super.aiStep();
             return;
@@ -315,26 +318,29 @@ public abstract class AbstractEntityMinecoloniesMonster extends AbstractFastMine
     }
 
     @Override
-    public void addAdditionalSaveData(final CompoundTag compound)
+    public void addAdditionalSaveData(final ValueOutput output)
     {
+        final CompoundTag compound = new CompoundTag();
         if (spawnPos != null)
         {
             compound.putLong(TAG_SPAWN_POS, spawnPos.asLong());
         }
         compound.putDouble(TAG_HEIGHT, height);
 
-        super.addAdditionalSaveData(compound);
+        super.addAdditionalSaveData(output);
+        TagIO.write(output, compound);
     }
 
     @Override
-    public void readAdditionalSaveData(final CompoundTag compound)
+    public void readAdditionalSaveData(final ValueInput input)
     {
+        final CompoundTag compound = TagIO.read(input);
         if (compound.contains(TAG_SPAWN_POS))
         {
-            this.spawnPos = BlockPos.of(compound.getLong(TAG_SPAWN_POS));
+            this.spawnPos = BlockPos.of(compound.getLongOr(TAG_SPAWN_POS, 0L));
         }
-        this.height = compound.getDouble(TAG_HEIGHT);
-        super.readAdditionalSaveData(compound);
+        this.height = compound.getDoubleOr(TAG_HEIGHT, 0D);
+        super.readAdditionalSaveData(input);
     }
 
     /**

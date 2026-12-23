@@ -1,5 +1,6 @@
 package com.minecolonies.core.commands.killcommands;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.minecolonies.core.commands.commandTypes.IMCOPCommand;
 import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.commands.CommandSourceStack;
@@ -22,7 +23,7 @@ public class CommandKillChicken implements IMCOPCommand
     {
         entitiesKilled = 0;
 
-        context.getSource().getLevel().getEntities(EntityType.CHICKEN, entity -> true).forEach(entity ->
+        context.getSource().getLevel().getEntities(EntityTypes.CHICKEN, entity -> true).forEach(entity ->
         {
             entity.remove(Entity.RemovalReason.DISCARDED);
             entitiesKilled++;

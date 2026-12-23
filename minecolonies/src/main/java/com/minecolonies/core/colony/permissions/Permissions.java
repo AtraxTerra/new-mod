@@ -328,43 +328,43 @@ public class Permissions implements IPermissions
      */
     public void loadPermissions(@NotNull final CompoundTag compound)
     {
-        final int version = compound.getInt(TAG_VERSION);
+        final int version = compound.getIntOr(TAG_VERSION, 0);
         // Ranks
         if (compound.contains(TAG_RANKS))
         {
             ranks.clear();
 
-            final ListTag rankTagList = compound.getList(TAG_RANKS, Tag.TAG_COMPOUND);
+            final ListTag rankTagList = compound.getListOrEmpty(TAG_RANKS);
             for (int i = 0; i < rankTagList.size(); ++i)
             {
-                final CompoundTag rankCompound = rankTagList.getCompound(i);
-                final int id = rankCompound.getInt(TAG_ID);
-                final String name = rankCompound.getString(TAG_NAME);
-                final boolean isInitial = rankCompound.getBoolean(TAG_INITIAL);
-                final boolean isColonyManager = rankCompound.getBoolean(TAG_COLONY_MANAGER);
-                final boolean isHostile = rankCompound.getBoolean(TAG_HOSTILE);
+                final CompoundTag rankCompound = rankTagList.getCompoundOrEmpty(i);
+                final int id = rankCompound.getIntOr(TAG_ID, 0);
+                final String name = rankCompound.getStringOr(TAG_NAME, "");
+                final boolean isInitial = rankCompound.getBooleanOr(TAG_INITIAL, false);
+                final boolean isColonyManager = rankCompound.getBooleanOr(TAG_COLONY_MANAGER, false);
+                final boolean isHostile = rankCompound.getBooleanOr(TAG_HOSTILE, false);
 
                 final Rank rank = new Rank(id, 0L, name, isInitial, isColonyManager, isHostile);
                 ranks.put(id, rank);
                 upgradePermissions(version, rank);
             }
 
-            final ListTag permissionsTagList = compound.getList(TAG_PERMISSIONS, Tag.TAG_COMPOUND);
+            final ListTag permissionsTagList = compound.getListOrEmpty(TAG_PERMISSIONS);
             for (int i = 0; i < permissionsTagList.size(); ++i)
             {
-                final CompoundTag permissionsCompound = permissionsTagList.getCompound(i);
+                final CompoundTag permissionsCompound = permissionsTagList.getCompoundOrEmpty(i);
 
-                final Rank rank = ranks.get(permissionsCompound.getInt(TAG_RANK));
+                final Rank rank = ranks.get(permissionsCompound.getIntOr(TAG_RANK, 0));
                 if (rank == null)
                 {
                     continue;
                 }
 
-                final ListTag flagsTagList = permissionsCompound.getList(TAG_FLAGS, Tag.TAG_STRING);
+                final ListTag flagsTagList = permissionsCompound.getListOrEmpty(TAG_FLAGS);
 
                 for (int j = 0; j < flagsTagList.size(); ++j)
                 {
-                    final String flag = flagsTagList.getString(j);
+                    final String flag = flagsTagList.getStringOr(j, "");
                     try
                     {
                         rank.addPermission(Action.valueOf(flag));
@@ -383,24 +383,24 @@ public class Permissions implements IPermissions
 
         players.clear();
         //  Owners
-        final ListTag ownerTagList = compound.getList(TAG_OWNERS, Tag.TAG_COMPOUND);
+        final ListTag ownerTagList = compound.getListOrEmpty(TAG_OWNERS);
         for (int i = 0; i < ownerTagList.size(); ++i)
         {
-            final CompoundTag ownerCompound = ownerTagList.getCompound(i);
-            @NotNull final UUID id = UUID.fromString(ownerCompound.getString(TAG_ID));
+            final CompoundTag ownerCompound = ownerTagList.getCompoundOrEmpty(i);
+            @NotNull final UUID id = UUID.fromString(ownerCompound.getStringOr(TAG_ID, ""));
             String name = "";
             if (ownerCompound.contains(TAG_NAME))
             {
-                name = ownerCompound.getString(TAG_NAME);
+                name = ownerCompound.getStringOr(TAG_NAME, "");
             }
             Rank rank;
             if (version >= 3)
             {
-                rank = ranks.get(ownerCompound.getInt(TAG_RANK));
+                rank = ranks.get(ownerCompound.getIntOr(TAG_RANK, 0));
             }
             else
             {
-                final OldRank oldRank = OldRank.valueOf(ownerCompound.getString(TAG_RANK));
+                final OldRank oldRank = OldRank.valueOf(ownerCompound.getStringOr(TAG_RANK, ""));
                 rank = ranks.get(oldRank.ordinal());
             }
 
@@ -418,13 +418,13 @@ public class Permissions implements IPermissions
 
         if (compound.contains(TAG_OWNER))
         {
-            ownerName = compound.getString(TAG_OWNER);
+            ownerName = compound.getStringOr(TAG_OWNER, "");
         }
         if (compound.contains(TAG_OWNER_ID))
         {
             try
             {
-                ownerUUID = UUID.fromString(compound.getString(TAG_OWNER_ID));
+                ownerUUID = UUID.fromString(compound.getStringOr(TAG_OWNER_ID, ""));
             }
             catch (final IllegalArgumentException e)
             {
@@ -436,7 +436,7 @@ public class Permissions implements IPermissions
 
         if (compound.contains(TAG_FULLY_ABANDONED))
         {
-            fullyAbandoned = compound.getBoolean(TAG_FULLY_ABANDONED);
+            fullyAbandoned = compound.getBooleanOr(TAG_FULLY_ABANDONED, false);
         }
         else
         {
@@ -707,7 +707,7 @@ public class Permissions implements IPermissions
     @Override
     public Rank getRank(@NotNull final Player player)
     {
-        return getRank(player.getGameProfile().getId());
+        return getRank(player.getGameProfile().id());
     }
 
     /**
@@ -828,7 +828,7 @@ public class Permissions implements IPermissions
                 else
                 {
                     // Check claim
-                    final LevelChunk chunk = world.getChunk(playerEntity.chunkPosition().x, playerEntity.chunkPosition().z);
+                    final LevelChunk chunk = world.getChunk(playerEntity.chunkPosition().x(), playerEntity.chunkPosition().z());
                     final int owningColonyId = ColonyUtils.getOwningColony(chunk);
                     if (owningColonyId == colony.getID() && world.dimension() == colony.getDimension())
                     {
@@ -957,7 +957,7 @@ public class Permissions implements IPermissions
     @Override
     public boolean isColonyMember(@NotNull final Player player)
     {
-        return players.containsKey(player.getGameProfile().getId());
+        return players.containsKey(player.getGameProfile().id());
     }
 
     /**

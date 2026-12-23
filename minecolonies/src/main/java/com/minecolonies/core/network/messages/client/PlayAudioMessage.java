@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -30,7 +30,7 @@ public class PlayAudioMessage extends AbstractClientPlayMessage
     /**
      * The sound event to play.
      */
-    private final ResourceLocation soundEvent;
+    private final Identifier soundEvent;
     private final SoundSource      category;
 
     /**
@@ -60,14 +60,14 @@ public class PlayAudioMessage extends AbstractClientPlayMessage
     protected void toBytes(final RegistryFriendlyByteBuf buf)
     {
         buf.writeVarInt(category.ordinal());
-        buf.writeResourceLocation(soundEvent);
+        buf.writeIdentifier(soundEvent);
     }
 
     protected PlayAudioMessage(final RegistryFriendlyByteBuf buf, final PlayMessageType<?> type)
     {
         super(buf, type);
         this.category = SoundSource.values()[buf.readVarInt()];
-        this.soundEvent = buf.readResourceLocation();
+        this.soundEvent = buf.readIdentifier();
     }
 
     @OnlyIn(Dist.CLIENT)

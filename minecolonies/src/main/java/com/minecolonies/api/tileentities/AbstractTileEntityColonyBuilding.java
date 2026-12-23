@@ -1,5 +1,8 @@
 package com.minecolonies.api.tileentities;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import com.ldtteam.common.compat.TagIO;
+import net.minecraft.world.level.storage.ValueInput;
 import com.ldtteam.structurize.api.RotationMirror;
 import com.ldtteam.structurize.blockentities.interfaces.IBlueprintDataProviderBE;
 import com.ldtteam.structurize.storage.StructurePackMeta;
@@ -11,8 +14,8 @@ import com.minecolonies.core.tileentities.TileEntityRack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.Tuple;
+import net.minecraft.resources.Identifier;
+import com.ldtteam.common.compat.Tuple;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -176,7 +179,7 @@ public abstract class AbstractTileEntityColonyBuilding extends TileEntityRack im
      *
      * @return The buildings name.
      */
-    public abstract ResourceLocation getBuildingName();
+    public abstract Identifier getBuildingName();
 
     @Override
     public String getSchematicName()
@@ -248,11 +251,13 @@ public abstract class AbstractTileEntityColonyBuilding extends TileEntityRack im
     }
 
     @Override
-    public void loadAdditional(@NotNull final CompoundTag compound, @NotNull final HolderLookup.Provider provider)
+    public void loadAdditional(final ValueInput input)
     {
-        super.loadAdditional(compound, provider);
+        final CompoundTag compound = TagIO.read(input);
+        final HolderLookup.Provider provider = input.lookup();
+        super.loadAdditional(input);
         readSchematicDataFromNBT(compound);
-        this.version = compound.getInt(TAG_VERSION);
+        this.version = compound.getIntOr(TAG_VERSION, 0);
     }
 
     @Override
@@ -261,7 +266,7 @@ public abstract class AbstractTileEntityColonyBuilding extends TileEntityRack im
         final String old = getSchematicName();
         IBlueprintDataProviderBE.super.readSchematicDataFromNBT(originalCompound);
 
-        if (level == null || level.isClientSide || getColony() == null || getColony().getServerBuildingManager() == null)
+        if (level == null || level.isClientSide() || getColony() == null || getColony().getServerBuildingManager() == null)
         {
             return;
         }
@@ -275,11 +280,14 @@ public abstract class AbstractTileEntityColonyBuilding extends TileEntityRack im
     }
 
     @Override
-    public void saveAdditional(@NotNull final CompoundTag compound, @NotNull final HolderLookup.Provider provider)
+    public void saveAdditional(final ValueOutput output)
     {
-        super.saveAdditional(compound, provider);
+        final CompoundTag compound = new CompoundTag();
+        final HolderLookup.Provider provider = TagIO.provider(level);
+        super.saveAdditional(output);
         writeSchematicDataToNBT(compound);
         compound.putInt(TAG_VERSION, this.version);
+        TagIO.write(output, compound);
     }
 
     @Override

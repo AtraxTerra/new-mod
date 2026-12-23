@@ -1,13 +1,15 @@
 package com.minecolonies.api.blocks.decorative;
 
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.ScheduledTickAccess;
 import com.minecolonies.api.util.WorldUtil;
 import com.minecolonies.api.util.constant.Constants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -89,11 +91,11 @@ public abstract class AbstractBlockGate extends DoorBlock implements LiquidBlock
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(final ItemStack stack, final BlockState state, final Level worldIn, final BlockPos pos, final Player player, final InteractionHand handIn, final BlockHitResult hit)
+    protected InteractionResult useItemOn(final ItemStack stack, final BlockState state, final Level worldIn, final BlockPos pos, final Player player, final InteractionHand handIn, final BlockHitResult hit)
     {
         toggleGate(worldIn, pos, state.getValue(FACING).getClockWise());
         worldIn.levelEvent(player, state.getValue(OPEN) ? 1005 : 1011, pos, 0);
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -187,7 +189,7 @@ public abstract class AbstractBlockGate extends DoorBlock implements LiquidBlock
     }
 
     @Override
-    public BlockState updateShape(BlockState stateIn, Direction facing, BlockState facingState, LevelAccessor worldIn, BlockPos currentPos, BlockPos facingPos)
+    public BlockState updateShape(BlockState stateIn, final LevelReader worldIn, final ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, final RandomSource random)
     {
         if (stateIn.hasProperty(BlockStateProperties.WATERLOGGED))
         {
@@ -471,7 +473,7 @@ public abstract class AbstractBlockGate extends DoorBlock implements LiquidBlock
     {
         BlockPos blockpos = context.getClickedPos();
 
-        if (blockpos.getY() < context.getLevel().getMaxBuildHeight() && context.getLevel().getBlockState(blockpos.above()).canBeReplaced(context))
+        if (blockpos.getY() < context.getLevel().getMaxY() + 1 && context.getLevel().getBlockState(blockpos.above()).canBeReplaced(context))
         {
             return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection());
         }
@@ -490,7 +492,7 @@ public abstract class AbstractBlockGate extends DoorBlock implements LiquidBlock
      */
     public AbstractBlockGate registerBlock(final Registry<Block> registry)
     {
-        Registry.register(registry, new ResourceLocation(Constants.MOD_ID, this.name), this);
+        Registry.register(registry, new Identifier(Constants.MOD_ID, this.name), this);
         return this;
     }
 
@@ -502,7 +504,7 @@ public abstract class AbstractBlockGate extends DoorBlock implements LiquidBlock
      */
     public void registerBlockItem(final Registry<Item> registry, final Item.Properties properties)
     {
-        Registry.register(registry, new ResourceLocation(Constants.MOD_ID, this.name), new BlockItem(this, properties));
+        Registry.register(registry, new Identifier(Constants.MOD_ID, this.name), new BlockItem(this, properties));
     }
 
     @Override

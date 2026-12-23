@@ -14,14 +14,14 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.util.random.WeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -49,7 +49,7 @@ public class DiseasesListener extends SimpleJsonResourceReloadListener
     /**
      * The map of diseases.
      */
-    private static WeightedRandomList<Disease> DISEASES = WeightedRandomList.create();
+    private static WeightedList<Disease> DISEASES = WeightedList.create();
 
     /**
      * Default constructor.
@@ -70,7 +70,7 @@ public class DiseasesListener extends SimpleJsonResourceReloadListener
         byteBuf.writeInt(DISEASES.unwrap().size());
         for (final Disease disease : DISEASES.unwrap())
         {
-            byteBuf.writeResourceLocation(disease.id());
+            byteBuf.writeIdentifier(disease.id());
             Utils.serializeCodecMess(ComponentSerialization.STREAM_CODEC, byteBuf, disease.name());
             byteBuf.writeInt(disease.rarity());
             byteBuf.writeInt(disease.cureItems().size());
@@ -93,7 +93,7 @@ public class DiseasesListener extends SimpleJsonResourceReloadListener
         final int size = byteBuf.readInt();
         for (int i = 0; i < size; i++)
         {
-            final ResourceLocation id = byteBuf.readResourceLocation();
+            final Identifier id = byteBuf.readIdentifier();
             final Component name = Utils.deserializeCodecMess(ComponentSerialization.STREAM_CODEC, byteBuf);
             final int rarity = byteBuf.readInt();
 
@@ -106,7 +106,7 @@ public class DiseasesListener extends SimpleJsonResourceReloadListener
 
             newDiseases.add(new Disease(id, name, rarity, cureItems));
         }
-        DISEASES = WeightedRandomList.create(newDiseases);
+        DISEASES = WeightedList.create(newDiseases);
     }
 
     /**
@@ -127,7 +127,7 @@ public class DiseasesListener extends SimpleJsonResourceReloadListener
      * @return the disease instance or null if it does not exist.
      */
     @Nullable
-    public static Disease getDisease(final ResourceLocation id)
+    public static Disease getDisease(final Identifier id)
     {
         for (final Disease disease : DISEASES.unwrap())
         {
@@ -153,12 +153,12 @@ public class DiseasesListener extends SimpleJsonResourceReloadListener
 
     @Override
     protected void apply(
-      final @NotNull Map<ResourceLocation, JsonElement> jsonElementMap,
+      final @NotNull Map<Identifier, JsonElement> jsonElementMap,
       final @NotNull ResourceManager resourceManager,
       final @NotNull ProfilerFiller profiler)
     {
         final List<Disease> diseases = new ArrayList<>();
-        for (final Map.Entry<ResourceLocation, JsonElement> entry : jsonElementMap.entrySet())
+        for (final Map.Entry<Identifier, JsonElement> entry : jsonElementMap.entrySet())
         {
             if (!entry.getValue().isJsonObject())
             {
@@ -185,6 +185,6 @@ public class DiseasesListener extends SimpleJsonResourceReloadListener
 
             diseases.add(new Disease(entry.getKey(), name, rarity, cureItems));
         }
-        DISEASES = WeightedRandomList.create(diseases);
+        DISEASES = WeightedList.create(diseases);
     }
 }

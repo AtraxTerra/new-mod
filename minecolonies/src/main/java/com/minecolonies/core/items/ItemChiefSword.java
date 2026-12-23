@@ -1,5 +1,7 @@
 package com.minecolonies.core.items;
 
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.server.level.ServerLevel;
 import com.minecolonies.api.entity.mobs.RaiderMobUtils;
 import com.minecolonies.api.entity.mobs.barbarians.AbstractEntityBarbarianRaider;
 import com.minecolonies.api.items.IChiefSwordItem;
@@ -10,7 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
-import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
@@ -32,11 +34,11 @@ public class ItemChiefSword extends SwordItem implements IChiefSwordItem
      */
     public ItemChiefSword(final Properties properties)
     {
-        super(Tiers.DIAMOND, properties.attributes(SwordItem.createAttributes(Tiers.WOOD, 3, -2.4F)));
+        super(ToolMaterial.DIAMOND, properties.attributes(SwordItem.createAttributes(ToolMaterial.WOOD, 3, -2.4F)));
     }
 
     @Override
-    public void inventoryTick(final ItemStack stack, final Level worldIn, final Entity entityIn, final int itemSlot, final boolean isSelected)
+    public void inventoryTick(final ItemStack stack, final ServerLevel worldIn, final Entity entityIn, @Nullable final EquipmentSlot slot)
     {
         if (entityIn instanceof Player && isSelected)
         {

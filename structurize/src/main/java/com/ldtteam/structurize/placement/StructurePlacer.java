@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.placement;
 
+import com.ldtteam.common.compat.EntityIO;
 import com.ldtteam.structurize.Structurize;
 import com.ldtteam.structurize.api.ItemStackUtils;
 import com.ldtteam.structurize.api.Log;
@@ -356,7 +357,7 @@ public class StructurePlacer
                 {
                     final BlockPos pos = this.handler.getCenterPos().subtract(handler.getBluePrint().getPrimaryBlockOffset());
 
-                    final Optional<EntityType<?>> type = EntityType.by(compound);
+                    final Optional<EntityType<?>> type = EntityIO.type(world.registryAccess(), compound);
                     if (type.isPresent())
                     {
                         final Entity entity = type.get().create(world);
@@ -371,7 +372,7 @@ public class StructurePlacer
                             {
                                 moveToPos = posInWorld.subtract(Vec3.atLowerCornerOf(hang.blockPosition().subtract(hang.getPos())));
                             }
-                            entity.moveTo(moveToPos.x, moveToPos.y, moveToPos.z, entity.getYRot(), entity.getXRot());
+                            entity.snapTo(moveToPos.x(), moveToPos.y, moveToPos.z(), entity.getYRot(), entity.getXRot());
                             final List<? extends Entity> list = world.getEntitiesOfClass(entity.getClass(), new AABB(posInWorld.add(1,1,1), posInWorld.add(-1,-1,-1)));
                             boolean foundEntity = false;
                             for (Entity worldEntity: list)

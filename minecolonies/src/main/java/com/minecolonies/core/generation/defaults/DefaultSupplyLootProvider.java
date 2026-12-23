@@ -9,7 +9,7 @@ import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.LootTable.Builder;
@@ -33,8 +33,8 @@ public class DefaultSupplyLootProvider implements LootTableSubProvider
     /**
      * Resource locations, path and names must fit the existing json file.
      */
-    public final static ResourceLocation SUPPLY_CAMP_LT = new ResourceLocation(MOD_ID, "chests/supplycamp");
-    public final static ResourceLocation SUPPLY_SHIP_LT = new ResourceLocation(MOD_ID, "chests/supplyship");
+    public final static Identifier SUPPLY_CAMP_LT = new Identifier(MOD_ID, "chests/supplycamp");
+    public final static Identifier SUPPLY_SHIP_LT = new Identifier(MOD_ID, "chests/supplyship");
 
     public DefaultSupplyLootProvider(@NotNull final HolderLookup.Provider provider)
     {

@@ -1,5 +1,8 @@
 package com.minecolonies.core.tileentities;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import com.ldtteam.common.compat.TagIO;
+import net.minecraft.world.level.storage.ValueInput;
 import com.ldtteam.structurize.api.RotationMirror;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.IColonyManager;
@@ -16,7 +19,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Tuple;
+import com.ldtteam.common.compat.Tuple;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -221,10 +224,10 @@ public class TileEntityPlantationField extends AbstractTileEntityPlantationField
     public void readSchematicDataFromNBT(final CompoundTag compound)
     {
         super.readSchematicDataFromNBT(compound);
-        final CompoundTag blueprintDataProvider = compound.getCompound(TAG_BLUEPRINTDATA);
+        final CompoundTag blueprintDataProvider = compound.getCompoundOrEmpty(TAG_BLUEPRINTDATA);
 
-        this.packName = blueprintDataProvider.getString(TAG_PACK);
-        this.schematicPath = blueprintDataProvider.getString(TAG_PATH);
+        this.packName = blueprintDataProvider.getStringOr(TAG_PACK, "");
+        this.schematicPath = blueprintDataProvider.getStringOr(TAG_PATH, "");
     }
 
     @Override
@@ -240,34 +243,37 @@ public class TileEntityPlantationField extends AbstractTileEntityPlantationField
     }
 
     @Override
-    public void onDataPacket(final Connection net, final ClientboundBlockEntityDataPacket packet, @NotNull final HolderLookup.Provider provider)
+    public void onDataPacket(final Connection net, final ValueInput input)
     {
-        final CompoundTag compound = packet.getTag();
-        this.loadAdditional(compound, provider);
+        final HolderLookup.Provider provider = input.lookup();
+        final CompoundTag compound = TagIO.read(input);
+        this.loadAdditional(TagIO.input(provider, compound));
     }
 
     @Override
-    public void loadAdditional(final CompoundTag compound, @NotNull final HolderLookup.Provider provider)
+    public void loadAdditional(final ValueInput input)
     {
-        super.loadAdditional(compound, provider);
+        final CompoundTag compound = TagIO.read(input);
+        final HolderLookup.Provider provider = input.lookup();
+        super.loadAdditional(input);
         super.readSchematicDataFromNBT(compound);
-        if (compound.contains(TAG_ROTATION_MIRROR, Tag.TAG_BYTE))
+        if (compound.contains(TAG_ROTATION_MIRROR))
         {
-            this.rotationMirror = RotationMirror.values()[compound.getByte(TAG_ROTATION_MIRROR)];
+            this.rotationMirror = RotationMirror.values()[compound.getByteOr(TAG_ROTATION_MIRROR, (byte) 0)];
         }
         else
         {
             // TODO: remove this later (data break introduced in 1.20.4) because of blueprint data
-            this.rotationMirror = RotationMirror.of(Rotation.values()[compound.getInt(TAG_ROTATION)], compound.getBoolean(TAG_MIRROR) ? Mirror.FRONT_BACK : Mirror.NONE);
+            this.rotationMirror = RotationMirror.of(Rotation.values()[compound.getIntOr(TAG_ROTATION, 0)], compound.getBooleanOr(TAG_MIRROR, false) ? Mirror.FRONT_BACK : Mirror.NONE);
         }
         if (compound.contains(TAG_PATH))
         {
-            this.schematicPath = compound.getString(TAG_PATH);
+            this.schematicPath = compound.getStringOr(TAG_PATH, "");
         }
 
         if (compound.contains(TAG_NAME))
         {
-            this.schematicName = compound.getString(TAG_NAME);
+            this.schematicName = compound.getStringOr(TAG_NAME, "");
             if (this.schematicPath == null || this.schematicPath.isEmpty())
             {
                 //Setup for recovery
@@ -275,7 +281,7 @@ public class TileEntityPlantationField extends AbstractTileEntityPlantationField
                 this.schematicName = "";
             }
         }
-        this.packName = compound.getString(TAG_PACK);
+        this.packName = compound.getStringOr(TAG_PACK, "");
 
         if (!this.schematicPath.endsWith(".blueprint"))
         {
@@ -284,14 +290,17 @@ public class TileEntityPlantationField extends AbstractTileEntityPlantationField
     }
 
     @Override
-    public void saveAdditional(final CompoundTag compound, @NotNull final HolderLookup.Provider provider)
+    public void saveAdditional(final ValueOutput output)
     {
-        super.saveAdditional(compound, provider);
+        final CompoundTag compound = new CompoundTag();
+        final HolderLookup.Provider provider = TagIO.provider(level);
+        super.saveAdditional(output);
         writeSchematicDataToNBT(compound);
         compound.putByte(TAG_ROTATION_MIRROR, (byte) this.rotationMirror.ordinal());
         compound.putString(TAG_NAME, schematicName == null ? "" : schematicName);
         compound.putString(TAG_PATH, schematicPath == null ? "" : schematicPath);
         compound.putString(TAG_PACK, (packName == null || packName.isEmpty()) ? "" : packName);
+        TagIO.write(output, compound);
     }
 
     @Override

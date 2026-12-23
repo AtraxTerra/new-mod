@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.client.gui;
 
+import net.minecraft.network.chat.TextColor;
 import com.google.gson.internal.LazilyParsedNumber;
 import com.ldtteam.blockui.Pane;
 import com.ldtteam.blockui.PaneBuilders;
@@ -27,7 +28,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.util.Tuple;
+import com.ldtteam.common.compat.Tuple;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
@@ -133,7 +134,7 @@ public abstract class AbstractBlueprintManipulationWindow extends AbstractWindow
         if (RenderingCache.getOrCreateBlueprintPreviewData(bluePrintId).getPos() == null)
         {
             Utils.playErrorSound(Minecraft.getInstance().player);
-            Minecraft.getInstance().player.displayClientMessage(Component.translatable("structurize.gui.missing.pos"), false);
+            Minecraft.getInstance().player.sendSystemMessage(Component.translatable("structurize.gui.missing.pos"));
             cancelClicked();
         }
     }
@@ -159,7 +160,7 @@ public abstract class AbstractBlueprintManipulationWindow extends AbstractWindow
                     Utils.playErrorSound(Minecraft.getInstance().player);
                     if (SurvivalBlueprintHandlers.getHandlers().isEmpty())
                     {
-                        Minecraft.getInstance().player.displayClientMessage(Component.translatable("structurize.gui.no.survival.handler"), false);
+                        Minecraft.getInstance().player.sendSystemMessage(Component.translatable("structurize.gui.no.survival.handler"));
                     }
                     return;
                 }
@@ -248,7 +249,7 @@ public abstract class AbstractBlueprintManipulationWindow extends AbstractWindow
             {
                 final ButtonImage buttonImage = rowPane.findPaneOfTypeByID("type", ButtonImage.class);
                 buttonImage.setText(categories.get(index).getA());
-                buttonImage.setTextColor(ChatFormatting.BLACK.getColor());
+                buttonImage.setTextColor(TextColor.BLACK.getValue());
                 buttonImage.setHandler(button -> categories.get(index).getB().run());
             }
         });

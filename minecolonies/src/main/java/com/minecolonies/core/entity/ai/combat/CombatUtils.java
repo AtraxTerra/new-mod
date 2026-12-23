@@ -1,5 +1,6 @@
 package com.minecolonies.core.entity.ai.combat;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.minecolonies.api.colony.ICitizenData;
 import com.minecolonies.api.colony.buildings.IBuilding;
 import com.minecolonies.api.entity.ModEntities;
@@ -16,7 +17,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -63,7 +64,7 @@ public class CombatUtils
         }
         else if (rangedWeaponItem instanceof TridentItem)
         {
-            arrowEntity = EntityType.TRIDENT.create(shooter.level());
+            arrowEntity = EntityTypes.TRIDENT.create(shooter.level());
         }
 
         arrowEntity.setOwner(shooter);

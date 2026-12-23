@@ -3,9 +3,9 @@ package com.ldtteam.structurize.client;
 import com.ldtteam.structurize.items.ItemStackTooltip;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.NotNull;
@@ -35,13 +35,13 @@ public class ClientItemStackTooltip implements ClientTooltipComponent
     @Override
     public void renderText(@NotNull Font font, final int x, final int y,
                            @NotNull final Matrix4f pose,
-                           @NotNull final MultiBufferSource.BufferSource buffers)
+                           @NotNull final SubmitNodeCollector.BufferSource buffers)
     {
         font.drawInBatch(this.component.getStack().getHoverName(), x + 20, y + (20 - font.lineHeight) / 2f, 0xffffffff, false, pose, buffers, Font.DisplayMode.NORMAL, 0, 0x00f000f0);
     }
 
     @Override
-    public void renderImage(final Font font, final int x, final int y, final GuiGraphics target)
+    public void renderImage(final Font font, final int x, final int y, final GuiGraphicsExtractor target)
     {
         target.renderItem(this.component.getStack(), x + 2, y + 2);
         target.renderItemDecorations(getFont(this.component.getStack()), this.component.getStack(), x + 2, y + 2);

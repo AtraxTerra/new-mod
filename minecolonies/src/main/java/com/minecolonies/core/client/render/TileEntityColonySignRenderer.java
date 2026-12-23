@@ -17,7 +17,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.network.chat.Style;
@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.RenderTypeHelper;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelData;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 
@@ -64,7 +64,7 @@ public class TileEntityColonySignRenderer implements BlockEntityRenderer<TileEnt
         @NotNull final TileEntityColonySign tileEntity,
         final float partialTicks,
         final PoseStack matrixStack,
-        @NotNull final MultiBufferSource buffer,
+        @NotNull final SubmitNodeCollector buffer,
         final int combinedLight,
         final int combinedOverlay)
     {
@@ -93,7 +93,7 @@ public class TileEntityColonySignRenderer implements BlockEntityRenderer<TileEnt
      * @param combinedLight the light.
      * @param mirrored if mirrored or not.
      */
-    private void renderTextOnSide(final PoseStack matrixStack, final float relativeRotationToColony, final @NotNull TileEntityColonySign tileEntity, final @NotNull MultiBufferSource buffer, final int combinedLight, final boolean mirrored)
+    private void renderTextOnSide(final PoseStack matrixStack, final float relativeRotationToColony, final @NotNull TileEntityColonySign tileEntity, final @NotNull SubmitNodeCollector buffer, final int combinedLight, final boolean mirrored)
     {
         matrixStack.pushPose();
         matrixStack.translate(0.5f, 0.5F, 0.5f);
@@ -139,7 +139,7 @@ public class TileEntityColonySignRenderer implements BlockEntityRenderer<TileEnt
      * @param distance the distance to the colony.
      * @param offset the offset to render it at.
      */
-    private void renderColonyNameOnSign(final String colonyName, final PoseStack matrixStack, final @NotNull MultiBufferSource buffer, final int combinedLight, final int distance, final int offset)
+    private void renderColonyNameOnSign(final String colonyName, final PoseStack matrixStack, final @NotNull SubmitNodeCollector buffer, final int combinedLight, final int distance, final int offset)
     {
         final int textWidth = Minecraft.getInstance().font.width(colonyName);
         if (textWidth > 90)
@@ -167,7 +167,7 @@ public class TileEntityColonySignRenderer implements BlockEntityRenderer<TileEnt
      * @param combinedOverlay overlay.
      * @param connected if two colonies are connected.
      */
-    private void renderSingleBlock(final BlockState state, final PoseStack pose, final MultiBufferSource buffer, final int combinedLight, final int combinedOverlay, final boolean connected)
+    private void renderSingleBlock(final BlockState state, final PoseStack pose, final SubmitNodeCollector buffer, final int combinedLight, final int combinedOverlay, final boolean connected)
     {
         final BakedModel usedModel = connected ? model2 : model;
         for (net.minecraft.client.renderer.RenderType rt : usedModel.getRenderTypes(state, RandomSource.create(42), ModelData.EMPTY))
@@ -195,7 +195,7 @@ public class TileEntityColonySignRenderer implements BlockEntityRenderer<TileEnt
      * @param line the line of the text.
      * @param offset additional offset.
      */
-    private void renderText(final PoseStack matrixStack, final MultiBufferSource buffer, final int combinedLight, String text, final int line, final float offset)
+    private void renderText(final PoseStack matrixStack, final SubmitNodeCollector buffer, final int combinedLight, String text, final int line, final float offset)
     {
         final int maxSize = 20;
         if (text.length() > maxSize)
@@ -259,7 +259,7 @@ public class TileEntityColonySignRenderer implements BlockEntityRenderer<TileEnt
         final boolean forceWhite,
         final int mergeEveryXListElements,
         final float scale,
-        final MultiBufferSource buffer, final Vec3 cameraPosition)
+        final SubmitNodeCollector buffer, final Vec3 cameraPosition)
     {
         if (mergeEveryXListElements < 1)
         {

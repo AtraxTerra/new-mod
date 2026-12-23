@@ -43,7 +43,7 @@ public class ArchitectsCutterCraftingType extends RecipeCraftingType<ArchitectsC
         {
             final ArchitectsCutterRecipe recipe = holder.value();
             // cutter recipes don't implement getIngredients(), so we have to work around it
-            final Block generatedBlock = BuiltInRegistries.BLOCK.get(recipe.getBlockName());
+            final Block generatedBlock = BuiltInRegistries.BLOCK.getValue(recipe.getBlockName());
 
             if (!(generatedBlock instanceof final IMateriallyTexturedBlock materiallyTexturedBlock))
                 continue;
@@ -51,7 +51,7 @@ public class ArchitectsCutterCraftingType extends RecipeCraftingType<ArchitectsC
             final List<List<ItemStack>> inputs = new ArrayList<>();
             for (final IMateriallyTexturedBlockComponent component : materiallyTexturedBlock.getComponents())
             {
-                final Named<Block> tag = BuiltInRegistries.BLOCK.getTag(component.getValidSkins()).orElse(null);
+                final Named<Block> tag = BuiltInRegistries.BLOCK.get(component.getValidSkins()).orElse(null);
                 if (tag != null)
                 {
                     final List<Block> blocks = tag.stream().map(Holder::value).collect(Collectors.toList());

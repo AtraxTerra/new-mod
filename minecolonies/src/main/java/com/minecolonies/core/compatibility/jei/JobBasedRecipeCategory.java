@@ -1,5 +1,6 @@
 package com.minecolonies.core.compatibility.jei;
 
+import net.minecraft.network.chat.TextColor;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
@@ -39,7 +40,7 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.client.resources.language.I18n;
@@ -48,7 +49,7 @@ import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -68,7 +69,7 @@ public abstract class JobBasedRecipeCategory<T> extends AbstractRecipeCategory<T
 {
     private static final Map<EquipmentTypeEntry, List<ItemStack>> TOOL_CACHE = new HashMap<>();
 
-    protected static final ResourceLocation TEXTURE = new ResourceLocation(Constants.MOD_ID, "textures/gui/jei_recipe.png");
+    protected static final Identifier TEXTURE = new Identifier(Constants.MOD_ID, "textures/gui/jei_recipe.png");
     @NotNull protected final IJob<?> job;
     @NotNull private final ItemStack catalyst;
     @NotNull private final IDrawableStatic background;
@@ -193,7 +194,7 @@ public abstract class JobBasedRecipeCategory<T> extends AbstractRecipeCategory<T
     @Override
     public void draw(@NotNull final T recipe,
                      @NotNull final IRecipeSlotsView recipeSlotsView,
-                     @NotNull final GuiGraphics stack,
+                     @NotNull final GuiGraphicsExtractor stack,
                      final double mouseX, final double mouseY)
     {
         this.background.draw(stack);
@@ -222,13 +223,13 @@ public abstract class JobBasedRecipeCategory<T> extends AbstractRecipeCategory<T
                                    @NotNull final IFocusGroup focuses)
     {
         builder.addText(this.description, getWidth(), 44)
-                .setColor(ChatFormatting.BLACK.getColor());
+                .setColor(TextColor.BLACK.getValue());
 
         for (final InfoBlock block : this.infoBlocksCache.getUnchecked(recipe))
         {
             builder.addText(block.text, block.bounds.getWidth(), block.bounds.getHeight())
                     .setPosition(block.bounds.getX(), block.bounds.getY())
-                    .setColor(ChatFormatting.YELLOW.getColor())
+                    .setColor(TextColor.YELLOW.getValue())
                     .setShadow(true);
         }
     }
@@ -312,10 +313,10 @@ public abstract class JobBasedRecipeCategory<T> extends AbstractRecipeCategory<T
 
     protected static class RecipeIdTooltipCallback implements IRecipeSlotRichTooltipCallback
     {
-        private final ResourceLocation id;
+        private final Identifier id;
         private final IModIdHelper modIdHelper;
 
-        public RecipeIdTooltipCallback(final ResourceLocation id, final IModIdHelper modIdHelper)
+        public RecipeIdTooltipCallback(final Identifier id, final IModIdHelper modIdHelper)
         {
             this.id = id;
             this.modIdHelper = modIdHelper;
@@ -338,7 +339,7 @@ public abstract class JobBasedRecipeCategory<T> extends AbstractRecipeCategory<T
                 }
             }
 
-            final boolean showAdvanced = Minecraft.getInstance().options.advancedItemTooltips || Screen.hasShiftDown();
+            final boolean showAdvanced = Minecraft.getInstance().options.advancedItemTooltips || Minecraft.getInstance().hasShiftDown();
             if (showAdvanced)
             {
                 final MutableComponent recipeId = Component.translatableEscape("jei.tooltip.recipe.id", id.toString());
@@ -382,7 +383,7 @@ public abstract class JobBasedRecipeCategory<T> extends AbstractRecipeCategory<T
                 tooltip.add(Component.translatableEscape(TranslationConstants.PARTIAL_JEI_INFO + "conditions.tip"));
             }
 
-            final boolean showAdvanced = Minecraft.getInstance().options.advancedItemTooltips || Screen.hasShiftDown();
+            final boolean showAdvanced = Minecraft.getInstance().options.advancedItemTooltips || Minecraft.getInstance().hasShiftDown();
             if (showAdvanced)
             {
                 final MutableComponent recipeId = Component.translatableEscape("com.minecolonies.coremod.jei.loottableid", id.location().toString());

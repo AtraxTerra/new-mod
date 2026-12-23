@@ -2,10 +2,10 @@ package com.minecolonies.core.client.gui.containers;
 
 import com.minecolonies.api.inventory.container.ContainerBuildingInventory;
 import com.minecolonies.api.util.constant.Constants;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -14,7 +14,7 @@ public class WindowBuildingInventory extends AbstractContainerScreen<ContainerBu
     /**
      * Texture res loc.
      */
-    private static final ResourceLocation TEXT = new ResourceLocation(Constants.MOD_ID, "textures/gui/generic_108.png");
+    private static final Identifier TEXT = new Identifier(Constants.MOD_ID, "textures/gui/generic_108.png");
 
     /**
      * Offset inside the texture to use.
@@ -49,7 +49,7 @@ public class WindowBuildingInventory extends AbstractContainerScreen<ContainerBu
     }
 
     @Override
-    public void render(@NotNull GuiGraphics matrixStack, int x, int y, float z)
+    public void render(@NotNull GuiGraphicsExtractor matrixStack, int x, int y, float z)
     {
         super.render(matrixStack, x, y, z);
         this.renderTooltip(matrixStack, x, y);
@@ -59,7 +59,7 @@ public class WindowBuildingInventory extends AbstractContainerScreen<ContainerBu
      * Draw the foreground layer for the GuiContainer (everything in front of the items)
      */
     @Override
-    protected void renderLabels(@NotNull final GuiGraphics stack, int mouseX, int mouseY)
+    protected void renderLabels(@NotNull final GuiGraphicsExtractor stack, int mouseX, int mouseY)
     {
         stack.drawString(this.font, this.title.getString(), 8, 6, 4210752, false);
         stack.drawString(this.font, this.playerInventoryTitle.getString(), 8, (this.imageHeight - 96 + 2), 4210752, false);
@@ -69,7 +69,7 @@ public class WindowBuildingInventory extends AbstractContainerScreen<ContainerBu
      * Draws the background layer of this container (behind the items).
      */
     @Override
-    protected void renderBg(@NotNull GuiGraphics stack, float partialTicks, int mouseX, int mouseY)
+    protected void renderBg(@NotNull GuiGraphicsExtractor stack, float partialTicks, int mouseX, int mouseY)
     {
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;

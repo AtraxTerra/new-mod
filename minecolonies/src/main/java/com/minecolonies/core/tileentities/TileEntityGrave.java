@@ -1,5 +1,8 @@
 package com.minecolonies.core.tileentities;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import com.ldtteam.common.compat.TagIO;
+import net.minecraft.world.level.storage.ValueInput;
 import com.minecolonies.api.blocks.AbstractBlockMinecoloniesGrave;
 import com.minecolonies.api.blocks.types.GraveType;
 import com.minecolonies.api.colony.GraveData;
@@ -76,7 +79,7 @@ public class TileEntityGrave extends AbstractTileEntityGrave implements Clearabl
     @Override
     public void updateItemStorage()
     {
-        if (level != null && !level.isClientSide)
+        if (level != null && !level.isClientSide())
         {
             final boolean empty = content.isEmpty();
             updateContent();
@@ -141,25 +144,29 @@ public class TileEntityGrave extends AbstractTileEntityGrave implements Clearabl
     }
 
     @Override
-    public void loadAdditional(final CompoundTag compound, @NotNull final HolderLookup.Provider provider)
+    public void loadAdditional(final ValueInput input)
     {
-        super.loadAdditional(compound, provider);
+        final CompoundTag compound = TagIO.read(input);
+        final HolderLookup.Provider provider = input.lookup();
+        super.loadAdditional(input);
 
-        decay_timer         = compound.contains(TAG_DECAY_TIMER) ? compound.getInt(TAG_DECAY_TIMER) : DEFAULT_DECAY_TIMER;
-        decayed             = compound.contains(TAG_DECAYED) ? compound.getBoolean(TAG_DECAYED) :false;
+        decay_timer         = compound.contains(TAG_DECAY_TIMER) ? compound.getIntOr(TAG_DECAY_TIMER, 0) : DEFAULT_DECAY_TIMER;
+        decayed             = compound.contains(TAG_DECAYED) ? compound.getBooleanOr(TAG_DECAYED, false) :false;
 
         if (compound.contains(TAG_GRAVE_DATA))
         {
             graveData = new GraveData();
-            graveData.read(compound.getCompound(TAG_GRAVE_DATA));
+            graveData.read(compound.getCompoundOrEmpty(TAG_GRAVE_DATA));
         }
         else graveData = null;
     }
 
     @Override
-    public void saveAdditional(final CompoundTag compound, @NotNull final HolderLookup.Provider provider)
+    public void saveAdditional(final ValueOutput output)
     {
-        super.saveAdditional(compound, provider);
+        final CompoundTag compound = new CompoundTag();
+        final HolderLookup.Provider provider = TagIO.provider(level);
+        super.saveAdditional(output);
 
         compound.putInt(TAG_DECAY_TIMER, decay_timer);
         compound.putBoolean(TAG_DECAYED, decayed);
@@ -168,6 +175,7 @@ public class TileEntityGrave extends AbstractTileEntityGrave implements Clearabl
         {
             compound.put(TAG_GRAVE_DATA, graveData.write());
         }
+        TagIO.write(output, compound);
     }
 
     @Override
@@ -184,15 +192,18 @@ public class TileEntityGrave extends AbstractTileEntityGrave implements Clearabl
     }
 
     @Override
-    public void onDataPacket(final Connection net, final ClientboundBlockEntityDataPacket packet, @NotNull final HolderLookup.Provider provider)
+    public void onDataPacket(final Connection net, final ValueInput input)
     {
-        this.loadAdditional(packet.getTag(), provider);
+        final HolderLookup.Provider provider = input.lookup();
+        this.loadAdditional(TagIO.input(provider, TagIO.read(input)));
     }
 
     @Override
-    public void handleUpdateTag(final CompoundTag tag, @NotNull final HolderLookup.Provider provider)
+    public void handleUpdateTag(final ValueInput input)
     {
-        this.loadAdditional(tag, provider);
+        final CompoundTag tag = TagIO.read(input);
+        final HolderLookup.Provider provider = input.lookup();
+        this.loadAdditional(TagIO.input(provider, tag));
     }
 
     @Override
@@ -230,7 +241,7 @@ public class TileEntityGrave extends AbstractTileEntityGrave implements Clearabl
      **/
     public boolean onColonyTick(final double delay)
     {
-        if (this.hasLevel() && !level.isClientSide && decay_timer != -1)
+        if (this.hasLevel() && !level.isClientSide() && decay_timer != -1)
         {
             decay_timer -= delay;
             if (decay_timer <= 0)

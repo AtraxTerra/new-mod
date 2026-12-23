@@ -43,7 +43,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -99,7 +99,7 @@ public class ClientEventHandler
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onwWorldTick(@NotNull final LevelTickEvent.Pre event)
     {
-        if (event.getLevel().isClientSide && ColonyConstants.rand.nextInt(20) == 0)
+        if (event.getLevel().isClientSide() && ColonyConstants.rand.nextInt(20) == 0)
         {
             WorldEventContext.INSTANCE.checkNearbyColony(event.getLevel());
         }
@@ -147,7 +147,7 @@ public class ClientEventHandler
             return;
         }
 
-        final ResourceLocation soundLocation = event.getSound().getLocation();
+        final Identifier soundLocation = event.getSound().getLocation();
         if (!MinecoloniesAPIProxy.getInstance().getConfig().getClient().citizenVoices.get()
             && soundLocation.getNamespace().equals(Constants.MOD_ID)
             && soundLocation.getPath().startsWith(CITIZEN_SOUND_EVENT_PREFIX)
@@ -305,7 +305,7 @@ public class ClientEventHandler
             {
                 minimumBuildingLevels.put(craftingBuilding, rec.getMinBuildingLevel());
             }
-            for (final ResourceLocation id : rec.getRequiredResearchIds())
+            for (final Identifier id : rec.getRequiredResearchIds())
             {
                 final Set<IGlobalResearch> researches;
                 if (IMinecoloniesAPI.getInstance().getGlobalResearchTree().hasResearch(id))
@@ -345,7 +345,7 @@ public class ClientEventHandler
             final Integer minimumLevel = crafterBuildingCombination.getValue();
             if (minimumLevel > 0)
             {
-                final ResourceLocation schematicName = crafterBuildingCombination.getKey().getRegistryName();
+                final Identifier schematicName = crafterBuildingCombination.getKey().getRegistryName();
                 // the above is not guaranteed to match (and indeed doesn't for a few buildings), but
                 // does match for all currently interesting crafters, at least.  there doesn't otherwise
                 // appear to be an easy way to get the schematic name from a BuildingEntry ... or
@@ -423,7 +423,7 @@ public class ClientEventHandler
         {
             return;
         }
-        final ResourceLocation effectId = colony.getResearchManager().getResearchEffectIdFrom(block);
+        final Identifier effectId = colony.getResearchManager().getResearchEffectIdFrom(block);
         if (colony.getResearchManager().getResearchEffects().getEffectStrength(effectId) > 0)
         {
             return;

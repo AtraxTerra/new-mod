@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.api;
 
+import com.ldtteam.common.compat.PlayerSounds;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.sounds.SoundEvents;
@@ -30,7 +31,7 @@ public final class Utils
      */
     public static void playSuccessSound(@NotNull final Player player)
     {
-        player.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.NEUTRAL, 1.0f, 1.0f);
+        PlayerSounds.play(player, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.NEUTRAL, 1.0f, 1.0f);
     }
 
     /**
@@ -39,7 +40,7 @@ public final class Utils
      */
     public static void playErrorSound(@NotNull final Player player)
     {
-        player.playNotifySound(SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), SoundSource.NEUTRAL, 1.0f, 0.3f);
+        PlayerSounds.play(player, SoundEvents.NOTE_BLOCK_DIDGERIDOO.value(), SoundSource.NEUTRAL, 1.0f, 0.3f);
     }
 
     /**
@@ -63,7 +64,7 @@ public final class Utils
      */
     public static boolean nbtContains(final CompoundTag originTag, final CompoundTag compareTag)
     {
-        for (final String childTagKey : originTag.getAllKeys())
+        for (final String childTagKey : originTag.keySet())
         {
             final Tag originChildTag = originTag.get(childTagKey);
             final Tag compareChildTag = compareTag.get(childTagKey);

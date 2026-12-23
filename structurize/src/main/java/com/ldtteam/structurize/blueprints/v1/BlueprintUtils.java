@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.blueprints.v1;
 
+import com.ldtteam.common.compat.EntityIO;
 import com.ldtteam.structurize.client.BlueprintBlockInfoTransformHandler;
 import com.ldtteam.structurize.client.BlueprintEntityInfoTransformHandler;
 import com.ldtteam.structurize.api.Log;
@@ -12,7 +13,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import org.jetbrains.annotations.Nullable;
@@ -131,7 +132,7 @@ public final class BlueprintUtils
         {
             final CompoundTag compound = info.copy();
             compound.putUUID("UUID", UUID.randomUUID());
-            final Optional<EntityType<?>> type = EntityType.by(compound);
+            final Optional<EntityType<?>> type = EntityIO.type(world.registryAccess(), compound);
             if (type.isPresent())
             {    
                 final Entity entity = type.get().create(entityLevel);

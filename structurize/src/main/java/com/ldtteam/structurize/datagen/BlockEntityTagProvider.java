@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.datagen;
 
+import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import com.ldtteam.domumornamentum.entity.block.ModBlockEntityTypes;
 import com.ldtteam.domumornamentum.util.Constants;
 import com.ldtteam.structurize.tag.ModTags;
@@ -35,9 +36,9 @@ public class BlockEntityTagProvider extends IntrinsicHolderTagsProvider<BlockEnt
     protected void addTags(HolderLookup.@NotNull Provider provider)
     {
         this.tag(ModTags.SUBSTITUTION_ABSORB_WHITELIST)
-          .add(BlockEntityType.CHEST)
-          .add(BlockEntityType.SIGN)
-          .add(BlockEntityType.LECTERN)
+          .add(BlockEntityTypes.CHEST)
+          .add(BlockEntityTypes.SIGN)
+          .add(BlockEntityTypes.LECTERN)
           .add(ModBlockEntityTypes.MATERIALLY_TEXTURED.get());
     }
 }

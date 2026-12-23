@@ -15,7 +15,7 @@ import com.minecolonies.core.colony.buildings.moduleviews.SettingsModuleView;
 import com.minecolonies.core.colony.buildings.workerbuildings.BuildingMiner;
 import com.minecolonies.core.network.messages.server.colony.building.guard.GuardSetMinePosMessage;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +41,7 @@ public class WindowMineGuardModule  extends AbstractModuleWindow<MinerGuardAssig
      */
     public WindowMineGuardModule(final MinerGuardAssignModuleView moduleView)
     {
-        super(moduleView, new ResourceLocation(Constants.MOD_ID, "gui/layouthuts/layoutguardlist.xml"));
+        super(moduleView, new Identifier(Constants.MOD_ID, "gui/layouthuts/layoutguardlist.xml"));
         this.guardsList = findPaneOfTypeByID(LIST_GUARDS, ScrollingList.class);
         pullGuardsFromHut();
 

@@ -2,7 +2,7 @@ package com.minecolonies.core.client.render;
 
 import com.minecolonies.api.tileentities.AbstractTileEntityColonyBuilding;
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.neoforged.api.distmarker.Dist;
@@ -26,7 +26,7 @@ public class EmptyTileEntitySpecialRenderer implements BlockEntityRenderer<Abstr
       @NotNull final AbstractTileEntityColonyBuilding tileEntity,
       final float v,
       @NotNull final PoseStack matrixStack,
-      @NotNull final MultiBufferSource iRenderTypeBuffer,
+      @NotNull final SubmitNodeCollector iRenderTypeBuffer,
       final int i,
       final int i1)
     {

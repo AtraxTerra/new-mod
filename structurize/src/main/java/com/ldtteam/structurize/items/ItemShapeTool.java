@@ -5,7 +5,6 @@ import com.ldtteam.structurize.client.gui.WindowShapeTool;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.Level;
@@ -24,7 +23,7 @@ public class ItemShapeTool extends AbstractItemStructurize
     @SuppressWarnings("resource")
     public InteractionResult useOn(final UseOnContext context)
     {
-        if (context.getLevel().isClientSide)
+        if (context.getLevel().isClientSide())
         {
             new WindowShapeTool(context.getClickedPos().relative(context.getClickedFace()), context.getLevel().registryAccess()).open();
         }
@@ -33,16 +32,16 @@ public class ItemShapeTool extends AbstractItemStructurize
     }
 
         @Override
-    public InteractionResultHolder<ItemStack> use(final Level worldIn, final Player playerIn, final InteractionHand hand)
+    public InteractionResult use(final Level worldIn, final Player playerIn, final InteractionHand hand)
     {
         final ItemStack stack = playerIn.getItemInHand(hand);
 
-        if (worldIn.isClientSide)
+        if (worldIn.isClientSide())
         {
             new WindowShapeTool(null, worldIn.registryAccess()).open();
         }
 
-        return new InteractionResultHolder<>(InteractionResult.SUCCESS, stack);
+        return InteractionResult.SUCCESS;
     }
 
 

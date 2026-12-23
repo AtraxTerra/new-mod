@@ -6,11 +6,11 @@ import com.minecolonies.api.util.constant.Constants;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Inventory;
@@ -29,7 +29,7 @@ public class WindowCitizenInventory extends AbstractContainerScreen<ContainerCit
     /**
      * Texture res loc.
      */
-    private static final ResourceLocation TEXT = new ResourceLocation(Constants.MOD_ID, "textures/gui/citizen_container.png");
+    private static final Identifier TEXT = new Identifier(Constants.MOD_ID, "textures/gui/citizen_container.png");
 
     /**
      * Offset inside the texture to use.
@@ -88,7 +88,7 @@ public class WindowCitizenInventory extends AbstractContainerScreen<ContainerCit
     }
 
     @Override
-    public void render(@NotNull final GuiGraphics stack, int x, int y, float z)
+    public void render(@NotNull final GuiGraphicsExtractor stack, int x, int y, float z)
     {
         super.render(stack, x, y, z);
         this.renderTooltip(stack, x, y);
@@ -98,7 +98,7 @@ public class WindowCitizenInventory extends AbstractContainerScreen<ContainerCit
      * Draw the foreground layer for the GuiContainer (everything in front of the items)
      */
     @Override
-    protected void renderLabels(@NotNull final GuiGraphics stack, final int mouseX, final int mouseY)
+    protected void renderLabels(@NotNull final GuiGraphicsExtractor stack, final int mouseX, final int mouseY)
     {
         stack.drawString(this.font, this.menu.getDisplayName(), 80, 9, 4210752, false);
         stack.drawString(this.font, this.playerInventoryTitle.getString(), 8, 25 + this.inventoryRows * SLOT_OFFSET, 4210752, false);
@@ -108,7 +108,7 @@ public class WindowCitizenInventory extends AbstractContainerScreen<ContainerCit
      * Draws the background layer of this container (behind the items).
      */
     @Override
-    protected void renderBg(@NotNull final GuiGraphics stack, float partialTicks, int mouseX, int mouseY)
+    protected void renderBg(@NotNull final GuiGraphicsExtractor stack, float partialTicks, int mouseX, int mouseY)
     {
         int i = (this.width - this.imageWidth) / 2;
         int j = (this.height - this.imageHeight) / 2;
@@ -134,7 +134,7 @@ public class WindowCitizenInventory extends AbstractContainerScreen<ContainerCit
     }
 
 
-    public static void renderEntityInInventoryFollowsMouse(GuiGraphics stack, int x, int y, int scale, float mouseX, float mouseY, Optional<? extends Entity> optionalEntity) {
+    public static void renderEntityInInventoryFollowsMouse(GuiGraphicsExtractor stack, int x, int y, int scale, float mouseX, float mouseY, Optional<? extends Entity> optionalEntity) {
         optionalEntity.ifPresent(entity -> {
             float relativeMouseX = (float)Math.atan(mouseX / 40.0F);
             float relativeMouseY = (float)Math.atan(mouseY / 40.0F);
@@ -142,7 +142,7 @@ public class WindowCitizenInventory extends AbstractContainerScreen<ContainerCit
         });
     }
 
-    public static void renderEntityInInventoryFollowsAngle(GuiGraphics stack, int x, int y, int scale, float angleXComponent, float angleYComponent, LivingEntity entity) {
+    public static void renderEntityInInventoryFollowsAngle(GuiGraphicsExtractor stack, int x, int y, int scale, float angleXComponent, float angleYComponent, LivingEntity entity) {
         float f = angleXComponent;
         float f1 = angleYComponent;
         Quaternionf quaternionf = (new Quaternionf()).rotateZ((float)Math.PI);
@@ -166,7 +166,7 @@ public class WindowCitizenInventory extends AbstractContainerScreen<ContainerCit
         entity.yHeadRot = f6;
     }
 
-    public static void renderEntityInInventory(GuiGraphics stack, int x, int y, int scale, Quaternionf quaternionf, @Nullable Quaternionf quaternionf1, LivingEntity entity) {
+    public static void renderEntityInInventory(GuiGraphicsExtractor stack, int x, int y, int scale, Quaternionf quaternionf, @Nullable Quaternionf quaternionf1, LivingEntity entity) {
         stack.pose().pushPose();
         stack.pose().translate(x, y, 50.0D);
         stack.pose().mulPose((new Matrix4f()).scaling((float)scale, (float)scale, (float)(-scale)));

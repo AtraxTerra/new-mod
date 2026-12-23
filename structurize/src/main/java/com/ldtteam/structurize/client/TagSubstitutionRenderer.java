@@ -6,8 +6,8 @@ import com.ldtteam.structurize.component.CapturedBlock;
 import com.ldtteam.structurize.items.ItemTagSubstitution;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.client.NeoForgeRenderTypes;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelData;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -49,7 +49,7 @@ public class TagSubstitutionRenderer extends BlockEntityWithoutLevelRenderer imp
     public void render(@NotNull final BlockEntityTagSubstitution entity,
                        final float partialTick,
                        @NotNull final PoseStack poseStack,
-                       @NotNull final MultiBufferSource buffers,
+                       @NotNull final SubmitNodeCollector buffers,
                        final int packedLight,
                        final int packedOverlay)
     {
@@ -62,7 +62,7 @@ public class TagSubstitutionRenderer extends BlockEntityWithoutLevelRenderer imp
     public void renderByItem(@NotNull final ItemStack stack,
                              @NotNull final ItemDisplayContext transformType,
                              @NotNull final PoseStack poseStack,
-                             @NotNull final MultiBufferSource buffers,
+                             @NotNull final SubmitNodeCollector buffers,
                              final int packedLight,
                              final int packedOverlay)
     {
@@ -81,7 +81,7 @@ public class TagSubstitutionRenderer extends BlockEntityWithoutLevelRenderer imp
                         @NotNull final BlockPos pos,
                         final float partialTick,
                         @NotNull PoseStack poseStack,
-                        @NotNull MultiBufferSource buffers,
+                        @NotNull SubmitNodeCollector buffers,
                         final int packedLight,
                         final int packedOverlay,
                         @NotNull final RenderType renderType)

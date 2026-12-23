@@ -1,5 +1,6 @@
 package com.minecolonies.core.generation.defaults.workers;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.minecolonies.api.colony.jobs.ModJobs;
 import com.minecolonies.api.crafting.ItemStorage;
 import com.minecolonies.api.items.ModItems;
@@ -12,7 +13,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -179,22 +180,22 @@ public class DefaultNetherWorkerLootProvider extends CustomRecipeAndLootTablePro
                 .setRolls(UniformGenerator.between(2, 6))
                 .setBonusRolls(UniformGenerator.between(0.1F, 0.1F));
 
-        mobs.add(createAdventureToken(EntityType.ZOMBIFIED_PIGLIN, 5, 5)
+        mobs.add(createAdventureToken(EntityTypes.ZOMBIFIED_PIGLIN, 5, 5)
                    .setWeight(5500).setQuality(-10));
 
-        mobs.add(createAdventureToken(EntityType.MAGMA_CUBE, 3, 4)
+        mobs.add(createAdventureToken(EntityTypes.MAGMA_CUBE, 3, 4)
                 .setWeight(300).setQuality(10));
 
-        mobs.add(createAdventureToken(EntityType.HOGLIN, 3, 5)
+        mobs.add(createAdventureToken(EntityTypes.HOGLIN, 3, 5)
                 .setWeight(500).setQuality(-1));
 
-        mobs.add(createAdventureToken(EntityType.GHAST, 12, 5)
+        mobs.add(createAdventureToken(EntityTypes.GHAST, 12, 5)
                 .setWeight(300).setQuality(-3));
 
-        mobs.add(createAdventureToken(EntityType.ENDERMAN, 7, 5)
+        mobs.add(createAdventureToken(EntityTypes.ENDERMAN, 7, 5)
                 .setWeight(300).setQuality(-3));
 
-        mobs.add(createAdventureToken(EntityType.BLAZE, 5, 10)
+        mobs.add(createAdventureToken(EntityTypes.BLAZE, 5, 10)
                 .setWeight(100).setQuality(1));
 
         return mobs;
@@ -238,7 +239,7 @@ public class DefaultNetherWorkerLootProvider extends CustomRecipeAndLootTablePro
                     .maxBuildingLevel(buildingLevel)
                     .inputs(inputs)
                     .secondaryOutputs(loot.map(ItemStack::new).collect(Collectors.toList()))
-                    .lootTable(new ResourceLocation(MOD_ID, "recipes/" + NETHERWORKER + "/trip" + buildingLevel))
+                    .lootTable(new Identifier(MOD_ID, "recipes/" + NETHERWORKER + "/trip" + buildingLevel))
                     .build(consumer);
         }
 
@@ -258,7 +259,7 @@ public class DefaultNetherWorkerLootProvider extends CustomRecipeAndLootTablePro
             for (int i = 0; i < levels.size(); ++i)
             {
                 final int buildingLevel = i + 1;
-                builder.accept(table(new ResourceLocation(MOD_ID, "recipes/" + NETHERWORKER + "/trip" + buildingLevel)), levels.get(i));
+                builder.accept(table(new Identifier(MOD_ID, "recipes/" + NETHERWORKER + "/trip" + buildingLevel)), levels.get(i));
             }
         }, LootContextParamSets.ALL_PARAMS));
     }

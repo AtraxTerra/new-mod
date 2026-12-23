@@ -4,13 +4,13 @@ import com.minecolonies.api.util.Log;
 import com.google.common.hash.Hashing;
 import com.google.common.hash.HashingOutputStream;
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -33,7 +33,7 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
 import static com.minecolonies.api.util.constant.Constants.MOD_ID;
-import static net.minecraft.client.gui.components.PlayerFaceRenderer.*;
+import static net.minecraft.client.gui.components.PlayerFaceExtractor.*;
 
 /**
  * Datagen for entity_icon
@@ -54,7 +54,7 @@ public class DefaultEntityIconProvider implements DataProvider
         return "Default Citizen Icons";
     }
 
-    private static boolean IsEntitySkin(@NotNull final ResourceLocation id)
+    private static boolean IsEntitySkin(@NotNull final Identifier id)
     {
         return id.getPath().endsWith(".png") &&
                 (id.getPath().startsWith("textures/entity/citizen/") || id.getPath().startsWith("textures/entity/raiders/"));
@@ -75,7 +75,7 @@ public class DefaultEntityIconProvider implements DataProvider
             {
                 if (IsEntitySkin(id))
                 {
-                    final ResourceLocation iconId = new ResourceLocation(id.getNamespace(),
+                    final Identifier iconId = new Identifier(id.getNamespace(),
                             id.getPath().replace("textures/entity/", "").replace(".png", ""));
                     icons.add(generateIcon(outputProvider, iconId, stream, cache));
                 }
@@ -86,7 +86,7 @@ public class DefaultEntityIconProvider implements DataProvider
     }
 
     private CompletableFuture<?> generateIcon(@NotNull final PackOutput.PathProvider outputProvider,
-                                              @NotNull final ResourceLocation id,
+                                              @NotNull final Identifier id,
                                               @NotNull final IoSupplier<InputStream> inputSupplier,
                                               @NotNull final CachedOutput cache)
     {
@@ -132,7 +132,7 @@ public class DefaultEntityIconProvider implements DataProvider
     }
 
     private static void saveIcon(@NotNull final PackOutput.PathProvider outputProvider,
-                                 @NotNull final ResourceLocation id,
+                                 @NotNull final Identifier id,
                                  @NotNull final NativeImage icon,
                                  @NotNull final CachedOutput cache) throws IOException
     {

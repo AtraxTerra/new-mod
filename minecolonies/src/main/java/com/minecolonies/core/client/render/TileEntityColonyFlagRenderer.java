@@ -13,8 +13,8 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -48,7 +48,7 @@ public class TileEntityColonyFlagRenderer implements BlockEntityRenderer<TileEnt
 
 
     @Override
-    public void render(TileEntityColonyFlag flagIn, float partialTicks, PoseStack transform, MultiBufferSource bufferIn, int combinedLightIn, int combinedOverlayIn)
+    public void render(TileEntityColonyFlag flagIn, float partialTicks, PoseStack transform, SubmitNodeCollector bufferIn, int combinedLightIn, int combinedOverlayIn)
     {
         BannerPatternLayers list = flagIn.getPatterns();
 

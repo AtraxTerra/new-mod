@@ -7,7 +7,7 @@ import com.minecolonies.api.util.constant.Constants;
 import com.minecolonies.core.client.gui.townhall.AbstractWindowTownHall;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.Button;
@@ -188,7 +188,7 @@ public class WindowBannerPicker extends Screen
                 pressed -> layers.remove(activeLayer), DEFAULT_NARRATION)
         {
             @Override
-            public void renderWidget(final GuiGraphics stack, int mouseX, int mouseY, float partialTicks)
+            public void renderWidget(final GuiGraphicsExtractor stack, int mouseX, int mouseY, float partialTicks)
             {
                 this.active = activeLayer < layers.size() && activeLayer != 0; // TODO: port this last vital condition
                 super.renderWidget(stack, mouseX, mouseY, partialTicks);
@@ -282,7 +282,7 @@ public class WindowBannerPicker extends Screen
     }
 
     @Override
-    public void render(final GuiGraphics stack, int mouseX, int mouseY, float partialTicks)
+    public void render(final GuiGraphicsExtractor stack, int mouseX, int mouseY, float partialTicks)
     {
         super.render(stack, mouseX, mouseY, partialTicks);
         drawFlag(stack);
@@ -313,7 +313,7 @@ public class WindowBannerPicker extends Screen
     /**
      * Sets the large final preview of the banner for rendering
      */
-    private void drawFlag(final GuiGraphics stack)
+    private void drawFlag(final GuiGraphicsExtractor stack)
     {
         Lighting.setupForFlatItems();
         double posX = (this.width + PATTERN_HEIGHT/2.0 * PATTERN_COLUMNS) / 2 + SIDE *2;
@@ -335,7 +335,7 @@ public class WindowBannerPicker extends Screen
      * @param y the top y position of the banner
      * @param stack 
      */
-    private void drawBannerPattern(Holder<BannerPattern> pattern, int x, int y, GuiGraphics stack)
+    private void drawBannerPattern(Holder<BannerPattern> pattern, int x, int y, GuiGraphicsExtractor stack)
     {
         Lighting.setupForFlatItems();
 
@@ -365,7 +365,7 @@ public class WindowBannerPicker extends Screen
      * @param transform the transformation matrix stack to render with
      * @param layers the pattern-color pairs that form the banner
      */
-    public void renderBanner(PoseStack transform, List<BannerPatternLayers.Layer> layers, GuiGraphics stack)
+    public void renderBanner(PoseStack transform, List<BannerPatternLayers.Layer> layers, GuiGraphicsExtractor stack)
     {
         this.modelRender.xRot= 0.0F;
         this.modelRender.y = -32.0F;
@@ -476,7 +476,7 @@ public class WindowBannerPicker extends Screen
         }
 
         @Override
-        public void renderWidget(final GuiGraphics stack, int p_render_1_, int p_render_2_, float p_render_3_)
+        public void renderWidget(final GuiGraphicsExtractor stack, int p_render_1_, int p_render_2_, float p_render_3_)
         {
             this.active = this.layer <= layers.size();
             super.renderWidget(stack, p_render_1_, p_render_2_, p_render_3_);
@@ -527,7 +527,7 @@ public class WindowBannerPicker extends Screen
         }
 
         @Override
-        public void renderWidget(final GuiGraphics stack, int mx, int my, float p_renderButton_3_)
+        public void renderWidget(final GuiGraphicsExtractor stack, int mx, int my, float p_renderButton_3_)
         {
             boolean isVisible = scrollRow * PATTERN_COLUMNS <= this.index && this.index < PATTERN_COLUMNS * (scrollRow + PATTERN_ROWS);
             this.active = activeLayer != 0;

@@ -27,7 +27,7 @@ import net.minecraft.commands.arguments.coordinates.Coordinates;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -97,7 +97,7 @@ public class CommandRaid implements IMCOPCommand
     private String getRaidType(final CommandContext<CommandSourceStack> context) throws CommandSyntaxException
     {
         final String raidTypeString = StringArgumentType.getString(context, RAID_TYPE_ARG);
-        final ResourceLocation raidType = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, raidTypeString);
+        final Identifier raidType = Identifier.fromNamespaceAndPath(Constants.MOD_ID, raidTypeString);
         final ColonyEventTypeRegistryEntry colonyEventTypeRegistryEntry = IMinecoloniesAPI.getInstance().getColonyEventRegistry().get(raidType);
         if (colonyEventTypeRegistryEntry != null && colonyEventTypeRegistryEntry.isRaidEvent())
         {

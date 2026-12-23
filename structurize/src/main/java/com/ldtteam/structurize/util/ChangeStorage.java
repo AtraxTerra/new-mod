@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.util;
 
+import com.ldtteam.common.compat.EntityIO;
 import com.ldtteam.structurize.Structurize;
 import com.ldtteam.structurize.api.constants.Constants;
 import com.ldtteam.structurize.management.Manager;
@@ -169,7 +170,7 @@ public class ChangeStorage
 
         for (final CompoundTag data : removedEntities)
         {
-            final Optional<EntityType<?>> type = EntityType.by(data);
+            final Optional<EntityType<?>> type = EntityIO.type(world.registryAccess(), data);
             if (type.isPresent())
             {
                 final Entity entity = type.get().create(world);

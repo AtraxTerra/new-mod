@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.event;
 
+import net.minecraft.util.profiling.Profiler;
 import com.ldtteam.blockui.BOScreen;
 import com.ldtteam.structurize.api.IScrollableItem;
 import com.ldtteam.structurize.api.ISpecialBlockPickItem;
@@ -36,8 +37,8 @@ public class ClientEventSubscriber
     @SubscribeEvent
     public static void renderWorldLastEvent(final RenderGuiLayerEvent.Pre event)
     {
-        if ((event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH) || event.getName().equals(VanillaGuiLayers.FOOD_LEVEL)) && Minecraft.getInstance().screen instanceof BOScreen &&
-              ((BOScreen) Minecraft.getInstance().screen).getWindow() instanceof WindowExtendedBuildTool)
+        if ((event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH) || event.getName().equals(VanillaGuiLayers.FOOD_LEVEL)) && Minecraft.getInstance().gui.screen() instanceof BOScreen &&
+              ((BOScreen) Minecraft.getInstance().gui.screen()).getWindow() instanceof WindowExtendedBuildTool)
         {
              event.setCanceled(true);
         }
@@ -71,13 +72,13 @@ public class ClientEventSubscriber
     public static void onClientTickEvent(final ClientTickEvent.Post event)
     {
         final Minecraft mc = Minecraft.getInstance();
-        mc.getProfiler().push("structurize");
+        Profiler.get().push("structurize");
 
         if (mc.level != null && mc.level.getGameTime() % (Constants.TICKS_SECOND * BlueprintHandler.CACHE_EXPIRE_CHECK_SECONDS) == 0)
         {
-            mc.getProfiler().push("blueprint_manager_tick");
+            Profiler.get().push("blueprint_manager_tick");
             BlueprintHandler.getInstance().cleanCache();
-            mc.getProfiler().pop();
+            Profiler.get().pop();
         }
 
         if (ModKeyMappings.TELEPORT.get().consumeClick() && mc.level != null && mc.player != null &&
@@ -89,14 +90,14 @@ public class ClientEventSubscriber
             }
         }
 
-        mc.getProfiler().pop();
+        Profiler.get().pop();
     }
 
     @SubscribeEvent
     public static void onPreClientTickEvent(@NotNull final ClientTickEvent.Pre event)
     {
         final Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.screen != null || mc.level == null) return;
+        if (mc.player == null || mc.gui.screen() != null || mc.level == null) return;
 
         if (mc.options.keyPickItem.consumeClick())
         {
@@ -106,10 +107,10 @@ public class ClientEventSubscriber
                 pos = null;
             }
 
-            final ItemStack current = mc.player.getInventory().getSelected();
+            final ItemStack current = mc.player.getInventory().getSelectedItem();
             if (current.getItem() instanceof ISpecialBlockPickItem clickableItem)
             {
-                final boolean ctrlKey = Screen.hasControlDown();
+                final boolean ctrlKey = Minecraft.getInstance().hasControlDown();
                 switch (clickableItem.onBlockPick(mc.player, current, pos, ctrlKey))
                 {
                     case PASS:
@@ -142,13 +143,13 @@ public class ClientEventSubscriber
     public static void onMouseWheel(final InputEvent.MouseScrollingEvent event)
     {
         final Minecraft mc = Minecraft.getInstance();
-        if (event.isCanceled() || mc.player == null || mc.screen != null || mc.level == null) return;
+        if (event.isCanceled() || mc.player == null || mc.gui.screen() != null || mc.level == null) return;
         if (!mc.player.isShiftKeyDown()) return;
 
-        final ItemStack current = mc.player.getInventory().getSelected();
+        final ItemStack current = mc.player.getInventory().getSelectedItem();
         if (current.getItem() instanceof IScrollableItem scrollableItem)
         {
-            final boolean ctrlKey = Screen.hasControlDown();
+            final boolean ctrlKey = Minecraft.getInstance().hasControlDown();
             switch (scrollableItem.onMouseScroll(mc.player, current, event.getScrollDeltaX(), event.getScrollDeltaY(), ctrlKey))
             {
                 case PASS:

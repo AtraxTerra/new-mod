@@ -1,5 +1,6 @@
 package com.minecolonies.api.colony.requestsystem.requestable.crafting;
 
+import com.ldtteam.common.compat.StackIO;
 import com.google.common.reflect.TypeToken;
 import com.minecolonies.api.colony.requestsystem.StandardFactoryController;
 import com.minecolonies.api.colony.requestsystem.factory.IFactoryController;
@@ -47,7 +48,7 @@ public class PrivateCrafting extends AbstractCrafting
     public static CompoundTag serialize(@NotNull final HolderLookup.Provider provider, final IFactoryController controller, final PrivateCrafting input)
     {
         final CompoundTag compound = new CompoundTag();
-        compound.put(NBT_STACK, input.getStack().saveOptional(provider));
+        compound.put(NBT_STACK, StackIO.save(provider, input.getStack()));
         compound.putInt(NBT_COUNT, input.getCount());
         compound.putInt(NBT_MIN_COUNT, input.getMinCount());
         final CompoundTag tokenCompound = StandardFactoryController.getInstance().serializeTag(provider, input.getRecipeID());
@@ -65,13 +66,13 @@ public class PrivateCrafting extends AbstractCrafting
      */
     public static PrivateCrafting deserialize(@NotNull final HolderLookup.Provider provider, final IFactoryController controller, final CompoundTag compound)
     {
-        final ItemStack stack = ItemStackUtils.deserializeFromNBT(compound.getCompound(NBT_STACK), provider);
-        final int count = compound.getInt(NBT_COUNT);
-        final int minCount = compound.getInt(NBT_MIN_COUNT);
+        final ItemStack stack = ItemStackUtils.deserializeFromNBT(compound.getCompoundOrEmpty(NBT_STACK), provider);
+        final int count = compound.getIntOr(NBT_COUNT, 0);
+        final int minCount = compound.getIntOr(NBT_MIN_COUNT, 0);
         IToken<?> token = null;
         if (compound.contains(NBT_TOKEN))
         {
-            token = StandardFactoryController.getInstance().deserializeTag(provider, compound.getCompound(NBT_TOKEN));
+            token = StandardFactoryController.getInstance().deserializeTag(provider, compound.getCompoundOrEmpty(NBT_TOKEN));
         }
         else
         {

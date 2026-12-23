@@ -24,7 +24,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
@@ -132,7 +132,7 @@ public class ItemNbtCalculator implements DataProvider
 
             for (final ItemStack stack : allStacks)
             {
-                final ResourceLocation resourceLocation = stack.getItemHolder().unwrapKey().get().location();
+                final Identifier resourceLocation = stack.getItemHolder().unwrapKey().get().location();
                 final Set<DataComponentType<?>> keys = new ReferenceArraySet<>(stack.getComponents().keySet());
 
                 if (stack.getItem() instanceof ArmorItem)
@@ -173,7 +173,7 @@ public class ItemNbtCalculator implements DataProvider
                 });
             }
 
-            final Path path = packOutput.createPathProvider(PackOutput.Target.DATA_PACK, "compatibility").file(new ResourceLocation(MOD_ID, "itemnbtmatching"), "json");
+            final Path path = packOutput.createPathProvider(PackOutput.Target.DATA_PACK, "compatibility").file(new Identifier(MOD_ID, "itemnbtmatching"), "json");
             final JsonArray jsonArray = new JsonArray();
             for (final Map.Entry<String, Set<String>> entry : keyMapping.entrySet())
             {

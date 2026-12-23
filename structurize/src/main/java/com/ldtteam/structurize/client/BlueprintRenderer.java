@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.client;
 
+import net.minecraft.util.profiling.Profiler;
 import com.ldtteam.structurize.Structurize;
 import com.ldtteam.structurize.blockentities.BlockEntityTagSubstitution;
 import com.ldtteam.structurize.blocks.ModBlocks;
@@ -11,11 +12,11 @@ import com.ldtteam.structurize.storage.rendering.types.BlueprintPreviewData;
 import com.ldtteam.structurize.tag.ModTags;
 import com.ldtteam.structurize.util.BlockInfo;
 import com.ldtteam.structurize.util.BlueprintMissHitResult;
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.platform.GlStateManager.DestFactor;
-import com.mojang.blaze3d.platform.GlStateManager.SourceFactor;
+import com.mojang.blaze3d.opengl.GlStateManager;
+import com.mojang.blaze3d.opengl.GlStateManager.DestFactor;
+import com.mojang.blaze3d.opengl.GlStateManager.SourceFactor;
 import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.shaders.Uniform;
+import com.mojang.blaze3d.opengl.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.blaze3d.vertex.VertexBuffer.Usage;
@@ -47,7 +48,7 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.model.data.ModelData;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.lwjgl.opengl.GL20C;
@@ -299,7 +300,7 @@ public class BlueprintRenderer implements AutoCloseable
         final long gameTime = mc.level.getGameTime();
         final PoseStack matrixStack = ctx.getPoseStack();
         final DeltaTracker deltaTracker = ctx.getPartialTick();
-        final ProfilerFiller profiler = mc.getProfiler();
+        final ProfilerFiller profiler = Profiler.get();
         final Matrix4f mvMatrix = ctx.getModelViewMatrix();
         final Matrix4f pMatrix = ctx.getProjectionMatrix();
 
@@ -506,7 +507,7 @@ public class BlueprintRenderer implements AutoCloseable
             }
 
             matrixStack.pushPose();
-            matrixStack.translate(realRenderTePos.x, realRenderTePos.y, realRenderTePos.z);
+            matrixStack.translate(realRenderTePos.x(), realRenderTePos.y, realRenderTePos.z());
 
             try
             {

@@ -10,7 +10,7 @@ import com.minecolonies.api.util.ItemStackUtils;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -87,7 +87,7 @@ public class ContainerCitizenInventory extends AbstractContainerMenu
         this.playerInventory = inv;
 
         final IColony colony;
-        if (inv.player.level().isClientSide)
+        if (inv.player.level().isClientSide())
         {
             colony = IColonyManager.getInstance().getColonyView(colonyId, inv.player.level().dimension());
         }
@@ -106,7 +106,7 @@ public class ContainerCitizenInventory extends AbstractContainerMenu
         final BlockPos workBuilding;
 
         int workBuildingLevel = 0;
-        if (inv.player.level().isClientSide)
+        if (inv.player.level().isClientSide())
         {
             final ICitizenDataView data = ((IColonyView) colony).getCitizen(citizenId);
             this.entity = Optional.of(inv.player.level().getEntity(data.getEntityId()));
@@ -175,7 +175,7 @@ public class ContainerCitizenInventory extends AbstractContainerMenu
                             @Override
                             public void set(@NotNull final ItemStack stack)
                             {
-                                if (workBuilding != null && !playerInventory.player.level().isClientSide && !ItemStackUtils.isEmpty(stack))
+                                if (workBuilding != null && !playerInventory.player.level().isClientSide() && !ItemStackUtils.isEmpty(stack))
                                 {
                                     final IBuilding building = colony.getServerBuildingManager().getBuilding(workBuilding);
                                     final ICitizenData citizenData = colony.getCitizenManager().getCivilian(citizenId);
@@ -238,7 +238,7 @@ public class ContainerCitizenInventory extends AbstractContainerMenu
             @Override
             public void set(@NotNull final ItemStack stack)
             {
-                if (workBuilding != null && !playerInventory.player.level().isClientSide && !ItemStackUtils.isEmpty(stack))
+                if (workBuilding != null && !playerInventory.player.level().isClientSide() && !ItemStackUtils.isEmpty(stack))
                 {
                     final IBuilding building = colony.getServerBuildingManager().getBuilding(workBuilding);
                     final ICitizenData citizenData = colony.getCitizenManager().getCivilian(citizenId);
@@ -275,9 +275,9 @@ public class ContainerCitizenInventory extends AbstractContainerMenu
             }
 
             @Override
-            public Pair<ResourceLocation, ResourceLocation> getNoItemIcon()
+            public Pair<Identifier, Identifier> getNoItemIcon()
             {
-                final ResourceLocation icon = switch (equipmentSlot)
+                final Identifier icon = switch (equipmentSlot)
                 {
                     case HEAD -> InventoryMenu.EMPTY_ARMOR_SLOT_HELMET;
                     case CHEST -> InventoryMenu.EMPTY_ARMOR_SLOT_CHESTPLATE;

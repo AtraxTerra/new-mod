@@ -127,7 +127,7 @@ public class TransferItemsToCitizenRequestMessage extends AbstractColonyServerMe
                 quantity);
             if (movedItems < quantity)
             {
-                player.displayClientMessage(Component.translatable("com.minecolonies.coremod.citizeninvfull"), true);
+                player.sendOverlayMessage(Component.translatable("com.minecolonies.coremod.citizeninvfull"));
             }
         }
         else

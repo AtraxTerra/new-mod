@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.util.FormattedCharSequence;
@@ -48,7 +48,7 @@ public class TileEntityNamedGraveRenderer implements BlockEntityRenderer<TileEnt
 
 
     @Override
-    public void render(@NotNull final TileEntityNamedGrave tileEntity, final float partialTicks, final PoseStack matrixStack, @NotNull final MultiBufferSource buffer, final int combinedLight, final int combinedOverlay)
+    public void render(@NotNull final TileEntityNamedGrave tileEntity, final float partialTicks, final PoseStack matrixStack, @NotNull final SubmitNodeCollector buffer, final int combinedLight, final int combinedOverlay)
     {
         matrixStack.pushPose();
 
@@ -101,7 +101,7 @@ public class TileEntityNamedGraveRenderer implements BlockEntityRenderer<TileEnt
         matrixStack.popPose();
     }
 
-    private void renderText(final PoseStack matrixStack, final MultiBufferSource buffer, final int combinedLight, String text, final int line)
+    private void renderText(final PoseStack matrixStack, final SubmitNodeCollector buffer, final int combinedLight, String text, final int line)
     {
         final int maxSize = 20;
         if (text.length() > maxSize)

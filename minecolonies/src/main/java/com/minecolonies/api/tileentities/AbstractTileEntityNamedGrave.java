@@ -1,5 +1,8 @@
 package com.minecolonies.api.tileentities;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import com.ldtteam.common.compat.TagIO;
+import net.minecraft.world.level.storage.ValueInput;
 import com.minecolonies.api.util.WorldUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -12,7 +15,8 @@ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -25,7 +29,7 @@ public class AbstractTileEntityNamedGrave extends BlockEntity
     /**
      * The position it faces.
      */
-    public static final DirectionProperty FACING       = HorizontalDirectionalBlock.FACING;
+    public static final EnumProperty<Direction> FACING       = HorizontalDirectionalBlock.FACING;
 
     /**
      * The text displayed on the name plate
@@ -50,14 +54,16 @@ public class AbstractTileEntityNamedGrave extends BlockEntity
     }
 
     @Override
-    public void loadAdditional(final CompoundTag compound, @NotNull final HolderLookup.Provider provider)
+    public void loadAdditional(final ValueInput input)
     {
-        super.loadAdditional(compound, provider);
+        final CompoundTag compound = TagIO.read(input);
+        final HolderLookup.Provider provider = input.lookup();
+        super.loadAdditional(input);
 
         textLines.clear();
         if (compound.contains(TAG_CONTENT))
         {
-            final ListTag lines = compound.getList(TAG_CONTENT, TAG_STRING);
+            final ListTag lines = compound.getListOrEmpty(TAG_CONTENT);
             for (int i = 0; i < lines.size(); i++)
             {
                 final String line = lines.getString(i);
@@ -67,9 +73,11 @@ public class AbstractTileEntityNamedGrave extends BlockEntity
     }
 
     @Override
-    public void saveAdditional(final CompoundTag compound, @NotNull final HolderLookup.Provider provider)
+    public void saveAdditional(final ValueOutput output)
     {
-        super.saveAdditional(compound, provider);
+        final CompoundTag compound = new CompoundTag();
+        final HolderLookup.Provider provider = TagIO.provider(level);
+        super.saveAdditional(output);
 
         @NotNull final ListTag lines = new ListTag();
         for (@NotNull final String line : textLines)
@@ -77,6 +85,7 @@ public class AbstractTileEntityNamedGrave extends BlockEntity
             lines.add(StringTag.valueOf(line));
         }
         compound.put(TAG_CONTENT, lines);
+        TagIO.write(output, compound);
     }
 
     @Override
@@ -93,15 +102,18 @@ public class AbstractTileEntityNamedGrave extends BlockEntity
     }
 
     @Override
-    public void onDataPacket(final Connection net, final ClientboundBlockEntityDataPacket packet, @NotNull final HolderLookup.Provider provider)
+    public void onDataPacket(final Connection net, final ValueInput input)
     {
-        this.loadAdditional(packet.getTag(), provider);
+        final HolderLookup.Provider provider = input.lookup();
+        this.loadAdditional(TagIO.input(provider, TagIO.read(input)));
     }
 
     @Override
-    public void handleUpdateTag(final CompoundTag tag, @NotNull final HolderLookup.Provider provider)
+    public void handleUpdateTag(final ValueInput input)
     {
-        this.loadAdditional(tag, provider);
+        final CompoundTag tag = TagIO.read(input);
+        final HolderLookup.Provider provider = input.lookup();
+        this.loadAdditional(TagIO.input(provider, tag));
     }
 
     @Override

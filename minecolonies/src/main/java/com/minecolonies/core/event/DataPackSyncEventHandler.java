@@ -16,7 +16,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
+import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.jetbrains.annotations.NotNull;
@@ -28,13 +28,13 @@ import org.jetbrains.annotations.NotNull;
  * As of Forge 36.2.4, at least, events happen in this order:
  *
  * For Single Player, on startup:
- *  -- JsonReloadListeners, TagsUpdatedEvent, FMLServerAboutToStart, FMLServerStarted, OnDatapackSyncEvent, RecipesUpdatedEvent
+ *  -- JsonReloadListeners, TagsUpdatedEvent, FMLServerAboutToStart, FMLServerStarted, OnDatapackSyncEvent, RecipesReceivedEvent
  * For Dedicated Server, on startup:
  *  -- JsonReloadListeners, TagsUpdatedEvent, FMLServerAboutToStart, FMLServerStarted
  * For Remote Client, on login:
- *  -- OnDatapackSyncEvent [server], PlayerLoggedInEvent [server], RecipesUpdatedEvent [client], TagsUpdatedEvent [client]
+ *  -- OnDatapackSyncEvent [server], PlayerLoggedInEvent [server], RecipesReceivedEvent [client], TagsUpdatedEvent [client]
  * On /reload:
- *  -- JsonReloadListeners, TagsUpdatedEvent [server], OnDatapackSyncEvent [server], TagsUpdatedEvent [remote client], RecipesUpdatedEvent [client]
+ *  -- JsonReloadListeners, TagsUpdatedEvent [server], OnDatapackSyncEvent [server], TagsUpdatedEvent [remote client], RecipesReceivedEvent [client]
  */
 public class DataPackSyncEventHandler
 {
@@ -93,7 +93,7 @@ public class DataPackSyncEventHandler
         public static void onDataPackSync(final OnDatapackSyncEvent event)
         {
             final CustomRecipeManager recipeManager = CustomRecipeManager.getInstance();
-            final MinecraftServer server = event.getPlayerList().getServer();
+            final MinecraftServer server = event.getPlayerList().level().getServer();
             final GameProfile owner = server.getSingleplayerProfile();
 
             if (event.getPlayer() == null)
@@ -132,7 +132,7 @@ public class DataPackSyncEventHandler
         @SubscribeEvent(priority = EventPriority.LOWEST)
         public static void sendOnLogin(final PlayerEvent.PlayerLoggedInEvent event)
         {
-            if (!event.getEntity().level().isClientSide && event.getEntity() instanceof ServerPlayer)
+            if (!event.getEntity().level().isClientSide() && event.getEntity() instanceof ServerPlayer)
             {
                 final MinecraftServer server = event.getEntity().getServer();
                 sendPackets((ServerPlayer) event.getEntity(), new UpdateClientWithCompatibilityMessage(server.registryAccess()));
@@ -170,10 +170,10 @@ public class DataPackSyncEventHandler
         /**
          * Fired when the recipes are synched to client.  This happens after the {@link OnDatapackSyncEvent}.
          *
-         * @param event {@link RecipesUpdatedEvent}
+         * @param event {@link RecipesReceivedEvent}
          */
         @SubscribeEvent
-        public static void onRecipesLoaded(@NotNull final RecipesUpdatedEvent event)
+        public static void onRecipesLoaded(@NotNull final RecipesReceivedEvent event)
         {
             IColonyManager.getInstance().getCompatibilityManager().getFurnaceRecipes().loadRecipes(event.getRecipeManager(), Minecraft.getInstance().level);
         }

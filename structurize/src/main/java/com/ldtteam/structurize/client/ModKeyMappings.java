@@ -22,7 +22,7 @@ public class ModKeyMappings
         @Override
         public boolean isActive()
         {
-            if (Minecraft.getInstance().screen instanceof BOScreen screen)
+            if (Minecraft.getInstance().gui.screen() instanceof BOScreen screen)
             {
                 return screen.getWindow() instanceof AbstractBlueprintManipulationWindow;
             }

@@ -1,5 +1,9 @@
 package com.minecolonies.core.entity.other;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import com.ldtteam.common.compat.TagIO;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.entity.EntityTypes;
 import com.minecolonies.api.entity.ModEntities;
 import com.minecolonies.api.entity.mobs.ICustomAttackSound;
 import com.minecolonies.api.items.ModItems;
@@ -11,8 +15,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
@@ -111,7 +115,7 @@ public class SpearEntity extends ThrownTrident implements ICustomAttackSound
         this.dealtDamage = true;
         if (targetEntity.hurt(damageSource, damageAmount))
         {
-            if (targetEntity.getType() == EntityType.ENDERMAN)
+            if (targetEntity.getType() == EntityTypes.ENDERMAN)
             {
                 return;
             }
@@ -140,17 +144,20 @@ public class SpearEntity extends ThrownTrident implements ICustomAttackSound
     }
 
     @Override
-    public void readAdditionalSaveData(@NotNull CompoundTag nbt)
+    public void readAdditionalSaveData(final ValueInput input)
     {
-        super.readAdditionalSaveData(nbt);
-        this.dealtDamage = nbt.getBoolean(NBT_DEALT_DAMAGE);
+        final CompoundTag nbt = TagIO.read(input);
+        super.readAdditionalSaveData(input);
+        this.dealtDamage = nbt.getBooleanOr(NBT_DEALT_DAMAGE, false);
     }
 
     @Override
-    public void addAdditionalSaveData(@NotNull CompoundTag nbt)
+    public void addAdditionalSaveData(final ValueOutput output)
     {
-        super.addAdditionalSaveData(nbt);
+        final CompoundTag nbt = new CompoundTag();
+        super.addAdditionalSaveData(output);
         nbt.putBoolean(NBT_DEALT_DAMAGE, this.dealtDamage);
+        TagIO.write(output, nbt);
     }
 
     /**

@@ -8,13 +8,12 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.Tuple;
+import com.ldtteam.common.compat.Tuple;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.core.BlockPos;
@@ -67,7 +66,7 @@ public abstract class AbstractItemWithPosSelector extends Item
      * {@inheritDoc}
      */
     @Override
-    public InteractionResultHolder<ItemStack> use(final Level worldIn, final Player playerIn, final InteractionHand handIn)
+    public InteractionResult use(final Level worldIn, final Player playerIn, final InteractionHand handIn)
     {
         final ItemStack itemstack = playerIn.getItemInHand(handIn);
         final PosSelection compound = PosSelection.readFromItemStack(itemstack);
@@ -76,21 +75,21 @@ public abstract class AbstractItemWithPosSelector extends Item
         {
             if (worldIn.isClientSide())
             {
-                playerIn.displayClientMessage(Component.translatable(MISSING_POS_TKEY + "1"), false);
+                playerIn.sendSystemMessage(Component.translatable(MISSING_POS_TKEY + "1"));
             }
-            return InteractionResultHolder.fail(itemstack);
+            return InteractionResult.FAIL;
         }
 
         if (compound.endPos().isEmpty())
         {
             if (worldIn.isClientSide())
             {
-                playerIn.displayClientMessage(Component.translatable(MISSING_POS_TKEY + "2"), false);
+                playerIn.sendSystemMessage(Component.translatable(MISSING_POS_TKEY + "2"));
             }
-            return InteractionResultHolder.fail(itemstack);
+            return InteractionResult.FAIL;
         }
 
-        return new InteractionResultHolder<>(
+        return new InteractionResult<>(
             onAirRightClick(
                 compound.startPos().get(),
                 compound.endPos().get(),
@@ -110,7 +109,7 @@ public abstract class AbstractItemWithPosSelector extends Item
         final BlockPos pos = context.getClickedPos();
         if (context.getLevel().isClientSide())
         {
-            context.getPlayer().displayClientMessage(Component.translatable(END_POS_TKEY, pos.getX(), pos.getY(), pos.getZ()), false);
+            context.getPlayer().sendSystemMessage(Component.translatable(END_POS_TKEY, pos.getX(), pos.getY(), pos.getZ()));
             Utils.playSuccessSound(context.getPlayer());
         }
         PosSelection.updateItemStack(context.getItemInHand(), data -> data.setEndpos(pos));
@@ -130,10 +129,10 @@ public abstract class AbstractItemWithPosSelector extends Item
             itemstack = player.getOffhandItem();
         }
         PosSelection.updateItemStack(itemstack, data -> data.setStartPos(pos));
-        if (player.getCommandSenderWorld().isClientSide())
+        if (player.level().isClientSide())
         {
             Utils.playSuccessSound(player);
-            player.displayClientMessage(Component.translatable(START_POS_TKEY, pos.getX(), pos.getY(), pos.getZ()), false);
+            player.sendSystemMessage(Component.translatable(START_POS_TKEY, pos.getX(), pos.getY(), pos.getZ()));
         }
         return false;
     }

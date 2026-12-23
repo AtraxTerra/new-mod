@@ -1,5 +1,9 @@
 package com.ldtteam.structurize.blockentities;
 
+import com.ldtteam.common.compat.StackIO;
+import net.minecraft.world.level.storage.ValueOutput;
+import com.ldtteam.common.compat.TagIO;
+import net.minecraft.world.level.storage.ValueInput;
 import com.ldtteam.structurize.blockentities.interfaces.IBlueprintDataProviderBE;
 import com.ldtteam.structurize.api.Log;
 import com.ldtteam.structurize.component.CapturedBlock;
@@ -14,7 +18,7 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.util.Tuple;
+import com.ldtteam.common.compat.Tuple;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -128,18 +132,20 @@ public class BlockEntityTagSubstitution extends BlockEntity implements IBlueprin
     }
 
     @Override
-    public void loadAdditional( @NotNull final CompoundTag compound, final HolderLookup.Provider provider)
+    public void loadAdditional(final ValueInput input)
     {
-        super.loadAdditional(compound, provider);
+        final CompoundTag compound = TagIO.read(input);
+        final HolderLookup.Provider provider = input.lookup();
+        super.loadAdditional(input);
         final DynamicOps<Tag> dynamicOps = provider.createSerializationContext(NbtOps.INSTANCE);
 
         IBlueprintDataProviderBE.super.readSchematicDataFromNBT(compound);
-        if (compound.contains(CAPTURED_BLOCK_TAG_OLD, Tag.TAG_COMPOUND))
+        if (compound.contains(CAPTURED_BLOCK_TAG_OLD))
         {
-            final CompoundTag oldNbt = compound.getCompound(CAPTURED_BLOCK_TAG_OLD);
-            replacement = new CapturedBlock(NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), oldNbt.getCompound("b")),
-                Optional.of(oldNbt.getCompound("e")),
-                oldNbt.contains("i") ? ItemStack.parseOptional(provider, oldNbt.getCompound("i")) : ItemStack.EMPTY);
+            final CompoundTag oldNbt = compound.getCompoundOrEmpty(CAPTURED_BLOCK_TAG_OLD);
+            replacement = new CapturedBlock(NbtUtils.readBlockState(BuiltInRegistries.BLOCK, oldNbt.getCompoundOrEmpty("b")),
+                Optional.of(oldNbt.getCompoundOrEmpty("e")),
+                oldNbt.contains("i") ? StackIO.parse(provider, oldNbt.getCompoundOrEmpty("i")) : ItemStack.EMPTY);
         }
         else
         {
@@ -149,7 +155,7 @@ public class BlockEntityTagSubstitution extends BlockEntity implements IBlueprin
 
     public static CapturedBlock deserializeReplacement(final CompoundTag compound, final DynamicOps<Tag> dynamicOps)
     {
-        if (compound.getCompound(CAPTURED_BLOCK_TAG).isEmpty())
+        if (compound.getCompoundOrEmpty(CAPTURED_BLOCK_TAG).isEmpty())
         {
             return CapturedBlock.EMPTY;
         }
@@ -161,14 +167,17 @@ public class BlockEntityTagSubstitution extends BlockEntity implements IBlueprin
     }
 
     @Override
-    public void saveAdditional(@NotNull final CompoundTag compound, final HolderLookup.Provider provider)
+    public void saveAdditional(final ValueOutput output)
     {
-        super.saveAdditional(compound, provider);
+        final CompoundTag compound = new CompoundTag();
+        final HolderLookup.Provider provider = TagIO.provider(level);
+        super.saveAdditional(output);
         final DynamicOps<Tag> dynamicOps = provider.createSerializationContext(NbtOps.INSTANCE);
         writeSchematicDataToNBT(compound);
 
         // this is still needed even with data components as of 1.21
         serializeReplacement(compound, dynamicOps, replacement);
+        TagIO.write(output, compound);
     }
 
     public static void serializeReplacement(final CompoundTag compound, final DynamicOps<Tag> dynamicOps, final CapturedBlock replacement)

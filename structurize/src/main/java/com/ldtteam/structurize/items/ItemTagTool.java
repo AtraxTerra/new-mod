@@ -13,7 +13,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -38,7 +37,6 @@ public class ItemTagTool extends AbstractItemWithPosSelector
     public ItemTagTool()
     {
         this(new Properties().durability(0)
-            .setNoRepair()
             .rarity(Rarity.UNCOMMON)
             .component(ModDataComponents.TAGS_DATA, TagData.EMPTY));
     }
@@ -62,12 +60,12 @@ public class ItemTagTool extends AbstractItemWithPosSelector
     @Override
     public InteractionResult onAirRightClick(final BlockPos start, final BlockPos end, final Level worldIn, final Player playerIn, final ItemStack itemStack)
     {
-        if (worldIn.isClientSide)
+        if (worldIn.isClientSide())
         {
             final TagData tagData = TagData.readFromItemStack(itemStack);
             if (tagData.anchorPos().isEmpty())
             {
-                playerIn.displayClientMessage(Component.translatable("com.ldtteam.structurize.gui.tagtool.noanchor"), false);
+                playerIn.sendSystemMessage(Component.translatable("com.ldtteam.structurize.gui.tagtool.noanchor"));
                 return InteractionResult.FAIL;
             }
 
@@ -78,9 +76,9 @@ public class ItemTagTool extends AbstractItemWithPosSelector
     }
 
     @Override
-    public InteractionResultHolder<ItemStack> use(Level worldIn, Player playerIn, InteractionHand handIn)
+    public InteractionResult use(Level worldIn, Player playerIn, InteractionHand handIn)
     {
-        return new InteractionResultHolder<>(
+        return new InteractionResult<>(
           onAirRightClick(
             null,
             null,
@@ -107,7 +105,7 @@ public class ItemTagTool extends AbstractItemWithPosSelector
                 TagData.updateItemStack(context.getItemInHand(), tags -> tags.setAnchorPos(context.getClickedPos()));
                 if (context.getLevel().isClientSide())
                 {
-                    context.getPlayer().displayClientMessage(Component.translatable("com.ldtteam.structurize.gui.tagtool.anchorsaved"), false);
+                    context.getPlayer().sendSystemMessage(Component.translatable("com.ldtteam.structurize.gui.tagtool.anchorsaved"));
                 }
                 return InteractionResult.SUCCESS;
             }
@@ -115,7 +113,7 @@ public class ItemTagTool extends AbstractItemWithPosSelector
             {
                 if (context.getLevel().isClientSide())
                 {
-                    context.getPlayer().displayClientMessage(Component.translatable("com.ldtteam.structurize.gui.tagtool.anchor.notvalid"), false);
+                    context.getPlayer().sendSystemMessage(Component.translatable("com.ldtteam.structurize.gui.tagtool.anchor.notvalid"));
                 }
                 return InteractionResult.FAIL;
             }
@@ -137,13 +135,13 @@ public class ItemTagTool extends AbstractItemWithPosSelector
 
         if (tagData.anchorPos().isEmpty())
         {
-            player.displayClientMessage(Component.translatable("com.ldtteam.structurize.gui.tagtool.noanchor"), false);
+            player.sendSystemMessage(Component.translatable("com.ldtteam.structurize.gui.tagtool.noanchor"));
             return false;
         }
 
         if (tagData.currentTag().isEmpty())
         {
-            player.displayClientMessage(Component.translatable("com.ldtteam.structurize.gui.tagtool.notag"), false);
+            player.sendSystemMessage(Component.translatable("com.ldtteam.structurize.gui.tagtool.notag"));
             return false;
         }
 
@@ -155,7 +153,7 @@ public class ItemTagTool extends AbstractItemWithPosSelector
         final BlockEntity te = worldIn.getBlockEntity(anchorPos);
         if (!(te instanceof final IBlueprintDataProviderBE blueprintBe))
         {
-            player.displayClientMessage(Component.translatable("com.ldtteam.structurize.gui.tagtool.anchor.notvalid"), false);
+            player.sendSystemMessage(Component.translatable("com.ldtteam.structurize.gui.tagtool.anchor.notvalid"));
             TagData.updateItemStack(stack, tags -> tags.setAnchorPos(null));
             return false;
         }
@@ -168,9 +166,9 @@ public class ItemTagTool extends AbstractItemWithPosSelector
             blueprintBe.addTag(relativePos, currentTag);
             if (worldIn.isClientSide())
             {
-                player.displayClientMessage(Component.translatable("com.ldtteam.structurize.gui.tagtool.addtag",
+                player.sendSystemMessage(Component.translatable("com.ldtteam.structurize.gui.tagtool.addtag",
                         currentTag,
-                        worldIn.getBlockState(pos).getBlock().getName()), false);
+                        worldIn.getBlockState(pos).getBlock().getName()));
             }
         }
         else
@@ -178,9 +176,9 @@ public class ItemTagTool extends AbstractItemWithPosSelector
             blueprintBe.removeTag(relativePos, currentTag);
             if (worldIn.isClientSide())
             {
-                player.displayClientMessage(Component.translatable("com.ldtteam.structurize.gui.tagtool.removed",
+                player.sendSystemMessage(Component.translatable("com.ldtteam.structurize.gui.tagtool.removed",
                         currentTag,
-                        worldIn.getBlockState(pos).getBlock().getName()), false);
+                        worldIn.getBlockState(pos).getBlock().getName()));
             }
         }
 

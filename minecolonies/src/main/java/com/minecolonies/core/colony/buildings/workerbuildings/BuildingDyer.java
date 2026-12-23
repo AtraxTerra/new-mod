@@ -117,7 +117,7 @@ public class BuildingDyer extends AbstractBuilding
 
                 for (final TagKey<Item> dyeTag : dyes)
                 {
-                    final List<ItemStack> dyeItems = BuiltInRegistries.ITEM.getTag(dyeTag).get()
+                    final List<ItemStack> dyeItems = BuiltInRegistries.ITEM.get(dyeTag).get()
                             .stream().map(ItemStack::new).toList();
                     if (dyeItems.isEmpty()) { continue; }
 

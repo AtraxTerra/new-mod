@@ -6,14 +6,14 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
@@ -24,7 +24,7 @@ import org.jetbrains.annotations.NotNull;
 @OnlyIn(Dist.CLIENT)
 public class RendererSpear extends EntityRenderer<ThrownTrident>
 {
-    private final ResourceLocation texture = new ResourceLocation(Constants.MOD_ID, "textures/entity/spear.png");
+    private final Identifier texture = new Identifier(Constants.MOD_ID, "textures/entity/spear.png");
     private final SpearModel       model ;
 
     /**
@@ -38,7 +38,7 @@ public class RendererSpear extends EntityRenderer<ThrownTrident>
     }
 
     @Override
-    public void render(@NotNull final ThrownTrident entity, final float entityYaw, final float partialTicks, @NotNull final PoseStack stack, @NotNull final MultiBufferSource buffer, final int light)
+    public void render(@NotNull final ThrownTrident entity, final float entityYaw, final float partialTicks, @NotNull final PoseStack stack, @NotNull final SubmitNodeCollector buffer, final int light)
     {
         super.render(entity, entityYaw, partialTicks, stack, buffer, light);
 
@@ -52,7 +52,7 @@ public class RendererSpear extends EntityRenderer<ThrownTrident>
 
     @NotNull
     @Override
-    public ResourceLocation getTextureLocation(@NotNull final ThrownTrident spearEntity)
+    public Identifier getTextureLocation(@NotNull final ThrownTrident spearEntity)
     {
         return texture;
     }

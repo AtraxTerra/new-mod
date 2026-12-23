@@ -161,7 +161,7 @@ public class ColonyIdArgument extends MultipleOptionsArgument<Integer>
         @Override
         public Integer resolveValue(final CommandSourceStack source, final String value) throws CommandSyntaxException
         {
-            return resolveByOwner(source, source.getPlayerOrException().getGameProfile().getId());
+            return resolveByOwner(source, source.getPlayerOrException().getGameProfile().id());
         }
 
         @Override

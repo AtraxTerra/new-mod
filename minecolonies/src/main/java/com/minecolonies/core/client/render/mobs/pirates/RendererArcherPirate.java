@@ -5,7 +5,7 @@ import com.minecolonies.core.client.render.mobs.RenderMinecoloniesMonster;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -16,10 +16,10 @@ public class RendererArcherPirate extends RenderMinecoloniesMonster<AbstractEnti
     /**
      * Texture of the entity.
      */
-    private static final ResourceLocation TEXTURE1 = new ResourceLocation("minecolonies", "textures/entity/raiders/pirate5.png");
-    private static final ResourceLocation TEXTURE2 = new ResourceLocation("minecolonies", "textures/entity/raiders/pirate6.png");
-    private static final ResourceLocation TEXTURE3 = new ResourceLocation("minecolonies", "textures/entity/raiders/pirate7.png");
-    private static final ResourceLocation TEXTURE4 = new ResourceLocation("minecolonies", "textures/entity/raiders/pirate8.png");
+    private static final Identifier TEXTURE1 = new Identifier("minecolonies", "textures/entity/raiders/pirate5.png");
+    private static final Identifier TEXTURE2 = new Identifier("minecolonies", "textures/entity/raiders/pirate6.png");
+    private static final Identifier TEXTURE3 = new Identifier("minecolonies", "textures/entity/raiders/pirate7.png");
+    private static final Identifier TEXTURE4 = new Identifier("minecolonies", "textures/entity/raiders/pirate8.png");
 
     /**
      * Constructor method for renderer
@@ -33,7 +33,7 @@ public class RendererArcherPirate extends RenderMinecoloniesMonster<AbstractEnti
 
     @NotNull
     @Override
-    public ResourceLocation getTextureLocation(final AbstractEntityMinecoloniesMonster entity)
+    public Identifier getTextureLocation(final AbstractEntityMinecoloniesMonster entity)
     {
         switch (entity.getTextureId())
         {

@@ -35,7 +35,7 @@ public final class TeleportHelper
 
     public static boolean teleportCitizen(final AbstractEntityCitizen citizen, final Level world, final BlockPos location)
     {
-        if (citizen == null || world == null || world.isClientSide)
+        if (citizen == null || world == null || world.isClientSide())
         {
             return false;
         }
@@ -53,7 +53,7 @@ public final class TeleportHelper
 
         citizen.getNavigation().stop();
         citizen.stopRiding();
-        citizen.moveTo(
+        citizen.snapTo(
           spawnPoint.getX() + MIDDLE_BLOCK_OFFSET,
           spawnPoint.getY(),
           spawnPoint.getZ() + MIDDLE_BLOCK_OFFSET,
@@ -69,7 +69,7 @@ public final class TeleportHelper
      */
     public static void homeTeleport(@NotNull final ServerPlayer player)
     {
-        final IColony colony = IColonyManager.getInstance().getIColonyByOwner(player.getCommandSenderWorld(), player);
+        final IColony colony = IColonyManager.getInstance().getIColonyByOwner(player.level(), player);
         if (colony == null)
         {
             MessageUtils.format(COMMAND_COLONY_ID_NOT_FOUND).sendTo(player);
@@ -151,7 +151,7 @@ public final class TeleportHelper
             }
         }
 
-        final ServerLevel world = player.getServer().getLevel(colony.getDimension());
+        final ServerLevel world = player.level().getServer().getLevel(colony.getDimension());
 
         position = BlockPosUtil.findAround(world,
           position,

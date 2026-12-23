@@ -5,7 +5,7 @@ import com.minecolonies.core.client.model.raiders.ModelAmazon;
 import com.minecolonies.core.client.render.mobs.RenderMinecoloniesMonster;
 import com.minecolonies.core.event.ClientRegistryHandler;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -16,7 +16,7 @@ public class RendererAmazon extends RenderMinecoloniesMonster<AbstractEntityMine
     /**
      * Texture of the entity.
      */
-    private static final ResourceLocation TEXTURE = new ResourceLocation("minecolonies", "textures/entity/raiders/amazon.png");
+    private static final Identifier TEXTURE = new Identifier("minecolonies", "textures/entity/raiders/amazon.png");
 
     /**
      * Constructor method for renderer
@@ -30,7 +30,7 @@ public class RendererAmazon extends RenderMinecoloniesMonster<AbstractEntityMine
 
     @NotNull
     @Override
-    public ResourceLocation getTextureLocation(@NotNull final AbstractEntityMinecoloniesMonster entity)
+    public Identifier getTextureLocation(@NotNull final AbstractEntityMinecoloniesMonster entity)
     {
         return TEXTURE;
     }

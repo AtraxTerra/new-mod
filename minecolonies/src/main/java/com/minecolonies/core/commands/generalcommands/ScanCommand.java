@@ -20,7 +20,7 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.ResourceLocationException;
+import net.minecraft.IdentifierException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
@@ -30,7 +30,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -125,7 +125,7 @@ public class ScanCommand extends AbstractCommand
         {
             if (!BlockPosUtil.isInbetween(slot.box().anchor().get(), slot.box().pos1(), slot.box().pos2()))
             {
-                player.displayClientMessage(Component.translatable(ANCHOR_POS_OUTSIDE_SCHEMATIC), false);
+                player.sendSystemMessage(Component.translatable(ANCHOR_POS_OUTSIDE_SCHEMATIC));
                 return;
             }
         }
@@ -133,7 +133,7 @@ public class ScanCommand extends AbstractCommand
         final BoundingBox box = BoundingBox.fromCorners(slot.box().pos1(), slot.box().pos2());
         if (box.getXSpan() * box.getYSpan() * box.getZSpan() > Structurize.getConfig().getServer().schematicBlockLimit.get())
         {
-            player.displayClientMessage(Component.translatable(MAX_SCHEMATIC_SIZE_REACHED, Structurize.getConfig().getServer().schematicBlockLimit.get()), false);
+            player.sendSystemMessage(Component.translatable(MAX_SCHEMATIC_SIZE_REACHED, Structurize.getConfig().getServer().schematicBlockLimit.get()));
             return;
         }
 
@@ -167,7 +167,7 @@ public class ScanCommand extends AbstractCommand
 
             if (list.size() > 1)
             {
-                player.displayClientMessage(Component.translatableEscape("com.ldtteam.structurize.gui.scantool.scanbadanchor", fileName), false);
+                player.sendSystemMessage(Component.translatableEscape("com.ldtteam.structurize.gui.scantool.scanbadanchor", fileName));
             }
         }
 
@@ -227,21 +227,21 @@ public class ScanCommand extends AbstractCommand
                     }
                     if (isHut)
                     {
-                        jigsawBlockEntity.setPool(ResourceKey.create(Registries.TEMPLATE_POOL, new ResourceLocation("minecolonies", "" + piecesName+ "/roads")));
-                        jigsawBlockEntity.setName(new ResourceLocation("minecolonies", "building_entrance"));
-                        jigsawBlockEntity.setTarget(new ResourceLocation("minecolonies", "building_entrance"));
+                        jigsawBlockEntity.setPool(ResourceKey.create(Registries.TEMPLATE_POOL, new Identifier("minecolonies", "" + piecesName+ "/roads")));
+                        jigsawBlockEntity.setName(new Identifier("minecolonies", "building_entrance"));
+                        jigsawBlockEntity.setTarget(new Identifier("minecolonies", "building_entrance"));
                     }
                     else if (jigsawBlockEntity.getPool().location().getPath().contains("building"))
                     {
-                        jigsawBlockEntity.setPool(ResourceKey.create(Registries.TEMPLATE_POOL, new ResourceLocation("minecolonies", "" + piecesName+ "/buildings")));
-                        jigsawBlockEntity.setName(new ResourceLocation("minecolonies", "building_entrance"));
-                        jigsawBlockEntity.setTarget(new ResourceLocation("minecolonies", "building_entrance"));
+                        jigsawBlockEntity.setPool(ResourceKey.create(Registries.TEMPLATE_POOL, new Identifier("minecolonies", "" + piecesName+ "/buildings")));
+                        jigsawBlockEntity.setName(new Identifier("minecolonies", "building_entrance"));
+                        jigsawBlockEntity.setTarget(new Identifier("minecolonies", "building_entrance"));
                     }
                     else
                     {
-                        jigsawBlockEntity.setPool(ResourceKey.create(Registries.TEMPLATE_POOL, new ResourceLocation("minecolonies", "" + piecesName+ "/roads")));
-                        jigsawBlockEntity.setName(new ResourceLocation("minecolonies", "street"));
-                        jigsawBlockEntity.setTarget(new ResourceLocation("minecolonies", "street"));
+                        jigsawBlockEntity.setPool(ResourceKey.create(Registries.TEMPLATE_POOL, new Identifier("minecolonies", "" + piecesName+ "/roads")));
+                        jigsawBlockEntity.setName(new Identifier("minecolonies", "street"));
+                        jigsawBlockEntity.setTarget(new Identifier("minecolonies", "street"));
                     }
                 }
                 jigsawBlockEntity.setChanged();
@@ -255,12 +255,12 @@ public class ScanCommand extends AbstractCommand
         StructureTemplate structuretemplate;
         try
         {
-            final ResourceLocation location = new ResourceLocation(Constants.MOD_ID, fileName.replace(".blueprint", "").replace(" ", "").toLowerCase(Locale.US));
+            final Identifier location = new Identifier(Constants.MOD_ID, fileName.replace(".blueprint", "").replace(" ", "").toLowerCase(Locale.US));
             structuretemplate = structuretemplatemanager.getOrCreate(location);
             structuretemplate.fillFromWorld(world, newZero, new BlockPos(box.getXSpan(), box.getYSpan() - yDif, box.getZSpan()), false, Blocks.STRUCTURE_VOID);
             new SaveStructureNBTMessage(structuretemplate.save(new CompoundTag()), fileName.replace(".blueprint", ".nbt").toLowerCase(Locale.US)).sendToPlayer((ServerPlayer) player);
         }
-        catch (final ResourceLocationException resLocEx)
+        catch (final IdentifierException resLocEx)
         {
             Log.getLogger().warn("Couldnt save nbt.");
         }

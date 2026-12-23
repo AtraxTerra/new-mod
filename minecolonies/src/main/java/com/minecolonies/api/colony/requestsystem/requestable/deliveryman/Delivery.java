@@ -1,5 +1,6 @@
 package com.minecolonies.api.colony.requestsystem.requestable.deliveryman;
 
+import com.ldtteam.common.compat.StackIO;
 import com.google.common.reflect.TypeToken;
 import com.minecolonies.api.colony.requestsystem.factory.IFactoryController;
 import com.minecolonies.api.colony.requestsystem.location.ILocation;
@@ -63,7 +64,7 @@ public class Delivery extends AbstractDeliverymanRequestable
 
         compound.put(NBT_START, controller.serializeTag(provider, delivery.getStart()));
         compound.put(NBT_TARGET, controller.serializeTag(provider, delivery.getTarget()));
-        compound.put(NBT_STACK, delivery.getStack().saveOptional(provider));
+        compound.put(NBT_STACK, StackIO.save(provider, delivery.getStack()));
         compound.put(NBT_PRIORITY, controller.serializeTag(provider, delivery.getPriority()));
 
         return compound;
@@ -72,10 +73,10 @@ public class Delivery extends AbstractDeliverymanRequestable
     @NotNull
     public static Delivery deserialize(@NotNull final HolderLookup.Provider provider, @NotNull final IFactoryController controller, @NotNull final CompoundTag compound)
     {
-        final ILocation start = controller.deserializeTag(provider, compound.getCompound(NBT_START));
-        final ILocation target = controller.deserializeTag(provider, compound.getCompound(NBT_TARGET));
-        final ItemStack stack = ItemStackUtils.deserializeFromNBT(compound.getCompound(NBT_STACK), provider);
-        final int priority = controller.deserializeTag(provider, compound.getCompound(NBT_PRIORITY));
+        final ILocation start = controller.deserializeTag(provider, compound.getCompoundOrEmpty(NBT_START));
+        final ILocation target = controller.deserializeTag(provider, compound.getCompoundOrEmpty(NBT_TARGET));
+        final ItemStack stack = ItemStackUtils.deserializeFromNBT(compound.getCompoundOrEmpty(NBT_STACK), provider);
+        final int priority = controller.deserializeTag(provider, compound.getCompoundOrEmpty(NBT_PRIORITY));
 
         return new Delivery(start, target, stack, priority);
     }

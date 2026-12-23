@@ -1,6 +1,6 @@
 package com.minecolonies.core.client.gui;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
@@ -80,7 +80,7 @@ public class ColorPalette
         }
 
         @Override
-        public void renderWidget(final GuiGraphics stack, int mouseX, int mouseY, float partialTicks)
+        public void renderWidget(final GuiGraphicsExtractor stack, int mouseX, int mouseY, float partialTicks)
         {
             this.active = selected != this.color;
             int color = this.color.getTextColor();
@@ -118,7 +118,7 @@ public class ColorPalette
          * @param r the right offset
          * @param color the color to fill with, without alpha
          */
-        private void fillButton(final GuiGraphics stack, int t, int l, int b, int r, int color)
+        private void fillButton(final GuiGraphicsExtractor stack, int t, int l, int b, int r, int color)
         {
             color += 255 << 24;
             stack.fill(

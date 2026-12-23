@@ -1,5 +1,7 @@
 package com.minecolonies.core.items;
 
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import com.minecolonies.api.blocks.ModBlocks;
 import com.minecolonies.core.tileentities.TileEntityColonyFlag;
 import net.minecraft.core.component.DataComponents;
@@ -61,16 +63,16 @@ public class ItemColonyFlagBanner extends BannerItem
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, @Nullable TooltipContext ctx, List<Component> tooltip, TooltipFlag flagIn)
+    public void appendHoverText(ItemStack stack, @Nullable TooltipContext ctx, final TooltipDisplay display, final Consumer<Component> tooltip, TooltipFlag flagIn)
     {
-        super.appendHoverText(stack, ctx, tooltip, flagIn);
+        super.appendHoverText(stack, ctx, display, tooltip, flagIn);
 
         // Remove the base, as they have no translations (Mojang were lazy. Or maybe saving space?)
         if (tooltip.size() > 1) tooltip.remove(1);
 
         if (stack.has(DataComponents.BANNER_PATTERNS) && stack.get(DataComponents.BANNER_PATTERNS).layers().isEmpty())
         {
-            tooltip.add(Component.translatable("com.minecolonies.coremod.item.colony_banner.tooltipempty"));
+            tooltip.accept(Component.translatable("com.minecolonies.coremod.item.colony_banner.tooltipempty"));
         }
     }
 }

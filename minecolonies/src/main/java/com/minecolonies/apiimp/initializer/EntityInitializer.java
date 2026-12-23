@@ -47,7 +47,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import com.minecolonies.core.entity.other.cavalry.CavalryHorseEntity;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -366,7 +366,7 @@ public class EntityInitializer
     private static <T extends Entity> EntityType<T> build(Registry<EntityType<?>> registry, final String key, final EntityType.Builder<T> builder)
     {
         EntityType<T> entity = builder.build(Constants.MOD_ID + ":" + key);
-        Registry.register(registry, ResourceLocation.parse(Constants.MOD_ID + ":" + key), entity);
+        Registry.register(registry, Identifier.parse(Constants.MOD_ID + ":" + key), entity);
         return entity;
     }
 

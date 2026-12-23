@@ -4,10 +4,10 @@ import com.minecolonies.api.blocks.AbstractBlockMinecoloniesRack;
 import com.minecolonies.api.blocks.types.RackType;
 import com.minecolonies.api.inventory.container.ContainerRack;
 import com.minecolonies.api.util.constant.Constants;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
@@ -23,7 +23,7 @@ public class WindowRack extends AbstractContainerScreen<ContainerRack>
     /**
      * The resource LOCATION of the texture.
      */
-    private static final ResourceLocation CHEST_GUI_TEXTURE = new ResourceLocation(Constants.MOD_ID, "textures/gui/generic_108.png");
+    private static final Identifier CHEST_GUI_TEXTURE = new Identifier(Constants.MOD_ID, "textures/gui/generic_108.png");
 
     /**
      * The LOCATION of the additional styles.
@@ -100,7 +100,7 @@ public class WindowRack extends AbstractContainerScreen<ContainerRack>
      * Draw the foreground layer for the GuiContainer (everything in front of the items)
      */
     @Override
-    protected void renderLabels(@NotNull final GuiGraphics stack, int mouseX, int mouseY)
+    protected void renderLabels(@NotNull final GuiGraphicsExtractor stack, int mouseX, int mouseY)
     {
         stack.drawString(this.font, this.title.getString(), 8, 6, 4210752, false);
         stack.drawString(this.font, this.playerInventoryTitle.getString(), 8, (this.imageHeight - 94), 4210752, false);
@@ -110,9 +110,9 @@ public class WindowRack extends AbstractContainerScreen<ContainerRack>
      * Draws the background layer of this container (behind the items).
      */
     @Override
-    protected void renderBg(@NotNull final GuiGraphics stack, final float partialTicks, final int mouseX, final int mouseY)
+    protected void renderBg(@NotNull final GuiGraphicsExtractor stack, final float partialTicks, final int mouseX, final int mouseY)
     {
-        final ResourceLocation loc = getCorrectTextureForSlots(inventoryRows);
+        final Identifier loc = getCorrectTextureForSlots(inventoryRows);
 
         if (inventoryRows <= GOOD_SIZE)
         {
@@ -133,7 +133,7 @@ public class WindowRack extends AbstractContainerScreen<ContainerRack>
      * @param inventoryRows the amount of rows.
      * @return the correct LOCATION.
      */
-    private static ResourceLocation getCorrectTextureForSlots(final int inventoryRows)
+    private static Identifier getCorrectTextureForSlots(final int inventoryRows)
     {
         if (inventoryRows <= GOOD_SIZE)
         {
@@ -141,12 +141,12 @@ public class WindowRack extends AbstractContainerScreen<ContainerRack>
         }
         else
         {
-            return new ResourceLocation(Constants.MOD_ID, String.format(LOCATION, inventoryRows * INVENTORY_COLUMNS));
+            return new Identifier(Constants.MOD_ID, String.format(LOCATION, inventoryRows * INVENTORY_COLUMNS));
         }
     }
 
     @Override
-    public void render(@NotNull final GuiGraphics stack, int x, int y, float z)
+    public void render(@NotNull final GuiGraphicsExtractor stack, int x, int y, float z)
     {
         super.render(stack, x, y, z);
         this.renderTooltip(stack, x, y);

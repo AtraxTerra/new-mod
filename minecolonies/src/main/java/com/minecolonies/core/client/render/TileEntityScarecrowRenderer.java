@@ -11,16 +11,16 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
@@ -81,8 +81,8 @@ public class TileEntityScarecrowRenderer implements BlockEntityRenderer<Abstract
     public static final Material       SCARECROW_B;
     static
     {
-        SCARECROW_A = new Material(InventoryMenu.BLOCK_ATLAS, new ResourceLocation(Constants.MOD_ID, "block/blockscarecrowpumpkin"));
-        SCARECROW_B = new Material(InventoryMenu.BLOCK_ATLAS, new ResourceLocation(Constants.MOD_ID, "block/blockscarecrownormal"));
+        SCARECROW_A = new Material(InventoryMenu.BLOCK_ATLAS, new Identifier(Constants.MOD_ID, "block/blockscarecrowpumpkin"));
+        SCARECROW_B = new Material(InventoryMenu.BLOCK_ATLAS, new Identifier(Constants.MOD_ID, "block/blockscarecrownormal"));
     }
     /**
      * The public constructor for the renderer.
@@ -100,7 +100,7 @@ public class TileEntityScarecrowRenderer implements BlockEntityRenderer<Abstract
       final AbstractTileEntityScarecrow te,
       final float partialTicks,
       final PoseStack matrixStack,
-      @NotNull final MultiBufferSource iRenderTypeBuffer,
+      @NotNull final SubmitNodeCollector iRenderTypeBuffer,
       final int lightA,
       final int lightB)
     {
@@ -145,7 +145,7 @@ public class TileEntityScarecrowRenderer implements BlockEntityRenderer<Abstract
         matrixStack.popPose();
     }
 
-    private static void renderLantern(final PoseStack matrixStack, final MultiBufferSource buffer, final BlockPos pos, final Level level)
+    private static void renderLantern(final PoseStack matrixStack, final SubmitNodeCollector buffer, final BlockPos pos, final Level level)
     {
         matrixStack.pushPose();
 
@@ -163,7 +163,7 @@ public class TileEntityScarecrowRenderer implements BlockEntityRenderer<Abstract
                 Blocks.LANTERN.defaultBlockState(),
                 matrixStack,
                 buffer,
-                LightTexture.pack(blockLight, skyLight),
+                LightCoordsUtil.pack(blockLight, skyLight),
                 OverlayTexture.NO_OVERLAY);
 
         matrixStack.popPose();

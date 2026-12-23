@@ -84,9 +84,9 @@ public class LocalizedParticleEffectMessage extends AbstractClientPlayMessage
               posX + randomOffset.x,
               posY + randomOffset.y,
               posZ + randomOffset.z,
-              randomPos.x,
+              randomPos.x(),
               randomPos.y + 0.05D,
-              randomPos.z);
+              randomPos.z());
         }
     }
 }

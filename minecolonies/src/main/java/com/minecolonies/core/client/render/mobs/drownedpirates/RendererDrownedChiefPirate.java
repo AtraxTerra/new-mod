@@ -5,7 +5,7 @@ import com.minecolonies.core.client.render.mobs.RenderMinecoloniesMonster;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -16,7 +16,7 @@ public class RendererDrownedChiefPirate extends RenderMinecoloniesMonster<Abstra
     /**
      * Texture of the entity.
      */
-    private static final ResourceLocation TEXTURE1 = new ResourceLocation("minecolonies", "textures/entity/raiders/drowned_pirate_nude.png");
+    private static final Identifier TEXTURE1 = new Identifier("minecolonies", "textures/entity/raiders/drowned_pirate_nude.png");
 
 
     /**
@@ -31,7 +31,7 @@ public class RendererDrownedChiefPirate extends RenderMinecoloniesMonster<Abstra
 
     @NotNull
     @Override
-    public ResourceLocation getTextureLocation(final AbstractEntityMinecoloniesMonster entity)
+    public Identifier getTextureLocation(final AbstractEntityMinecoloniesMonster entity)
     {
         return TEXTURE1;
     }

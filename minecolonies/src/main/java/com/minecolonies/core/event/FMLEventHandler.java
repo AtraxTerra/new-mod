@@ -7,7 +7,7 @@ import com.minecolonies.core.util.BackUpHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -46,7 +46,7 @@ public class FMLEventHandler
     }
 
     @SubscribeEvent
-    public static void onAddReloadListenerEvent(@NotNull final AddReloadListenerEvent event)
+    public static void onAddReloadListenerEvent(@NotNull final AddServerReloadListenersEvent event)
     {
         event.addListener(new CrafterRecipeListener());
         event.addListener(new ResearchListener());

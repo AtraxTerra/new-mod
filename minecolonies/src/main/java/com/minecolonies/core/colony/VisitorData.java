@@ -1,5 +1,6 @@
 package com.minecolonies.core.colony;
 
+import com.ldtteam.common.compat.StackIO;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.IVisitorData;
 import com.minecolonies.api.util.BlockPosUtil;
@@ -58,7 +59,7 @@ public class VisitorData extends CitizenData implements IVisitorData
         final ItemStack recruitCopy = recruitCost.copy();
         recruitCopy.setCount(1);
 
-        compoundNBT.put(TAG_RECRUIT_COST, recruitCopy.saveOptional(provider));
+        compoundNBT.put(TAG_RECRUIT_COST, StackIO.save(provider, recruitCopy));
         compoundNBT.putInt(TAG_RECRUIT_COST_QTY, recruitCost.getCount());
         BlockPosUtil.write(compoundNBT, TAG_SITTING, sittingPosition);
         return compoundNBT;
@@ -69,8 +70,8 @@ public class VisitorData extends CitizenData implements IVisitorData
     {
         super.deserializeNBT(provider, nbtTagCompound);
         sittingPosition = BlockPosUtil.read(nbtTagCompound, TAG_SITTING);
-        recruitCost = ItemStack.parseOptional(provider, nbtTagCompound.getCompound(TAG_RECRUIT_COST));
-        recruitCost.setCount(nbtTagCompound.getInt(TAG_RECRUIT_COST_QTY));
+        recruitCost = StackIO.parse(provider, nbtTagCompound.getCompoundOrEmpty(TAG_RECRUIT_COST));
+        recruitCost.setCount(nbtTagCompound.getIntOr(TAG_RECRUIT_COST_QTY, 0));
     }
 
     @Override
@@ -95,7 +96,7 @@ public class VisitorData extends CitizenData implements IVisitorData
      */
     public static IVisitorData loadVisitorFromNBT(final IColony colony, final CompoundTag nbt, final HolderLookup.@NotNull Provider provider)
     {
-        final IVisitorData data = new VisitorData(nbt.getInt(TAG_ID), colony);
+        final IVisitorData data = new VisitorData(nbt.getIntOr(TAG_ID, 0), colony);
         data.deserializeNBT(provider, nbt);
         return data;
     }

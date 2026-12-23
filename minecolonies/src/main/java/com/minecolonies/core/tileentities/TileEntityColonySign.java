@@ -1,5 +1,8 @@
 package com.minecolonies.core.tileentities;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import com.ldtteam.common.compat.TagIO;
+import net.minecraft.world.level.storage.ValueInput;
 import com.minecolonies.api.colony.connections.ColonyConnectionNode;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.IColonyManager;
@@ -100,23 +103,25 @@ public class TileEntityColonySign extends BlockEntity implements ITickable
     }
 
     @Override
-    public void loadAdditional(@NotNull final CompoundTag compound, final HolderLookup.Provider provider)
+    public void loadAdditional(final ValueInput input)
     {
-        super.loadAdditional(compound, provider);
-        this.colonyId = compound.getInt(TAG_COLONY_ID);
-        this.colonyNameCache = compound.getString(TAG_NAME);
+        final CompoundTag compound = TagIO.read(input);
+        final HolderLookup.Provider provider = input.lookup();
+        super.loadAdditional(input);
+        this.colonyId = compound.getIntOr(TAG_COLONY_ID, 0);
+        this.colonyNameCache = compound.getStringOr(TAG_NAME, "");
         if (compound.contains(TAG_POS))
         {
             this.anchor = BlockPosUtil.read(compound, TAG_POS);
         }
-        this.rotation = compound.getFloat(TAG_ROTATION);
-        this.targetColonyId = compound.getInt(TAG_TARGET_COLONY_ID);
-        this.targetColonyNameCache = compound.getString(TAG_TARGET_COLONY_NAME);
-        this.distance = compound.getInt(TAG_DISTANCE);
-        this.targetColonyDistance = compound.getInt(TAG_TARGET_DISTANCE);
+        this.rotation = compound.getFloatOr(TAG_ROTATION, 0F);
+        this.targetColonyId = compound.getIntOr(TAG_TARGET_COLONY_ID, 0);
+        this.targetColonyNameCache = compound.getStringOr(TAG_TARGET_COLONY_NAME, "");
+        this.distance = compound.getIntOr(TAG_DISTANCE, 0);
+        this.targetColonyDistance = compound.getIntOr(TAG_TARGET_DISTANCE, 0);
         if (compound.contains(TAG_CACHED_ABOVE))
         {
-            this.cachedSignAboveColony = compound.getInt(TAG_CACHED_ABOVE);
+            this.cachedSignAboveColony = compound.getIntOr(TAG_CACHED_ABOVE, 0);
         }
         if (compound.contains(TAG_PREV_POS))
         {
@@ -129,9 +134,11 @@ public class TileEntityColonySign extends BlockEntity implements ITickable
     }
 
     @Override
-    public void saveAdditional(@NotNull final CompoundTag compound, final HolderLookup.Provider provider)
+    public void saveAdditional(final ValueOutput output)
     {
-        super.saveAdditional(compound, provider);
+        final CompoundTag compound = new CompoundTag();
+        final HolderLookup.Provider provider = TagIO.provider(level);
+        super.saveAdditional(output);
         compound.putInt(TAG_COLONY_ID, this.colonyId);
         compound.putString(TAG_NAME, this.colonyNameCache);
         if (anchor != null)
@@ -146,6 +153,7 @@ public class TileEntityColonySign extends BlockEntity implements ITickable
         compound.putInt(TAG_CACHED_ABOVE, this.cachedSignAboveColony);
         BlockPosUtil.write(compound, TAG_NEXT_POS, nextPosition);
         BlockPosUtil.write(compound, TAG_PREV_POS, previousPosition);
+        TagIO.write(output, compound);
     }
 
     @Nullable
@@ -163,10 +171,11 @@ public class TileEntityColonySign extends BlockEntity implements ITickable
     }
 
     @Override
-    public void onDataPacket(final Connection net, final ClientboundBlockEntityDataPacket packet, final HolderLookup.Provider provider)
+    public void onDataPacket(final Connection net, final ValueInput input)
     {
-        final CompoundTag compound = packet.getTag();
-        this.loadAdditional(compound, provider);
+        final HolderLookup.Provider provider = input.lookup();
+        final CompoundTag compound = TagIO.read(input);
+        this.loadAdditional(TagIO.input(provider, compound));
     }
 
     /**
@@ -175,7 +184,7 @@ public class TileEntityColonySign extends BlockEntity implements ITickable
     @Override
     public void tick()
     {
-        if (!level.isClientSide && (level.getGameTime() + tickOffset) % TICKS_PER_SECOND * 60 == 0)
+        if (!level.isClientSide() && (level.getGameTime() + tickOffset) % TICKS_PER_SECOND * 60 == 0)
         {
             final BlockEntity blockEntity = level.getBlockEntity(getBlockPos().above());
             if (blockEntity instanceof TileEntityColonySign tileEntityColonySign)

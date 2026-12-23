@@ -3,7 +3,7 @@ package com.minecolonies.core.generation.defaults;
 import com.minecolonies.api.items.ModItems;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
@@ -27,11 +27,11 @@ public class DefaultItemModelProvider extends ItemModelProvider
     @Override
     protected void registerModels()
     {
-        final ResourceLocation disabledGoggles = modLoc("build_goggles_disabled");
+        final Identifier disabledGoggles = modLoc("build_goggles_disabled");
         basicItem(disabledGoggles);
         basicItem(ModItems.buildGoggles)
                 .override()
-                    .predicate(ResourceLocation.withDefaultNamespace("disabled"), 1.0F)
+                    .predicate(Identifier.withDefaultNamespace("disabled"), 1.0F)
                     .model(getExistingFile(disabledGoggles))
                 .end();
 
@@ -39,14 +39,14 @@ public class DefaultItemModelProvider extends ItemModelProvider
         {
             getBuilder(foodItem.toString())
               .parent(new ModelFile.UncheckedModelFile("item/generated"))
-              .texture("layer0", new ResourceLocation(MOD_ID, "item/food/" + BuiltInRegistries.ITEM.wrapAsHolder(foodItem).getKey().location().getPath()));
+              .texture("layer0", new Identifier(MOD_ID, "item/food/" + BuiltInRegistries.ITEM.wrapAsHolder(foodItem).getKey().location().getPath()));
         }
 
         for (final Item foodItem : ModItems.getAllFoods())
         {
             getBuilder(foodItem.toString())
               .parent(new ModelFile.UncheckedModelFile("item/generated"))
-              .texture("layer0", new ResourceLocation(MOD_ID, "item/food/" + BuiltInRegistries.ITEM.wrapAsHolder(foodItem).getKey().location().getPath()));
+              .texture("layer0", new Identifier(MOD_ID, "item/food/" + BuiltInRegistries.ITEM.wrapAsHolder(foodItem).getKey().location().getPath()));
         }
     }
 }

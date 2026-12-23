@@ -26,12 +26,12 @@ import mezz.jei.api.helpers.IModIdHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Animal;
@@ -102,7 +102,7 @@ public class GenericRecipeCategory extends JobBasedRecipeCategory<IGenericRecipe
     @NotNull
     private static RecipeType<IGenericRecipe> createRecipeType(@NotNull final IJob<?> job)
     {
-        final ResourceLocation uid = job.getJobRegistryEntry().getKey();
+        final Identifier uid = job.getJobRegistryEntry().getKey();
         return RecipeType.create(uid.getNamespace(), uid.getPath(), IGenericRecipe.class);
     }
 
@@ -132,7 +132,7 @@ public class GenericRecipeCategory extends JobBasedRecipeCategory<IGenericRecipe
                                  @NotNull final IGenericRecipe recipe,
                                  @NotNull final IFocusGroup focuses)
     {
-        final ResourceLocation id = recipe.getRecipeId();
+        final Identifier id = recipe.getRecipeId();
 
         addToolSlot(builder, recipe.getRequiredTool(), WIDTH - 18, CITIZEN_Y - 20, true);
 
@@ -202,7 +202,7 @@ public class GenericRecipeCategory extends JobBasedRecipeCategory<IGenericRecipe
     {
         assert recipe.getLootTable() != null;
         final List<LootTableAnalyzer.LootDrop> drops = getLootDrops(recipe.getLootTable());
-        final ResourceLocation id = recipe.getRecipeId();
+        final Identifier id = recipe.getRecipeId();
 
         addToolSlot(builder, recipe.getRequiredTool(), WIDTH - 18, CITIZEN_Y - 20, true);
 
@@ -275,7 +275,7 @@ public class GenericRecipeCategory extends JobBasedRecipeCategory<IGenericRecipe
     @Override
     public void draw(@NotNull final IGenericRecipe recipe,
                      @NotNull final IRecipeSlotsView recipeSlotsView,
-                     @NotNull final GuiGraphics stack,
+                     @NotNull final GuiGraphicsExtractor stack,
                      final double mouseX, final double mouseY)
     {
         super.draw(recipe, recipeSlotsView, stack, mouseX, mouseY);

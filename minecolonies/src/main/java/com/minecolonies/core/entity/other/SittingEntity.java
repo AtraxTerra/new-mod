@@ -1,5 +1,8 @@
 package com.minecolonies.core.entity.other;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import com.ldtteam.common.compat.TagIO;
+import net.minecraft.world.level.storage.ValueInput;
 import com.minecolonies.api.entity.ModEntities;
 import com.minecolonies.api.entity.other.AbstractFastMinecoloniesEntity;
 import com.minecolonies.api.util.EntityUtils;
@@ -77,15 +80,17 @@ public class SittingEntity extends Entity
     }
 
     @Override
-    protected void readAdditionalSaveData(final CompoundTag compound)
+    protected void readAdditionalSaveData(final ValueInput input)
     {
+        final CompoundTag compound = TagIO.read(input);
 
     }
 
     @Override
-    protected void addAdditionalSaveData(final CompoundTag compound)
+    protected void addAdditionalSaveData(final ValueOutput output)
     {
-
+        final CompoundTag compound = new CompoundTag();
+        TagIO.write(output, compound);
     }
 
     @Override
@@ -104,7 +109,7 @@ public class SittingEntity extends Entity
     @Override
     public void tick()
     {
-        if (this.level().isClientSide)
+        if (this.level().isClientSide())
         {
             return;
         }
@@ -126,7 +131,7 @@ public class SittingEntity extends Entity
     protected void addPassenger(Entity passenger)
     {
         super.addPassenger(passenger);
-        if (this.level().isClientSide)
+        if (this.level().isClientSide())
         {
             return;
         }
@@ -138,7 +143,7 @@ public class SittingEntity extends Entity
     protected void removePassenger(Entity passenger)
     {
         super.removePassenger(passenger);
-        if (this.level().isClientSide)
+        if (this.level().isClientSide())
         {
             return;
         }

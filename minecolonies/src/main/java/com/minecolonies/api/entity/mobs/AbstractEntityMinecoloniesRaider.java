@@ -1,5 +1,8 @@
 package com.minecolonies.api.entity.mobs;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import com.ldtteam.common.compat.TagIO;
+import net.minecraft.world.level.storage.ValueInput;
 import com.minecolonies.api.MinecoloniesAPIProxy;
 import com.minecolonies.api.colony.IColony;
 import com.minecolonies.api.colony.IColonyManager;
@@ -27,7 +30,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.portal.DimensionTransition;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import org.jetbrains.annotations.NotNull;
 
@@ -219,12 +222,14 @@ public abstract class AbstractEntityMinecoloniesRaider extends AbstractEntityMin
     }
 
     @Override
-    public void addAdditionalSaveData(final CompoundTag compound)
+    public void addAdditionalSaveData(final ValueOutput output)
     {
+        final CompoundTag compound = new CompoundTag();
         compound.putLong(TAG_TIME, worldTimeAtSpawn);
         compound.putInt(TAG_COLONY_ID, this.colony == null ? 0 : colony.getID());
         compound.putInt(TAG_EVENT_ID, eventID);
-        super.addAdditionalSaveData(compound);
+        super.addAdditionalSaveData(output);
+        TagIO.write(output, compound);
     }
 
     /**
@@ -232,19 +237,20 @@ public abstract class AbstractEntityMinecoloniesRaider extends AbstractEntityMin
      */
     @Nullable
     @Override
-    public Entity changeDimension(final DimensionTransition dimensionTransition)
+    public Entity changeDimension(final TeleportTransition dimensionTransition)
     {
         return null;
     }
 
     @Override
-    public void readAdditionalSaveData(final CompoundTag compound)
+    public void readAdditionalSaveData(final ValueInput input)
     {
-        worldTimeAtSpawn = compound.getLong(TAG_TIME);
-        eventID = compound.getInt(TAG_EVENT_ID);
+        final CompoundTag compound = TagIO.read(input);
+        worldTimeAtSpawn = compound.getLongOr(TAG_TIME, 0L);
+        eventID = compound.getIntOr(TAG_EVENT_ID, 0);
         if (compound.contains(TAG_COLONY_ID))
         {
-            final int colonyId = compound.getInt(TAG_COLONY_ID);
+            final int colonyId = compound.getIntOr(TAG_COLONY_ID, 0);
             if (colonyId != 0)
             {
                 setColony(IColonyManager.getInstance().getColonyByWorld(colonyId, level()));
@@ -256,7 +262,7 @@ public abstract class AbstractEntityMinecoloniesRaider extends AbstractEntityMin
             this.remove(RemovalReason.DISCARDED);
         }
 
-        super.readAdditionalSaveData(compound);
+        super.readAdditionalSaveData(input);
     }
 
     @Override
@@ -288,7 +294,7 @@ public abstract class AbstractEntityMinecoloniesRaider extends AbstractEntityMin
             envDmgCooldown--;
         }
 
-        if (level().isClientSide)
+        if (level().isClientSide())
         {
             super.aiStep();
             return;
@@ -352,7 +358,7 @@ public abstract class AbstractEntityMinecoloniesRaider extends AbstractEntityMin
      */
     private void onEnterChunk(final ChunkPos newChunkPos)
     {
-        final LevelChunk chunk = colony.getWorld().getChunk(newChunkPos.x, newChunkPos.z);
+        final LevelChunk chunk = colony.getWorld().getChunk(newChunkPos.x(), newChunkPos.z());
         final int owningColonyId = ColonyUtils.getOwningColony(chunk);
         if (owningColonyId != NO_COLONY_ID && colony.getID() != owningColonyId)
         {
@@ -377,7 +383,7 @@ public abstract class AbstractEntityMinecoloniesRaider extends AbstractEntityMin
     @Override
     public void remove(@NotNull final RemovalReason reason)
     {
-        if (!level().isClientSide && colony != null && eventID > 0)
+        if (!level().isClientSide() && colony != null && eventID > 0)
         {
             colony.getEventManager().unregisterEntity(this, eventID);
         }
@@ -413,7 +419,7 @@ public abstract class AbstractEntityMinecoloniesRaider extends AbstractEntityMin
     public void die(@NotNull final DamageSource cause)
     {
         super.die(cause);
-        if (!level().isClientSide && getColony() != null)
+        if (!level().isClientSide() && getColony() != null)
         {
             getColony().getEventManager().onEntityDeath(this, eventID);
         }

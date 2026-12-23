@@ -62,7 +62,7 @@ public final class ItemStackUtils
             return List.of();
         }
 
-        final BlockPos blockpos = new BlockPos(compound.getInt("x"), compound.getInt("y"), compound.getInt("z"));
+        final BlockPos blockpos = new BlockPos(compound.getIntOr("x", 0), compound.getIntOr("y", 0), compound.getIntOr("z", 0));
         final BlockEntity tileEntity = BlockEntity.loadStatic(blockpos, state, compound, level.registryAccess());
         if (tileEntity == null)
         {
@@ -243,7 +243,7 @@ public final class ItemStackUtils
         if (itemHandler == null)
         {
             // weak assumption of unsided being partial view only
-            itemHandler = entity.getCapability(ItemHandler.ENTITY_AUTOMATION, null);
+            itemHandler = entity.getCapability(AUTOMATION, null);
         }
 
         if (itemHandler != null)
@@ -267,7 +267,7 @@ public final class ItemStackUtils
         {
             for (final Direction side : Direction.values())
             {
-                final IItemHandler cap = entity.getCapability(ItemHandler.ENTITY_AUTOMATION, side);
+                final IItemHandler cap = entity.getCapability(AUTOMATION, side);
                 if (cap != null)
                 {
                     deepExtractItemHandler(cap, entityContent::add);

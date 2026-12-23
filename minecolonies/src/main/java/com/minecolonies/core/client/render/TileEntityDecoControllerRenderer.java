@@ -4,8 +4,8 @@ import com.minecolonies.core.blocks.BlockDecorationController;
 import com.minecolonies.core.tileentities.TileEntityDecorationController;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -34,7 +34,7 @@ public class TileEntityDecoControllerRenderer implements BlockEntityRenderer<Blo
     }
 
     @Override
-    public void render(@NotNull BlockEntity blockEntity, float partialTick, @NotNull PoseStack matrixStack, @NotNull MultiBufferSource bufferSource, int lightA, int lightB)
+    public void render(@NotNull BlockEntity blockEntity, float partialTick, @NotNull PoseStack matrixStack, @NotNull SubmitNodeCollector bufferSource, int lightA, int lightB)
     {
         if (blockEntity instanceof TileEntityDecorationController decorationController)
         {
@@ -83,7 +83,7 @@ public class TileEntityDecoControllerRenderer implements BlockEntityRenderer<Blo
         }
     }
 
-    private void renderBlock(BlockPos pos, BlockState state, PoseStack poseStack, MultiBufferSource buffer, Level level, int light)
+    private void renderBlock(BlockPos pos, BlockState state, PoseStack poseStack, SubmitNodeCollector buffer, Level level, int light)
     {
         VertexConsumer vertexconsumer = buffer.getBuffer(RenderType.cutout());
         this.blockRenderer.getModelRenderer()

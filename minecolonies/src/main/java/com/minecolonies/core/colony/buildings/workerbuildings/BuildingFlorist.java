@@ -19,7 +19,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.Tuple;
+import com.ldtteam.common.compat.Tuple;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -109,7 +109,7 @@ public class BuildingFlorist extends AbstractBuilding
     public void deserializeNBT(@NotNull final HolderLookup.Provider provider, final CompoundTag compound)
     {
         super.deserializeNBT(provider, compound);
-        final ListTag compostBinTagList = compound.getList(TAG_PLANTGROUND, Tag.TAG_INT_ARRAY);
+        final ListTag compostBinTagList = compound.getListOrEmpty(TAG_PLANTGROUND);
         for (int i = 0; i < compostBinTagList.size(); ++i)
         {
             plantGround.add(NBTUtils.readBlockPos(compostBinTagList.get(i)));

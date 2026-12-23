@@ -12,7 +12,7 @@ import com.ldtteam.structurize.storage.ClientStructurePackLoader;
 import com.ldtteam.structurize.util.WorldRenderMacros;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -21,7 +21,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterRenderBuffersEvent;
@@ -31,13 +31,13 @@ import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsE
 public class ClientLifecycleSubscriber
 {
     @SubscribeEvent
-    public static void onClientInit(final RegisterClientReloadListenersEvent event)
+    public static void onClientInit(final AddClientReloadListenersEvent event)
     {
         ClientStructurePackLoader.onClientLoading();
     }
 
     @SubscribeEvent
-    public static void onRegisterReloadListeners(final RegisterClientReloadListenersEvent event)
+    public static void onRegisterReloadListeners(final AddClientReloadListenersEvent event)
     {
         event.registerReloadListener(new SimplePreparableReloadListener<>()
         {

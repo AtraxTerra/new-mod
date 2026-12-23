@@ -1,5 +1,8 @@
 package com.minecolonies.core.entity.other;
 
+import net.minecraft.world.level.storage.ValueOutput;
+import com.ldtteam.common.compat.TagIO;
+import net.minecraft.world.level.storage.ValueInput;
 import com.minecolonies.api.entity.citizen.AbstractEntityCitizen;
 import com.minecolonies.api.loot.ModLootTables;
 import net.minecraft.core.BlockPos;
@@ -91,7 +94,7 @@ public class NewBobberEntity extends Projectile implements IEntityWithComplexSpa
         double d0 = citizen.getX() - (double)f3 * 0.3;
         double d1 = citizen.getEyeY();
         double d2 = citizen.getZ() - (double)f2 * 0.3;
-        this.moveTo(d0, d1, d2, f1, f);
+        this.snapTo(d0, d1, d2, f1, f);
         Vec3 vec3 = new Vec3((double)(-f3), (double)Mth.clamp(-(f5 / f4), -5.0F, 5.0F), (double)(-f2));
         double d3 = vec3.length();
         vec3 = vec3.multiply(
@@ -155,7 +158,7 @@ public class NewBobberEntity extends Projectile implements IEntityWithComplexSpa
         AbstractEntityCitizen citizen = (AbstractEntityCitizen) this.getOwner();
         if (citizen == null) {
             this.discard();
-        } else if (this.level().isClientSide || !this.shouldStopFishing(citizen)) {
+        } else if (this.level().isClientSide() || !this.shouldStopFishing(citizen)) {
             if (this.onGround()) {
                 this.life++;
                 if (this.life >= 1200) {
@@ -225,7 +228,7 @@ public class NewBobberEntity extends Projectile implements IEntityWithComplexSpa
                             );
                         }
 
-                        if (!this.level().isClientSide) {
+                        if (!this.level().isClientSide()) {
                             this.catchingFish(blockpos);
                         }
                     } else {
@@ -283,7 +286,7 @@ public class NewBobberEntity extends Projectile implements IEntityWithComplexSpa
     protected void onHitEntity(EntityHitResult hitEntity)
     {
         super.onHitEntity(hitEntity);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.setHookedEntity(hitEntity.getEntity());
         }
     }
@@ -482,21 +485,23 @@ public class NewBobberEntity extends Projectile implements IEntityWithComplexSpa
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag)
+    public void addAdditionalSaveData(final ValueOutput output)
     {
-
+        final CompoundTag tag = new CompoundTag();
+        TagIO.write(output, tag);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag)
+    public void readAdditionalSaveData(final ValueInput input)
     {
+        final CompoundTag tag = TagIO.read(input);
 
     }
 
     public int retrieve(ItemStack p_37157_)
     {
         AbstractEntityCitizen citizen = (AbstractEntityCitizen) this.getOwner();
-        if (!this.level().isClientSide && citizen != null && !this.shouldStopFishing(citizen))
+        if (!this.level().isClientSide() && citizen != null && !this.shouldStopFishing(citizen))
         {
             int i = 0;
             if (this.hookedEntity != null)
@@ -548,7 +553,7 @@ public class NewBobberEntity extends Projectile implements IEntityWithComplexSpa
     @Override
     public void handleEntityEvent(byte b)
     {
-        if (b == 31 && this.level().isClientSide && this.hookedEntity instanceof Player && ((Player)this.hookedEntity).isLocalPlayer())
+        if (b == 31 && this.level().isClientSide() && this.hookedEntity instanceof Player && ((Player)this.hookedEntity).isLocalPlayer())
         {
             this.pullEntity(this.hookedEntity);
         }

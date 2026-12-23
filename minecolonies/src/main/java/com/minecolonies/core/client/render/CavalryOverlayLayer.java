@@ -2,13 +2,13 @@ package com.minecolonies.core.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
-import net.minecraft.client.model.HorseModel;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.animal.horse.Horse;
+import net.minecraft.client.model.animal.equine.HorseModel;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.animal.equine.Horse;
 
 import javax.annotation.Nonnull;
 import com.minecolonies.api.util.constant.Constants;
@@ -38,7 +38,7 @@ public class CavalryOverlayLayer extends RenderLayer<Horse, HorseModel<Horse>>
      * @param headPitch  the head pitch
      */
     @Override
-    public void render(@Nonnull PoseStack pose, @Nonnull MultiBufferSource buffer, int packedLight,
+    public void render(@Nonnull PoseStack pose, @Nonnull SubmitNodeCollector buffer, int packedLight,
                     @Nonnull Horse horse, float limbSwing, float limbSwingAmount,
                     float partialTicks, float ageInTicks, float netHeadYaw, float headPitch)
     {
@@ -50,7 +50,7 @@ public class CavalryOverlayLayer extends RenderLayer<Horse, HorseModel<Horse>>
 
         int segments = net.minecraft.util.Mth.clamp((int) Math.floor(readiness * 5f + 0.0001f), 0, 5);
 
-        ResourceLocation OVERLAY_TEX = new ResourceLocation(
+        Identifier OVERLAY_TEX = new Identifier(
             Constants.MOD_ID,
             "textures/entity/horse/cavalry_overlay_layer" + segments + ".png"
         );
@@ -59,7 +59,7 @@ public class CavalryOverlayLayer extends RenderLayer<Horse, HorseModel<Horse>>
 
         // 0.85f alpha -> 217 (out of 255)
         int alpha = (int)(0.85f * 255.0f);
-        int color = net.minecraft.util.FastColor.ARGB32.color(alpha, 255, 255, 255);
+        int color = net.minecraft.util.ARGB.color(alpha, 255, 255, 255);
 
         this.getParentModel().renderToBuffer(pose, vc, packedLight, OverlayTexture.NO_OVERLAY, color);
     }

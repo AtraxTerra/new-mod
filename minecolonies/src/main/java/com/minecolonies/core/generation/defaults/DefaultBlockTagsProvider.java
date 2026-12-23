@@ -4,7 +4,7 @@ import com.minecolonies.api.blocks.ModBlocks;
 import com.minecolonies.api.items.ModTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -139,7 +139,7 @@ public class DefaultBlockTagsProvider extends BlockTagsProvider
                 .add(Blocks.MANGROVE_ROOTS);
 
         tag(ModTags.extraTree)
-                .addOptionalTag(new ResourceLocation("productivebees", "nests/wood_nests"));
+                .addOptionalTag(new Identifier("productivebees", "nests/wood_nests"));
 
         // sadly forge doesn't provide the block form of this tag, despite providing an item tag
         tag(ModTags.mushroomBlocks)
@@ -161,7 +161,7 @@ public class DefaultBlockTagsProvider extends BlockTagsProvider
                 .addTag(ModTags.extraTree);
 
         tag(ModTags.colonyProtectionException)
-                .addOptionalTag(ResourceLocation.fromNamespaceAndPath("waystones", "waystones"));
+                .addOptionalTag(Identifier.fromNamespaceAndPath("waystones", "waystones"));
 
         tag(ModTags.indestructible).add(Blocks.BEDROCK);
         tag(ModTags.oreChanceBlocks)

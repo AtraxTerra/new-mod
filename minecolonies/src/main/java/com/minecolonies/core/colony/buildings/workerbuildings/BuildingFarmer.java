@@ -34,9 +34,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.Tuple;
+import com.ldtteam.common.compat.Tuple;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -72,7 +72,7 @@ public class BuildingFarmer extends AbstractBuilding
      * The beekeeper mode.
      */
     public static final ISettingKey<BoolSetting> FERTILIZE =
-      new SettingKey<>(BoolSetting.class, new ResourceLocation(com.minecolonies.api.util.constant.Constants.MOD_ID, "fertilize"));
+      new SettingKey<>(BoolSetting.class, new Identifier(com.minecolonies.api.util.constant.Constants.MOD_ID, "fertilize"));
 
     /**
      * Descriptive string of the profession.
@@ -265,7 +265,7 @@ public class BuildingFarmer extends AbstractBuilding
         super.deserializeNBT(provider, compound);
         if (compound.contains(TAG_CELL))
         {
-            this.cell = compound.getInt(TAG_CELL);
+            this.cell = compound.getIntOr(TAG_CELL, 0);
         }
         if (compound.contains(TAG_WORKING_OFFSET))
         {
@@ -417,7 +417,7 @@ public class BuildingFarmer extends AbstractBuilding
                     if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof StemBlock stem)
                     {
                         recipes.add(GenericRecipe.builder()
-                                .withOutput(BuiltInRegistries.BLOCK.get(stem.fruit))
+                                .withOutput(BuiltInRegistries.BLOCK.getValue(stem.fruit))
                                 .withInputs(List.of(List.of(stack)))
                                 .withIntermediate(Blocks.FARMLAND)
                                 .withRequiredTool(ModEquipmentTypes.hoe.get())
@@ -444,7 +444,7 @@ public class BuildingFarmer extends AbstractBuilding
 
             final Biome currentBiome = mc.level.getBiome(mc.player.blockPosition()).value();
 
-            final Registry<Biome> biomeRegistry = mc.level.registryAccess().registryOrThrow(preferredBiome.registry());
+            final Registry<Biome> biomeRegistry = mc.level.registryAccess().lookupOrThrow(preferredBiome.registry());
             final Object[] biomes = StreamSupport.stream(biomeRegistry.getTagOrEmpty(preferredBiome).spliterator(), false)
                     .map(b -> {
                         final MutableComponent name = Component.translatable(b.unwrapKey().get().location().toLanguageKey("biome"));

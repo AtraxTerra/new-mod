@@ -1,7 +1,7 @@
 package com.minecolonies.core.items;
 
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Tiers;
+import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.SwordItem;
 
 /**
@@ -16,6 +16,6 @@ public class ItemIronScimitar extends SwordItem
      */
     public ItemIronScimitar(final Item.Properties properties)
     {
-        super(Tiers.IRON, properties.attributes(SwordItem.createAttributes(Tiers.WOOD, 3, -2.4F)));
+        super(ToolMaterial.IRON, properties.attributes(SwordItem.createAttributes(ToolMaterial.WOOD, 3, -2.4F)));
     }
 }

@@ -7,9 +7,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -19,7 +19,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public class SpearItemTileEntityRenderer extends BlockEntityWithoutLevelRenderer
 {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Constants.MOD_ID, "textures/entity/spear.png");
+    private static final Identifier TEXTURE = new Identifier(Constants.MOD_ID, "textures/entity/spear.png");
     private              SpearModel       model;
     private final        EntityModelSet   set;
 
@@ -41,7 +41,7 @@ public class SpearItemTileEntityRenderer extends BlockEntityWithoutLevelRenderer
       final ItemStack stack,
       final ItemDisplayContext displayContext,
       final PoseStack matrixStack,
-      final MultiBufferSource buffer,
+      final SubmitNodeCollector buffer,
       final int combinedLight,
       final int combinedOverlay)
     {

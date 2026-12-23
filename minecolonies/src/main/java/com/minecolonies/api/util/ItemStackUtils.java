@@ -1,5 +1,6 @@
 package com.minecolonies.api.util;
 
+import com.ldtteam.common.compat.StackIO;
 import com.google.gson.JsonParser;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -31,7 +32,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
@@ -678,7 +679,7 @@ public final class ItemStackUtils
     @NotNull
     public static ItemStack deserializeFromNBT(@NotNull final CompoundTag compound, @NotNull final HolderLookup.Provider provider)
     {
-        return ItemStack.parseOptional(provider, compound);
+        return StackIO.parse(provider, compound);
     }
 
     /**
@@ -784,7 +785,7 @@ public final class ItemStackUtils
         final Item item;
         try
         {
-            item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(itemId));
+            item = BuiltInRegistries.ITEM.getValue(Identifier.parse(itemId));
         }
         catch (Throwable t)
         {
@@ -825,7 +826,7 @@ public final class ItemStackUtils
      */
     @NotNull
     public static Tuple<Boolean, String> parseIdTemplate(@Nullable String itemId,
-                                                         @NotNull final ResourceLocation baseItemId)
+                                                         @NotNull final Identifier baseItemId)
     {
         if (itemId == null)
         {
@@ -842,7 +843,7 @@ public final class ItemStackUtils
             return baseItemId.getPath();
         });
 
-        return new Tuple<>(BuiltInRegistries.ITEM.containsKey(ResourceLocation.parse(itemId)), itemId);
+        return new Tuple<>(BuiltInRegistries.ITEM.containsKey(Identifier.parse(itemId)), itemId);
     }
 
     /**
@@ -868,7 +869,7 @@ public final class ItemStackUtils
         final Set<ItemStorage> allItems = new HashSet<>(IColonyManager.getInstance().getCompatibilityManager().getSetOfAllItems());
 
         // plus all items from the player's inventory not already listed (adds items with extra NBT)
-        for (final ItemStack stack : player.getInventory().items)
+        for (final ItemStack stack : player.getInventory().getNonEquipmentItems())
         {
             if (stack.isEmpty())
             {

@@ -154,7 +154,7 @@ public class PathfindingUtils
             bs = down;
             down = level.getBlockState(pos.below());
 
-            if (pos.getY() < entity.getCommandSenderWorld().getMinBuildHeight())
+            if (pos.getY() < entity.level().getMinY())
             {
                 return entity.blockPosition();
             }
@@ -179,8 +179,8 @@ public class PathfindingUtils
             final Vec3 relativePos = entity.position().subtract(shape.move(entity.getBlockX(), entity.getBlockY(), entity.getBlockZ()).bounds().getCenter());
 
             //Push away from fence
-            final double dX = relativePos.x;
-            final double dZ = relativePos.z;
+            final double dX = relativePos.x();
+            final double dZ = relativePos.z();
 
             if (Math.abs(dX) < Math.abs(dZ))
             {

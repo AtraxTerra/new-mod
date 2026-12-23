@@ -1,5 +1,6 @@
 package com.ldtteam.structurize.datagen;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.ldtteam.structurize.api.constants.Constants;
 import com.ldtteam.structurize.tag.ModTags;
 import net.minecraft.core.HolderLookup.Provider;
@@ -29,12 +30,12 @@ public class EntityTagProvider extends IntrinsicHolderTagsProvider<EntityType<?>
     @Override
     protected void addTags(final Provider provider)
     {
-        tag(ModTags.PREVIEW_TICKING_ENTITIES).add(EntityType.ARMOR_STAND)
-            .add(EntityType.END_CRYSTAL)
-            .add(EntityType.BLOCK_DISPLAY)
-            .add(EntityType.ITEM_DISPLAY)
-            .add(EntityType.TEXT_DISPLAY)
-            .add(EntityType.FURNACE_MINECART)
-            .add(EntityType.OMINOUS_ITEM_SPAWNER);
+        tag(ModTags.PREVIEW_TICKING_ENTITIES).add(EntityTypes.ARMOR_STAND)
+            .add(EntityTypes.END_CRYSTAL)
+            .add(EntityTypes.BLOCK_DISPLAY)
+            .add(EntityTypes.ITEM_DISPLAY)
+            .add(EntityTypes.TEXT_DISPLAY)
+            .add(EntityTypes.FURNACE_MINECART)
+            .add(EntityTypes.OMINOUS_ITEM_SPAWNER);
     }
 }
