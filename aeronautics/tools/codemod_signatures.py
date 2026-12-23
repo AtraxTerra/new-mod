@@ -131,8 +131,8 @@ def run(f, s):
     s = re.sub(r'(Minecraft\.getInstance\(\)|\bmc|\bminecraft)\.setScreen\(', r'\1.gui.setScreen(', s)
     return s if s != o else None
 n = 0
-for d in sys.argv[1:]:
+for d in (sys.argv[1:] if __name__ == "__main__" else []):
     for f in sorted(pathlib.Path(d).rglob('*.java')):
         s = run(f, f.read_text())
         if s: f.write_text(s); n += 1
-print(n, 'files changed'); print('\n'.join(review))
+if __name__ == "__main__": print(n, "files changed"); print("\n".join(review))

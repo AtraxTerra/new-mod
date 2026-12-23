@@ -1,0 +1,63 @@
+package dev.simulated_team.simulated.registrate.core;
+
+import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
+import com.zurrtum.create.client.foundation.item.TooltipModifier;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+
+final class RegistrateClient {
+
+    static void init(final Registrate registrate, final IEventBus modBus) {
+        modBus.addListener(EntityRenderersEvent.RegisterRenderers.class, event -> {
+            registrate.blockEntities.forEach(builder -> registerRenderer(event, builder));
+            registrate.entities.forEach(builder -> registerRenderer(event, builder));
+        });
+        modBus.addListener(RegisterMenuScreensEvent.class, event -> registrate.menus.forEach(builder -> registerScreen(event, builder)));
+        modBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(() -> {
+            registrate.blockEntities.forEach(RegistrateClient::registerVisual);
+
+            if (registrate.tooltipModifierFactory != null) {
+                registrate.getAll(Registries.ITEM).forEach(item -> TooltipModifier.REGISTRY.register(item.get(), registrate.tooltipModifierFactory.apply(item.get())));
+            }
+        }));
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static <T extends BlockEntity> void registerRenderer(final EntityRenderersEvent.RegisterRenderers event, final BlockEntityBuilder<T, ?> builder) {
+        if (builder.renderer != null) {
+            event.registerBlockEntityRenderer(builder.getEntry(), (BlockEntityRendererProvider) builder.renderer.get());
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends Entity> void registerRenderer(final EntityRenderersEvent.RegisterRenderers event, final EntityBuilder<T, ?> builder) {
+        if (builder.renderer != null) {
+            event.registerEntityRenderer(builder.getEntry(), (EntityRendererProvider<T>) builder.renderer.get());
+        }
+    }
+
+    private static <T extends AbstractContainerMenu, S extends Screen & MenuAccess<T>> void registerScreen(final RegisterMenuScreensEvent event, final MenuBuilder<T, S, ?> builder) {
+        final MenuBuilder.ScreenFactory<T, S> factory = builder.screen.get();
+        event.register(builder.getEntry(), factory::create);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T extends BlockEntity> void registerVisual(final BlockEntityBuilder<T, ?> builder) {
+        if (builder.visual != null) {
+            SimpleBlockEntityVisualizer.builder(builder.getEntry())
+                    .factory((SimpleBlockEntityVisualizer.Factory<T>) builder.visual.get())
+                    .skipVanillaRender(blockEntity -> !builder.renderNormally.test(blockEntity))
+                    .apply();
+        }
+    }
+}

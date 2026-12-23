@@ -1,0 +1,70 @@
+package dev.ryanhcode.offroad.index;
+
+import com.zurrtum.create.AllBlocks;
+import com.zurrtum.create.content.contraptions.actors.roller.RollerBlockItem;
+import dev.simulated_team.simulated.registrate.core.SharedProperties;
+import dev.simulated_team.simulated.registrate.core.BlockEntry;
+import dev.ryanhcode.offroad.Offroad;
+import dev.ryanhcode.offroad.config.server.OffroadStress;
+import dev.ryanhcode.offroad.content.blocks.borehead_bearing.BoreheadBearingBlock;
+import dev.ryanhcode.offroad.content.blocks.rock_cutting_wheel.RockCuttingWheelActor;
+import dev.ryanhcode.offroad.content.blocks.rock_cutting_wheel.RockCuttingWheelBlock;
+import dev.ryanhcode.offroad.content.blocks.wheel_mount.WheelMountBlock;
+import dev.ryanhcode.offroad.content.components.TireLike;
+import dev.simulated_team.simulated.data.SimBlockStateGen;
+import dev.simulated_team.simulated.index.SimItems;
+import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+
+import static com.zurrtum.create.api.behaviour.movement.MovementBehaviour.movementBehaviour;
+
+public class OffroadBlocks {
+    private static final SimulatedRegistrate REGISTRATE = Offroad.getRegistrate();
+
+    public static final BlockEntry<BoreheadBearingBlock> BOREHEAD_BEARING_BLOCK =
+            REGISTRATE.block("borehead_bearing", BoreheadBearingBlock::new)
+                    .initialProperties(SharedProperties::softMetal)
+                    .properties(p -> p.mapColor(MapColor.COLOR_GRAY)
+                            .sound(SoundType.NETHERITE_BLOCK)
+                            .requiresCorrectToolForDrops()
+                            .noOcclusion())
+                    .properties(p -> p.mapColor(MapColor.COLOR_GRAY)
+                            .noOcclusion()
+                            .isRedstoneConductor((state, level, pos) -> false))
+                    .transform(OffroadStress.setImpact(8))
+                    .item()
+                    .build()
+                    .register();
+
+    public static final BlockEntry<RockCuttingWheelBlock> ROCK_CUTTER_BLOCK =
+            REGISTRATE.block("rockcutting_wheel", RockCuttingWheelBlock::new)
+                    .initialProperties(SharedProperties::softMetal)
+                    .properties(p -> p.mapColor(MapColor.COLOR_GRAY)
+                            .sound(SoundType.NETHERITE_BLOCK)
+                            .requiresCorrectToolForDrops()
+                            .noOcclusion())
+                    .onRegister(movementBehaviour(new RockCuttingWheelActor()))
+                    .properties(BlockBehaviour.Properties::noOcclusion)
+                    .item()
+                    .properties(x -> x.component(OffroadDataComponents.TIRE, TireLike.ROCKCUTTING_WHEEL))
+                    .build()
+                    .register();
+
+    public static final BlockEntry<WheelMountBlock> WHEEL_MOUNT =
+            REGISTRATE.block("wheel_mount", WheelMountBlock::new)
+                    .initialProperties(SharedProperties::stone)
+                    .properties(p -> p.mapColor(MapColor.COLOR_GRAY)
+                            .noOcclusion()
+                            .isRedstoneConductor((state, level, pos) -> false))
+                    .transform(OffroadStress.setImpact(16.0))
+                    .item(RollerBlockItem::new)
+                    .build()
+                    .register();
+
+    public static void init() {
+    }
+}

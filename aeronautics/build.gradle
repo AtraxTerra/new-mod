@@ -6,6 +6,13 @@ subprojects {
     apply plugin: 'java-library'
     apply plugin: 'net.neoforged.moddev'
 
+    repositories {
+        exclusiveContent {
+            forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+            filter { includeGroup 'maven.modrinth' }
+        }
+    }
+
     java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
     neoForge {

@@ -1,0 +1,15 @@
+version = '1.3.3'
+group = 'dev.simulated_team'
+base.archivesName = 'aeronautics-26.2'
+
+neoForge {
+    validateAccessTransformers = false
+    mods { aeronautics { sourceSet sourceSets.main } }
+}
+
+dependencies {
+    api project(':simulated')
+    compileOnly 'maven.modrinth:create-fly:26.2-6.0.9-3'
+}
+
+tasks.named('jar') { from(project.file('LICENSE.md')) }

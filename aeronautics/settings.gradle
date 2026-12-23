@@ -6,4 +6,4 @@ pluginManagement {
 }
 
 rootProject.name = 'aeronautics-26.2'
-include 'veil', 'sable'
+include 'veil', 'sable', 'simulated', 'aeronautics', 'offroad'
