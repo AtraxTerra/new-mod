@@ -26,6 +26,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
@@ -192,8 +194,16 @@ public class ServerChunkCacheMixin {
 
     @Inject(method = "addTicketAndLoadWithRadius", at = @At("HEAD"), cancellable = true)
     private void sable$ignorePlotLoadingTicket(final TicketType type, final ChunkPos pos, final int radius, final CallbackInfoReturnable<CompletableFuture<?>> cir) {
-        if (this.sable$getPlotContainer().inBounds(pos)) {
-            cir.setReturnValue(CompletableFuture.completedFuture(null));
+        final SubLevelContainer container = this.sable$getPlotContainer();
+        if (container.inBounds(pos)) {
+            final List<ChunkAccess> chunks = new ArrayList<>();
+            for (int z = pos.z() - radius; z <= pos.z() + radius; z++) {
+                for (int x = pos.x() - radius; x <= pos.x() + radius; x++) {
+                    final LevelChunk chunk = container.getChunk(new ChunkPos(x, z));
+                    chunks.add(chunk == null ? this.sable$emptyChunk : chunk);
+                }
+            }
+            cir.setReturnValue(CompletableFuture.completedFuture(ChunkResult.of(chunks)));
         }
     }
 }

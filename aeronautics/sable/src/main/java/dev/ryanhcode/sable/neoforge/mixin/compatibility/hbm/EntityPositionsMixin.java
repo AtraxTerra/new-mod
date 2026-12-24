@@ -16,6 +16,36 @@ import org.spongepowered.asm.mixin.injection.Coerce;
  */
 @Pseudo
 @Mixin(targets = {
+        // HBM 1.0.5, HBM Space 1.0.2
+        "com.hbm.blockentity.GlyphidSpawnerBlockEntity",
+        "com.hbm.blockentity.StatueElbFBlockEntity",
+        "com.hbm.blockentity.bomb.CrashedBombBlockEntity",
+        "com.hbm.blockentity.machine.AutosawBlockEntity",
+        "com.hbm.blockentity.machine.BroadcasterBlockEntity",
+        "com.hbm.blockentity.machine.CargoElevatorBlockEntity",
+        "com.hbm.blockentity.machine.DemonLampBlockEntity",
+        "com.hbm.blockentity.machine.FanBlockEntity",
+        "com.hbm.blockentity.machine.OreSlopperBlockEntity",
+        "com.hbm.blockentity.machine.RepulsionFieldBlockEntity",
+        "com.hbm.blockentity.machine.TeslaDischarge",
+        "com.hbm.blockentity.machine.ThresherBlockEntity",
+        "com.hbm.blockentity.machine.TurbofanBlockEntity",
+        "com.hbm.blockentity.machine.dfc.DfcChamberBlockEntity",
+        "com.hbm.blockentity.machine.oil.GasFlareBlockEntity",
+        "com.hbm.blockentity.machine.pile.PileRay",
+        "com.hbm.blockentity.machine.storage.BatterySocketDischarge",
+        "com.hbm.blockentity.machine.thermal.TimberSawBlockEntity",
+        "com.hbm.explosion.ExplosionThermo",
+        "com.hbm.explosion.NuclearShockwave",
+        "com.hbmspace.blockentity.deco.GeysirDCMBlockEntity",
+        "com.hbmspace.blockentity.deco.LightningVolcanoBlockEntity",
+        "com.hbmspace.blockentity.machine.DysonReceiverBlockEntity",
+        // Both
+        "com.hbm.explosion.ExplosionChaos",
+        "com.hbm.explosion.ExplosionHurtUtil",
+        "com.hbm.util.ContaminationUtil",
+        "com.hbmspace.hazard.NeutronExposureSpace",
+        // HBM 1.0.3, HBM Space 1.0.0
         "com.hbm.blockentity.BlockEntityGlyphidSpawner",
         "com.hbm.blockentity.BlockEntityStatueElbF",
         "com.hbm.blockentity.bomb.BlockEntityCrashedBomb",
@@ -32,16 +62,12 @@ import org.spongepowered.asm.mixin.injection.Coerce;
         "com.hbm.blockentity.machine.BlockEntityTesla",
         "com.hbm.blockentity.machine.BlockEntityThresher",
         "com.hbm.blockentity.machine.storage.BlockEntityBatterySocket",
-        "com.hbm.explosion.ExplosionChaos",
-        "com.hbm.explosion.ExplosionHurtUtil",
         "com.hbm.explosion.ExplosionNukeGeneric",
         "com.hbm.explosion.vanillant.standard.EntityProcessorCross",
         "com.hbm.explosion.vanillant.standard.EntityProcessorStandard",
-        "com.hbm.util.ContaminationUtil",
         "com.hbmspace.blockentity.deco.BlockEntityGeysirDCM",
         "com.hbmspace.blockentity.deco.BlockEntityLightningVolcano",
-        "com.hbmspace.blockentity.machine.BlockEntityDysonReceiver",
-        "com.hbmspace.hazard.NeutronExposureSpace"
+        "com.hbmspace.blockentity.machine.BlockEntityDysonReceiver"
 }, remap = false)
 public class EntityPositionsMixin {
 

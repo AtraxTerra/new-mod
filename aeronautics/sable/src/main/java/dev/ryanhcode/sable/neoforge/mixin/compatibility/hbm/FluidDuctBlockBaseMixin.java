@@ -16,6 +16,7 @@ import org.spongepowered.asm.mixin.Pseudo;
  */
 @Pseudo
 @Mixin(targets = {
+        "com.hbm.blocks.network.FluidDuctBlock",
         "com.hbm.blocks.network.FluidDuctBlockBase"
 }, remap = false)
 public class FluidDuctBlockBaseMixin implements BlockSubLevelAssemblyListener {

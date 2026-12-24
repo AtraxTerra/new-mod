@@ -155,6 +155,7 @@ public class ServerLevelPlot extends LevelPlot {
         }
 
         levelChunk.setLoaded(false);
+        serverLevel.getChunkSource().chunkMap.onFullChunkStatusChange(pos, FullChunkStatus.INACCESSIBLE);
 
         // TODO: This clears block entities in the chunk, which calls a neoforge extension that notifies block entities they're unloaded and not deleted.
         // Should we be calling this extension?
@@ -547,6 +548,9 @@ public class ServerLevelPlot extends LevelPlot {
             }
 
             chunk.registerAllBlockEntitiesAfterLevelLoad();
+            // HBM considers the chunk to be loading in between, and returns it for its position until this is called,
+            // even when another sub-level has taken the plot
+            chunk.registerTickContainerInLevel(level);
             level.startTickingChunk(chunk);
 
             SablePlotPlatform.INSTANCE.postLoad(chunkTag, chunk);

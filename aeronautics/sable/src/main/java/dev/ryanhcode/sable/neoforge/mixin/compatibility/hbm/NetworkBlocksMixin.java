@@ -14,8 +14,15 @@ import org.spongepowered.asm.mixin.Pseudo;
  */
 @Pseudo
 @Mixin(targets = {
+        // HBM 1.0.5
+        "com.hbm.blocks.generic.RebarBlock",
+        "com.hbm.blocks.machine.FoundryChannelBlock",
+        "com.hbm.blocks.network.CableConductorBlock",
+        "com.hbm.blocks.network.pneumatic.PneumaticStorageBlock",
+        // HBM 1.0.3
         "com.hbm.blocks.machine.FoundryChannel",
         "com.hbm.blocks.generic.BlockRebar",
+        // Both
         "com.hbm.blocks.network.CableBlock",
         "com.hbm.blocks.network.CableConductorBlockBase",
         "com.hbm.blocks.network.PylonBlock",

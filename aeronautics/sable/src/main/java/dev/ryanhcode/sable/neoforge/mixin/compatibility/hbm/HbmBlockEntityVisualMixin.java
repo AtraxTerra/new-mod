@@ -15,7 +15,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * These visuals test the frustum by themselves, with bounds in the coordinates of the plot
  */
 @Pseudo
-@Mixin(targets = "com.hbm.client.render.flywheel.HbmBlockEntityVisual", remap = false)
+@Mixin(targets = {
+        "dev.engine_room.flywheel.lib.visual.AbstractBoundedBlockEntityVisual",
+        "com.hbm.client.render.flywheel.HbmBlockEntityVisual"
+}, remap = false)
 public abstract class HbmBlockEntityVisualMixin extends AbstractBlockEntityVisual<BlockEntity> {
 
     private HbmBlockEntityVisualMixin(final VisualizationContext context, final BlockEntity blockEntity, final float partialTick) {
