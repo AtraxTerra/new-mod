@@ -12,6 +12,7 @@ public final class Settings {
     public static final ModConfigSpec.BooleanValue ENERGY;
     public static final ModConfigSpec.BooleanValue VANILLA;
     public static final ModConfigSpec.BooleanValue LIGHT;
+    public static final ModConfigSpec.BooleanValue SMALL;
     public static final ModConfigSpec.IntValue GLARE;
     public static final ModConfigSpec.IntValue SHAKE;
     public static final ModConfigSpec.IntValue LINGER;
@@ -28,6 +29,8 @@ public final class Settings {
                 .translation("ondedechoc.configuration.jeu").define("jeu", true);
         LIGHT = builder.comment("Les explosions eclairent le decor.")
                 .translation("ondedechoc.configuration.lumiere").define("lumiere", true);
+        SMALL = builder.comment("Films en demi-definition : moins nets, mais quatre fois moins de memoire video. Prend effet en rejoignant un monde.")
+                .translation("ondedechoc.configuration.leger").define("leger", false);
         GLARE = builder.comment("Force de l'eblouissement, en pour cent. A baisser en cas de sensibilite aux eclairs.")
                 .translation("ondedechoc.configuration.eclair").defineInRange("eclair", 60, 0, 100);
         SHAKE = builder.comment("Force des secousses de la camera, en pour cent.")

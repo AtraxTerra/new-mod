@@ -8,6 +8,7 @@ import fr.atraxterra.ondedechoc.compat.Flywheel;
 import fr.atraxterra.ondedechoc.compat.Horizons;
 import fr.atraxterra.ondedechoc.compat.Ntm;
 import fr.atraxterra.ondedechoc.engine.Engine;
+import fr.atraxterra.ondedechoc.render.Film;
 import fr.atraxterra.ondedechoc.render.Pipelines;
 import fr.atraxterra.ondedechoc.render.Renderer;
 import net.minecraft.client.Minecraft;
@@ -45,7 +46,7 @@ public final class OndeDeChoc {
         bus.addListener(Glare::register);
 
         NeoForge.EVENT_BUS.addListener(OndeDeChoc::tick);
-        // en dernier : Distant Horizons estompe le bord du monde a ce meme moment, et effacerait les sprites
+        // en dernier : Distant Horizons estompe le bord du monde a ce meme moment, et effacerait la fumee
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Renderer::draw);
         NeoForge.EVENT_BUS.addListener(Shake::camera);
         NeoForge.EVENT_BUS.addListener(PreviewCommand::register);
@@ -71,10 +72,12 @@ public final class OndeDeChoc {
 
     private static void tick(ClientTickEvent.Pre event) {
         Minecraft game = Minecraft.getInstance();
-        if (game.level == null) {
+        if (game.level == null || Renderer.broken()) {
             Engine.clear();
+            Film.closeAll();
             return;
         }
+        Film.openAll();
         if (!game.isPaused() && game.level.tickRateManager().runsNormally()) {
             Ntm.tick(game.level);
             Engine.tick(game.level);

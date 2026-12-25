@@ -4,17 +4,16 @@ import fr.atraxterra.ondedechoc.Settings;
 import fr.atraxterra.ondedechoc.client.Glare;
 import fr.atraxterra.ondedechoc.client.Shake;
 import fr.atraxterra.ondedechoc.compat.Flywheel;
-import fr.atraxterra.ondedechoc.engine.Brush;
 import fr.atraxterra.ondedechoc.engine.Curves;
 import fr.atraxterra.ondedechoc.engine.Effect;
 import fr.atraxterra.ondedechoc.engine.Engine;
 import fr.atraxterra.ondedechoc.engine.Frame;
 import fr.atraxterra.ondedechoc.engine.Ground;
 import fr.atraxterra.ondedechoc.engine.Rng;
+import fr.atraxterra.ondedechoc.render.Film;
 import fr.atraxterra.ondedechoc.render.Fire;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -22,14 +21,12 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 import org.jspecify.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * Le champignon d'une bombe nucleaire : l'etoile, la boule de feu qui monte et s'enroule en
- * anneau, la tige qu'elle aspire, la poussiere que l'onde souleve, les couronnes de vapeur,
- * puis la fumee qui se dechire.
+ * Le champignon d'une bombe nucleaire. Le nuage lui-meme est filme : une bulle de gaz brulant
+ * simulee au ras d'un sol poussiereux, qui monte, s'enroule, s'etale et se disperse. On y ajoute
+ * ce qui depend du lieu : l'eclair, la poussiere que l'onde souleve en suivant le relief, la cendre.
  *
  * <p>Tout est calcule d'apres l'age : un joueur qui arrive au milieu voit le champignon tel
  * qu'il est a cet instant, sans rejouer ce qui precede.
@@ -39,22 +36,8 @@ public final class Mushroom extends Effect {
     /** L'onde de choc avance de tant de blocs par seconde. */
     public static final float FRONT = 75f;
 
-    /** Une bouffee du chapeau : sa place autour de l'anneau, puis dans son epaisseur. */
-    private record Cap(float along, float turn, float depth, float size, int drawing, float cool, float end) {
-    }
-
-    /** Une bouffee du dessus du chapeau, la ou l'anneau laisserait un trou. */
-    private record Crown(float along, float way, float size, int drawing, float cool, float end) {
-    }
-
-    private record Stem(float angle, float way, float out, float size, int drawing, float speed, float cool) {
-    }
-
-    /** La poussiere : celle du cratere, ou celle que l'onde souleve en passant. */
-    private record Dust(float angle, float out, float size, int drawing, float end, float lift) {
-    }
-
-    private record Vapor(float angle, int which, float size, int drawing, float lift) {
+    /** Une bouffee de poussiere : son angle, sa distance, sa taille, son rythme, son image. */
+    private record Dust(float angle, float out, float size, float speed, boolean flip) {
     }
 
     private final float scale;
@@ -64,20 +47,18 @@ public final class Mushroom extends Effect {
     private final float pace;
     private float life;
     private final Fire fire;
-    private final int palette;
-    private final int dark;
     private final Ground ground;
     private final float base;
     private final float reach;
     private final float windX;
     private final float windZ;
-    private final int seed;
-    private final List<Cap> cap = new ArrayList<>();
-    private final List<Crown> crown = new ArrayList<>();
-    private final List<Stem> stem = new ArrayList<>();
-    private final List<Dust> surge = new ArrayList<>();
-    private final List<Dust> ring = new ArrayList<>();
-    private final List<Vapor> vapor = new ArrayList<>();
+    private final boolean flip;
+    private final float[] soil;
+    /** La couleur du nuage : rousse au depart, puis celle de la vapeur. */
+    private final float[] young;
+    private final float[] old;
+    private final Dust[] surge;
+    private final Dust[] ring;
     private final float[] ash;
 
     private @Nullable Entity anchor;
@@ -100,8 +81,6 @@ public final class Mushroom extends Effect {
         this.pace = (float) Math.pow(scale, 0.35);
         this.life = (15f + 60f * (float) Math.pow(scale, 0.4)) * Settings.share(Settings.LINGER);
         this.fire = fire;
-        this.palette = fire == Fire.COLD ? Brush.SPRAY : Brush.SMOKE;
-        this.dark = fire == Fire.COLD || fire == Fire.DIGAMMA ? 1 : 2;
         this.reach = 16f + 304f * unit;
         this.ground = new Ground(level, x, y, z, 12f + 30f * unit, reach, 72, 28);
         if (ground.partial() && ModList.get().isLoaded("crankshaft")) {
@@ -111,46 +90,40 @@ public final class Mushroom extends Effect {
         this.deep = base;
         this.pit = base;
         this.pitBefore = base;
+        this.soil = new float[]{ground.r, ground.g, ground.b};
+        this.young = switch (fire) {
+            case BALE -> new float[]{0.46f, 0.54f, 0.40f};
+            case DIGAMMA -> new float[]{0.30f, 0.17f, 0.16f};
+            case COLD -> new float[]{0.72f, 0.80f, 0.88f};
+            case AMAT -> new float[]{0.58f, 0.48f, 0.60f};
+            default -> new float[]{0.60f, 0.49f, 0.42f};
+        };
+        this.old = switch (fire) {
+            case BALE -> new float[]{0.60f, 0.66f, 0.56f};
+            case DIGAMMA -> new float[]{0.36f, 0.30f, 0.30f};
+            case COLD -> new float[]{0.88f, 0.93f, 0.98f};
+            default -> new float[]{0.73f, 0.70f, 0.675f};
+        };
 
         Rng rng = new Rng(Double.doubleToLongBits(x * 17 + z) ^ Double.doubleToLongBits(y));
-        this.seed = rng.below(200);
+        this.flip = rng.unit() < 0.5f;
         float to = (level.getGameTime() / 24000f + 0.7f) * 6.28f;
-        float wind = rng.range(0.4f, 0.8f);
+        float wind = rng.range(0.4f, 0.9f);
         this.windX = Curves.cos(to) * wind;
         this.windZ = Curves.sin(to) * wind;
-
-        // trois tailles : les masses au coeur, les bosses en surface, les petites sur le contour
-        cap(rng, 60, 0.50f, 0.66f, 0.45f, 0.72f);
-        cap(rng, 170, 0.28f, 0.44f, 0.74f, 0.96f);
-        cap(rng, 150, 0.13f, 0.22f, 0.98f, 1.14f);
-        for (int i = 0; i < 64; i++) {
-            crown.add(new Crown(rng.angle(), rng.unit(), rng.range(0.34f, 0.56f), rng.below(32), rng.unit(), rng.unit()));
+        surge = new Dust[ground.near() ? 34 : 0];
+        for (int i = 0; i < surge.length; i++) {
+            float far = rng.unit();
+            surge[i] = new Dust((i / (float) surge.length * 3f + rng.signed() * 0.05f) * 6.2832f, 0.25f + 0.75f * far,
+                    rng.range(0.45f, 0.75f) * (1.5f - 0.8f * far), rng.range(0.70f, 1.2f), rng.unit() < 0.5f);
         }
-        for (int i = 0; i < 96; i++) {
-            stem.add(new Stem(rng.angle(), (i + 0.5f) / 96f, rng.range(0.4f, 1f), rng.range(0.75f, 1.35f), rng.below(32), rng.range(0.85f, 1.15f), rng.unit()));
-        }
-        if (ground.near()) {
-            for (int i = 0; i < 150; i++) {
-                surge.add(new Dust((i / 150f * 5f + rng.signed() * 0.015f) * 6.2832f, (float) Math.sqrt(rng.unit()), rng.range(0.6f, 1.35f), rng.below(32),
-                        rng.range(0.6f, 1f), rng.unit()));
-            }
-            for (int i = 0; i < 240; i++) {
-                ring.add(new Dust((i + rng.signed() * 0.3f) / 240f * 6.2832f, rng.unit(), rng.range(0.6f, 1.4f), rng.below(32), 1f, 0f));
-            }
-        }
-        float rain = level.getBiome(BlockPos.containing(x, y, z)).value().getModifiedClimateSettings().downfall();
-        for (int i = 0; i < (rain < 0.12f || scale < 0.2f ? 0 : 150); i++) {
-            vapor.add(new Vapor((i + rng.signed() * 0.4f) / 75f * 6.2832f, i % 2, rng.range(0.7f, 1.3f), rng.below(32), rng.signed()));
+        ring = new Dust[ground.near() ? 56 : 0];
+        for (int i = 0; i < ring.length; i++) {
+            ring[i] = new Dust((i + rng.signed() * 0.4f) / ring.length * 6.2832f, rng.unit(), rng.range(0.7f, 1.4f), rng.range(0.8f, 1.2f), rng.unit() < 0.5f);
         }
         ash = new float[scale < 0.2f ? 0 : 220 * 5];
         for (int i = 0; i < ash.length; i++) {
             ash[i] = rng.unit();
-        }
-    }
-
-    private void cap(Rng rng, int count, float least, float most, float in, float out) {
-        for (int i = 0; i < count; i++) {
-            cap.add(new Cap(rng.angle(), rng.angle(), rng.range(in, out), rng.range(least, most), rng.below(32), rng.unit(), rng.unit()));
         }
     }
 
@@ -294,187 +267,99 @@ public final class Mushroom extends Effect {
         return age / 20f > life;
     }
 
-    /** L'usure d'une bouffee du nuage a la fin de sa vie ; {@code late} de 0 a 1 la fait partir plus ou moins tard. */
-    private float torn(float beat, float late) {
-        return Math.max(0f, beat - life * (0.50f + 0.20f * late)) / (life * 0.28f);
+    /** L'instant du film : le nuage monte a son allure, puis s'etale de plus en plus lentement jusqu'a la fin. */
+    private float film(float t) {
+        float s = Math.max(0f, t / pace - 0.35f) * 0.50f;
+        float slow = 8.5f;
+        float end = Film.MUSHROOM.length();
+        float rest = Math.max(life / pace * 0.50f - slow, 1f);
+        return s < slow ? s : slow + (end - slow) * Curves.drag((s - slow) / rest, 1.4f) / Curves.drag(1f, 1.4f);
     }
 
     @Override
     public void draw(Frame frame, float t) {
-        // la hauteur du coeur, le rayon de l'anneau et son epaisseur
-        float high = base + unit * (10f + 128f * Curves.drag(t - 0.2f * pace, 0.125f / pace) + 0.16f * t);
-        float wide = unit * (5f + 46f * Curves.drag(t - 0.3f * pace, 0.115f / pace) + 0.20f * t);
-        float thick = unit * (22f * Curves.drag(t, 4f / pace) + 9f * Curves.drag(t, 0.12f / pace) + 0.05f * t);
-        float driftX = windX * t * 0.6f;
-        float driftZ = windZ * t * 0.6f;
+        float ox = (float) (x - frame.camX);
+        float oy = (float) (y - frame.camY);
+        float oz = (float) (z - frame.camZ);
+        float s = film(t);
+        float ball = 23f * unit;
+        // ou est le coeur du nuage, pour sa lumiere
+        float high = base + ball * (1.05f + 4.9f * Curves.drag(s, 0.22f));
+        float driftX = windX * t * 0.5f;
+        float driftZ = windZ * t * 0.5f;
 
-        float glow = 5f * Curves.pulse(t, 0.05f, 0.5f * pace) + 2.6f * Curves.pulse(t, 0.4f * pace, 4f * pace);
-        frame.light(x + driftX, y + high, z + driftZ, 100f + 300f * unit, fire, glow);
-        // son propre feu eclaire sa fumee et sa poussiere, comme une torche
-        Brush brush = frame.brush(x, y, z, unit, fire, 1f, Curves.unit(1.15f - t / (11f * pace)));
-        float beat = Frame.beat(t);
-        drawAsh(frame, brush, t);
-        if (frame.behind(x, y + high * 0.5, z, high + wide + thick * 2f + reach)) {
+        lights(frame, t, s, ox, oy, oz, high, driftX, driftZ, ball);
+        float front = 6f * unit + FRONT * t;
+        float end = 420f * unit + 120f;
+        if (front < end) {
+            float left = 1f - front / end;
+            frame.shock(x, y + base, z, front, 3f + 6f * unit, 0.030f * (float) Math.pow(left, 1.6));
+        }
+        drawAsh(frame, t);
+        if (frame.behind(ox, oy + ball * 4f, oz, ball * 8f + reach)) {
             return;
         }
-        float flash = 0.22f * pace;
-        if (t < flash) {
-            brush.star(0f, base + 20f * unit, 0f, unit * (t < flash / 2 ? 70f : 86f), 0.34f, 13, seed);
-            if (t < flash / 2) {
-                return;
-            }
+        float ending = 1f - Curves.smooth(life * 0.62f, life, t);
+        // la boule de feu enfle avant que le film ne commence
+        float grown = 1f - 0.86f * (float) Math.exp(-t / (0.13f * pace));
+        float foot = ground.near() ? Curves.mix(pitBefore, pit, Curves.unit(t * 20f - age)) : 0f;
+        float aged = Curves.smooth(2.2f, 8f, s);
+        float[] smoke = {Curves.mix(young[0], old[0], aged), Curves.mix(young[1], old[1], aged), Curves.mix(young[2], old[2], aged)};
+        frame.reels.add(Film.MUSHROOM, ox, oy + foot, oz, ball * grown, s, flip, driftX, driftZ, smoke, soil, ending, 1.1f, fire, 1f, 0f);
+        drawSurge(frame, t, ox, oy, oz, ending);
+        drawRing(frame, t, ox, oy, oz);
+    }
+
+    private void lights(Frame frame, float t, float s, float ox, float oy, float oz, float high, float driftX, float driftZ, float ball) {
+        float[] c = Tones.of(fire);
+        float flash = Curves.pulse(t, 0.05f, 0.55f * pace);
+        float ember = Curves.pulse(t, 0.4f * pace, 4.6f * pace);
+        float white = Curves.unit(flash * 1.2f);
+        float[] tone = {Curves.mix(c[0], 1f, white), Curves.mix(c[1], 1f, white), Curves.mix(c[2], 1f, white)};
+        frame.light(x + driftX, y + high, z + driftZ, ball * 1.7f, tone, flash * 45f + ember * 24f);
+        if (flash > 0.004f) {
+            // l'eblouissement de l'objectif : il ne dure que le temps de l'eclair
+            frame.glows.glow(ox, oy + high, oz, ball * (3.6f + 2.2f * Curves.drag(t, 1.4f / pace)), Tones.pale(c, 0.75f), flash * 4f);
         }
-        drawCap(frame, brush, t, beat, high, wide, thick, driftX, driftZ);
-        drawStem(frame, brush, t, beat, high, thick, driftX, driftZ);
-        drawSurge(frame, brush, t, beat);
-        drawRing(brush, t);
-        drawVapor(brush, t, beat, driftX, driftZ);
+        if (ember > 0.02f) {
+            frame.glows.glow(ox + driftX, oy + high, oz + driftZ, ball * 3.4f, c, 0.16f * ember);
+        }
     }
 
-    private int base(float beat) {
-        return dark + (beat < 8f * pace ? 0 : beat < 17f * pace ? 1 : 2);
-    }
-
-    private void drawCap(Frame frame, Brush brush, float t, float beat, float high, float wide, float thick, float driftX, float driftZ) {
-        float roll = 6.5f * Curves.drag(t, 0.085f / pace);
-        float grown = Curves.drag(t, 9f / pace);
-        float glow = Curves.unit(1.05f - beat / (15f * pace));
-        int base = base(beat);
-        for (int i = 0; i < cap.size() * frame.share; i++) {
-            Cap puff = cap.get(i);
-            float worn = torn(beat, puff.end);
-            if (worn >= 1f) {
+    /** La poussiere du cratere, qui deborde et court au ras du sol. */
+    private void drawSurge(Frame frame, float t, float ox, float oy, float oz, float ending) {
+        for (Dust dust : surge) {
+            float s = t / pace * 0.16f * dust.speed;
+            if (s > Film.DUST.length()) {
                 continue;
             }
-            // l'anneau tourne sur lui-meme : le centre monte, le bord redescend
-            float turn = puff.turn - roll * (1.2f - 0.4f * puff.depth);
-            float cosT = Curves.cos(turn);
-            float sinT = Curves.sin(turn);
-            float cosA = Curves.cos(puff.along);
-            float sinA = Curves.sin(puff.along);
-            float out = wide + thick * puff.depth * cosT;
-            float up = thick * puff.depth * sinT * (sinT > 0f ? 0.95f : 0.62f);
-            float heat = Curves.unit(1.12f - beat / (pace * (5.2f + 7f * (1f - Math.min(puff.depth, 1f)) + 6.5f * puff.cool)));
-            // le dessous reste rouge : c'est la que l'air chaud entre
-            heat = Math.max(heat, 0.70f * Curves.unit(0.25f - sinT * 0.8f) * Curves.unit(1.3f - beat / (17f * pace)) * (0.5f + 0.5f * puff.cool));
-            brush.puff(driftX + cosA * out, high + up, driftZ + sinA * out, thick * puff.size * grown, puff.drawing, worn, heat,
-                    glow * Curves.unit(0.35f - sinT), palette, base, cosA * cosT, sinT, sinA * cosT, 0.48f);
-        }
-        // sur le dessus, la fumee nait au centre et glisse vers le bord
-        for (int i = 0; i < crown.size() * frame.share; i++) {
-            Crown puff = crown.get(i);
-            float worn = torn(beat, puff.end);
-            if (worn >= 1f) {
-                continue;
-            }
-            float way = puff.way + 0.030f * t / pace;
-            way -= (float) Math.floor(way);
-            float near = (float) Math.sqrt(way);
-            float cosA = Curves.cos(puff.along);
-            float sinA = Curves.sin(puff.along);
-            float out = wide * near;
-            float up = thick * (0.70f - 0.18f * way);
-            float size = thick * puff.size * grown * Curves.unit(way * 12f) * Curves.unit((1f - way) * 8f);
-            float heat = Curves.unit(1.10f - beat / (pace * (4.6f + 5f * puff.cool)));
-            brush.puff(driftX + cosA * out, high + up, driftZ + sinA * out, size, puff.drawing, worn, heat, 0f, palette, base,
-                    cosA * near * 0.6f, 0.9f, sinA * near * 0.6f, 0.42f);
+            float out = unit * (14f + 100f * dust.out * Curves.drag(t - 0.1f * pace, 0.20f / pace));
+            float py = ground.height(dust.angle, out) - (float) y;
+            frame.reels.add(Film.DUST, ox + Curves.cos(dust.angle) * out, oy + py, oz + Curves.sin(dust.angle) * out, 13f * unit * dust.size, 0.3f + s, dust.flip,
+                    windX * t * 0.2f, windZ * t * 0.2f, soil, soil, 0.55f * Curves.smooth(0.1f, 0.7f * pace, t) * (1f - Curves.smooth(1.5f, 3.2f, s)) * ending, 0f, fire, 1f, 0f);
         }
     }
 
-    /** La tige : la poussiere du sol, aspiree derriere la boule de feu. */
-    private void drawStem(Frame frame, Brush brush, float t, float beat, float high, float thick, float driftX, float driftZ) {
-        float show = Curves.smooth(0.6f * pace, 2.2f * pace, t);
-        if (show <= 0f || !ground.near()) {
+    /** La poussiere que le front de l'onde souleve en passant : dense au depart, elle s'efface avant que ses bouffees ne se separent. */
+    private void drawRing(Frame frame, float t, float ox, float oy, float oz) {
+        float front = 6f * unit + FRONT * t;
+        float old = front / (12f + 135f * unit);
+        if (old >= 1f) {
             return;
         }
-        float foot = Curves.mix(pitBefore, pit, Curves.unit(t * 20f - age));
-        float tall = Math.max(high - thick * 0.25f - foot, 1f);
-        float girth = unit * (9f + 7f * Curves.drag(t, 0.12f / pace));
-        int base = base(beat);
-        for (int i = 0; i < stem.size() * frame.share; i++) {
-            Stem puff = stem.get(i);
-            float worn = torn(beat, puff.cool * 0.8f);
-            if (worn >= 1f) {
-                continue;
-            }
-            float way = puff.way + t * 0.085f / pace * puff.speed;
-            way -= (float) Math.floor(way);
-            float low = 1f - way;
-            float neck = girth * (0.50f + 1.1f * low * low * low * low + 0.7f * way * way * way) * (0.45f + 0.55f * puff.out) * show;
-            float spin = puff.angle + t * 0.10f / pace + way;
-            float cos = Curves.cos(spin);
-            float sin = Curves.sin(spin);
-            float bend = way * way;
-            float size = girth * (0.56f + 0.44f * low * low * low + 0.20f * way) * puff.size;
-            float px = driftX * bend + cos * neck;
-            float py = foot + way * tall;
-            float pz = driftZ * bend + sin * neck;
-            // le pied est encore de la poussiere, le haut deja de la fumee
-            if (way < 0.10f + 0.12f * puff.cool) {
-                brush.dust(px, py, pz, size, puff.drawing, worn, 0f, ground, cos, 0.05f, sin, 0.38f);
-            } else {
-                float heat = Curves.unit(1.15f - beat / (13f * pace)) * Curves.unit(way * 1.7f - 0.75f + 0.3f * puff.cool);
-                brush.puff(px, py, pz, size, puff.drawing, worn, heat, Curves.unit(1f - beat / (12f * pace)) * way * way * 0.9f, palette, base,
-                        cos, 0.05f, sin, 0.38f);
-            }
-        }
-    }
-
-    /** La vague de poussiere qui deborde du cratere et court au ras du sol. */
-    private void drawSurge(Frame frame, Brush brush, float t, float beat) {
-        float far = unit * (16f + 112f * Curves.drag(t - 0.1f * pace, 0.24f / pace));
-        for (int i = 0; i < surge.size() * frame.share; i++) {
-            Dust dust = surge.get(i);
-            float end = pace * (15f + 9f * dust.end);
-            if (t > end) {
-                continue;
-            }
-            float out = far * (0.10f + 0.90f * dust.out);
-            float size = unit * (5f + 9f * Curves.drag(t, 0.2f / pace)) * dust.size;
-            float cos = Curves.cos(dust.angle);
-            float sin = Curves.sin(dust.angle);
-            float py = ground.height(dust.angle, out) - (float) y + size * (0.25f + 0.6f * dust.lift);
-            float under = Math.max(0f, 0.62f - t / (7f * pace)) * Curves.unit(1.3f - out / (60f * unit));
-            brush.dust(cos * out, py, sin * out, size, dust.drawing, Math.max(0f, (beat / end - 0.35f) / 0.65f), under, ground, cos, 0.3f, sin, 0.16f);
-        }
-    }
-
-    /** La poussiere que le front de l'onde pousse devant lui. */
-    private void drawRing(Brush brush, float t) {
         for (Dust dust : ring) {
-            float out = 8f * unit + FRONT * t - dust.out * 10f;
-            float old = out / reach;
-            if (out < 4f || old > 1f) {
+            float out = front - (3f + 14f * dust.out) * (0.4f + 0.6f * unit);
+            if (out < 3f) {
                 continue;
             }
-            float cos = Curves.cos(dust.angle);
-            float sin = Curves.sin(dust.angle);
-            float size = (3.2f + 4f * old) * dust.size * Curves.clamp(unit, 0.35f, 1.6f);
-            float py = ground.height(dust.angle, out) - (float) y + size * 0.6f;
-            brush.dust(cos * out, py, sin * out, size, dust.drawing, Math.max(0f, (old - 0.3f) / 0.7f), 0f, ground, cos, 0.3f, sin, 0.16f);
-        }
-    }
-
-    /** Les couronnes de vapeur : l'air humide se condense autour du chapeau qui passe. */
-    private void drawVapor(Brush brush, float t, float beat, float driftX, float driftZ) {
-        for (Vapor puff : vapor) {
-            float start = pace * (2.2f + 2.6f * puff.which);
-            float last = 5.5f * pace;
-            float since = t - start;
-            if (since < 0f || since > last) {
-                continue;
-            }
-            float cos = Curves.cos(puff.angle);
-            float sin = Curves.sin(puff.angle);
-            float out = unit * (20f + (62f + 16f * puff.which) * Curves.drag(since, 0.55f / pace));
-            float py = base + unit * (52f + 34f * puff.which + puff.lift * 1.4f);
-            brush.puff(driftX + cos * out, py, driftZ + sin * out, unit * (3f + 2.6f * Curves.drag(since, 0.9f / pace)) * puff.size, puff.drawing,
-                    Math.max(0f, ((beat - start) / last - 0.35f) / 0.65f), 0f, 0f, Brush.SPRAY, 4, cos, 0.7f, sin, 0.4f);
+            float py = ground.height(dust.angle, out) - (float) y;
+            frame.reels.add(Film.DUST, ox + Curves.cos(dust.angle) * out, oy + py, oz + Curves.sin(dust.angle) * out, (1.8f + 3.6f * old) * dust.size * Curves.clamp(unit, 0.35f, 1.6f),
+                    0.30f + 1.6f * old * dust.speed, dust.flip, 0f, 0f, soil, soil, 0.50f * (1f - old) * (1f - old), 0f, fire, 1f, 0f);
         }
     }
 
     /** La cendre et les braises qui retombent autour du joueur, s'il est pres du cratere. */
-    private void drawAsh(Frame frame, Brush brush, float t) {
+    private void drawAsh(Frame frame, float t) {
         float start = 7f * pace;
         double dx = x - frame.camX;
         double dz = z - frame.camZ;
@@ -482,15 +367,20 @@ public final class Mushroom extends Effect {
         if (ash.length == 0 || t < start || near <= 0f) {
             return;
         }
-        // les flocons viennent et s'en vont un par un, au lieu de palir
         float show = Curves.smooth(start, start + 6f, t) * near * (1f - Curves.smooth(life * 0.6f, life, t));
         float box = 26f;
-        for (int i = 0; i < ash.length * show; i += 5) {
+        for (int i = 0; i < ash.length; i += 5) {
             float px = wrap((float) (ash[i] * box + windX * t * 2f + Curves.sin(t * 0.8f + ash[i + 4] * 30f) * 0.5f - frame.camX % box), box);
             float py = wrap((float) (ash[i + 1] * box - (1.2f + 0.8f * ash[i + 3]) * t - frame.camY % box), box);
             float pz = wrap((float) (ash[i + 2] * box + windZ * t * 2f + Curves.cos(t * 0.7f + ash[i + 4] * 20f) * 0.5f - frame.camZ % box), box);
+            float dist = (float) Math.sqrt(px * px + py * py + pz * pz);
+            float fade = show * Curves.unit((box * 0.5f - dist) * 0.25f) * Curves.unit(dist - 0.4f);
+            if (fade <= 0.01f) {
+                continue;
+            }
             boolean live = ash[i + 4] > 0.86f && t < start + 26f * pace;
-            brush.ash(px, py, pz, 0.03125f * (ash[i + 3] > 0.7f ? 2f : 1f), 2 + (int) (ash[i + 3] * 4f), live ? 0.45f + 0.2f * ash[i] : 0f);
+            float gray = 0.16f + 0.26f * ash[i + 3];
+            frame.sparks.flake(px, py, pz, 0.012f + 0.018f * ash[i + 3], gray, live ? 0.42f + 0.30f * Curves.sin(t * 7f + ash[i + 4] * 90f) : 0f, fade * 0.85f, fire);
         }
     }
 

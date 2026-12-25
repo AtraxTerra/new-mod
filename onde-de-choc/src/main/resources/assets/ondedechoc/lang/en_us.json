@@ -19,5 +19,7 @@
   "ondedechoc.configuration.fumee": "Smoke duration (%)",
   "ondedechoc.configuration.fumee.tooltip": "100 is the normal duration.",
   "ondedechoc.commande.inconnu": "Unknown effect. Pick one of: %s",
-  "ondedechoc.commande.mesure": "%s effects, %s sprites, %s ms per frame, %s frames per second"
+  "ondedechoc.commande.mesure": "%s effects, %s sprites, %s ms per frame, %s frames per second",
+  "ondedechoc.configuration.leger": "Lighter films",
+  "ondedechoc.configuration.leger.tooltip": "Half as sharp, but four times less video memory. Turn it on if the graphics card runs out of memory. Takes effect when joining a world."
 }

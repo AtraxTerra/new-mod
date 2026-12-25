@@ -2,8 +2,7 @@
 
 #moj_import <ondedechoc:onde.glsl>
 
-// La profondeur du decor tel qu'on le voit : le relief du jeu, celui de Distant Horizons derriere,
-// et plus rien la ou le bord du monde charge s'est efface. Les sprites se cachent derriere elle.
+// Le decor, mesure une seule fois pour toutes les bouffees qui passeront devant (voir onde_decor).
 
 uniform sampler2D SceneDepth;
 uniform sampler2D FarDepth;
@@ -16,6 +15,6 @@ out vec4 fragColor;
 
 void main() {
     vec3 decor = onde_decor(texture(SceneDepth, uv).r, texture(FarDepth, uv).r, texture(FarColor, uv).a, ray);
-    gl_FragDepth = onde_depth(decor.z > 0.5 ? decor.y : decor.x);
-    fragColor = vec4(0.0);
+    // l'image est en demi-precision : elle s'arrete a 65504
+    fragColor = vec4(min(decor.xy, vec2(6.0e4)), decor.z, 1.0);
 }

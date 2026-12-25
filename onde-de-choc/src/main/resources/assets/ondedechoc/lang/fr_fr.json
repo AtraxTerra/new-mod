@@ -19,5 +19,7 @@
   "ondedechoc.configuration.fumee": "Durée de la fumée (%)",
   "ondedechoc.configuration.fumee.tooltip": "100 est la durée normale.",
   "ondedechoc.commande.inconnu": "Effet inconnu. Au choix : %s",
-  "ondedechoc.commande.mesure": "%s effets, %s sprites, %s ms par image, %s images par seconde"
+  "ondedechoc.commande.mesure": "%s effets, %s images, %s ms par image, %s images par seconde",
+  "ondedechoc.configuration.leger": "Films allégés",
+  "ondedechoc.configuration.leger.tooltip": "Deux fois moins nets, mais quatre fois moins de mémoire vidéo. À activer si la carte graphique manque de mémoire. Prend effet en rejoignant un monde."
 }

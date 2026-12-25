@@ -1,17 +1,21 @@
 # Onde de Choc
 
 Addon **non officiel** pour [NTM NEXT](https://modrinth.com/mod/ntm-next) (Minecraft 26.2, NeoForge 26.2.0.93 ou plus récent).
-Il redessine ses explosions en pixels, des grenades aux bombes nucléaires.
+Il remplace l'image de ses explosions, des grenades aux bombes nucléaires, par des explosions réalistes.
 
-Il se met chez le joueur seulement. Les dégâts, les cratères, la radiation et les sons restent ceux de NTM. Si l'addon a un
+Le feu, la suie et la poussière viennent d'une vraie simulation de gaz, calculée d'avance puis filmée. En jeu, chaque film est
+éclairé par le soleil du moment, posé sur le relief et mêlé à la couleur du sol.
+
+L'addon se met chez le joueur seulement. Les dégâts, les cratères, la radiation et les sons restent ceux de NTM. S'il a un
 défaut, ne le signalez pas à l'équipe de NTM : elle n'y est pour rien.
 
 ## Réglages
 
 Menu Mods → Onde de Choc → Configuration, ou `config/ondedechoc-client.toml`.
 
-- `explosions`, `nucleaire`, `energie`, `jeu` : les explosions à redessiner. `jeu`, ce sont la TNT et les creepers.
+- `explosions`, `nucleaire`, `energie`, `jeu` : les explosions à refaire. `jeu`, ce sont la TNT et les creepers.
 - `lumiere` : la lueur du feu sur le sol.
+- `leger` : des films deux fois moins nets, qui prennent @LEGER@ Mo de mémoire vidéo au lieu de @PLEIN@.
 - `eclair` : la force de l'éclair blanc, en %. Mettre 0 en cas de sensibilité aux lumières vives.
 - `secousse`, `fumee` : la force des secousses et la durée de la fumée, en %.
 
@@ -19,12 +23,6 @@ Menu Mods → Onde de Choc → Configuration, ou `config/ondedechoc-client.toml`
 
 `/ondedechoc <effet> [taille]`, là où l'on regarde : `grenade`, `charge`, `obus`, `missile`, `ogive`, `nucleaire`, `balefire`,
 `digamma`, `froid`, `antimatiere`, `eclat`, `schrabidium`, `solinium`, `arcenciel`, `iem`. `/ondedechoc arret` efface tout.
-
-## Changer les dessins
-
-Tout tient dans deux images, `assets/ondedechoc/textures/effect/puffs.png` (les bouffées) et `palette.png` (les couleurs : une
-ligne par feu, huit tons du plus sombre au plus clair). Un pack de ressources peut les remplacer ; F3+T les recharge en jeu.
-`tools/dessins.py` refait les deux d'origine.
 
 ## Compatibilité
 
@@ -37,3 +35,5 @@ Si la carte graphique refuse les shaders de l'addon, NTM reprend ses propres eff
 ## Compiler
 
 Avec le JDK 25 : `./gradlew build`. Le jar est dans `build/libs/`.
+
+Les films sont déjà dans le dépôt. Pour les refaire ou en changer les réglages : `tools/simulation/`.

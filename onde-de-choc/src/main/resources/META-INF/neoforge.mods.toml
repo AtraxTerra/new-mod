@@ -10,7 +10,8 @@ authors = "${mod_authors}"
 iconFile = "ondedechoc.png"
 iconBlur = false
 description = '''
-Redessine en pixels les explosions de NTM NEXT, des grenades aux bombes nucléaires.
+Des explosions réalistes pour NTM NEXT, des grenades aux bombes nucléaires : du feu, de la suie et de la poussière simulés,
+éclairés par le soleil du jeu.
 Addon non officiel, à mettre chez le joueur seulement : les dégâts, les cratères et les sons restent ceux de NTM.
 '''
 

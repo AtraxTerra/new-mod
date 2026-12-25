@@ -3,13 +3,13 @@ package fr.atraxterra.ondedechoc.fx;
 import fr.atraxterra.ondedechoc.Settings;
 import fr.atraxterra.ondedechoc.client.Glare;
 import fr.atraxterra.ondedechoc.client.Shake;
-import fr.atraxterra.ondedechoc.engine.Brush;
 import fr.atraxterra.ondedechoc.engine.Curves;
 import fr.atraxterra.ondedechoc.engine.Effect;
 import fr.atraxterra.ondedechoc.engine.Engine;
 import fr.atraxterra.ondedechoc.engine.Frame;
 import fr.atraxterra.ondedechoc.engine.Ground;
 import fr.atraxterra.ondedechoc.engine.Rng;
+import fr.atraxterra.ondedechoc.render.Film;
 import fr.atraxterra.ondedechoc.render.Fire;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -21,51 +21,36 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-import java.util.ArrayList;
-import java.util.List;
-
 /**
- * Une explosion ordinaire, d'une grenade a un missile : un eclair en etoile pendant deux
- * images, une boule de feu qui prend sa taille d'un coup, puis la fumee qui la mange par
- * les bords, monte et se dechire.
+ * Une explosion ordinaire, d'une grenade a un missile : des explosions simulees, posees les
+ * unes devant les autres pour leur donner du volume, la terre qui jaillit, la poussiere qui
+ * court sur le relief, les etincelles et les morceaux du sol.
  */
 public final class Blast extends Effect {
 
-    /** Le temps que dure l'etoile. */
-    private static final float FLASH = 0.10f;
-
-    /** Une bouffee de la boule de feu. */
-    private record Ball(float dx, float dy, float dz, float size, float speed, int drawing, float cool, float end, float sway, float drift) {
-    }
-
-    /** Une bouffee de la couronne de poussiere. */
-    private record Dust(float angle, float out, float size, int drawing, float end) {
-    }
-
-    /** Un eclat, dont on ne voit que la trainee. */
-    private record Jet(float dx, float dy, float dz, float speed, int drawing) {
-    }
-
-    private record Ember(float dx, float dy, float dz, float speed, float end) {
-    }
+    private static final int DUST = 5;
+    private static final int SPARK = 5;
+    private static final float[] SOOT = {0.375f, 0.35f, 0.33f};
+    private static final float[] SPRAY = {0.70f, 0.76f, 0.80f};
 
     private final float radius;
-    /** L'echelle de temps : une grosse explosion se deploie plus lentement. */
+    /** L'echelle de temps : une grosse explosion se deploie plus lentement (la meme loi que pour une chute). */
     private final float pace;
     private final float life;
     private final Fire fire;
-    /** Presque sans fumee : ce qui brule n'est pas du carburant. */
     private final boolean clean;
     private final Ground ground;
-    /** Sous l'eau : pas de feu, une gerbe. */
     private final boolean wet;
-    private final int seed;
+    private final float seed;
     private final float windX;
     private final float windZ;
-    private final List<Ball> balls = new ArrayList<>();
-    private final List<Dust> dusts = new ArrayList<>();
-    private final List<Jet> jets = new ArrayList<>();
-    private final List<Ember> embers = new ArrayList<>();
+    private final float[] soil;
+    private final Film film;
+    private final boolean flip;
+    /** Les explosions secondaires : place autour du centre, taille, retard. */
+    private final float[] others = new float[3 * 4];
+    private final float[] dusts;
+    private final float[] sparks;
     private float sky = 1f;
     private float lamp;
 
@@ -73,55 +58,49 @@ public final class Blast extends Effect {
         super(level, x, y, z);
         this.radius = radius;
         this.pace = (float) Math.sqrt(radius / 5f);
-        this.life = 3.6f * pace * Settings.share(Settings.LINGER);
         this.fire = fire;
         this.clean = clean;
-        this.ground = new Ground(level, x, y, z, radius * 1.3f + 1f, radius * 3f, radius > 7f ? 48 : 24, radius > 7f ? 16 : 10);
+        this.life = 6.4f * pace * Settings.share(Settings.LINGER);
+        this.ground = new Ground(level, x, y, z, radius * 1.3f + 1f, radius * 3.4f, radius > 7f ? 48 : 24, radius > 7f ? 16 : 10);
         this.wet = ground.drowned;
+        this.soil = new float[]{ground.r, ground.g, ground.b};
         Rng rng = new Rng(Double.doubleToLongBits(x * 31 + y) ^ Double.doubleToLongBits(z) ^ level.getGameTime());
-        this.seed = rng.below(200);
+        this.seed = rng.unit();
+        this.film = rng.unit() < 0.55f ? Film.FIRE : Film.BURST;
+        this.flip = rng.unit() < 0.5f;
         float to = (level.getGameTime() / 24000f + 0.7f) * 6.28f;
-        this.windX = Curves.cos(to) * 0.10f;
-        this.windZ = Curves.sin(to) * 0.10f;
-
-        // trois tailles : quelques masses, des bosses, et des petites qui decoupent le contour
-        balls(rng, 6, 0.46f, 0.58f, 0.15f, 0.55f);
-        balls(rng, 12, 0.28f, 0.40f, 0.60f, 1.00f);
-        balls(rng, 14, 0.13f, 0.22f, 0.95f, 1.35f);
-        if (ground.near()) {
-            int count = 34;
-            for (int i = 0; i < count; i++) {
-                dusts.add(new Dust((i / (float) count * 2f + rng.signed() * 0.02f) * 6.2832f, rng.unit() < 0.7f ? rng.range(0.74f, 1f) : rng.range(0.40f, 0.74f),
-                        rng.range(0.13f, 0.27f), rng.below(32), rng.range(0.6f, 1f)));
-            }
+        float wind = rng.range(0.3f, 0.8f);
+        this.windX = Curves.cos(to) * wind;
+        this.windZ = Curves.sin(to) * wind;
+        float first = rng.angle();
+        for (int i = 0; i < others.length; i += 4) {
+            float angle = first + i / 4 * 2.094f + rng.signed() * 0.4f;
+            float out = rng.range(0.40f, 0.62f);
+            others[i] = Curves.cos(angle) * out;
+            others[i + 1] = Curves.sin(angle) * out;
+            others[i + 2] = rng.range(0.46f, 0.66f);
+            others[i + 3] = rng.range(0.02f, 0.10f);
         }
-        int count = clean ? 0 : 5 + Math.min(5, (int) (radius / 5f));
-        for (int i = 0; i < count; i++) {
-            float angle = i / (float) count * 6.2832f + rng.signed() * 0.3f;
-            float rise = ground.near() ? rng.range(0.5f, 1.25f) : rng.range(-0.9f, 1.3f);
-            jets.add(new Jet(Curves.cos(angle) * Curves.cos(rise), Curves.sin(rise), Curves.sin(angle) * Curves.cos(rise), rng.range(0.7f, 1.15f), rng.below(32)));
+        dusts = new float[ground.near() ? 18 * DUST : 0];
+        for (int i = 0; i < dusts.length; i += DUST) {
+            dusts[i] = (i / (float) dusts.length + rng.signed() * 0.02f) * 6.2832f;
+            dusts[i + 1] = i % (2 * DUST) == 0 ? rng.range(0.80f, 1.1f) : rng.range(0.35f, 0.75f);
+            dusts[i + 2] = rng.range(0.70f, 1.35f);
+            dusts[i + 3] = rng.unit();
+            dusts[i + 4] = rng.range(0.7f, 1.1f);
         }
-        if (wet) {
-            // une gerbe est faite de paquets d'eau, plus nombreux et plus petits
-            balls(rng, 26, 0.10f, 0.20f, 0.60f, 1.35f);
-        }
-        for (int i = 0; i < 44; i++) {
-            float up = ground.near() ? rng.range(0.1f, 1f) : rng.signed();
+        sparks = new float[wet ? 0 : Math.round(Curves.clamp(20 + radius * 4f, 24, 110)) * SPARK];
+        for (int i = 0; i < sparks.length; i += SPARK) {
+            float up = ground.near() ? rng.range(0.05f, 1f) : rng.signed();
             float flat = (float) Math.sqrt(1f - up * up);
             float angle = rng.angle();
-            embers.add(new Ember(Curves.cos(angle) * flat, up, Curves.sin(angle) * flat, rng.range(0.4f, 1.3f), rng.range(0.4f, 1f)));
+            sparks[i] = Curves.cos(angle) * flat;
+            sparks[i + 1] = up;
+            sparks[i + 2] = Curves.sin(angle) * flat;
+            sparks[i + 3] = rng.range(0.35f, 1.25f);
+            sparks[i + 4] = rng.range(0.35f, 1f);
         }
         readLight();
-    }
-
-    private void balls(Rng rng, int count, float least, float most, float slow, float fast) {
-        for (int i = 0; i < count; i++) {
-            float up = ground.near() ? (float) Math.pow(rng.unit(), 0.8) : rng.signed();
-            float flat = (float) Math.sqrt(1f - up * up);
-            float angle = rng.angle();
-            balls.add(new Ball(Curves.cos(angle) * flat, up, Curves.sin(angle) * flat, rng.range(least, most), rng.range(slow, fast), rng.below(32),
-                    rng.range(0.75f, 1.3f), rng.range(0.72f, 1f), rng.signed(), rng.signed()));
-        }
     }
 
     /** @param radius le rayon de la boule de feu, en blocs */
@@ -129,7 +108,7 @@ public final class Blast extends Effect {
         launch(new Blast(level, x, y, z, Curves.clamp(radius, 1.2f, 45f), fire, false));
     }
 
-    /** Sans trainees ni fumee noire. */
+    /** Presque sans suie : ce qui brule ici n'est pas du carburant. */
     public static void clean(ClientLevel level, double x, double y, double z, float radius, Fire fire) {
         launch(new Blast(level, x, y, z, Curves.clamp(radius, 1.2f, 45f), fire, true));
     }
@@ -140,7 +119,7 @@ public final class Blast extends Effect {
         float size = blast.radius;
         Shake.from(blast.x, blast.y, blast.z, Curves.unit(0.35f + size * 0.030f), 14f + size * 7f, 0.35f + size * 0.05f);
         if (size > 10f) {
-            Glare.from(blast.x, blast.y, blast.z, Curves.unit(size * 0.014f), size * 6f, 0.2f + size * 0.01f, 0xFFF1D8);
+            Glare.from(blast.x, blast.y, blast.z, Curves.unit(size * 0.012f), size * 6f, 0.2f + size * 0.01f, 0xFFF1D8);
         }
     }
 
@@ -195,145 +174,134 @@ public final class Blast extends Effect {
 
     @Override
     public boolean done() {
-        return age / 20f > life + 0.5f;
+        return age / 20f > life;
+    }
+
+    /** L'instant du film : a l'allure de la simulation d'abord, puis au ralenti pour que la fumee s'attarde. */
+    private float film(float t) {
+        float s = t / pace;
+        float end = Film.FIRE.length();
+        float slow = 1.7f;
+        float rest = Math.max(life / pace - slow, 0.1f);
+        return s < slow ? s : slow + (end - slow) * Curves.drag((s - slow) / rest, 1.2f) / Curves.drag(1f, 1.2f);
     }
 
     @Override
     public void draw(Frame frame, float t) {
+        float ox = (float) (x - frame.camX);
+        float oy = (float) (y - frame.camY);
+        float oz = (float) (z - frame.camZ);
+        float foot = ground.near() ? oy + ground.floor - (float) y : oy;
         if (!wet) {
-            float glow = 2.6f * Curves.pulse(t, 0.02f, 0.07f + 0.03f * pace) + 1.5f * Curves.pulse(t, 0.05f, 0.40f * pace);
-            frame.light(x, y + radius * 0.5f, z, 7f + radius * 6.5f, fire, glow);
+            lightUp(frame, t, ox, oy, oz);
         }
-        if (frame.behind(x, y, z, radius * 5f)) {
+        float reach = radius * 10f;
+        float front = 2f + t * 95f;
+        if (front < reach && radius > 3f) {
+            float left = 1f - front / reach;
+            frame.shock(x, y, z, front, 0.6f + radius * 0.08f, 0.010f * left * left);
+        }
+        if (frame.behind(ox, oy, oz, radius * 6f)) {
             return;
         }
-        // son propre feu eclaire sa fumee et sa poussiere, comme une torche
-        float torch = wet ? lamp : Math.max(lamp, Curves.unit(1.3f - 0.8f * t / pace));
-        Brush brush = frame.brush(x, y, z, radius / 24f, fire, sky, torch);
-        if (t < FLASH && !wet) {
-            // une seule etoile d'abord, sans rien autour ; puis la meme, plus grande, sur la boule qui nait
-            brush.star(0f, radius * 0.3f, 0f, radius * (t < FLASH / 2 ? 1.35f : 1.65f), 0.42f, 11, seed);
-            if (t < FLASH / 2) {
-                return;
-            }
-        }
-        float now = Frame.beat(t);
-        drawDust(frame, brush, t, now);
+        float ending = 1f - Curves.smooth(0.50f, 1f, t / life);
+        float leanX = windX * t * Curves.unit(t / pace) * 1.6f;
+        float leanZ = windZ * t * Curves.unit(t / pace) * 1.6f;
         if (wet) {
-            drawSplash(brush, t, now);
-            return;
+            float s = t / pace * 0.9f;
+            frame.reels.add(Film.DIRT, ox, foot, oz, radius * 1.15f, s, flip, 0f, 0f, SPRAY, SPRAY, 0.95f * (1f - Curves.smooth(1.4f, 3.3f, s)), 0f, fire, sky, lamp);
+            frame.reels.add(Film.DIRT, ox, foot, oz, radius * 0.8f, s * 1.1f, !flip, 0f, 0f, SPRAY, SPRAY, 0.85f * (1f - Curves.smooth(1.4f, 3.3f, s)), 0f, fire, sky, lamp);
+        } else {
+            drawFire(frame, t, ox, foot, oz, ending, leanX, leanZ);
         }
-        drawBall(frame, brush, t, now);
-        drawJets(frame, brush, t);
-        drawEmbers(frame, brush, t);
+        drawDust(frame, t, ox, oy, oz);
+        drawSparks(frame, t, ox, oy, oz);
     }
 
-    private void drawBall(Frame frame, Brush brush, float t, float now) {
-        for (int i = 0; i < balls.size() * frame.share; i++) {
-            Ball ball = balls.get(i);
-            float end = clean ? life * 0.45f * ball.end : life * ball.end;
-            if (t > end) {
-                continue;
+    private void drawFire(Frame frame, float t, float ox, float foot, float oz, float ending, float leanX, float leanZ) {
+        float s = film(t);
+        float clear = (clean ? 0.45f : 1f) * ending;
+        Film second = film == Film.FIRE ? Film.BURST : Film.FIRE;
+        if (ground.near()) {
+            float mud = t / pace;
+            if (!ground.water || radius > 4f) {
+                frame.reels.add(Film.DIRT, ox, foot, oz, radius * 0.92f, mud, !flip, 0f, 0f, soil, soil, 1f - Curves.smooth(1.5f, 3.2f, mud), 0f, fire, sky, lamp);
             }
-            float slow = Curves.drag(t, 1f / pace);
-            float out = radius * (0.12f + 0.66f * ball.speed * Curves.drag(t, 13f / pace) + 0.42f * ball.speed * Curves.drag(t - 0.2f * pace, 0.9f / pace));
-            float lift = radius * (0.55f + 1.25f * Math.max(ball.dy, 0.25f) * ball.end) * Curves.drag(t - 0.10f * pace, 0.62f / pace);
-            float px = ball.dx * out + radius * slow * (ball.sway * 0.10f + windX * t / pace);
-            float py = ball.dy * out + lift;
-            float pz = ball.dz * out + radius * slow * (ball.drift * 0.10f + windZ * t / pace);
-            float size = radius * ball.size * (0.55f + 0.55f * Curves.drag(t, 14f / pace) + 0.22f * Curves.drag(t - 0.2f * pace, 0.8f / pace));
-            float heat = Curves.unit(1.10f - now / (pace * 0.66f * ball.cool) * (ball.speed > 0.95f ? 1.25f : 1f));
-            float under = ball.dy < 0.6f ? Math.max(0f, 0.86f - 0.62f * t / pace) : 0f;
-            int base = 2 + (int) (2.99f * Curves.smooth(0.45f * pace, life * 0.62f, now));
-            brush.puff(px, py, pz, size, ball.drawing, torn(now / end, 0.40f), heat, under, Brush.SMOKE, base,
-                    px, py - lift - radius * 0.35f, pz, 0.45f);
-        }
-    }
-
-    /** Une bouffee reste entiere jusqu'a {@code from} de sa vie, puis se troue. */
-    private static float torn(float old, float from) {
-        return old <= from ? 0f : (float) Math.pow((old - from) / (1f - from), 0.85);
-    }
-
-    /** Les trainees des eclats : des bouffees de plus en plus petites, semees le long de la chute. */
-    private void drawJets(Frame frame, Brush brush, float t) {
-        int links = 13;
-        for (int j = 0; j < jets.size() * frame.share; j++) {
-            Jet jet = jets.get(j);
-            for (int k = 0; k < links; k++) {
-                float along = (k + 0.5f) / links;
-                float left = along * 0.75f * pace;
-                float since = t - left;
-                float last = 0.75f * pace * (1.15f - along * 0.5f);
-                if (since < 0f || since > last) {
-                    continue;
+            frame.reels.add(film, ox, foot, oz, radius, s, flip, leanX, leanZ, SOOT, soil, clear, 1f, fire, sky, lamp);
+            for (int i = 0; i < others.length * frame.detail; i += 4) {
+                float late = s - others[i + 3];
+                // elles donnent du volume au feu, puis se fondent dans la colonne
+                float merge = 1f - Curves.smooth(1.0f, 2.2f, s);
+                if (late > 0f && merge > 0f) {
+                    frame.reels.add(i % 8 == 0 ? second : film, ox + others[i] * radius, foot, oz + others[i + 1] * radius, radius * others[i + 2], late,
+                            (i & 4) == 0 != flip, leanX * 0.7f, leanZ * 0.7f, SOOT, soil, clear * merge, 1f, fire, sky, lamp);
                 }
-                float went = radius * 2.6f * jet.speed * Curves.drag(left, 1.7f / pace);
-                float px = jet.dx * went;
-                float py = jet.dy * went - radius * 1.15f * (left / pace) * (left / pace);
-                float pz = jet.dz * went;
-                if (ground.near() && py + y < ground.floor) {
-                    continue;
-                }
-                float old = since / last;
-                brush.puff(px, py, pz, radius * (0.115f - 0.055f * along) * (1f + 0.5f * Curves.drag(since, 4f)), (jet.drawing + k * 5) % 32,
-                        torn(old, 0.25f), Math.max(0f, 0.62f - since * 3.6f / pace), 0f, Brush.SMOKE, 2 + (int) (old * 2f), px, py, pz, 0.2f);
+            }
+        } else {
+            frame.reels.aloft(Film.AIR, ox, foot, oz, radius, s, flip, leanX, leanZ, SOOT, clear, 1f, fire, sky, lamp);
+            float merge = 1f - Curves.smooth(1.0f, 2.2f, s);
+            if (merge > 0f) {
+                // une seconde, plus petite et retournee, pour l'epaisseur
+                frame.reels.aloft(Film.AIR, ox + others[0] * radius * 0.5f, foot + radius * 0.1f, oz + others[1] * radius * 0.5f, radius * 0.7f,
+                        Math.max(0f, s - others[3]), !flip, leanX, leanZ, SOOT, clear * merge, 1f, fire, sky, lamp);
             }
         }
     }
 
-    /** La couronne de poussiere : elle suit le relief, vite d'abord, puis retombe en lambeaux. */
-    private void drawDust(Frame frame, Brush brush, float t, float now) {
-        for (int i = 0; i < dusts.size() * frame.share; i++) {
-            Dust dust = dusts.get(i);
-            float end = 1.7f * pace * dust.end;
-            if (t > end) {
-                continue;
-            }
-            float out = radius * (0.45f + 1.95f * dust.out * Curves.drag(t, 3.6f / pace));
-            float size = radius * dust.size * (0.55f + 0.6f * Curves.drag(t, 4f / pace));
-            float cos = Curves.cos(dust.angle);
-            float sin = Curves.sin(dust.angle);
-            float py = ground.height(dust.angle, out) - (float) y + size * 0.55f;
-            brush.dust(cos * out, py, sin * out, size, dust.drawing, torn(now / end, 0.30f), Math.max(0f, 0.7f - 2.4f * t / pace), ground, cos, 0.3f, sin, 0.16f);
+    private void lightUp(Frame frame, float t, float ox, float oy, float oz) {
+        float flash = Curves.pulse(t, 0.015f, 0.055f + 0.035f * pace);
+        float ember = Curves.pulse(t, 0.05f, 0.80f * pace);
+        float flicker = 0.88f + 0.12f * Curves.sin(t * 47f + seed * 40f);
+        float[] c = Tones.of(fire);
+        // le feu monte : il eclaire le sol de plus en plus de haut
+        float high = radius * (0.7f + 0.8f * Curves.drag(t / pace, 0.8f));
+        frame.light(x, y + high, z, radius, c, flash * 24f + ember * 15f * flicker);
+        if (flash > 0.01f) {
+            // l'eblouissement de l'objectif, au tout premier instant
+            frame.glows.glow(ox, oy + radius * 0.3f, oz, radius * (2.0f + t * 5f), Tones.pale(c, 0.6f), flash * flash * 1.5f);
         }
     }
 
-    /** La gerbe d'eau : elle jaillit, s'arrete, et retombe sur elle-meme. */
-    private void drawSplash(Brush brush, float t, float now) {
-        for (Ball ball : balls) {
-            float end = 1.9f * pace * ball.end;
-            if (t > end) {
+    /** La couronne de poussiere : elle suit le relief, vite d'abord, puis elle retombe. */
+    private void drawDust(Frame frame, float t, float ox, float oy, float oz) {
+        for (int i = 0; i < dusts.length * frame.detail; i += DUST) {
+            float s = t / pace * dusts[i + 4];
+            if (s > Film.DUST.length()) {
                 continue;
             }
-            float out = radius * 0.62f * ball.speed * Curves.drag(t, 5f / pace);
-            float py = radius * (1f + 1.9f * ball.dy * ball.speed) * Curves.drag(t, 4.5f / pace) - 3.4f * t * t;
-            brush.puff(ball.dx * out, py, ball.dz * out, radius * ball.size * (0.4f + 0.35f * Curves.drag(t, 6f / pace)), ball.drawing,
-                    torn(now / end, 0.35f), 0f, 0f, Brush.SPRAY, 2, ball.dx, ball.dy, ball.dz, 0.2f);
-        }
-        for (Ember drop : embers) {
-            float py = drop.dy * radius * 3.4f * drop.speed * Curves.drag(t, 2.2f / pace) - 4.6f * t * t;
-            float went = radius * 1.3f * drop.speed * Curves.drag(t, 2.2f / pace);
-            if (t < 2.2f * pace * drop.end) {
-                brush.drop(drop.dx * went, py, drop.dz * went, drop.end > 0.7f ? 2 : 1, drop.end > 0.85f ? 6 : 4);
-            }
+            float out = radius * (0.45f + 1.95f * dusts[i + 1] * Curves.drag(t, 2.4f / pace));
+            float py = ground.height(dusts[i], out) - (float) y;
+            float[] color = wet || ground.water ? SPRAY : soil;
+            frame.reels.add(Film.DUST, ox + Curves.cos(dusts[i]) * out, oy + py, oz + Curves.sin(dusts[i]) * out, radius * 0.36f * dusts[i + 2],
+                    0.12f + s * 0.95f, dusts[i + 3] < 0.5f, 0f, 0f, color, color, (wet ? 0.35f : 0.60f) * (1f - Curves.smooth(1.0f, 3.2f, s)), 0f, fire, sky, lamp);
         }
     }
 
-    private void drawEmbers(Frame frame, Brush brush, float t) {
-        for (int i = 0; i < embers.size() * frame.share; i++) {
-            Ember ember = embers.get(i);
-            float end = (0.35f + 0.75f * ember.end) * (0.6f + 0.4f * pace);
+    private void drawSparks(Frame frame, float t, float ox, float oy, float oz) {
+        int count = Math.round(sparks.length / SPARK * frame.detail);
+        float push = 4.4f * radius / pace;
+        float brake = 2.1f / pace;
+        for (int k = 0; k < count; k++) {
+            int i = k * SPARK;
+            float end = (0.45f + 1.15f * sparks[i + 4]) * (0.55f + 0.45f * pace);
             if (t > end) {
                 continue;
             }
-            float went = radius * 2.4f * ember.speed * Curves.drag(t, 2f / pace);
-            float py = ember.dy * went - 4.6f * t * t;
+            float speed = push * sparks[i + 3];
+            float went = speed * Curves.drag(t, brake) / brake;
+            float now = speed * (float) Math.exp(-brake * t);
+            float py = sparks[i + 1] * went - 4.5f * t * t;
             if (ground.near() && py + y < ground.floor) {
                 continue;
             }
+            float vx = sparks[i] * now;
+            float vy = sparks[i + 1] * now - 9f * t;
+            float vz = sparks[i + 2] * now;
+            float v = (float) Math.sqrt(vx * vx + vy * vy + vz * vz) + 0.001f;
+            float thin = 0.016f + 0.005f * (float) Math.sqrt(radius);
             float left = 1f - t / end;
-            brush.ember(ember.dx * went, py, ember.dz * went, left > 0.55f ? 2 : 1, 0.25f + 0.7f * left);
+            frame.sparks.streak(ox + sparks[i] * went, oy + py, oz + sparks[i + 2] * went, thin, Curves.clamp(v * 0.022f / thin, 1.5f, 40f),
+                    vx / v, vy / v, vz / v, 0.35f + 0.6f * left, Curves.unit(left * 2.5f) * (0.75f + 0.25f * Curves.sin(t * 60f + i)), fire);
         }
     }
 }
