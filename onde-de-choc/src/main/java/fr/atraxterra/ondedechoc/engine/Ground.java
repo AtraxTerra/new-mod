@@ -91,11 +91,11 @@ public final class Ground {
         this.inside = found && !blind && level.getHeight(Heightmap.Types.MOTION_BLOCKING, under.getX(), under.getZ()) > floor + 4;
         survey(level, null);
         float share = seen == 0 ? 0f : 1f / seen;
-        // la poussiere est toujours plus pale et plus grise que le bloc dont elle vient
-        float fade = water ? 0.15f : 0.50f;
-        this.r = Curves.mix(seen == 0 ? 0.5f : red * share, 0.46f, fade);
-        this.g = Curves.mix(seen == 0 ? 0.5f : green * share, 0.43f, fade);
-        this.b = Curves.mix(seen == 0 ? 0.5f : blue * share, 0.39f, fade);
+        // la poussiere est toujours plus claire que le bloc dont elle vient
+        float fade = seen == 0 ? 1f : water ? 0f : 0.48f;
+        this.r = Curves.mix(red * share, 0.76f, fade);
+        this.g = Curves.mix(green * share, 0.66f, fade);
+        this.b = Curves.mix(blue * share, 0.54f, fade);
     }
 
     /** Le relief au-dela des troncons du joueur, connu par un autre mod ; {@link Integer#MIN_VALUE} la ou il ne sait pas. */

@@ -1,6 +1,5 @@
 package fr.atraxterra.ondedechoc.compat;
 
-import com.hbm.client.TorexClientFX;
 import com.hbm.entity.effect.CloudFleijaEntity;
 import com.hbm.entity.effect.CloudFleijaRainbowEntity;
 import com.hbm.entity.effect.CloudSoliniumEntity;
@@ -10,7 +9,6 @@ import com.hbm.particle.HbmEffectNT;
 import com.hbm.sound.ModSounds;
 import fr.atraxterra.ondedechoc.OndeDeChoc;
 import fr.atraxterra.ondedechoc.Settings;
-import fr.atraxterra.ondedechoc.client.Sounds;
 import fr.atraxterra.ondedechoc.fx.Blast;
 import fr.atraxterra.ondedechoc.fx.Burst;
 import fr.atraxterra.ondedechoc.fx.Mushroom;
@@ -102,7 +100,7 @@ public final class Ntm {
                 if (!draws(Settings.NUKES)) {
                     return false;
                 }
-                Mushroom.start(level, x, y, z, 0.03f + scale * 0.013f, Fire.PLAIN, 0).quiet();
+                Mushroom.start(level, x, y, z, 0.03f + scale * 0.013f, Fire.PLAIN, 0);
                 return true;
             }
             default -> {
@@ -164,9 +162,6 @@ public final class Ntm {
             public int tick(NukeTorexEntity torex, int age, boolean live) {
                 if (live) {
                     grow(torex, false);
-                    if (!Sounds.on() && age < 150) {
-                        TorexClientFX.shockwaveArrival(torex);
-                    }
                 }
                 return 0;
             }
@@ -195,13 +190,9 @@ public final class Ntm {
             mushroom = Mushroom.at(level, torex.getX(), torex.getY(), torex.getZ());
             if (mushroom == null) {
                 mushroom = Mushroom.start(level, torex.getX(), torex.getY(), torex.getZ(), scale, fire(torex, leafia), torex.age());
-                if (!Sounds.on()) {
-                    mushroom.quiet();
-                } else {
-                    mushroom.arriving(original(torex, scale, leafia));
-                    if (leafia) {
-                        mushroom.pushing(scale * 100f);
-                    }
+                mushroom.arriving(original(torex, scale, leafia));
+                if (leafia) {
+                    mushroom.pushing(scale * 100f);
                 }
             }
             mushroom.anchoredTo(torex);
@@ -272,14 +263,14 @@ public final class Ntm {
         double y = entity.getY();
         double z = entity.getZ();
         if (entity instanceof EMPBlastEntity) {
-            Orb.follow(level, x, y, z, reach, reach / 20f, Fire.SPARK, false, true, () -> entity.isRemoved() ? -1f : radius(entity));
+            Orb.follow(level, x, y, z, reach, Fire.SPARK, false, true, () -> entity.isRemoved() ? -1f : radius(entity));
             return;
         }
         // dans NTM seul, la sphere du schrabidium grandit deux fois plus vite, et finit avant son entite
         boolean quick = entity instanceof CloudFleijaEntity && !LEAFIA;
         float top = quick ? reach * 0.84f : reach;
         Fire fire = entity instanceof CloudFleijaEntity ? Fire.SCHRAB : entity instanceof CloudSoliniumEntity ? Fire.SPARK : Fire.AMAT;
-        Orb.follow(level, x, y, z, top, quick ? reach * 0.021f : reach / 20f, fire, entity instanceof CloudFleijaRainbowEntity, false, () -> {
+        Orb.follow(level, x, y, z, top, fire, entity instanceof CloudFleijaRainbowEntity, false, () -> {
             float now = quick ? radius(entity) * 2f : radius(entity);
             return entity.isRemoved() || now >= top ? -1f : now;
         });

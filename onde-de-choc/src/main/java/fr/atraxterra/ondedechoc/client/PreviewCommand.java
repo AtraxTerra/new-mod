@@ -33,8 +33,7 @@ public final class PreviewCommand {
                 }))
                 .then(Commands.literal("mesure").executes(context -> {
                     context.getSource().sendSystemMessage(Component.translatable("ondedechoc.commande.mesure", Engine.count(), Renderer.drawn,
-                            String.format(Locale.ROOT, "%.2f", Renderer.spent * 1e-6), String.format(Locale.ROOT, "%.2f", Renderer.thought * 1e-6),
-                            Minecraft.getInstance().getFps()));
+                            String.format(Locale.ROOT, "%.2f", Renderer.spent * 1e-6), Minecraft.getInstance().getFps()));
                     return 1;
                 }))
                 .then(Commands.argument("effet", StringArgumentType.word())

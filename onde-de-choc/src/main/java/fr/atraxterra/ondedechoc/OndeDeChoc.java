@@ -10,7 +10,6 @@ import fr.atraxterra.ondedechoc.compat.Ntm;
 import fr.atraxterra.ondedechoc.engine.Engine;
 import fr.atraxterra.ondedechoc.render.Pipelines;
 import fr.atraxterra.ondedechoc.render.Renderer;
-import fr.atraxterra.ondedechoc.render.Textures;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
@@ -41,13 +40,12 @@ public final class OndeDeChoc {
     public OndeDeChoc(IEventBus bus, ModContainer container) {
         container.registerConfig(ModConfig.Type.CLIENT, Settings.SPEC);
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
-        Textures.prepare();
 
         bus.addListener(Pipelines::register);
         bus.addListener(Glare::register);
 
         NeoForge.EVENT_BUS.addListener(OndeDeChoc::tick);
-        // en dernier : Distant Horizons estompe le bord du monde a ce meme moment, et effacerait la fumee
+        // en dernier : Distant Horizons estompe le bord du monde a ce meme moment, et effacerait les sprites
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Renderer::draw);
         NeoForge.EVENT_BUS.addListener(Shake::camera);
         NeoForge.EVENT_BUS.addListener(PreviewCommand::register);

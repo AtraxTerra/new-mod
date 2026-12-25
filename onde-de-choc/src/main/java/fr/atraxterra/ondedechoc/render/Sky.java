@@ -1,92 +1,29 @@
 package fr.atraxterra.ondedechoc.render;
 
 import fr.atraxterra.ondedechoc.engine.Curves;
-import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.client.renderer.state.level.SkyRenderState;
 import net.minecraft.world.level.dimension.DimensionType;
+import org.joml.Vector3f;
 
-/** D'ou vient la lumiere : le soleil, la lune, ou nulle part sous terre et dans le Nether. */
+/** D'ou vient la lumiere : le soleil, la lune, ou d'en haut quand il n'y a pas d'astre. */
 final class Sky {
 
-    private static final Sky NOW = new Sky();
-
-    float dirX;
-    float dirY;
-    float dirZ;
+    final Vector3f toward = new Vector3f();
     /** 1 en plein jour, 0 la nuit. */
     float day;
-    float sunR;
-    float sunG;
-    float sunB;
-    float skyR;
-    float skyG;
-    float skyB;
-    float groundR;
-    float groundG;
-    float groundB;
 
-    static Sky of(LevelRenderState state) {
-        SkyRenderState sky = state.skyRenderState;
-        NOW.read(sky);
-        return NOW;
-    }
-
-    private void read(SkyRenderState sky) {
+    void read(SkyRenderState sky, Vector3f ahead) {
         if (sky.skybox != DimensionType.Skybox.OVERWORLD) {
-            // pas d'astre : une lumiere egale, un peu plus forte d'en haut
-            dirX = 0.3f;
-            dirY = 0.9f;
-            dirZ = 0.3f;
-            day = 0.35f;
-            sun(0.16f, 0.15f, 0.15f);
-            sky(0.72f, 0.70f, 0.72f);
-            ground(0.50f, 0.46f, 0.44f);
-            return;
-        }
-        float height = Curves.cos(sky.sunAngle);
-        day = Curves.smooth(-0.12f, 0.22f, height);
-        float clear = Curves.mix(0.25f, 1f, sky.rainBrightness);
-        if (height > -0.06f) {
-            aim(sky.sunAngle);
-            float low = 1f - Curves.smooth(0.02f, 0.42f, height);
-            float force = Curves.smooth(-0.06f, 0.10f, height) * clear;
-            sun(force * Curves.mix(0.92f, 1.25f, low), force * Curves.mix(0.88f, 0.62f, low), force * Curves.mix(0.80f, 0.28f, low));
+            toward.set(0.3f, 0.9f, 0.3f);
+            day = 0f;
         } else {
-            aim(sky.moonAngle);
-            float force = 0.55f * Curves.smooth(0f, 0.3f, Curves.cos(sky.moonAngle)) * clear;
-            sun(force * 0.72f, force * 0.82f, force);
+            float height = Curves.cos(sky.sunAngle);
+            float angle = height > -0.06f ? sky.sunAngle : sky.moonAngle;
+            // l'astre tourne d'est en ouest autour de l'axe nord-sud ; a zero, il est au zenith
+            toward.set(-Curves.sin(angle), Curves.cos(angle), 0.12f);
+            day = Curves.smooth(-0.12f, 0.22f, height);
         }
-        float gray = 1f - clear * 0.6f;
-        sky(Curves.mix(0.70f, 0.74f, gray), Curves.mix(0.76f, 0.74f, gray), Curves.mix(0.88f, 0.76f, gray));
-        ground(0.42f, 0.39f, 0.35f);
-    }
-
-    /** L'astre tourne d'est en ouest autour de l'axe nord-sud ; a zero, il est au zenith. */
-    private void aim(float angle) {
-        dirX = -Curves.sin(angle);
-        dirY = Curves.cos(angle);
-        dirZ = 0.12f;
-        float length = (float) Math.sqrt(dirX * dirX + dirY * dirY + dirZ * dirZ);
-        dirX /= length;
-        dirY /= length;
-        dirZ /= length;
-    }
-
-    private void sun(float r, float g, float b) {
-        sunR = r;
-        sunG = g;
-        sunB = b;
-    }
-
-    private void sky(float r, float g, float b) {
-        skyR = r;
-        skyG = g;
-        skyB = b;
-    }
-
-    private void ground(float r, float g, float b) {
-        groundR = r;
-        groundG = g;
-        groundB = b;
+        // un peu d'en haut et un peu de face : meme a contre-jour, un nuage garde du volume
+        toward.normalize().add(0f, 0.55f, 0f).sub(ahead.x * 0.35f, ahead.y * 0.35f, ahead.z * 0.35f).normalize();
     }
 }

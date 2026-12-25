@@ -1,26 +1,18 @@
 #version 330
 
-#define ONDE_PI 3.14159265
-
 // Ce qui vaut pour toute l'image ; rempli par Renderer.java, dans le meme ordre.
 layout(std140) uniform OndeFrame {
-    vec4 SunDir;      // vers le soleil (ou la lune), a : hauteur de 0 a 1
-    vec4 SunColor;    // lumiere directe
-    vec4 SkyLight;    // lumiere venue d'en haut
-    vec4 GroundLight; // lumiere renvoyee par le sol
-    vec4 Haze;        // couleur du lointain, a : distance en blocs ou il gagne
+    vec4 Sun;         // d'ou vient la lumiere ; a : 1 en plein jour, 0 la nuit
+    vec4 Haze;        // couleur du lointain ; a : distance en blocs ou il gagne
     vec4 DepthInfo;   // a, b : distance = b / (a + profondeur)
-    vec4 Screen;      // largeur et hauteur de la cible, et leurs inverses
-    vec4 Clock;       // secondes, exposition, eblouissement, part de l'ecran calculee
     vec4 FarInfo;     // le relief lointain : a, b, sa profondeur vide, et 1 s'il existe (2 : son image est connue)
     vec4 Fade;        // ou le relief du jeu s'efface : debut, fin, mesures a plat (0) ou a vol d'oiseau (1)
     vec4 Murk;        // le brouillard epais, dans l'eau ou le Nether : debut, fin
-    vec4 Soak;        // la fumee ou la camera est prise : couleur, epaisseur
     vec4 CamUp;
     vec4 CamForward;
+    vec4 CamGrain;    // la place de la camera dans son bloc
     vec4 Lights[16];  // deux par lumiere : place et portee ; couleur
-    vec4 Shocks[16];  // deux par onde : place et rayon ; epaisseur, force, blancheur
-    ivec4 Counts;     // lumieres, ondes
+    ivec4 Counts;     // lumieres
 };
 
 // Ce que le brouillard epais cache a cette distance, de 0 a 1.
@@ -43,4 +35,9 @@ vec3 onde_decor(float depth, float far, float paint, vec3 ray) {
     // Distant Horizons n'estompe rien la ou lui-meme n'a rien peint
     float gone = FarInfo.w > 1.5 && paint <= 0.0 ? 0.0 : smoothstep(Fade.x, Fade.y, dist);
     return vec3(front, back, gone);
+}
+
+// La profondeur d'un point a cette distance ; au-dela du plan lointain, juste devant le ciel.
+float onde_depth(float along) {
+    return along > 1.0e8 ? 0.0 : clamp(DepthInfo.y / along - DepthInfo.x, 1.0e-7, 1.0);
 }
