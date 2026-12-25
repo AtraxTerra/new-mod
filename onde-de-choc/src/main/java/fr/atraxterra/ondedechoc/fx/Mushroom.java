@@ -70,6 +70,8 @@ public final class Mushroom extends Effect {
     private final float smokeG;
     private final float smokeB;
     private @Nullable CompletableFuture<Ground.Relief> relief;
+    /** Le fond du cratere, puis le pied de la tige qui le rejoint. */
+    private float deep;
     private float pit;
     private float pitBefore;
     private boolean struck;
@@ -93,6 +95,7 @@ public final class Mushroom extends Effect {
             this.relief = Flywheel.relief(x, z, reach);
         }
         this.base = ground.near() ? ground.floor - (float) y : 0f;
+        this.deep = base;
         this.pit = base;
         this.pitBefore = base;
         float rain = level.getBiome(net.minecraft.core.BlockPos.containing(x, y, z)).value().getModifiedClimateSettings().downfall();
@@ -294,10 +297,28 @@ public final class Mushroom extends Effect {
             relief = null;
         }
         pitBefore = pit;
-        if (age % 10 == 0 && Ground.loaded(level, (int) Math.floor(x), (int) Math.floor(z))) {
-            float now = level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z)) - (float) y;
-            pit = Math.max(Math.min(now, base), base - 45f * unit);
+        if (age % 10 == 0) {
+            deep = Curves.clamp(bottom() - (float) y, base - 45f * unit, base);
         }
+        // le cratere apparait d'un coup ; la tige, elle, y descend en douceur
+        pit += (deep - pit) * 0.10f;
+    }
+
+    /**
+     * Ou pose le pied de la tige, a mesure que le cratere se creuse. On regarde aussi autour du
+     * centre : dans un cratere que la mer remplit, il reste un puits a sec sous la surface.
+     */
+    private float bottom() {
+        int step = Math.max(2, Math.round(9f * unit));
+        float top = Float.NEGATIVE_INFINITY;
+        for (int i = 0; i < 5; i++) {
+            int bx = (int) Math.floor(x) + (i == 1 ? step : i == 2 ? -step : 0);
+            int bz = (int) Math.floor(z) + (i == 3 ? step : i == 4 ? -step : 0);
+            if (Ground.loaded(level, bx, bz)) {
+                top = Math.max(top, level.getHeight(Heightmap.Types.MOTION_BLOCKING, bx, bz));
+            }
+        }
+        return top == Float.NEGATIVE_INFINITY ? (float) y + pit : top;
     }
 
     @Override
@@ -443,7 +464,7 @@ public final class Mushroom extends Effect {
         if (show <= 0f || !ground.near()) {
             return;
         }
-        float foot = Curves.mix(pitBefore, pit, 0.5f);
+        float foot = Curves.mix(pitBefore, pit, Curves.unit(t * 20f - this.age));
         float head = high - thick * 0.30f;
         float tall = Math.max(head - foot, 1f);
         float age = Curves.unit(t / life);
