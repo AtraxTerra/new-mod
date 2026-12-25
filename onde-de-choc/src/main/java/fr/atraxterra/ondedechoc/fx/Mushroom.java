@@ -90,7 +90,7 @@ public final class Mushroom extends Effect {
         this.deep = base;
         this.pit = base;
         this.pitBefore = base;
-        this.soil = new float[]{ground.r, ground.g, ground.b};
+        this.soil = ground.water ? new float[]{0.70f, 0.76f, 0.80f} : new float[]{ground.r, ground.g, ground.b};
         this.young = switch (fire) {
             case BALE -> new float[]{0.46f, 0.54f, 0.40f};
             case DIGAMMA -> new float[]{0.30f, 0.17f, 0.16f};
@@ -336,7 +336,7 @@ public final class Mushroom extends Effect {
             float out = unit * (14f + 100f * dust.out * Curves.drag(t - 0.1f * pace, 0.20f / pace));
             float py = ground.height(dust.angle, out) - (float) y;
             frame.reels.add(Film.DUST, ox + Curves.cos(dust.angle) * out, oy + py, oz + Curves.sin(dust.angle) * out, 13f * unit * dust.size, 0.3f + s, dust.flip,
-                    windX * t * 0.2f, windZ * t * 0.2f, soil, soil, 0.55f * Curves.smooth(0.1f, 0.7f * pace, t) * (1f - Curves.smooth(1.5f, 3.2f, s)) * ending, 0f, fire, 1f, 0f);
+                    windX * t * 0.2f, windZ * t * 0.2f, soil, soil, 0.55f * ground.cover(dust.angle, out) * Curves.smooth(0.1f, 0.7f * pace, t) * (1f - Curves.smooth(1.5f, 3.2f, s)) * ending, 0f, fire, 1f, 0f);
         }
     }
 
@@ -354,7 +354,7 @@ public final class Mushroom extends Effect {
             }
             float py = ground.height(dust.angle, out) - (float) y;
             frame.reels.add(Film.DUST, ox + Curves.cos(dust.angle) * out, oy + py, oz + Curves.sin(dust.angle) * out, (1.8f + 3.6f * old) * dust.size * Curves.clamp(unit, 0.35f, 1.6f),
-                    0.30f + 1.6f * old * dust.speed, dust.flip, 0f, 0f, soil, soil, 0.50f * (1f - old) * (1f - old), 0f, fire, 1f, 0f);
+                    0.30f + 1.6f * old * dust.speed, dust.flip, 0f, 0f, soil, soil, 0.50f * ground.cover(dust.angle, out) * (1f - old) * (1f - old), 0f, fire, 1f, 0f);
         }
     }
 

@@ -15,7 +15,7 @@ Menu Mods → Onde de Choc → Configuration, ou `config/ondedechoc-client.toml`
 
 - `explosions`, `nucleaire`, `energie`, `jeu` : les explosions à refaire. `jeu`, ce sont la TNT et les creepers.
 - `lumiere` : la lueur du feu sur le sol.
-- `leger` : des films deux fois moins nets, qui prennent @LEGER@ Mo de mémoire vidéo au lieu de @PLEIN@.
+- `leger` : des films deux fois moins nets, qui prennent 110 Mo de mémoire vidéo au lieu de 370.
 - `eclair` : la force de l'éclair blanc, en %. Mettre 0 en cas de sensibilité aux lumières vives.
 - `secousse`, `fumee` : la force des secousses et la durée de la fumée, en %.
 

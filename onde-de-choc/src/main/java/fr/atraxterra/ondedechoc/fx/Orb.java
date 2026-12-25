@@ -242,7 +242,7 @@ public final class Orb extends Effect {
             float out = radius * (0.5f + 2.1f * dusts[i + 1] * Curves.drag(since, 1.5f));
             float up = ground.height(dusts[i], out) - (float) y;
             frame.reels.add(Film.DUST, ox + Curves.cos(dusts[i]) * out, oy + up, oz + Curves.sin(dusts[i]) * out, (0.8f + radius * 0.24f) * dusts[i + 2],
-                    0.12f + s, dusts[i + 3] < 0.5f, 0f, 0f, soil, soil, 0.75f * (1f - Curves.smooth(1.0f, 3.0f, s)), 0f, fire, 1f, 0f);
+                    0.12f + s, dusts[i + 3] < 0.5f, 0f, 0f, soil, soil, 0.60f * ground.cover(dusts[i], out) * (1f - Curves.smooth(1.0f, 3.0f, s)), 0f, fire, 1f, 0f);
         }
     }
 }

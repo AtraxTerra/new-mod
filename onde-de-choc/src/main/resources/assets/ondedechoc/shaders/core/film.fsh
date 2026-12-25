@@ -47,9 +47,9 @@ vec3 glow(float heat, float row) {
     float t = 0.30 + 0.80 * heat;
     vec3 hot = exp(10.06 * vec3(1.0, 1.150, 1.383) * (1.0 - 1.0 / t)) * vec3(1.0, 0.50, 0.16) * 24.0;
     if (row > 0.5) {
-        // les feux de NTM qui n'existent pas dans la nature : la meme intensite, une autre couleur
-        vec3 tone = texture(Palette, vec2(clamp(0.30 + 0.66 * heat, 0.0, 0.99), (row + 0.5) / 16.0)).rgb;
-        hot = tone * tone * hot.r * 1.5;
+        // les feux de NTM qui n'existent pas dans la nature : une autre couleur, et pas d'eblouissement qui la noierait
+        vec3 tone = texture(Palette, vec2(clamp(0.28 + 0.56 * heat, 0.0, 0.99), (row + 0.5) / 16.0)).rgb;
+        hot = tone * tone * 3.4 * (1.0 - exp(-hot.r * 0.6));
     }
     return hot;
 }
@@ -65,7 +65,7 @@ void main() {
     // sous le niveau du sol, le reflet de ce qui est dessus, qui s'efface en descendant ;
     // la derniere rangee avant le sol est a moitie vide : on passe par-dessus
     float up = aloft ? p.y : abs(p.y) + 0.007;
-    float sunk = aloft ? 1.0 : 1.0 - max(smoothstep(0.05, 0.23, -p.y), smoothstep(2.0, 10.0, -p.y * 2.0 * half_));
+    float sunk = aloft ? 1.0 : 1.0 - max(smoothstep(0.03, 0.18, -p.y), smoothstep(1.0, 5.0, -p.y * 2.0 * half_));
     vec2 ua = vec2(p.x * crop.x + 0.5, up * crop.x - crop.w);
     vec2 ub = vec2(p.x * crop.y + 0.5, up * crop.y - crop.w);
     // chaque image glisse vers l'autre le long de son mouvement, au lieu de se fondre sur place
@@ -102,6 +102,11 @@ void main() {
     vec3 decor = texture(Decor, gl_FragCoord.xy * Screen.zw).rgb;
     vec2 open = clamp((decor.xy - along + deep) / soft, 0.0, 1.0);
     float seen = smoothstep(0.0, 1.0, mix(open.x, open.y, decor.z)) * clamp((along - 0.4) / (half_ * 0.2 + 0.6), 0.0, 1.0) * smoke.a;
+
+    if (dust.a <= 0.0 && FarInfo.w < 0.5) {
+        // la poussiere s'efface avec le terrain au bord du monde charge, sinon elle flotterait dans le ciel
+        seen *= 1.0 - smoothstep(Fade.x - half_, Fade.y - half_, max(length(world.xz), abs(world.y)));
+    }
 
     float dist = length(world.xyz);
     float far = max(0.60 * (1.0 - exp(-dist / Haze.a)), onde_murk(dist));

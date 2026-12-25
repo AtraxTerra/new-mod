@@ -63,7 +63,7 @@ public final class Blast extends Effect {
         this.life = 6.4f * pace * Settings.share(Settings.LINGER);
         this.ground = new Ground(level, x, y, z, radius * 1.3f + 1f, radius * 3.4f, radius > 7f ? 48 : 24, radius > 7f ? 16 : 10);
         this.wet = ground.drowned;
-        this.soil = new float[]{ground.r, ground.g, ground.b};
+        this.soil = ground.water ? SPRAY : new float[]{ground.r, ground.g, ground.b};
         Rng rng = new Rng(Double.doubleToLongBits(x * 31 + y) ^ Double.doubleToLongBits(z) ^ level.getGameTime());
         this.seed = rng.unit();
         this.film = rng.unit() < 0.55f ? Film.FIRE : Film.BURST;
@@ -273,9 +273,8 @@ public final class Blast extends Effect {
             }
             float out = radius * (0.45f + 1.95f * dusts[i + 1] * Curves.drag(t, 2.4f / pace));
             float py = ground.height(dusts[i], out) - (float) y;
-            float[] color = wet || ground.water ? SPRAY : soil;
             frame.reels.add(Film.DUST, ox + Curves.cos(dusts[i]) * out, oy + py, oz + Curves.sin(dusts[i]) * out, radius * 0.36f * dusts[i + 2],
-                    0.12f + s * 0.95f, dusts[i + 3] < 0.5f, 0f, 0f, color, color, (wet ? 0.35f : 0.60f) * (1f - Curves.smooth(1.0f, 3.2f, s)), 0f, fire, sky, lamp);
+                    0.12f + s * 0.95f, dusts[i + 3] < 0.5f, 0f, 0f, soil, soil, (ground.water ? 0.32f : 0.60f) * ground.cover(dusts[i], out) * (1f - Curves.smooth(1.0f, 3.2f, s)), 0f, fire, sky, lamp);
         }
     }
 

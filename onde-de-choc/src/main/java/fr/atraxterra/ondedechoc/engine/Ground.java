@@ -31,6 +31,8 @@ public final class Ground {
     private final int ways;
     private final int rings;
     private final float[] heights;
+    /** Ce qui reste de la poussiere a cet endroit : une falaise la disperse. */
+    private final float[] covers;
     private final double x;
     private final double z;
     /** Sous terre, le sol est celui de la salle, pas celui de la surface. */
@@ -50,6 +52,7 @@ public final class Ground {
         this.ways = ways;
         this.rings = rings;
         this.heights = new float[ways * rings];
+        this.covers = new float[ways * rings];
         this.x = x;
         this.z = z;
         Vec3 from = new Vec3(x, y + 0.6, z);
@@ -115,9 +118,11 @@ public final class Ground {
             return;
         }
         partial = false;
+        float step = reach / rings;
         for (int way = 0; way < ways; way++) {
             float angle = way * (float) (Math.PI * 2 / ways);
             float last = floor;
+            float cover = 1f;
             for (int ring = 0; ring < rings; ring++) {
                 float out = reach * (ring + 1) / rings;
                 int bx = (int) Math.floor(x + Curves.cos(angle) * out);
@@ -132,9 +137,13 @@ public final class Ground {
                         partial = true;
                     }
                 }
-                // la poussiere passe les bosses, pas les falaises
-                last = Curves.clamp(height, last - out / rings * 3f - 2f, last + out / rings * 1.5f + 2f);
+                // la poussiere devale les pentes et passe les bosses, pas les falaises
+                last = Curves.clamp(height, last - step * 1.6f - 2f, last + step * 0.8f + 2f);
                 heights[way * rings + ring] = last;
+                if (last - height > 2.5f) {
+                    cover *= 0.35f;
+                }
+                covers[way * rings + ring] = cover;
             }
         }
     }
@@ -160,6 +169,15 @@ public final class Ground {
         int ring = (int) Math.floor(r);
         float along = r - ring;
         return Curves.mix(at(way, ring, along), at(way + 1, ring, along), turn);
+    }
+
+    /** La part de la poussiere qui arrive jusque-la, de 0 a 1. */
+    public float cover(float angle, float far) {
+        if (Float.isNaN(floor)) {
+            return 0f;
+        }
+        int way = Math.floorMod(Math.round(angle / (float) (Math.PI * 2) * ways), ways);
+        return covers[way * rings + Math.clamp(Math.round(far / reach * rings - 1f), 0, rings - 1)];
     }
 
     private float at(int way, int ring, float along) {
