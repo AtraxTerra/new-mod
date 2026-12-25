@@ -37,6 +37,7 @@ public final class Orb extends Effect {
     private final Fire fire;
     private final boolean rainbow;
     private final Ground ground;
+    private final float[] soil;
     private final float[] sparks;
     private final float[] dusts;
     private boolean burst;
@@ -59,6 +60,7 @@ public final class Orb extends Effect {
         this.fire = fire;
         this.rainbow = rainbow;
         this.ground = new Ground(level, x, y, z, radius + 4f, radius * 4f, 48, 16);
+        this.soil = Tones.soil(ground);
         Rng rng = new Rng(Double.doubleToLongBits(x * 13 + z) ^ Double.doubleToLongBits(y));
         sparks = new float[Math.round(Curves.clamp(30 + radius * 1.5f, 30, 110)) * SPARK];
         for (int i = 0; i < sparks.length; i += SPARK) {
@@ -236,13 +238,12 @@ public final class Orb extends Effect {
     }
 
     private void drawDust(Frame frame, float since, float ox, float oy, float oz) {
-        float[] soil = {ground.r, ground.g, ground.b};
         for (int i = 0; i < dusts.length; i += DUST) {
             float s = since / Math.max(1f, (float) Math.sqrt(radius / 9f)) * dusts[i + 4];
-            float out = radius * (0.5f + 2.1f * dusts[i + 1] * Curves.drag(since, 1.5f));
+            float out = radius * (0.5f + 1.35f * dusts[i + 1] * Curves.drag(since, 1.5f));
             float up = ground.height(dusts[i], out) - (float) y;
             frame.reels.add(Film.DUST, ox + Curves.cos(dusts[i]) * out, oy + up, oz + Curves.sin(dusts[i]) * out, (0.8f + radius * 0.24f) * dusts[i + 2],
-                    0.12f + s, dusts[i + 3] < 0.5f, 0f, 0f, soil, soil, 0.60f * ground.cover(dusts[i], out) * (1f - Curves.smooth(1.0f, 3.0f, s)), 0f, fire, 1f, 0f);
+                    0.12f + s, dusts[i + 3] < 0.5f, 0f, 0f, soil, soil, (ground.water ? 0.28f : 0.50f) * ground.cover(dusts[i], out) * (1f - Curves.smooth(1.0f, 3.0f, s)), 0f, fire, 1f, 0f);
         }
     }
 }

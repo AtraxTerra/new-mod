@@ -37,9 +37,9 @@ vec2 cell(vec2 at, float n) {
 
 // rien ne s'arrete net au bord du cadre ; la poussiere, plus diffuse, s'y efface de plus loin
 float within(vec2 at) {
-    float edge = dust.a > 0.0 ? 0.04 : 0.14;
+    float edge = dust.a > 0.0 ? 0.04 : 0.28;
     float foot = reel.z > 1.5 ? smoothstep(0.0, edge, at.y) : 1.0;
-    return smoothstep(0.0, edge, min(at.x, 1.0 - at.x)) * smoothstep(0.0, edge, 1.0 - at.y) * foot;
+    return smoothstep(0.0, edge, min(at.x, 1.0 - at.x)) * smoothstep(0.0, min(edge, 0.12), 1.0 - at.y) * foot;
 }
 
 // le corps noir : le rouge, puis le vert, puis le bleu, chacun a son rythme
@@ -65,7 +65,8 @@ void main() {
     // sous le niveau du sol, le reflet de ce qui est dessus, qui s'efface en descendant ;
     // la derniere rangee avant le sol est a moitie vide : on passe par-dessus
     float up = aloft ? p.y : abs(p.y) + 0.007;
-    float sunk = aloft ? 1.0 : 1.0 - max(smoothstep(0.03, 0.18, -p.y), smoothstep(1.0, 5.0, -p.y * 2.0 * half_));
+    float bowl = -p.y / sqrt(max(1.0 - place.x * place.x, 0.04));
+    float sunk = aloft ? 1.0 : 1.0 - max(smoothstep(0.0, 0.18, bowl), smoothstep(0.0, 5.0, bowl * 2.0 * half_));
     vec2 ua = vec2(p.x * crop.x + 0.5, up * crop.x - crop.w);
     vec2 ub = vec2(p.x * crop.y + 0.5, up * crop.y - crop.w);
     // chaque image glisse vers l'autre le long de son mouvement, au lieu de se fondre sur place

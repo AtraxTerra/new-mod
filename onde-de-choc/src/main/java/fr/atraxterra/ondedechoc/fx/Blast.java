@@ -31,7 +31,6 @@ public final class Blast extends Effect {
     private static final int DUST = 5;
     private static final int SPARK = 5;
     private static final float[] SOOT = {0.375f, 0.35f, 0.33f};
-    private static final float[] SPRAY = {0.70f, 0.76f, 0.80f};
 
     private final float radius;
     /** L'echelle de temps : une grosse explosion se deploie plus lentement (la meme loi que pour une chute). */
@@ -63,7 +62,7 @@ public final class Blast extends Effect {
         this.life = 6.4f * pace * Settings.share(Settings.LINGER);
         this.ground = new Ground(level, x, y, z, radius * 1.3f + 1f, radius * 3.4f, radius > 7f ? 48 : 24, radius > 7f ? 16 : 10);
         this.wet = ground.drowned;
-        this.soil = ground.water ? SPRAY : new float[]{ground.r, ground.g, ground.b};
+        this.soil = Tones.soil(ground);
         Rng rng = new Rng(Double.doubleToLongBits(x * 31 + y) ^ Double.doubleToLongBits(z) ^ level.getGameTime());
         this.seed = rng.unit();
         this.film = rng.unit() < 0.55f ? Film.FIRE : Film.BURST;
@@ -210,8 +209,8 @@ public final class Blast extends Effect {
         float leanZ = windZ * t * Curves.unit(t / pace) * 1.6f;
         if (wet) {
             float s = t / pace * 0.9f;
-            frame.reels.add(Film.DIRT, ox, foot, oz, radius * 1.15f, s, flip, 0f, 0f, SPRAY, SPRAY, 0.95f * (1f - Curves.smooth(1.4f, 3.3f, s)), 0f, fire, sky, lamp);
-            frame.reels.add(Film.DIRT, ox, foot, oz, radius * 0.8f, s * 1.1f, !flip, 0f, 0f, SPRAY, SPRAY, 0.85f * (1f - Curves.smooth(1.4f, 3.3f, s)), 0f, fire, sky, lamp);
+            frame.reels.add(Film.DIRT, ox, foot, oz, radius * 1.15f, s, flip, 0f, 0f, soil, soil, 0.95f * (1f - Curves.smooth(1.4f, 3.3f, s)), 0f, fire, sky, lamp);
+            frame.reels.add(Film.DIRT, ox, foot, oz, radius * 0.8f, s * 1.1f, !flip, 0f, 0f, soil, soil, 0.85f * (1f - Curves.smooth(1.4f, 3.3f, s)), 0f, fire, sky, lamp);
         } else {
             drawFire(frame, t, ox, foot, oz, ending, leanX, leanZ);
         }

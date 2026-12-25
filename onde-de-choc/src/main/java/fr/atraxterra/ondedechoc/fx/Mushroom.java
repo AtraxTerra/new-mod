@@ -90,7 +90,7 @@ public final class Mushroom extends Effect {
         this.deep = base;
         this.pit = base;
         this.pitBefore = base;
-        this.soil = ground.water ? new float[]{0.70f, 0.76f, 0.80f} : new float[]{ground.r, ground.g, ground.b};
+        this.soil = Tones.soil(ground);
         this.young = switch (fire) {
             case BALE -> new float[]{0.46f, 0.54f, 0.40f};
             case DIGAMMA -> new float[]{0.30f, 0.17f, 0.16f};

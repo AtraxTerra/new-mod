@@ -2,7 +2,7 @@
 # produire.sh [film...] : calcule, filme et range les explosions du mod (voir LISEZMOI.md)
 set -e
 cd "$(dirname "$0")"
-OUT=../../src/main/resources/assets/ondedechoc/films
+OUT=${OUT:-../../src/main/resources/assets/ondedechoc/films}
 TMP=${TMPDIR:-/tmp}/ondedechoc
 mkdir -p "$TMP"
 g++ -O3 -march=native -ffast-math -fopenmp explosion.cpp -o "$TMP/explosion"
