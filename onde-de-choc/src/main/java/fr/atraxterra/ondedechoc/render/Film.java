@@ -1,5 +1,6 @@
 package fr.atraxterra.ondedechoc.render;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.GpuFormat;
@@ -73,7 +74,6 @@ public enum Film {
     private static final class Sheet {
         private final List<ByteBuffer> levels = new ArrayList<>();
         private int width;
-        private GpuFormat format = GpuFormat.RGBA8_UNORM;
         private @Nullable GpuTexture texture;
         private @Nullable GpuTextureView view;
         private int level;
@@ -85,16 +85,15 @@ public enum Film {
 
         private int send(int budget) {
             if (texture == null) {
-                texture = RenderSystem.getDevice().createTexture("Onde de Choc / film", USAGE, format, width, width, 1, levels.size());
+                texture = RenderSystem.getDevice().createTexture("Onde de Choc / film", USAGE, GpuFormat.RGBA8_UNORM, width, width, 1, levels.size());
                 view = RenderSystem.getDevice().createTextureView(texture);
             }
-            int bytes = format == GpuFormat.RGBA8_UNORM ? 4 : 2;
             while (level < levels.size() && budget > 0) {
                 int across = width >> level;
-                int rows = Math.clamp(budget / (across * bytes), 1, across - row);
-                ByteBuffer part = levels.get(level).slice(row * across * bytes, rows * across * bytes);
+                int rows = Math.clamp(budget / (across * 4), 1, across - row);
+                ByteBuffer part = levels.get(level).slice(row * across * 4, rows * across * 4);
                 RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture, part, level, 0, 0, row, across, rows);
-                budget -= rows * across * bytes;
+                budget -= rows * across * 4;
                 row += rows;
                 if (row >= across) {
                     row = 0;
@@ -242,13 +241,10 @@ public enum Film {
     }
 
     private static float[] floats(JsonObject json, String name) {
-        return toFloats(json.getAsJsonArray(name).asList().stream().mapToDouble(e -> e.getAsDouble()).toArray());
-    }
-
-    private static float[] toFloats(double[] from) {
-        float[] out = new float[from.length];
+        JsonArray from = json.getAsJsonArray(name);
+        float[] out = new float[from.size()];
         for (int i = 0; i < out.length; i++) {
-            out[i] = (float) from[i];
+            out[i] = from.get(i).getAsFloat();
         }
         return out;
     }

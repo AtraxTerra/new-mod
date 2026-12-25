@@ -174,10 +174,10 @@ public final class Renderer {
                 pass.draw(3, 1, 0, 0);
             }
         }
-        if (films + glows > 0) {
-            if (films > 0) {
-                FILMS.write(FRAME.reels.floats, FRAME.reels.ints, films);
-            }
+        if (films > 0) {
+            FILMS.write(FRAME.reels.floats, FRAME.reels.ints, films);
+        }
+        if (drawn > 0) {
             try (RenderPass pass = encoder.createRenderPass(() -> "Onde de Choc / films", smoke.getColorTextureView(), Optional.of(NOTHING))) {
                 if (films > 0) {
                     pass.setPipeline(Pipelines.FILMS);
@@ -186,6 +186,8 @@ public final class Renderer {
                     FILMS.rotate();
                 }
             }
+        }
+        if (films + glows > 0) {
             if (glows > 0) {
                 motePass(encoder, "halos", smoke.getColorTextureView(), Pipelines.GLOWS, frame, transforms, GLOWS, FRAME.glows);
             }
@@ -232,6 +234,9 @@ public final class Renderer {
         try (RenderPass pass = encoder.createRenderPass(() -> "Onde de Choc / " + name, target, Optional.empty())) {
             pass.setPipeline(pipeline);
             bindMatter(pass, frame, transforms);
+            if (pipeline == Pipelines.SPARKS) {
+                pass.bindTexture("Smoke", smoke.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+            }
             pass.setVertexBuffer(0, batch.slice(0, count));
             pass.draw(6, count, 0, 0);
         }

@@ -23,8 +23,15 @@ def sheet(get,div=1):
         o[i//side*W:i//side*W+a.shape[0],i%side*W:i%side*W+W]=a
     return o
 def save(name,a,qq=q): Image.fromarray((np.clip(a,0,1)*255+.5).astype('u1'),'L').save(f'{out}/{name}.jpg',quality=qq,optimize=True)
+# FLOU : les flammes froides gardent des stries de la largeur d'une cellule ; un flou d'autant de pixels les fond
+def blur(a):
+    s=float(os.environ.get('FLOU',0))
+    if s<=0: return a
+    r=int(3*s+1); k=np.exp(-.5*(np.arange(-r,r+1)/s)**2); k/=k.sum()
+    for axis in (0,1): a=sum(k[j+r]*np.roll(a,j,axis) for j in range(-r,r+1))
+    return a
 def heat(d,i): # temperature equivalente du rayonnement, de 0 (660 K) a 1 (2420 K)
-    E=np.maximum(d[...,7],1e-9); T=C2/(C2-np.log(E)); return np.clip((T-.30)/.80,0,1)
+    E=np.maximum(blur(np.array(d[...,7])),1e-9); T=C2/(C2-np.log(E)); return np.clip((T-.30)/.80,0,1)
 save('opacite',sheet(lambda d,i:d[...,6]*flat(i))); save('chaleur',sheet(heat))
 enc=lambda k:(lambda d,i:np.sqrt(np.clip(d[...,k]*flat(i),0,1)))
 save('haut',sheet(enc(1))); save('face',sheet(enc(2)))

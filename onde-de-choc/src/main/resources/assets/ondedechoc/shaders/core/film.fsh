@@ -35,10 +35,11 @@ vec2 cell(vec2 at, float n) {
     return (c + vec2(at.x, 1.0 - at.y)) / crop.z;
 }
 
-// rien ne s'arrete net au bord du cadre
+// rien ne s'arrete net au bord du cadre ; la poussiere, plus diffuse, s'y efface de plus loin
 float within(vec2 at) {
-    float foot = reel.z > 1.5 ? smoothstep(0.0, 0.04, at.y) : 1.0;
-    return smoothstep(0.0, 0.04, min(at.x, 1.0 - at.x)) * smoothstep(0.0, 0.04, 1.0 - at.y) * foot;
+    float edge = dust.a > 0.0 ? 0.04 : 0.14;
+    float foot = reel.z > 1.5 ? smoothstep(0.0, edge, at.y) : 1.0;
+    return smoothstep(0.0, edge, min(at.x, 1.0 - at.x)) * smoothstep(0.0, edge, 1.0 - at.y) * foot;
 }
 
 // le corps noir : le rouge, puis le vert, puis le bleu, chacun a son rythme

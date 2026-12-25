@@ -4,6 +4,9 @@
 
 uniform sampler2D Palette; // une ligne par feu, du froid au blanc
 uniform sampler2D Decor;   // mesure par decor.fsh
+#ifdef SHARP
+uniform sampler2D Smoke;   // les films de cette image
+#endif
 
 in vec2 corner;
 in vec3 world;
@@ -52,6 +55,10 @@ void main() {
         float across = 1.0 - abs(corner.x);
         float along = smoothstep(-1.0, 0.7, corner.y) * smoothstep(1.0, 0.8, corner.y);
         float a = across * across * along * tint.a * clear(0.2);
+#ifdef SHARP
+        // on ne sait pas laquelle est devant : une fumee epaisse cache presque toute l'etincelle
+        a *= 1.0 - 0.88 * clamp(texture(Smoke, gl_FragCoord.xy / vec2(textureSize(Decor, 0))).a, 0.0, 1.0);
+#endif
         put(fire(heat) * a * (1.2 + 3.0 * heat), 0.0);
     } else {
         vec2 p = abs(corner);

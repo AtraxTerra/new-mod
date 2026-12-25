@@ -59,13 +59,13 @@ public final class Pipelines {
             .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA), HDR, ColorTargetState.WRITE_ALL))
             .build();
 
-    static final RenderPipeline GLOWS = base("glows", "mote", "mote", motes())
+    static final RenderPipeline GLOWS = base("glows", "mote", "mote", motes().build())
             .withVertexBinding(0, MOTE)
             .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA), HDR, ColorTargetState.WRITE_ALL))
             .build();
 
     /** Les etincelles et les cendres : a meme l'ecran. */
-    static final RenderPipeline SPARKS = base("sparks", "mote", "mote", motes())
+    static final RenderPipeline SPARKS = base("sparks", "mote", "mote", motes().withSampler("Smoke").build())
             .withShaderDefine("SHARP")
             .withVertexBinding(0, MOTE)
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA))
@@ -89,9 +89,9 @@ public final class Pipelines {
     private Pipelines() {
     }
 
-    private static BindGroupLayout motes() {
+    private static BindGroupLayout.Builder motes() {
         return BindGroupLayout.builder().withUniform("OndeFrame", UniformType.UNIFORM_BUFFER)
-                .withSampler("Palette").withSampler("Decor").withSampler("Lightmap").build();
+                .withSampler("Palette").withSampler("Decor").withSampler("Lightmap");
     }
 
     private static BindGroupLayout scene() {

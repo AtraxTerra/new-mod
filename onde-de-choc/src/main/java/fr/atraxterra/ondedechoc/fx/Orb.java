@@ -60,7 +60,7 @@ public final class Orb extends Effect {
         this.rainbow = rainbow;
         this.ground = new Ground(level, x, y, z, radius + 4f, radius * 4f, 48, 16);
         Rng rng = new Rng(Double.doubleToLongBits(x * 13 + z) ^ Double.doubleToLongBits(y));
-        sparks = new float[Math.round(Curves.clamp(60 + radius * 5f, 60, 320)) * SPARK];
+        sparks = new float[Math.round(Curves.clamp(30 + radius * 1.5f, 30, 110)) * SPARK];
         for (int i = 0; i < sparks.length; i += SPARK) {
             float up = rng.signed();
             float flat = (float) Math.sqrt(1f - up * up);
@@ -171,8 +171,9 @@ public final class Orb extends Effect {
             if (size > 0.05f) {
                 float[] body = {r * 0.12f, g * 0.12f, b * 0.12f};
                 boolean flip = radius * 0.013f % 1f < 0.5f;
-                float clear = ghost ? 0.30f * power : 1f;
-                float heat = (ghost ? 0.25f : 0.9f) * power;
+                // une onde electromagnetique n'est que lumiere : tres claire, mais on voit au travers
+                float clear = ghost ? 0.40f * power : 1f;
+                float heat = ghost ? 4f : 2.6f * power;
                 float turn = t * 1.6f;
                 Fire first = rainbow ? RAINBOW[(int) turn % RAINBOW.length] : fire;
                 frame.reels.ball(Film.PLASMA, ox, oy, oz, size * tremble, boil(t, size), flip, body, clear, heat, first);
@@ -183,9 +184,6 @@ public final class Orb extends Effect {
                 frame.glows.glow(ox, oy, oz, size * 2.2f, tone, 0.12f * power);
             }
             frame.light(x, y, z, size, tone, 7f * power);
-            if (!ghost) {
-                drawPull(frame, t, ox, oy, oz, size, closing);
-            }
             return;
         }
 
@@ -216,26 +214,9 @@ public final class Orb extends Effect {
         return s < length ? s : 2f * length - s;
     }
 
-    /** Pendant l'effondrement, l'air est aspire : des traits filent vers le centre. */
-    private void drawPull(Frame frame, float t, float ox, float oy, float oz, float size, float closing) {
-        float show = driver != null ? Curves.smooth(0.3f, 1f, size / radius) + closing : Curves.smooth(rise * 0.35f, rise, t);
-        if (show <= 0f) {
-            return;
-        }
-        for (int i = 0; i < sparks.length; i += SPARK * 2) {
-            float way = sparks[i + 4] + t * (0.9f + sparks[i + 3]) * (0.6f + 2f * closing);
-            way -= (float) Math.floor(way);
-            float far = size + radius * 1.1f * (1f - way) * (1f - way) + 0.5f;
-            float thin = 0.02f + radius * 0.0016f;
-            float fade = Curves.unit(show) * Curves.unit(way * 4f) * 0.9f;
-            frame.sparks.streak(ox + sparks[i] * far, oy + sparks[i + 1] * far, oz + sparks[i + 2] * far, thin, Curves.clamp(radius * 0.09f / thin, 3f, 60f),
-                    -sparks[i], -sparks[i + 1], -sparks[i + 2], 0.55f + 0.3f * way, fade, fire);
-        }
-    }
-
     private void drawSparks(Frame frame, float since, float ox, float oy, float oz) {
         for (int i = 0; i < sparks.length; i += SPARK) {
-            float end = tail * (0.30f + 0.70f * sparks[i + 4]);
+            float end = Math.min(tail, 1.8f) * (0.30f + 0.70f * sparks[i + 4]);
             if (since > end) {
                 continue;
             }
@@ -249,8 +230,8 @@ public final class Orb extends Effect {
             }
             float left = 1f - since / end;
             float thin = 0.025f + radius * 0.0018f;
-            frame.sparks.streak(ox + sparks[i] * went, oy + py, oz + sparks[i + 2] * went, thin, Curves.clamp(now * 0.040f / thin, 2f, 60f), sparks[i], sparks[i + 1], sparks[i + 2],
-                    0.35f + 0.6f * left, Curves.unit(left * 2.2f) * (0.7f + 0.3f * Curves.sin(since * 55f + i)), fire);
+            frame.sparks.streak(ox + sparks[i] * went, oy + py, oz + sparks[i + 2] * went, thin, Curves.clamp(now * 0.014f / thin, 1.5f, 30f), sparks[i], sparks[i + 1], sparks[i + 2],
+                    0.32f + 0.5f * left, Curves.unit(left * 2.2f) * (0.7f + 0.3f * Curves.sin(since * 55f + i)), fire);
         }
     }
 

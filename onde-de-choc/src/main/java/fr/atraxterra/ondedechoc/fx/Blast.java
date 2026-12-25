@@ -89,7 +89,7 @@ public final class Blast extends Effect {
             dusts[i + 3] = rng.unit();
             dusts[i + 4] = rng.range(0.7f, 1.1f);
         }
-        sparks = new float[wet ? 0 : Math.round(Curves.clamp(20 + radius * 4f, 24, 110)) * SPARK];
+        sparks = new float[wet ? 0 : Math.round(Curves.clamp(20 + radius * 3f, 24, 80)) * SPARK];
         for (int i = 0; i < sparks.length; i += SPARK) {
             float up = ground.near() ? rng.range(0.05f, 1f) : rng.signed();
             float flat = (float) Math.sqrt(1f - up * up);
@@ -179,9 +179,10 @@ public final class Blast extends Effect {
 
     /** L'instant du film : a l'allure de la simulation d'abord, puis au ralenti pour que la fumee s'attarde. */
     private float film(float t) {
-        float s = t / pace;
-        float end = Film.FIRE.length();
-        float slow = 1.7f;
+        float s = t / pace + 0.03f;
+        // au-dela, la fumee sort du cadre par le haut
+        float end = ground.near() ? 4.3f : 2.8f;
+        float slow = ground.near() ? 1.7f : 1.3f;
         float rest = Math.max(life / pace - slow, 0.1f);
         return s < slow ? s : slow + (end - slow) * Curves.drag((s - slow) / rest, 1.2f) / Curves.drag(1f, 1.2f);
     }
@@ -232,7 +233,8 @@ public final class Blast extends Effect {
                 float late = s - others[i + 3];
                 // elles donnent du volume au feu, puis se fondent dans la colonne
                 float merge = 1f - Curves.smooth(1.0f, 2.2f, s);
-                if (late > 0f && merge > 0f) {
+                // le tout debut du film n'est qu'une bille blanche : a cote de l'explosion deja ouverte, elle se verrait
+                if (late > 0.075f && merge > 0f) {
                     frame.reels.add(i % 8 == 0 ? second : film, ox + others[i] * radius, foot, oz + others[i + 1] * radius, radius * others[i + 2], late,
                             (i & 4) == 0 != flip, leanX * 0.7f, leanZ * 0.7f, SOOT, soil, clear * merge, 1f, fire, sky, lamp);
                 }
@@ -300,8 +302,8 @@ public final class Blast extends Effect {
             float v = (float) Math.sqrt(vx * vx + vy * vy + vz * vz) + 0.001f;
             float thin = 0.016f + 0.005f * (float) Math.sqrt(radius);
             float left = 1f - t / end;
-            frame.sparks.streak(ox + sparks[i] * went, oy + py, oz + sparks[i + 2] * went, thin, Curves.clamp(v * 0.022f / thin, 1.5f, 40f),
-                    vx / v, vy / v, vz / v, 0.35f + 0.6f * left, Curves.unit(left * 2.5f) * (0.75f + 0.25f * Curves.sin(t * 60f + i)), fire);
+            frame.sparks.streak(ox + sparks[i] * went, oy + py, oz + sparks[i + 2] * went, thin, Curves.clamp(v * 0.013f / thin, 1.5f, 24f),
+                    vx / v, vy / v, vz / v, 0.32f + 0.46f * left, Curves.unit(left * 2.5f) * (0.75f + 0.25f * Curves.sin(t * 60f + i)), fire);
         }
     }
 }
