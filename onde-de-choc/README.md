@@ -45,21 +45,24 @@ Menu Mods → Onde de Choc → Configuration, ou `config/ondedechoc-client.toml`
 Essayé en jeu avec :
 
 - NTM NEXT 1.0.5 (CrankShaft 1.7.1) et 1.1.0 (CrankShaft 1.7.2) ;
-- Leafia 1.0.1 et NTM Space 1.0.2 : l'addon reprend le champignon de Leafia, et laisse à NTM Space son explosion dans le vide ;
+- Leafia 1.0.1 et NTM Space 1.0.2 : l'addon reprend le champignon et les sphères de Leafia, et laisse à NTM Space son explosion
+  dans le vide ;
 - Sodium 0.9.2, ImmediatelyFast 1.16.5, EntityCulling 1.12.1 ;
-- Distant Horizons 3.3.3 : la fumée passe derrière son relief, et l'éclair l'éclaire ;
+- Distant Horizons 3.3.3 : la fumée passe derrière son relief, l'éclair l'éclaire, et un champignon reste entier au bord du
+  terrain chargé ;
 - les moteurs OpenGL et Vulkan du jeu.
 
-Non essayé : Iris et ses packs de shaders.
+Non essayé : Iris et ses packs de shaders. Les essais ont été faits avec un rendu logiciel : le coût sur une vraie carte
+graphique n'a pas été mesuré. Si le jeu ralentit pendant une explosion, baisser `qualite`.
 
 Si la carte graphique refuse les shaders de l'addon, il se retire de lui-même et NTM reprend ses effets (le journal le dit).
 
 ## Comment c'est fait
 
 Chaque effet est une fonction de son âge : rien ne s'accumule, et un joueur qui arrive au milieu d'une explosion la voit telle
-qu'elle est. À chaque image, les bouffées sont placées, triées et envoyées en un seul dessin (`render/Renderer`). Le shader
-`puff` leur donne un relief, les éclaire par le soleil et par le feu, et les fond dans le décor. La fumée est calculée à part,
-à la moitié de la définition de l'écran en qualité haute, puis posée sur l'image.
+qu'elle est. À chaque image, le décor est mesuré une fois (`decor`), puis les bouffées sont placées, triées et envoyées en un
+seul dessin (`render/Renderer`). Le shader `puff` leur donne un relief, les éclaire par le soleil et par le feu, et les fond dans
+le décor. La fumée est calculée à part, à la moitié de la définition de l'écran en qualité haute, puis posée sur l'image.
 
 Aucune image n'est livrée : le relief de la fumée et les couleurs des feux sont calculés au lancement. Les sons sont fabriqués
 par `tools/sons.py` (numpy et ffmpeg).

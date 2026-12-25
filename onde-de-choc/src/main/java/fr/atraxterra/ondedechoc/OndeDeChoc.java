@@ -14,6 +14,7 @@ import fr.atraxterra.ondedechoc.render.Textures;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
@@ -46,7 +47,8 @@ public final class OndeDeChoc {
         bus.addListener(Glare::register);
 
         NeoForge.EVENT_BUS.addListener(OndeDeChoc::tick);
-        NeoForge.EVENT_BUS.addListener(Renderer::draw);
+        // en dernier : Distant Horizons estompe le bord du monde a ce meme moment, et effacerait la fumee
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, Renderer::draw);
         NeoForge.EVENT_BUS.addListener(Shake::camera);
         NeoForge.EVENT_BUS.addListener(PreviewCommand::register);
         NeoForge.EVENT_BUS.addListener(OndeDeChoc::entity);

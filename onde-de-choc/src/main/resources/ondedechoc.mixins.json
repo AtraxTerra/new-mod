@@ -12,6 +12,7 @@
     "LeafiaCloudEffectsMixin",
     "LeafiaTorexClientMixin",
     "LeafiaTorexMixin",
+    "LeafiaVacuumMixin",
     "TorexSimulations"
   ],
   "injectors": {

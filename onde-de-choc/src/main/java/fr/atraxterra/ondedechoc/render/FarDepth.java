@@ -24,6 +24,9 @@ public final class FarDepth {
         /** Null tant que rien n'est dessine. */
         @Nullable GpuTextureView depth();
 
+        /** Son image, dont l'opacite dit ou il a peint ; null si elle n'est pas connue. */
+        @Nullable GpuTextureView color();
+
         float a();
 
         float b();

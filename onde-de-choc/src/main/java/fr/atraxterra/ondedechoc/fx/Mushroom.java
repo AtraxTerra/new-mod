@@ -88,7 +88,7 @@ public final class Mushroom extends Effect {
         this.life = (15f + 60f * (float) Math.pow(scale, 0.4)) * Settings.share(Settings.LINGER);
         this.fire = fire;
         this.reach = 16f + 304f * unit;
-        this.ground = new Ground(level, x, y, z, 12f + 30f * unit, reach, 48, 20);
+        this.ground = new Ground(level, x, y, z, 12f + 30f * unit, reach, 72, 28);
         if (ground.partial() && ModList.get().isLoaded("crankshaft")) {
             this.relief = Flywheel.relief(x, z, reach);
         }

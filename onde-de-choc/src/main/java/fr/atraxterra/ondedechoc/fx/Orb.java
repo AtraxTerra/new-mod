@@ -60,7 +60,7 @@ public final class Orb extends Effect {
         this.tail = 1.4f + radius * 0.045f;
         this.fire = fire;
         this.rainbow = rainbow;
-        this.ground = new Ground(level, x, y, z, radius + 4f, radius * 4f);
+        this.ground = new Ground(level, x, y, z, radius + 4f, radius * 4f, 48, 16);
         Rng rng = new Rng(Double.doubleToLongBits(x * 13 + z) ^ Double.doubleToLongBits(y));
         float many = Settings.quality().detail;
         sparks = new float[Math.round(Curves.clamp(60 + radius * 5f, 60, 320) * many) * SPARK];
@@ -75,10 +75,11 @@ public final class Orb extends Effect {
             sparks[i + 4] = rng.unit();
             sparks[i + 5] = rng.unit();
         }
-        dusts = new float[ground.near() ? Math.round(Curves.clamp(30 + radius * 2.2f, 30, 150) * many) * DUST : 0];
+        dusts = new float[ground.near() ? Math.round(Curves.clamp(50 + radius * 5f, 50, 340) * many) * DUST : 0];
         for (int i = 0; i < dusts.length; i += DUST) {
             dusts[i] = (i / (float) dusts.length + rng.signed() * 0.02f) * 6.2832f * 3f;
-            dusts[i + 1] = rng.range(0.45f, 1f);
+            // surtout au front : la couronne doit se lire d'un trait, pas en flocons
+            dusts[i + 1] = rng.unit() < 0.72f ? rng.range(0.80f, 1f) : rng.range(0.30f, 0.80f);
             dusts[i + 2] = rng.range(0.7f, 1.35f);
             dusts[i + 3] = rng.unit();
             dusts[i + 4] = rng.range(0.6f, 1f);
@@ -263,14 +264,14 @@ public final class Orb extends Effect {
         for (int i = 0; i < dusts.length; i += DUST) {
             float end = (2.2f + tail) * dusts[i + 4];
             float out = radius * (0.5f + 2.4f * dusts[i + 1] * Curves.drag(since, 1.5f));
-            float size = (1.4f + radius * 0.16f * Curves.drag(since, 1.3f)) * dusts[i + 2];
+            float size = (1.4f + radius * 0.21f * Curves.drag(since, 1.3f)) * dusts[i + 2];
             float cosA = Curves.cos(dusts[i]);
             float sinA = Curves.sin(dusts[i]);
             float up = ground.height(dusts[i], out) - (float) y + size * 0.4f;
             float old = Curves.unit(since / end);
-            float fade = Curves.unit(since / 0.08f) * (1f - Curves.smooth(0.15f, 1f, old)) * 0.62f;
+            float fade = Curves.unit(since / 0.08f) * (1f - Curves.smooth(0.10f, 1f, old)) * 0.46f;
             float warm = lit * 0.45f;
-            frame.puffs.add(ox + cosA * out, oy + up, oz + sinA * out, size, dusts[i + 3] * 6.28f, dusts[i + 3], 0.14f + 0.6f * old, 0f,
+            frame.puffs.add(ox + cosA * out, oy + up, oz + sinA * out, size, dusts[i + 3] * 6.28f, dusts[i + 3], 0.20f + 0.6f * old, 0f,
                     Puffs.pack(ground.r, ground.g, ground.b, fade), Puffs.packSigned(cosA * 0.5f, 0.85f, sinA * 0.5f, 0.3f),
                     Puffs.pack(r * warm, g * warm, b * warm, fire.row()), Puffs.pack(1f, 0f, 0.55f, 0f));
         }

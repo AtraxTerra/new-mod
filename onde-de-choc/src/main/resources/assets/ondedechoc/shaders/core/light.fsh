@@ -8,6 +8,7 @@
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
 uniform sampler2D FarDepth;
+uniform sampler2D FarColor;
 
 in vec2 uv;
 in vec3 ray;
@@ -15,7 +16,7 @@ in vec3 ray;
 out vec4 fragColor;
 
 void main() {
-    vec3 decor = onde_decor(texture(SceneDepth, uv).r, texture(FarDepth, uv).r, ray);
+    vec3 decor = onde_decor(texture(SceneDepth, uv).r, texture(FarDepth, uv).r, texture(FarColor, uv).a, ray);
     bool beyond = decor.y < 1.0e8;
     float depth = beyond && decor.z > 0.5 ? decor.y : decor.x;
     if (depth > 1.0e8) discard;

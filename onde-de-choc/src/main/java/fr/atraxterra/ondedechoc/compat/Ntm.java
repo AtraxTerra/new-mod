@@ -87,15 +87,15 @@ public final class Ntm {
         float range;
         switch (effect) {
             case ExplosionSmall -> {
-                radius = 9f;
+                radius = 11f;
                 range = 150f;
             }
             case ExplosionStandard -> {
-                radius = 14f;
+                radius = 18f;
                 range = 200f;
             }
             case ExplosionLarge -> {
-                radius = 22f;
+                radius = 28f;
                 range = 350f;
             }
             case RBMKMush -> {
@@ -311,6 +311,10 @@ public final class Ntm {
     }
 
     // ------------------------------------------------------------------ ce que NTM ne dessine plus
+
+    public static boolean drawsEnergy() {
+        return draws(Settings.ENERGY);
+    }
 
     /** L'addon dessine-t-il cette entite a la place de NTM ? */
     public static boolean takes(Entity entity) {

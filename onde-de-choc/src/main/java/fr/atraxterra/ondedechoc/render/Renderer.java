@@ -59,8 +59,11 @@ public final class Renderer {
     private static final Heap SPARKS = new Heap("etincelles");
     private static TextureTarget scene;
     private static TextureTarget smoke;
+    /** Le decor mesure par la passe DECOR : distance, distance de ce qu'on voit derriere, part effacee. */
+    private static TextureTarget decor;
     /** Le relief lointain d'un autre mod, pour l'image en cours. */
     private static @Nullable GpuTextureView farDepth;
+    private static @Nullable GpuTextureView farColor;
     private static boolean broken;
     private static boolean checked;
 
@@ -134,6 +137,7 @@ public final class Renderer {
 
         FarDepth.Source horizon = FarDepth.source();
         farDepth = horizon == null ? null : horizon.depth();
+        farColor = farDepth == null ? null : horizon.color();
         GpuBufferSlice frame = writeFrame(state, camera, view, farDepth == null ? null : horizon);
         GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(view);
         GpuSampler near = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
@@ -151,6 +155,16 @@ public final class Renderer {
         int count = FRAME.puffs.count();
         int fine = FRAME.sparks.count();
         drawn = count + fine;
+        if (drawn > 0) {
+            try (RenderPass pass = encoder.createRenderPass(() -> "Onde de Choc / decor", decor.getColorTextureView(), Optional.empty())) {
+                pass.setPipeline(Pipelines.DECOR);
+                RenderSystem.bindDefaultUniforms(pass);
+                pass.setUniform("DynamicTransforms", transforms);
+                pass.setUniform("OndeFrame", frame);
+                bindDepths(pass, near);
+                pass.draw(3, 1, 0, 0);
+            }
+        }
         if (count > 0) {
             puffPass(encoder, "fumee", smoke.getColorTextureView(), Optional.of(NOTHING), Pipelines.PUFFS, frame, transforms, PUFFS, FRAME.puffs);
             try (RenderPass pass = encoder.createRenderPass(() -> "Onde de Choc / pose", main.getColorTextureView(), Optional.empty())) {
@@ -180,8 +194,7 @@ public final class Renderer {
             pass.setUniform("OndeFrame", frame);
             pass.bindTexture("Noise", Textures.noise(), RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR, true));
             pass.bindTexture("Palette", Textures.palette(), soft);
-            pass.bindTexture("SceneDepth", scene.getDepthTextureView(), near);
-            pass.bindTexture("FarDepth", farDepth == null ? scene.getDepthTextureView() : farDepth, near);
+            pass.bindTexture("Decor", decor.getColorTextureView(), near);
             pass.bindTexture("Lightmap", Minecraft.getInstance().gameRenderer.lightmap(), soft);
             pass.setVertexBuffer(0, buffer);
             pass.draw(6, puffs.count(), 0, 0);
@@ -202,10 +215,16 @@ public final class Renderer {
             pass.setUniform("DynamicTransforms", transforms);
             pass.setUniform("OndeFrame", frame);
             pass.bindTexture(color, scene.getColorTextureView(), colorSampler);
-            pass.bindTexture("SceneDepth", scene.getDepthTextureView(), depthSampler);
-            pass.bindTexture("FarDepth", farDepth == null ? scene.getDepthTextureView() : farDepth, depthSampler);
+            bindDepths(pass, depthSampler);
             pass.draw(3, 1, 0, 0);
         }
+    }
+
+    private static void bindDepths(RenderPass pass, GpuSampler sampler) {
+        pass.bindTexture("SceneDepth", scene.getDepthTextureView(), sampler);
+        // sans relief lointain, le shader ne lit pas ces deux-la ; il faut quand meme les fournir
+        pass.bindTexture("FarDepth", farDepth == null ? scene.getDepthTextureView() : farDepth, sampler);
+        pass.bindTexture("FarColor", farColor == null ? scene.getColorTextureView() : farColor, sampler);
     }
 
     private static void prepareTargets(RenderTarget main, float share) {
@@ -213,7 +232,13 @@ public final class Renderer {
             if (scene != null) {
                 scene.destroyBuffers();
             }
-            scene = new TextureTarget("Onde de Choc / decor", main.width, main.height, true, main.useStencil, GpuFormat.RGBA8_UNORM);
+            scene = new TextureTarget("Onde de Choc / image", main.width, main.height, true, main.useStencil, GpuFormat.RGBA8_UNORM);
+        }
+        if (decor == null || decor.width != main.width || decor.height != main.height) {
+            if (decor != null) {
+                decor.destroyBuffers();
+            }
+            decor = new TextureTarget("Onde de Choc / decor", main.width, main.height, false, Pipelines.HDR);
         }
         int width = Math.max(1, Math.round(main.width * share));
         int height = Math.max(1, Math.round(main.height * share));
@@ -235,7 +260,12 @@ public final class Renderer {
             smoke.destroyBuffers();
             smoke = null;
         }
+        if (decor != null) {
+            decor.destroyBuffers();
+            decor = null;
+        }
         farDepth = null;
+        farColor = null;
         if (FarDepth.source() != null) {
             FarDepth.source().forget();
         }
@@ -268,7 +298,7 @@ public final class Renderer {
                     .putVec4(projection.m22(), projection.m32(), 0f, 0f)
                     .putVec4(smoke.width, smoke.height, 1f / smoke.width, 1f / smoke.height)
                     .putVec4(FRAME.time, 1f, 0f, 1f)
-                    .putVec4(horizon == null ? 0f : horizon.a(), horizon == null ? 0f : horizon.b(), horizon == null ? 0f : horizon.empty(), horizon == null ? 0f : 1f)
+                    .putVec4(horizon == null ? 0f : horizon.a(), horizon == null ? 0f : horizon.b(), horizon == null ? 0f : horizon.empty(), horizon == null ? 0f : farColor == null ? 1f : 2f)
                     .putVec4(fadeStart, Math.max(fadeEnd, fadeStart + 1f), horizon == null ? 0f : 1f, 0f)
                     .putVec4(thick ? fog.environmentalStart : 0f, thick ? fog.environmentalEnd : 0f, 0f, 0f)
                     .putVec4(FRAME.puffs.soakRed(), FRAME.puffs.soakGreen(), FRAME.puffs.soakBlue(), FRAME.puffs.soak() * 0.92f)

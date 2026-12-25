@@ -23,7 +23,10 @@ public final class Ground {
     public final float r;
     public final float g;
     public final float b;
+    /** L'explosion a lieu sur l'eau. */
     public final boolean water;
+    /** Elle a lieu dans l'eau : elle n'aura pas de feu. */
+    public final boolean drowned;
     private final float reach;
     private final int ways;
     private final int rings;
@@ -57,21 +60,25 @@ public final class Ground {
         // trop loin pour connaitre le terrain : l'explosion est supposee au sol
         boolean blind = !loaded(level, under.getX(), under.getZ());
         this.floor = blind ? (float) y - 0.5f : found ? (float) hit.getLocation().y : Float.NaN;
-        this.water = level.getFluidState(BlockPos.containing(x, y, z)).is(FluidTags.WATER)
-                || found && level.getFluidState(under).is(FluidTags.WATER);
+        // la place d'une charge qui vient de sauter est encore vide : on regarde aussi au-dessus
+        this.drowned = wet(level, BlockPos.containing(x, y, z)) || wet(level, BlockPos.containing(x, y + 1, z));
 
         float red = 0;
         float green = 0;
         float blue = 0;
         int seen = 0;
+        int sea = 0;
         if (found && !blind) {
             for (int i = 0; i < 5; i++) {
                 BlockPos at = i == 0 ? under : under.relative(Direction.from2DDataValue(i - 1), 2);
-                BlockState state = level.getBlockState(at);
-                if (state.isAir()) {
-                    state = level.getBlockState(at.below());
+                // la charge depasse du sol, et ses voisins sont en l'air : on cherche ce qu'il y a dessous
+                for (int down = 0; down < 3 && level.getBlockState(at).isAir(); down++) {
+                    at = at.below();
                 }
-                int rgb = dust(level, at, state);
+                if (wet(level, at)) {
+                    sea++;
+                }
+                int rgb = dust(level, at, level.getBlockState(at));
                 if (rgb != 0) {
                     red += (rgb >> 16 & 0xFF) / 255f;
                     green += (rgb >> 8 & 0xFF) / 255f;
@@ -80,6 +87,7 @@ public final class Ground {
                 }
             }
         }
+        this.water = drowned || sea >= 3;
         this.inside = found && !blind && level.getHeight(Heightmap.Types.MOTION_BLOCKING, under.getX(), under.getZ()) > floor + 4;
         survey(level, null);
         float share = seen == 0 ? 0f : 1f / seen;
@@ -160,9 +168,13 @@ public final class Ground {
         return Curves.mix(a, heights[row + ring + 1], along);
     }
 
+    private static boolean wet(ClientLevel level, BlockPos at) {
+        return level.getFluidState(at).is(FluidTags.WATER);
+    }
+
     private static int dust(ClientLevel level, BlockPos at, BlockState state) {
         // sur l'eau, ce n'est pas de la poussiere : des embruns, presque blancs
-        if (level.getFluidState(at).is(FluidTags.WATER)) {
+        if (wet(level, at)) {
             return 0xF2F6F8;
         }
         MapColor color = state.getMapColor(level, at);

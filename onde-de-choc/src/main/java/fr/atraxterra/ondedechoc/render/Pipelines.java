@@ -34,9 +34,16 @@ public final class Pipelines {
 
     private static final BlendFunction ADD = new BlendFunction(BlendFactor.ONE, BlendFactor.ONE, BlendFactor.ZERO, BlendFactor.ONE);
 
+    /** Mesure le decor, avant que la fumee ne passe devant. */
+    static final RenderPipeline DECOR = base("decor", "full", "decor",
+            BindGroupLayout.builder().withUniform("OndeFrame", UniformType.UNIFORM_BUFFER)
+                    .withSampler("SceneDepth").withSampler("FarDepth").withSampler("FarColor").build())
+            .withColorTargetState(new ColorTargetState(Optional.empty(), HDR, ColorTargetState.WRITE_ALL))
+            .build();
+
     static final RenderPipeline PUFFS = base("puffs", "puff", "puff",
             BindGroupLayout.builder().withUniform("OndeFrame", UniformType.UNIFORM_BUFFER)
-                    .withSampler("Noise").withSampler("Palette").withSampler("SceneDepth").withSampler("FarDepth").withSampler("Lightmap").build())
+                    .withSampler("Noise").withSampler("Palette").withSampler("Decor").withSampler("Lightmap").build())
             .withVertexBinding(0, PUFF)
             .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA), HDR, ColorTargetState.WRITE_ALL))
             .build();
@@ -44,7 +51,7 @@ public final class Pipelines {
     /** Les etincelles et les cendres, trop fines pour la fumee calculee a part : a meme l'ecran. */
     static final RenderPipeline SPARKS = base("sparks", "puff", "puff",
             BindGroupLayout.builder().withUniform("OndeFrame", UniformType.UNIFORM_BUFFER)
-                    .withSampler("Noise").withSampler("Palette").withSampler("SceneDepth").withSampler("FarDepth").withSampler("Lightmap").build())
+                    .withSampler("Noise").withSampler("Palette").withSampler("Decor").withSampler("Lightmap").build())
             .withShaderDefine("SHARP")
             .withVertexBinding(0, PUFF)
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA))
@@ -63,14 +70,14 @@ public final class Pipelines {
             .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR))
             .build();
 
-    static final List<RenderPipeline> ALL = List.of(PUFFS, SPARKS, MERGE, LIGHT, SHOCK);
+    static final List<RenderPipeline> ALL = List.of(DECOR, PUFFS, SPARKS, MERGE, LIGHT, SHOCK);
 
     private Pipelines() {
     }
 
     private static BindGroupLayout scene() {
         return BindGroupLayout.builder().withUniform("OndeFrame", UniformType.UNIFORM_BUFFER)
-                .withSampler("SceneColor").withSampler("SceneDepth").withSampler("FarDepth").build();
+                .withSampler("SceneColor").withSampler("SceneDepth").withSampler("FarDepth").withSampler("FarColor").build();
     }
 
     private static RenderPipeline.Builder base(String name, String vertex, String fragment, BindGroupLayout own) {

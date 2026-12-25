@@ -4,8 +4,7 @@
 
 uniform sampler2D Noise;   // relief, detail fin, pente du relief
 uniform sampler2D Palette; // une ligne par feu, du froid au blanc
-uniform sampler2D SceneDepth;
-uniform sampler2D FarDepth;
+uniform sampler2D Decor;   // mesure par decor.fsh
 
 in vec2 corner;
 in vec3 world;
@@ -30,11 +29,11 @@ vec3 fire(float heat, float row) {
 // Le decor sous ce pixel (voir onde_decor).
 vec3 decor() {
 #ifdef SHARP
-    vec2 at = gl_FragCoord.xy / vec2(textureSize(SceneDepth, 0));
+    vec2 at = gl_FragCoord.xy / vec2(textureSize(Decor, 0));
 #else
     vec2 at = gl_FragCoord.xy * Screen.zw;
 #endif
-    return onde_decor(texture(SceneDepth, at).r, texture(FarDepth, at).r, world / dot(world, CamForward.xyz));
+    return texture(Decor, at).rgb;
 }
 
 // Ce qui reste visible devant le decor, adouci la ou la bouffee y entre.

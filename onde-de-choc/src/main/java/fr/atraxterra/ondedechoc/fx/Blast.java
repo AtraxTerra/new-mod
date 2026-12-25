@@ -31,7 +31,7 @@ public final class Blast extends Effect {
     private static final int BALL = 10;
     private static final int DUST = 6;
     private static final int JET = 6;
-    private static final int LINKS = 11;
+    private static final int LINKS = 24;
     private static final int SPARK = 6;
     private static final int COLUMN = 6;
 
@@ -64,8 +64,8 @@ public final class Blast extends Effect {
         this.life = (3.2f + 3.4f * pace) * Settings.share(Settings.LINGER);
         this.fire = fire;
         this.smoke = smoke;
-        this.ground = new Ground(level, x, y, z, radius * 1.3f + 1f, radius * 3.4f);
-        this.wet = ground.water;
+        this.ground = new Ground(level, x, y, z, radius * 1.3f + 1f, radius * 3.4f, radius > 7f ? 48 : 24, radius > 7f ? 16 : 10);
+        this.wet = ground.drowned;
         Rng rng = new Rng(Double.doubleToLongBits(x * 31 + y) ^ Double.doubleToLongBits(z) ^ level.getGameTime());
         this.seed = rng.unit();
         float wind = rng.range(0.25f, 0.8f);
@@ -92,11 +92,12 @@ public final class Blast extends Effect {
             balls[i + 9] = rng.signed() * 0.7f;
         }
 
-        dusts = new float[low ? fit(18 + radius * 1.5f, 16, 64) * DUST : 0];
+        dusts = new float[low ? fit(30 + radius * 5f, 28, 200) * DUST : 0];
         for (int i = 0; i < dusts.length; i += DUST) {
-            dusts[i] = (i / (float) dusts.length + rng.signed() * 0.02f) * 6.2832f * 2f;
-            dusts[i + 1] = rng.range(0.55f, 1f);
-            dusts[i + 2] = rng.range(0.7f, 1.3f);
+            dusts[i] = (i / (float) dusts.length + rng.signed() * 0.02f) * 6.2832f * 5f;
+            // surtout au front : la couronne doit se lire d'un trait, pas en flocons
+            dusts[i + 1] = rng.unit() < 0.68f ? rng.range(0.78f, 1f) : rng.range(0.35f, 0.78f);
+            dusts[i + 2] = rng.range(0.6f, 1.3f);
             dusts[i + 3] = rng.unit();
             dusts[i + 4] = rng.angle();
             dusts[i + 5] = rng.range(0.6f, 1f);
@@ -170,7 +171,7 @@ public final class Blast extends Effect {
 
     /** Les morceaux du sol projetes : les particules de bloc du jeu, lancees plus fort. */
     private void throwBlocks() {
-        if (!ground.near() || wet) {
+        if (!ground.near() || ground.water) {
             return;
         }
         BlockPos under = BlockPos.containing(x, ground.floor - 0.3, z);
@@ -314,7 +315,7 @@ public final class Blast extends Effect {
         float flight = 0.95f * pace;
         float push = 4.7f * radius / pace;
         float pull = 1.7f * radius / (pace * pace);
-        int links = Math.max(5, Math.round(LINKS * Curves.clamp(detail, 0.5f, 1f)));
+        int links = Math.max(6, Math.round(LINKS * Curves.clamp(detail, 0.35f, 1f)));
         for (int i = 0; i < jets.length; i += JET) {
             float speed = push * jets[i + 3];
             for (int k = 0; k < links; k++) {
@@ -329,13 +330,17 @@ public final class Blast extends Effect {
                     continue;
                 }
                 float went = Curves.drag(left, 1.5f / pace) * pace / 1.5f * speed;
-                float px = jets[i] * went + windX * since;
-                float py = jets[i + 1] * went - pull * left * left * 0.5f + radius * 0.10f * Curves.drag(since, 0.8f);
-                float pz = jets[i + 2] * went + windZ * since;
+                // chaque bouffee s'ecarte un peu du trajet, et n'a pas la taille de sa voisine : une trainee, pas un chapelet
+                float odd = Curves.sin(k * 12.99f + jets[i + 4] * 78.2f);
+                float even = Curves.sin(k * 7.31f + jets[i + 4] * 41.7f);
+                float loose = radius * 0.030f * (1f + 2f * Curves.drag(since, 1.2f / pace));
+                float px = jets[i] * went + windX * since + odd * loose;
+                float py = jets[i + 1] * went - pull * left * left * 0.5f + radius * 0.10f * Curves.drag(since, 0.8f) + even * loose;
+                float pz = jets[i + 2] * went + windZ * since - odd * even * loose;
                 if (ground.near() && py + y < ground.floor - 0.5f) {
                     continue;
                 }
-                float size = radius * (0.105f - 0.060f * share) * (1f + 1.4f * Curves.drag(since, 1.6f / pace));
+                float size = radius * (0.100f - 0.060f * share) * (1f + 0.28f * odd) * (1f + 1.5f * Curves.drag(since, 1.6f / pace));
                 float heat = 0.62f * Curves.unit(1f - since / (0.34f * pace)) * burn;
                 float fade = (1f - Curves.smooth(last * 0.15f, last, since)) * 0.85f;
                 float tone = Curves.mix(0.11f, 0.34f, Curves.unit(since / last));
@@ -362,9 +367,9 @@ public final class Blast extends Effect {
             float px = Curves.cos(dusts[i]) * out;
             float pz = Curves.sin(dusts[i]) * out;
             float py = ground.height(dusts[i], out) - (float) y + size * (0.30f + 0.35f * Curves.drag(t, 0.8f / pace));
-            float fade = Curves.unit(t / 0.06f) * (1f - Curves.smooth(end * 0.25f, end, t)) * 0.78f;
+            float fade = Curves.unit(t / 0.06f) * (1f - Curves.smooth(end * 0.15f, end, t)) * 0.50f;
             float warm = hot * Curves.unit(1.6f - out / radius) * 0.35f;
-            frame.puffs.add(ox + px, oy + py, oz + pz, size, dusts[i + 4] - t * 0.5f, dusts[i + 3], 0.16f + 0.62f * Curves.unit(t / end), 0f,
+            frame.puffs.add(ox + px, oy + py, oz + pz, size, dusts[i + 4] - t * 0.5f, dusts[i + 3], 0.24f + 0.56f * Curves.unit(t / end), 0f,
                     Puffs.pack(ground.r, ground.g, ground.b, fade),
                     Puffs.packSigned(Curves.cos(dusts[i]) * 0.55f, 0.8f, Curves.sin(dusts[i]) * 0.55f, 0.35f),
                     Puffs.pack(c[0] * warm, c[1] * warm, c[2] * warm, fire.row()),

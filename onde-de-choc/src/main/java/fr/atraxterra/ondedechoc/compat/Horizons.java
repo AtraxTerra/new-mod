@@ -16,6 +16,9 @@ import com.seibel.distanthorizons.api.objects.DhApiResult;
 import com.seibel.distanthorizons.api.objects.math.DhApiMat4f;
 import fr.atraxterra.ondedechoc.OndeDeChoc;
 import fr.atraxterra.ondedechoc.render.FarDepth;
+import org.jspecify.annotations.Nullable;
+
+import java.util.function.Function;
 
 /**
  * Distant Horizons dessine le relief lointain a part, avec sa propre profondeur. Son
@@ -24,8 +27,8 @@ import fr.atraxterra.ondedechoc.render.FarDepth;
  */
 public final class Horizons implements FarDepth.Source {
 
-    private GpuTexture wrapped;
-    private GpuTextureView view;
+    private final Layer depth = new Layer();
+    private final Layer color = new Layer();
     /** Distance = b / (a + profondeur), dans la projection de Distant Horizons. */
     private float a;
     private float b;
@@ -65,53 +68,78 @@ public final class Horizons implements FarDepth.Source {
     }
 
     @Override
-    public GpuTextureView depth() {
+    public @Nullable GpuTextureView depth() {
+        GpuTextureView found = read(depth, IDhApiRenderProxy::getDhDepthTextureBlazeWrapper);
+        if (!told && ready && !failed) {
+            told = true;
+            OndeDeChoc.LOG.info(found != null ? "Distant Horizons : profondeur trouvee, la fumee passe derriere son relief"
+                    : "Distant Horizons ne donne pas sa profondeur : la fumee passera devant son relief");
+        }
+        return found;
+    }
+
+    @Override
+    public @Nullable GpuTextureView color() {
+        return read(color, IDhApiRenderProxy::getDhColorTextureBlazeWrapper);
+    }
+
+    private @Nullable GpuTextureView read(Layer layer, Function<IDhApiRenderProxy, DhApiResult<IDhApiBlazeTextureWrapper>> from) {
         IDhApiRenderProxy proxy = DhApi.Delayed.renderProxy;
         if (failed || !ready || proxy == null) {
             return null;
         }
         try {
-            DhApiResult<IDhApiBlazeTextureWrapper> result = proxy.getDhDepthTextureBlazeWrapper();
-            Object object = result.success && result.payload != null ? result.payload.getWrappedMcObject() : null;
+            DhApiResult<IDhApiBlazeTextureWrapper> result = from.apply(proxy);
+            return layer.view(result.success && result.payload != null ? result.payload.getWrappedMcObject() : null);
+        } catch (RuntimeException | LinkageError error) {
+            failed = true;
+            OndeDeChoc.LOG.warn("Les images de Distant Horizons sont illisibles ; la fumee passera devant son relief", error);
+            return null;
+        }
+    }
+
+    @Override
+    public void forget() {
+        depth.close();
+        color.close();
+    }
+
+    /** Une image de Distant Horizons, et la vue ouverte dessus s'il n'en donne pas. */
+    private static final class Layer {
+        private @Nullable GpuTexture wrapped;
+        private @Nullable GpuTextureView view;
+
+        @Nullable GpuTextureView view(@Nullable Object object) {
             // la 3.3 rend un tableau : la texture, sa vue, son echantillonneur
             Object[] parts = object instanceof Object[] array ? array : new Object[]{object};
             GpuTextureView found = null;
             for (Object part : parts) {
                 if (part instanceof GpuTextureView ready && !ready.isClosed()) {
-                    found = ready;
-                } else if (found == null && part instanceof GpuTexture texture && !texture.isClosed()) {
-                    found = view(texture);
+                    return ready;
+                }
+                if (part instanceof GpuTexture texture && !texture.isClosed()) {
+                    found = open(texture);
                 }
             }
-            if (!told) {
-                told = true;
-                OndeDeChoc.LOG.info(found != null ? "Distant Horizons : profondeur trouvee, la fumee passe derriere son relief"
-                        : "Distant Horizons ne donne pas sa profondeur ({}) : la fumee passera devant son relief", result.message);
-            }
             return found;
-        } catch (RuntimeException | LinkageError error) {
-            failed = true;
-            OndeDeChoc.LOG.warn("La profondeur de Distant Horizons est illisible ; la fumee passera devant son relief", error);
-            return null;
         }
-    }
 
-    private GpuTextureView view(GpuTexture texture) {
-        if (texture != wrapped) {
-            forget();
-            wrapped = texture;
-            view = RenderSystem.getDevice().createTextureView(texture);
+        private GpuTextureView open(GpuTexture texture) {
+            if (texture != wrapped || view == null) {
+                close();
+                wrapped = texture;
+                view = RenderSystem.getDevice().createTextureView(texture);
+            }
+            return view;
         }
-        return view;
-    }
 
-    @Override
-    public void forget() {
-        if (view != null) {
-            view.close();
-            view = null;
+        void close() {
+            if (view != null) {
+                view.close();
+                view = null;
+            }
+            wrapped = null;
         }
-        wrapped = null;
     }
 
     @Override
