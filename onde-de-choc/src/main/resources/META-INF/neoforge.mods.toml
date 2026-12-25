@@ -1,0 +1,38 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "${mod_license}"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_name}"
+authors = "${mod_authors}"
+description = '''
+Addon non officiel pour NTM NEXT : il refait les effets de ses explosions, des charges aux bombes nucléaires.
+Fumée éclairée par le soleil et par le feu, onde de choc, lumière sur le terrain, champignon nucléaire, sons.
+Il ne change ni les dégâts ni le terrain, et ne se met que chez le joueur.
+'''
+
+[[mixins]]
+config = "ondedechoc.mixins.json"
+
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.2.0.93,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.2,27)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.${mod_id}]]
+modId = "hbm"
+type = "required"
+versionRange = "[1.0.5,)"
+ordering = "AFTER"
+side = "CLIENT"

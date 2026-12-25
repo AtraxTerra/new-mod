@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "fr.atraxterra.ondedechoc.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BurstEffectsMixin",
+    "ClientEffectsMixin",
+    "ClientPacketListenerMixin",
+    "DetailEffectsMixin",
+    "EntityRenderDispatcherMixin",
+    "LeafiaTorexClientMixin",
+    "LeafiaTorexMixin",
+    "TorexSimulations"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
