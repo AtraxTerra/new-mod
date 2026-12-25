@@ -6,6 +6,7 @@
 
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
+uniform sampler2D FarDepth;
 
 in vec2 uv;
 in vec3 ray;
@@ -14,7 +15,8 @@ out vec4 fragColor;
 
 void main() {
     vec3 way = normalize(ray);
-    float scene = onde_view_depth(texture(SceneDepth, uv).r) * length(ray);
+    vec3 decor = onde_decor(texture(SceneDepth, uv).r, texture(FarDepth, uv).r, ray);
+    float scene = (decor.z > 0.5 ? decor.y : decor.x) * length(ray);
     vec2 bend = vec2(0.0);
     float mist = 0.0;
     float edge = 0.0;

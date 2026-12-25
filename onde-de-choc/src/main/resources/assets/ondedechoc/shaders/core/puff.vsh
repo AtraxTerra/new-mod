@@ -68,10 +68,11 @@ void main() {
     radius = Place.w;
     ambient = sample_lightmap(Lightmap, ivec2(Misc.y * 240.0, Misc.x * 240.0)).rgb;
 
-    // dans la bouffee, elle s'efface pour ne pas boucher la vue ; au loin, la brume la gagne
-    veil = kind == 0 ? mix(0.25, 1.0, smoothstep(0.35, 1.15, dist / max(Place.w, 0.01))) : 1.0;
+    // la camera dedans, la bouffee s'efface : merge.fsh la remplace par un brouillard
+    float away = dist / max(Place.w, 0.01);
+    veil = kind == 0 ? smoothstep(0.45, 1.25, away) : kind == 4 ? smoothstep(0.70, 0.86, away) : 1.0;
     // une bouffee entierement transparente ne couvre aucun pixel
-    if (kind == 0 && Tint.a * (1.0 - Shape.z) <= 0.002) {
+    if (kind == 0 && Tint.a * (1.0 - Shape.z) * veil <= 0.002) {
         gl_Position = vec4(2.0, 2.0, 0.0, 1.0);
     }
 }

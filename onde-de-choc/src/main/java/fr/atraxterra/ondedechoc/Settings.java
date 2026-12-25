@@ -67,7 +67,7 @@ public final class Settings {
         SHAKE = builder.comment("Force des secousses de la camera, en pour cent.")
                 .translation("ondedechoc.configuration.secousse").defineInRange("secousse", 100, 0, 200);
         LINGER = builder.comment("Duree de la fumee qui reste, en pour cent.")
-                .translation("ondedechoc.configuration.fumee").defineInRange("fumee", 100, 40, 300);
+                .translation("ondedechoc.configuration.fumee").defineInRange("fumee", 100, 40, 250);
         SPEC = builder.build();
     }
 

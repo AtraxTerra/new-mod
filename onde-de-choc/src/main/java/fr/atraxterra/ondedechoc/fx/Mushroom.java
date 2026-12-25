@@ -4,6 +4,7 @@ import fr.atraxterra.ondedechoc.Settings;
 import fr.atraxterra.ondedechoc.client.Glare;
 import fr.atraxterra.ondedechoc.client.Shake;
 import fr.atraxterra.ondedechoc.client.Sounds;
+import fr.atraxterra.ondedechoc.compat.Flywheel;
 import fr.atraxterra.ondedechoc.engine.Curves;
 import fr.atraxterra.ondedechoc.engine.Effect;
 import fr.atraxterra.ondedechoc.engine.Engine;
@@ -18,7 +19,10 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.ModList;
 import org.jspecify.annotations.Nullable;
+
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Le champignon d'une bombe nucleaire. L'eclair, la boule de feu qui monte et s'enroule en
@@ -65,6 +69,7 @@ public final class Mushroom extends Effect {
     private final float smokeR;
     private final float smokeG;
     private final float smokeB;
+    private @Nullable CompletableFuture<Ground.Relief> relief;
     private float pit;
     private float pitBefore;
     private boolean struck;
@@ -84,6 +89,9 @@ public final class Mushroom extends Effect {
         this.fire = fire;
         this.reach = 16f + 304f * unit;
         this.ground = new Ground(level, x, y, z, 12f + 30f * unit, reach, 48, 20);
+        if (ground.partial() && ModList.get().isLoaded("crankshaft")) {
+            this.relief = Flywheel.relief(x, z, reach);
+        }
         this.base = ground.near() ? ground.floor - (float) y : 0f;
         this.pit = base;
         this.pitBefore = base;
@@ -185,6 +193,10 @@ public final class Mushroom extends Effect {
         return this;
     }
 
+    public boolean follows(Entity entity) {
+        return anchor == entity;
+    }
+
     /** Le champignon deja en cours a cet endroit, si le joueur ne fait que revenir a portee. */
     public static @Nullable Mushroom at(ClientLevel level, double x, double y, double z) {
         return Engine.find(Mushroom.class, level, x, y, z, 3.0);
@@ -275,6 +287,12 @@ public final class Mushroom extends Effect {
                 life = Math.max(life, (t + 1f) / 0.55f);
             }
         }
+        if (relief != null && relief.isDone()) {
+            if (!relief.isCompletedExceptionally() && relief.getNow(null) != null) {
+                ground.survey(level, relief.getNow(null));
+            }
+            relief = null;
+        }
         pitBefore = pit;
         if (age % 10 == 0 && Ground.loaded(level, (int) Math.floor(x), (int) Math.floor(z))) {
             float now = level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z)) - (float) y;
@@ -306,13 +324,16 @@ public final class Mushroom extends Effect {
 
         lights(frame, t, high, driftX, driftZ, thick, c);
         shocks(frame, t);
+        drawAsh(frame, t, ox, oy, oz, ending);
+        if (frame.behind(ox, oy + high * 0.5f, oz, high + wide + thick * 2f + reach)) {
+            return;
+        }
         drawCap(frame, t, cx, oy + high, cz, wide, thick, ending, shine, c);
         drawDome(frame, t, cx, oy + high, cz, wide, thick, ending, shine, c);
         drawStem(frame, t, ox, oy, oz, high, wide, thick, driftX, driftZ, ending, shine, c);
         drawSurge(frame, t, ox, oy, oz, ending, shine, c);
         drawRing(frame, t, ox, oy, oz);
         drawVapor(frame, t, cx, oy, cz, high, wide, thick);
-        drawAsh(frame, t, ox, oy, oz, ending);
     }
 
     private void lights(Frame frame, float t, float high, float driftX, float driftZ, float thick, float[] c) {
@@ -544,10 +565,10 @@ public final class Mushroom extends Effect {
             float level = base + unit * (30f + 27f * which);
             float open = Curves.drag(since, 0.42f / pace);
             float out = unit * (13f + (50f + 13f * which) * open * (0.45f + 0.55f * (float) Math.sqrt(vapor[i + 4])));
-            float size = unit * (8f + 8f * old) * vapor[i + 3];
+            float size = unit * (10f + 10f * old) * vapor[i + 3];
             float cosA = Curves.cos(vapor[i]);
             float sinA = Curves.sin(vapor[i]);
-            float fade = Curves.smooth(0f, 0.20f, old) * (1f - Curves.smooth(0.30f, 1f, old)) * 0.085f * humid;
+            float fade = Curves.smooth(0f, 0.20f, old) * (1f - Curves.smooth(0.30f, 1f, old)) * 0.055f * humid;
             float up = level + vapor[i + 5] * unit * 5f - unit * 9f * open * open;
             frame.puffs.add(cx + cosA * out, oy + up, cz + sinA * out, size, vapor[i + 4] * 6.28f, vapor[i + 4], 0.16f + 0.45f * old, 0f,
                     Puffs.pack(0.95f, 0.96f, 0.98f, fade), Puffs.packSigned(0f, 1f, 0f, 0.5f), Puffs.pack(0f, 0f, 0f, fire.row()),

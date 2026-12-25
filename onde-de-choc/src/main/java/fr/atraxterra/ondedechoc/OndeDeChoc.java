@@ -5,6 +5,7 @@ import fr.atraxterra.ondedechoc.client.PreviewCommand;
 import fr.atraxterra.ondedechoc.client.Shake;
 import fr.atraxterra.ondedechoc.client.Glare;
 import fr.atraxterra.ondedechoc.compat.Flywheel;
+import fr.atraxterra.ondedechoc.compat.Horizons;
 import fr.atraxterra.ondedechoc.compat.Ntm;
 import fr.atraxterra.ondedechoc.engine.Engine;
 import fr.atraxterra.ondedechoc.render.Pipelines;
@@ -50,6 +51,9 @@ public final class OndeDeChoc {
         NeoForge.EVENT_BUS.addListener(PreviewCommand::register);
         NeoForge.EVENT_BUS.addListener(OndeDeChoc::entity);
         bus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(Ntm::register));
+        if (ModList.get().isLoaded("distanthorizons")) {
+            Horizons.register();
+        }
     }
 
     public static Identifier id(String path) {

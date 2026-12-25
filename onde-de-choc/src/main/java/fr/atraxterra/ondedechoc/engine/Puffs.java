@@ -25,13 +25,42 @@ public final class Puffs {
     public float[] floats = new float[1024 * FLOATS];
     public int[] ints = new int[1024 * INTS];
     private int count;
+    private float daylight = 1f;
+    private float soak;
+    private float soakR;
+    private float soakG;
+    private float soakB;
 
     public int count() {
         return count;
     }
 
-    public void clear() {
+    /** @param daylight la lumiere du jour, de 0 a 1, qui eclaire la fumee autour de la camera */
+    public void clear(float daylight) {
+        this.daylight = daylight;
         count = 0;
+        soak = 0f;
+        soakR = 0f;
+        soakG = 0f;
+        soakB = 0f;
+    }
+
+    /** A quel point la camera est prise dans la fumee : 0 dehors, 1 on n'y voit plus rien. */
+    public float soak() {
+        return 1f - (float) Math.exp(-1.5f * soak);
+    }
+
+    /** La couleur de cette fumee, composante par composante. */
+    public float soakRed() {
+        return soak == 0f ? 0f : soakR / soak;
+    }
+
+    public float soakGreen() {
+        return soak == 0f ? 0f : soakG / soak;
+    }
+
+    public float soakBlue() {
+        return soak == 0f ? 0f : soakB / soak;
     }
 
     /**
@@ -67,6 +96,27 @@ public final class Puffs {
         ints[to + 2] = glow;
         ints[to + 3] = misc;
         count++;
+        int kind = misc >>> 24;
+        if (kind == SMOKE) {
+            float near = x * x + y * y + z * z;
+            if (near < size * size) {
+                float share = (1f - (float) Math.sqrt(near) / size) * (tint >>> 24) / 255f * (1f - wear);
+                soak(share, tint, Curves.mix(0.10f, 0.85f, daylight));
+            }
+        } else if (kind == ORB) {
+            // la sphere mesure un peu moins que son halo ; dedans, sa lumiere est partout
+            float within = 1.05f - (float) Math.sqrt(x * x + y * y + z * z) * 1.35f / size;
+            if (within > 0f) {
+                soak(Math.min(within * 8f, 1.6f) * Math.min(heat, 1f), tint, 0.95f);
+            }
+        }
+    }
+
+    private void soak(float share, int tint, float light) {
+        soak += share;
+        soakR += share * light * (tint & 0xFF) / 255f;
+        soakG += share * light * (tint >> 8 & 0xFF) / 255f;
+        soakB += share * light * (tint >> 16 & 0xFF) / 255f;
     }
 
     /** Quatre valeurs de 0 a 1 dans un entier, premier composant en premier en memoire. */

@@ -12,6 +12,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import org.jspecify.annotations.Nullable;
 
 /** Le sol autour d'une explosion : sa hauteur tout autour, et la couleur de sa poussiere. */
 public final class Ground {
@@ -27,6 +28,11 @@ public final class Ground {
     private final int ways;
     private final int rings;
     private final float[] heights;
+    private final double x;
+    private final double z;
+    /** Sous terre, le sol est celui de la salle, pas celui de la surface. */
+    private final boolean inside;
+    private boolean partial;
 
     /**
      * @param drop jusqu'a combien de blocs plus bas le sol compte encore
@@ -41,13 +47,16 @@ public final class Ground {
         this.ways = ways;
         this.rings = rings;
         this.heights = new float[ways * rings];
+        this.x = x;
+        this.z = z;
         Vec3 from = new Vec3(x, y + 0.6, z);
         HitResult hit = level.clip(new ClipContext(from, from.add(0, -drop - 0.6, 0), ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.ANY, CollisionContext.empty()));
         BlockPos under = BlockPos.containing(hit.getLocation().add(0, -0.2, 0));
         boolean found = hit.getType() != HitResult.Type.MISS;
-        // l'explosion est au ras du sol, ou dans le bloc meme qu'elle vient d'ouvrir
-        this.floor = found ? (float) hit.getLocation().y : Float.NaN;
+        // trop loin pour connaitre le terrain : l'explosion est supposee au sol
+        boolean blind = !loaded(level, under.getX(), under.getZ());
+        this.floor = blind ? (float) y - 0.5f : found ? (float) hit.getLocation().y : Float.NaN;
         this.water = level.getFluidState(BlockPos.containing(x, y, z)).is(FluidTags.WATER)
                 || found && level.getFluidState(under).is(FluidTags.WATER);
 
@@ -55,7 +64,7 @@ public final class Ground {
         float green = 0;
         float blue = 0;
         int seen = 0;
-        if (found) {
+        if (found && !blind) {
             for (int i = 0; i < 5; i++) {
                 BlockPos at = i == 0 ? under : under.relative(Direction.from2DDataValue(i - 1), 2);
                 BlockState state = level.getBlockState(at);
@@ -70,30 +79,56 @@ public final class Ground {
                     seen++;
                 }
             }
-            boolean inside = level.getHeight(Heightmap.Types.MOTION_BLOCKING, under.getX(), under.getZ()) > floor + 4;
-            for (int way = 0; way < ways; way++) {
-                float angle = way * (float) (Math.PI * 2 / ways);
-                float last = floor;
-                for (int ring = 0; ring < rings; ring++) {
-                    float far = reach * (ring + 1) / rings;
-                    int bx = (int) Math.floor(x + Curves.cos(angle) * far);
-                    int bz = (int) Math.floor(z + Curves.sin(angle) * far);
-                    float height = last;
-                    if (!inside && loaded(level, bx, bz)) {
-                        height = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
-                    }
-                    // la poussiere passe les bosses, pas les falaises
-                    last = Curves.clamp(height, last - far / rings * 3f - 2f, last + far / rings * 1.5f + 2f);
-                    heights[way * rings + ring] = last;
-                }
-            }
         }
+        this.inside = found && !blind && level.getHeight(Heightmap.Types.MOTION_BLOCKING, under.getX(), under.getZ()) > floor + 4;
+        survey(level, null);
         float share = seen == 0 ? 0f : 1f / seen;
         // la poussiere est toujours plus pale et plus grise que le bloc dont elle vient
         float fade = water ? 0.15f : 0.50f;
         this.r = Curves.mix(seen == 0 ? 0.5f : red * share, 0.46f, fade);
         this.g = Curves.mix(seen == 0 ? 0.5f : green * share, 0.43f, fade);
         this.b = Curves.mix(seen == 0 ? 0.5f : blue * share, 0.39f, fade);
+    }
+
+    /** Le relief au-dela des troncons du joueur, connu par un autre mod ; {@link Integer#MIN_VALUE} la ou il ne sait pas. */
+    @FunctionalInterface
+    public interface Relief {
+        int top(int x, int z);
+    }
+
+    /** Des hauteurs manquent encore : le terrain n'etait pas charge partout. */
+    public boolean partial() {
+        return partial;
+    }
+
+    /** Releve le terrain autour ; {@code far} comble ce que le jeu ne connait pas. */
+    public void survey(ClientLevel level, @Nullable Relief far) {
+        if (Float.isNaN(floor)) {
+            return;
+        }
+        partial = false;
+        for (int way = 0; way < ways; way++) {
+            float angle = way * (float) (Math.PI * 2 / ways);
+            float last = floor;
+            for (int ring = 0; ring < rings; ring++) {
+                float out = reach * (ring + 1) / rings;
+                int bx = (int) Math.floor(x + Curves.cos(angle) * out);
+                int bz = (int) Math.floor(z + Curves.sin(angle) * out);
+                float height = last;
+                if (!inside) {
+                    if (loaded(level, bx, bz)) {
+                        height = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+                    } else if (far != null && far.top(bx, bz) != Integer.MIN_VALUE) {
+                        height = far.top(bx, bz);
+                    } else {
+                        partial = true;
+                    }
+                }
+                // la poussiere passe les bosses, pas les falaises
+                last = Curves.clamp(height, last - out / rings * 3f - 2f, last + out / rings * 1.5f + 2f);
+                heights[way * rings + ring] = last;
+            }
+        }
     }
 
     /** Chez le joueur, un troncon absent repond quand meme : il faut le demander a sa source. */

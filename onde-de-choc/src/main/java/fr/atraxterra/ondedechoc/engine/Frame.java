@@ -12,6 +12,9 @@ public final class Frame {
     public double camX;
     public double camY;
     public double camZ;
+    private float aheadX;
+    private float aheadY;
+    private float aheadZ;
     /** L'heure de l'image, en secondes, pour le vent et le fremissement des motifs. */
     public float time;
     /** La part des bouffees a dessiner selon la qualite choisie. */
@@ -29,16 +32,28 @@ public final class Frame {
     public final float[] shocks = new float[MAX_SHOCKS * 8];
     public int shockCount;
 
-    public void begin(double x, double y, double z, float seconds, float wanted) {
+    public void begin(double x, double y, double z, float seconds, float wanted, float daylight) {
         camX = x;
         camY = y;
         camZ = z;
         time = seconds;
         detail = wanted;
-        puffs.clear();
-        sparks.clear();
+        puffs.clear(daylight);
+        sparks.clear(daylight);
         lightCount = 0;
         shockCount = 0;
+    }
+
+    /** La direction du regard, pour ne pas placer la fumee d'une explosion qu'on a dans le dos. */
+    public void looking(float x, float y, float z) {
+        aheadX = x;
+        aheadY = y;
+        aheadZ = z;
+    }
+
+    /** Une explosion entierement derriere la camera : sa lumiere compte encore, pas sa fumee. */
+    public boolean behind(float x, float y, float z, float reach) {
+        return x * aheadX + y * aheadY + z * aheadZ < -reach;
     }
 
     public boolean empty() {

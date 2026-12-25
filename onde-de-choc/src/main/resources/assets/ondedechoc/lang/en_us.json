@@ -29,7 +29,7 @@
   "ondedechoc.qualite.haute": "High",
   "ondedechoc.qualite.ultra": "Ultra",
   "ondedechoc.commande.inconnu": "Unknown effect. Pick one of: %s",
-  "ondedechoc.commande.mesure": "%s effects, %s puffs, %s ms per frame including %s of placement",
+  "ondedechoc.commande.mesure": "%s effects, %s puffs, %s ms per frame including %s of placement, %s frames per second",
   "ondedechoc.sous_titre.explosion": "Explosion",
   "ondedechoc.sous_titre.loin": "Distant explosion",
   "ondedechoc.sous_titre.souffle": "Nuclear blast",

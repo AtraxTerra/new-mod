@@ -7,6 +7,7 @@
 
 uniform sampler2D SceneColor;
 uniform sampler2D SceneDepth;
+uniform sampler2D FarDepth;
 
 in vec2 uv;
 in vec3 ray;
@@ -14,9 +15,11 @@ in vec3 ray;
 out vec4 fragColor;
 
 void main() {
-    float depth = texture(SceneDepth, uv).r;
-    if (depth <= 0.0) discard;
-    vec3 at = ray * onde_view_depth(depth);
+    vec3 decor = onde_decor(texture(SceneDepth, uv).r, texture(FarDepth, uv).r, ray);
+    bool beyond = decor.y < 1.0e8;
+    float depth = beyond && decor.z > 0.5 ? decor.y : decor.x;
+    if (depth > 1.0e8) discard;
+    vec3 at = ray * depth;
     vec3 side = cross(dFdx(at), dFdy(at));
     vec3 normal = side / max(length(side), 1.0e-6);
     if (dot(normal, at) > 0.0) normal = -normal;
@@ -33,6 +36,8 @@ void main() {
         float face = clamp(dot(normal, way / max(dist, 1.0e-4)) * 0.8 + 0.2, 0.0, 1.0);
         sum += Lights[i * 2 + 1].rgb * fall * face;
     }
+    // un relief qui s'efface dans le ciel ou le brouillard emporte sa lueur
+    sum *= (beyond ? 1.0 : 1.0 - decor.z) * (1.0 - onde_murk(length(at)));
     if (max(sum.r, max(sum.g, sum.b)) < 0.002) discard;
 
     // la matiere du decor, retrouvee en otant sa lumiere : la nuit aussi, le sable reste blond

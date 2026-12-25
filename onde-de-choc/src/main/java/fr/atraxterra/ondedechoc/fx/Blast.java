@@ -237,6 +237,9 @@ public final class Blast extends Effect {
             float left = 1f - front / reach;
             frame.shock(x, y, z, front, 0.7f + radius * 0.10f, 0.020f * left * (float) Math.sqrt(left), 0.22f * left * left * Curves.unit(1f - t * 3f));
         }
+        if (frame.behind(ox, oy, oz, radius * 6f)) {
+            return;
+        }
         drawBall(frame, t, ox, oy, oz, detail, burn, hot);
         drawJets(frame, t, ox, oy, oz, detail, burn);
         drawDust(frame, t, ox, oy, oz, detail, hot);
@@ -249,7 +252,7 @@ public final class Blast extends Effect {
         float ember = Curves.pulse(t, 0.05f, 0.42f * pace);
         float flicker = 0.88f + 0.12f * Curves.sin(t * 47f + seed * 40f);
         float[] c = tone();
-        float light = flash * 6.0f + ember * 2.7f * flicker;
+        float light = flash * 4.5f + ember * 2.4f * flicker;
         frame.light(x, y + radius * 0.55f, z, 9f + radius * 8.5f, c[0] * light, c[1] * light, c[2] * light);
         int row = Puffs.pack(0, 0, 0, fire.row());
         int kind = Puffs.pack(1f, 1f, 0f, Puffs.GLOW / 255f);

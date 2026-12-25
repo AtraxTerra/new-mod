@@ -5,6 +5,7 @@
 uniform sampler2D Noise;   // relief, detail fin, pente du relief
 uniform sampler2D Palette; // une ligne par feu, du froid au blanc
 uniform sampler2D SceneDepth;
+uniform sampler2D FarDepth;
 
 in vec2 corner;
 in vec3 world;
@@ -26,15 +27,22 @@ vec3 fire(float heat, float row) {
     return texture(Palette, vec2(clamp(heat, 0.004, 0.996), (row + 0.5) / 16.0)).rgb;
 }
 
+// Le decor sous ce pixel (voir onde_decor).
+vec3 decor() {
+#ifdef SHARP
+    vec2 at = gl_FragCoord.xy / vec2(textureSize(SceneDepth, 0));
+#else
+    vec2 at = gl_FragCoord.xy * Screen.zw;
+#endif
+    return onde_decor(texture(SceneDepth, at).r, texture(FarDepth, at).r, world / dot(world, CamForward.xyz));
+}
+
 // Ce qui reste visible devant le decor, adouci la ou la bouffee y entre.
 float clear(float softness) {
-#ifdef SHARP
-    float scene = onde_view_depth(texelFetch(SceneDepth, ivec2(gl_FragCoord.xy), 0).r);
-#else
-    float scene = onde_view_depth(texture(SceneDepth, gl_FragCoord.xy * Screen.zw).r);
-#endif
+    vec3 scene = decor();
     float here = dot(world, CamForward.xyz);
-    return clamp((scene - here) / max(softness, 0.02), 0.0, 1.0);
+    vec2 open = clamp((scene.xy - here) / max(softness, 0.02), 0.0, 1.0);
+    return mix(open.x, open.y, scene.z);
 }
 
 // Une sphere de plasma : la surface est retrouvee sous chaque pixel, avec ses filaments, son
@@ -44,10 +52,11 @@ void orb(float row) {
     float d = length(corner) * 1.35;
     vec3 tone = mix(vec3(1.0), glow.rgb, 0.85);
     float power = shape.w;
-    float scene = onde_view_depth(texture(SceneDepth, gl_FragCoord.xy * Screen.zw).r);
+    vec3 under = decor();
+    float scene = under.z > 0.5 ? under.y : under.x;
     if (d >= 1.0) {
         float halo = pow(clamp((1.35 - d) / 0.35, 0.0, 1.0), 2.5) * 0.55 * clear(size * 0.3);
-        fragColor = vec4(glow.rgb * halo * power, 0.0);
+        fragColor = vec4(glow.rgb * halo * power * veil, 0.0);
         return;
     }
     float h = sqrt(1.0 - d * d);
@@ -79,7 +88,7 @@ void orb(float row) {
     vec3 light = plasma * (0.55 + 1.1 * rim + 0.35 * cloud) + tone * vein * 1.6 + tone * cut * 1.8;
     float body = clamp((0.42 + 0.45 * rim + 0.18 * cloud) * (0.35 + 0.65 * inside) + vein * 0.3, 0.0, 0.94) * open;
     // la bulle electromagnetique n'est que lumiere : on voit au travers
-    fragColor = vec4(light * power * open * (0.45 + 0.55 * inside + cut), misc.y > 0.5 ? body : 0.0);
+    fragColor = vec4(light * power * open * (0.45 + 0.55 * inside + cut), misc.y > 0.5 ? body : 0.0) * veil;
 }
 
 void main() {
@@ -132,7 +141,7 @@ void main() {
     float bump = misc.z;
 
     // le contour suit le relief : sans cela, chaque bouffee se verrait comme une boule
-    vec2 warp = ((broad.ba - 0.5) * 1.5 + (fine.ba - 0.5) * 0.8) * (0.25 + bump * 0.55);
+    vec2 warp = ((broad.ba - 0.5) * 1.5 + (fine.ba - 0.5) * 0.8) * (0.34 + bump * 0.50);
     vec2 ball = corner * 1.16 + warp * spin;
     float b2 = dot(ball, ball);
     if (b2 > 1.0) discard;
@@ -141,7 +150,9 @@ void main() {
     // la matiere : une boule que le relief creuse, et que l'usure ronge par les creux
     float body = h * 0.90 + (relief - 0.5) * (0.60 + bump * 0.85);
     float worn = shape.z * 1.25 + 0.13;
-    float soft = mix(0.55, 0.20, bump) + shape.z * 0.25;
+    // vue de tout pres, une bouffee n'a plus de bord net
+    float close = clamp(radius / max(length(world), 1.0) - 0.15, 0.0, 1.0);
+    float soft = mix(0.55, 0.20, bump) + shape.z * 0.25 + close * 0.45;
     float a = smoothstep(worn, worn + soft, body) * smoothstep(1.0, 0.84, b2) * smoothstep(1.0, 0.85, r2);
     a *= tint.a * veil * clear(radius * 0.45);
     if (a < 0.004) discard;
@@ -176,8 +187,7 @@ void main() {
 
     // le lointain
     float dist = length(world);
-    float far = DepthInfo.w * (1.0 - exp(-dist / Haze.a));
-    lit = mix(lit, Haze.rgb, far);
+    lit = mix(lit, Haze.rgb, max(0.62 * (1.0 - exp(-dist / Haze.a)), onde_murk(dist)));
 
     fragColor = vec4(lit * a, a);
 }

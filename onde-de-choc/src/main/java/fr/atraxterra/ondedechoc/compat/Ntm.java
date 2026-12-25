@@ -17,6 +17,7 @@ import fr.atraxterra.ondedechoc.fx.Mushroom;
 import fr.atraxterra.ondedechoc.fx.Orb;
 import fr.atraxterra.ondedechoc.mixin.TorexSimulations;
 import fr.atraxterra.ondedechoc.render.Fire;
+import fr.atraxterra.ondedechoc.render.Renderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -27,6 +28,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,12 +51,16 @@ public final class Ntm {
     private Ntm() {
     }
 
+    private static boolean draws(ModConfigSpec.BooleanValue kind) {
+        return Settings.on(kind) && Renderer.works();
+    }
+
     // ------------------------------------------------------------------ explosions ordinaires
 
     /** L'effet « standard » de NTM : celui de la plupart de ses explosions, avec leur puissance. */
     public static boolean standard(double x, double y, double z, float size) {
         ClientLevel level = Minecraft.getInstance().level;
-        if (level == null || !Settings.on(Settings.BLASTS)) {
+        if (level == null || !draws(Settings.BLASTS)) {
             return false;
         }
         Blast.start(level, x, y, z, size * 1.15f, Fire.PLAIN);
@@ -64,7 +70,7 @@ public final class Ntm {
     /** Le petit effet : grenades, roquettes, mines, dynamite. */
     public static boolean small(double x, double y, double z, float cloudScale, float cloudSpeed) {
         ClientLevel level = Minecraft.getInstance().level;
-        if (level == null || !Settings.on(Settings.BLASTS)) {
+        if (level == null || !draws(Settings.BLASTS)) {
             return false;
         }
         crack(x, y, z, 200f, 100f, ModSounds.WEAPON_EXPLOSION_SMALL_NEAR.get(), ModSounds.WEAPON_EXPLOSION_SMALL_FAR.get());
@@ -93,7 +99,7 @@ public final class Ntm {
                 range = 350f;
             }
             case RBMKMush -> {
-                if (!Settings.on(Settings.NUKES)) {
+                if (!draws(Settings.NUKES)) {
                     return false;
                 }
                 Mushroom.start(level, x, y, z, 0.03f + scale * 0.013f, Fire.PLAIN, 0).quiet();
@@ -103,7 +109,7 @@ public final class Ntm {
                 return false;
             }
         }
-        if (!Settings.on(Settings.BLASTS)) {
+        if (!draws(Settings.BLASTS)) {
             return false;
         }
         crack(x, y, z, range, 1000f, ModSounds.WEAPON_EXPLOSION_LARGE_NEAR.get(), ModSounds.WEAPON_EXPLOSION_LARGE_FAR.get());
@@ -114,7 +120,7 @@ public final class Ntm {
     /** Une ogive de poche ; son bruit vient du serveur, il reste celui de NTM. */
     public static boolean muke(double x, double y, double z, float scale, boolean balefire) {
         ClientLevel level = Minecraft.getInstance().level;
-        if (level == null || !Settings.on(Settings.NUKES)) {
+        if (level == null || !draws(Settings.NUKES)) {
             return false;
         }
         Mushroom.start(level, x, y, z, scale, balefire ? Fire.BALE : Fire.PLAIN, 0);
@@ -123,7 +129,7 @@ public final class Ntm {
 
     public static boolean antimatter(double x, double y, double z, float scale) {
         ClientLevel level = Minecraft.getInstance().level;
-        if (level == null || !Settings.on(Settings.ENERGY)) {
+        if (level == null || !draws(Settings.ENERGY)) {
             return false;
         }
         Burst.start(level, x, y, z, scale, Fire.AMAT);
@@ -183,7 +189,8 @@ public final class Ntm {
             return;
         }
         Mushroom mushroom = MUSHROOMS.get(torex);
-        if (mushroom == null) {
+        // deux entites de meme numero se valent, meme d'une partie a l'autre : on verifie que c'est bien elle
+        if (mushroom == null || !mushroom.follows(torex)) {
             float scale = (float) torex.getScaleVal();
             mushroom = Mushroom.at(level, torex.getX(), torex.getY(), torex.getZ());
             if (mushroom == null) {
@@ -308,7 +315,7 @@ public final class Ntm {
     /** L'addon dessine-t-il cette entite a la place de NTM ? */
     public static boolean takes(Entity entity) {
         if (entity instanceof NukeTorexEntity torex) {
-            if (!Settings.on(Settings.NUKES)) {
+            if (!draws(Settings.NUKES)) {
                 return false;
             }
             if (torex.getClass().getName().equals(LEAFIA_TOREX)) {
@@ -322,6 +329,6 @@ public final class Ntm {
             }
             return true;
         }
-        return sphere(entity) && Settings.on(Settings.ENERGY);
+        return sphere(entity) && draws(Settings.ENERGY);
     }
 }

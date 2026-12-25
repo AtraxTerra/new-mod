@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import fr.atraxterra.ondedechoc.Settings;
 import fr.atraxterra.ondedechoc.fx.Blast;
 import fr.atraxterra.ondedechoc.render.Fire;
+import fr.atraxterra.ondedechoc.render.Renderer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.particles.ParticleOptions;
@@ -27,7 +28,7 @@ public abstract class ClientPacketListenerMixin {
     @Unique
     private static boolean ondedechoc$ours(ClientboundExplodePacket packet) {
         ParticleOptions particle = packet.explosionParticle();
-        return Settings.on(Settings.VANILLA) && (particle == ParticleTypes.EXPLOSION || particle == ParticleTypes.EXPLOSION_EMITTER);
+        return Settings.on(Settings.VANILLA) && Renderer.works() && (particle == ParticleTypes.EXPLOSION || particle == ParticleTypes.EXPLOSION_EMITTER);
     }
 
     @WrapOperation(method = "handleExplosion", at = @At(value = "INVOKE",

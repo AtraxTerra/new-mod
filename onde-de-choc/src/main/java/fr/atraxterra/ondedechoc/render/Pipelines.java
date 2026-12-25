@@ -13,6 +13,7 @@ import fr.atraxterra.ondedechoc.OndeDeChoc;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
 
+import java.util.List;
 import java.util.Optional;
 
 /** Les passes de dessin de l'addon. */
@@ -35,7 +36,7 @@ public final class Pipelines {
 
     static final RenderPipeline PUFFS = base("puffs", "puff", "puff",
             BindGroupLayout.builder().withUniform("OndeFrame", UniformType.UNIFORM_BUFFER)
-                    .withSampler("Noise").withSampler("Palette").withSampler("SceneDepth").withSampler("Lightmap").build())
+                    .withSampler("Noise").withSampler("Palette").withSampler("SceneDepth").withSampler("FarDepth").withSampler("Lightmap").build())
             .withVertexBinding(0, PUFF)
             .withColorTargetState(new ColorTargetState(Optional.of(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA), HDR, ColorTargetState.WRITE_ALL))
             .build();
@@ -43,7 +44,7 @@ public final class Pipelines {
     /** Les etincelles et les cendres, trop fines pour la fumee calculee a part : a meme l'ecran. */
     static final RenderPipeline SPARKS = base("sparks", "puff", "puff",
             BindGroupLayout.builder().withUniform("OndeFrame", UniformType.UNIFORM_BUFFER)
-                    .withSampler("Noise").withSampler("Palette").withSampler("SceneDepth").withSampler("Lightmap").build())
+                    .withSampler("Noise").withSampler("Palette").withSampler("SceneDepth").withSampler("FarDepth").withSampler("Lightmap").build())
             .withShaderDefine("SHARP")
             .withVertexBinding(0, PUFF)
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA))
@@ -62,12 +63,14 @@ public final class Pipelines {
             .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR))
             .build();
 
+    static final List<RenderPipeline> ALL = List.of(PUFFS, SPARKS, MERGE, LIGHT, SHOCK);
+
     private Pipelines() {
     }
 
     private static BindGroupLayout scene() {
         return BindGroupLayout.builder().withUniform("OndeFrame", UniformType.UNIFORM_BUFFER)
-                .withSampler("SceneColor").withSampler("SceneDepth").build();
+                .withSampler("SceneColor").withSampler("SceneDepth").withSampler("FarDepth").build();
     }
 
     private static RenderPipeline.Builder base(String name, String vertex, String fragment, BindGroupLayout own) {
@@ -82,10 +85,6 @@ public final class Pipelines {
     }
 
     public static void register(RegisterRenderPipelinesEvent event) {
-        event.registerPipeline(PUFFS);
-        event.registerPipeline(SPARKS);
-        event.registerPipeline(MERGE);
-        event.registerPipeline(LIGHT);
-        event.registerPipeline(SHOCK);
+        ALL.forEach(event::registerPipeline);
     }
 }

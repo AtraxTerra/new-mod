@@ -21,15 +21,16 @@ import fr.atraxterra.ondedechoc.engine.Frame;
 import fr.atraxterra.ondedechoc.engine.Puffs;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MappableRingBuffer;
+import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
-import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.joml.Vector4fc;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -44,7 +45,7 @@ public final class Renderer {
 
     static {
         Std140SizeCalculator size = new Std140SizeCalculator();
-        for (int i = 0; i < 10 + Frame.MAX_LIGHTS * 2 + Frame.MAX_SHOCKS * 2; i++) {
+        for (int i = 0; i < 14 + Frame.MAX_LIGHTS * 2 + Frame.MAX_SHOCKS * 2; i++) {
             size.putVec4();
         }
         FRAME_SIZE = size.putIVec4().get();
@@ -58,7 +59,10 @@ public final class Renderer {
     private static final Heap SPARKS = new Heap("etincelles");
     private static TextureTarget scene;
     private static TextureTarget smoke;
+    /** Le relief lointain d'un autre mod, pour l'image en cours. */
+    private static @Nullable GpuTextureView farDepth;
     private static boolean broken;
+    private static boolean checked;
 
     /** Le temps passe a preparer la derniere image, en nanosecondes ; montre par la commande d'essai. */
     public static long spent;
@@ -67,6 +71,20 @@ public final class Renderer {
     public static int drawn;
 
     private Renderer() {
+    }
+
+    /** Faux si la carte graphique refuse nos passes : NTM reprend alors ses propres effets. */
+    public static boolean works() {
+        if (!checked && RenderSystem.isOnRenderThread()) {
+            checked = true;
+            for (RenderPipeline pipeline : Pipelines.ALL) {
+                if (!RenderSystem.getDevice().precompilePipeline(pipeline).isValid()) {
+                    broken = true;
+                    OndeDeChoc.LOG.error("La carte graphique refuse la passe {} : NTM garde ses effets", pipeline.getLocation());
+                }
+            }
+        }
+        return !broken;
     }
 
     public static void draw(RenderLevelStageEvent.AfterLevel event) {
@@ -83,7 +101,8 @@ public final class Renderer {
         } catch (RuntimeException error) {
             // un pilote qui refuse une passe ne doit pas couter la partie au joueur
             broken = true;
-            OndeDeChoc.LOG.error("Onde de Choc ne peut pas dessiner sur cette carte graphique ; effets coupes", error);
+            Engine.clear();
+            OndeDeChoc.LOG.error("Onde de Choc ne peut pas dessiner sur cette carte graphique : NTM reprend ses effets", error);
         }
     }
 
@@ -94,7 +113,11 @@ public final class Renderer {
         float partial = game.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Settings.Quality quality = Settings.quality();
         float seconds = (Math.floorMod(game.level.getGameTime(), 72_000L) + partial) / 20f;
-        FRAME.begin(eye.x, eye.y, eye.z, seconds, quality.detail);
+        // sous un tir d'artillerie, chaque explosion se contente de moins
+        float share = Math.clamp(14f / Engine.count(), 0.35f, 1f);
+        FRAME.begin(eye.x, eye.y, eye.z, seconds, quality.detail * share, Sky.of(state).day);
+        Vector3f ahead = camera.orientation.transform(new Vector3f(0f, 0f, -1f));
+        FRAME.looking(ahead.x, ahead.y, ahead.z);
         long before = System.nanoTime();
         Engine.draw(FRAME, partial);
         thought = System.nanoTime() - before;
@@ -109,7 +132,9 @@ public final class Renderer {
         boolean shocks = FRAME.shockCount > 0 && Settings.on(Settings.AIR);
         scene.copyDepthFrom(main);
 
-        GpuBufferSlice frame = writeFrame(state, camera, view);
+        FarDepth.Source horizon = FarDepth.source();
+        farDepth = horizon == null ? null : horizon.depth();
+        GpuBufferSlice frame = writeFrame(state, camera, view, farDepth == null ? null : horizon);
         GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(view);
         GpuSampler near = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
         GpuSampler soft = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
@@ -156,6 +181,7 @@ public final class Renderer {
             pass.bindTexture("Noise", Textures.noise(), RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR, true));
             pass.bindTexture("Palette", Textures.palette(), soft);
             pass.bindTexture("SceneDepth", scene.getDepthTextureView(), near);
+            pass.bindTexture("FarDepth", farDepth == null ? scene.getDepthTextureView() : farDepth, near);
             pass.bindTexture("Lightmap", Minecraft.getInstance().gameRenderer.lightmap(), soft);
             pass.setVertexBuffer(0, buffer);
             pass.draw(6, puffs.count(), 0, 0);
@@ -177,6 +203,7 @@ public final class Renderer {
             pass.setUniform("OndeFrame", frame);
             pass.bindTexture(color, scene.getColorTextureView(), colorSampler);
             pass.bindTexture("SceneDepth", scene.getDepthTextureView(), depthSampler);
+            pass.bindTexture("FarDepth", farDepth == null ? scene.getDepthTextureView() : farDepth, depthSampler);
             pass.draw(3, 1, 0, 0);
         }
     }
@@ -208,9 +235,13 @@ public final class Renderer {
             smoke.destroyBuffers();
             smoke = null;
         }
+        farDepth = null;
+        if (FarDepth.source() != null) {
+            FarDepth.source().forget();
+        }
     }
 
-    private static GpuBufferSlice writeFrame(LevelRenderState state, CameraRenderState camera, Matrix4f view) {
+    private static GpuBufferSlice writeFrame(LevelRenderState state, CameraRenderState camera, Matrix4f view, FarDepth.@Nullable Source horizon) {
         if (uniforms == null) {
             uniforms = new MappableRingBuffer(() -> "Onde de Choc / image", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, FRAME_SIZE);
         }
@@ -219,9 +250,13 @@ public final class Renderer {
         Vector3f forward = camera.orientation.transform(new Vector3f(0f, 0f, -1f));
         Matrix4f projection = camera.projectionMatrix;
         Sky sky = Sky.of(state);
-        boolean open = camera.fogType == FogType.NONE || camera.fogType == FogType.ATMOSPHERIC;
-        float reach = open ? 1400f : Math.max(4f, camera.fogData.environmentalEnd * 0.45f);
-        Vector4f fog = camera.fogData.color;
+        FogData fog = camera.fogData;
+        // sous l'eau, dans la lave, au Nether ou aveugle, on ne voit pas plus loin que le brouillard ;
+        // celui de l'air libre, lui, ne doit pas cacher un champignon qui monte a l'horizon
+        boolean thick = fog.environmentalEnd < 400f;
+        // le bord du monde charge : le jeu le noie dans la brume, le relief lointain le remplace
+        float fadeStart = horizon == null ? fog.renderDistanceStart : horizon.fadeStart();
+        float fadeEnd = horizon == null ? fog.renderDistanceEnd : horizon.fadeEnd();
 
         try (GpuBufferSlice.MappedView mapped = buffer.map(false, true)) {
             Std140Builder out = Std140Builder.intoBuffer(mapped.data())
@@ -229,10 +264,14 @@ public final class Renderer {
                     .putVec4(sky.sunR, sky.sunG, sky.sunB, 0f)
                     .putVec4(sky.skyR, sky.skyG, sky.skyB, 0f)
                     .putVec4(sky.groundR, sky.groundG, sky.groundB, 0f)
-                    .putVec4(fog.x, fog.y, fog.z, reach)
-                    .putVec4(projection.m22(), projection.m32(), camera.depthFar, open ? 0.62f : 1f)
+                    .putVec4(fog.color.x, fog.color.y, fog.color.z, 1400f)
+                    .putVec4(projection.m22(), projection.m32(), 0f, 0f)
                     .putVec4(smoke.width, smoke.height, 1f / smoke.width, 1f / smoke.height)
                     .putVec4(FRAME.time, 1f, 0f, 1f)
+                    .putVec4(horizon == null ? 0f : horizon.a(), horizon == null ? 0f : horizon.b(), horizon == null ? 0f : horizon.empty(), horizon == null ? 0f : 1f)
+                    .putVec4(fadeStart, Math.max(fadeEnd, fadeStart + 1f), horizon == null ? 0f : 1f, 0f)
+                    .putVec4(thick ? fog.environmentalStart : 0f, thick ? fog.environmentalEnd : 0f, 0f, 0f)
+                    .putVec4(FRAME.puffs.soakRed(), FRAME.puffs.soakGreen(), FRAME.puffs.soakBlue(), FRAME.puffs.soak() * 0.92f)
                     .putVec4(up.x, up.y, up.z, 0f)
                     .putVec4(forward.x, forward.y, forward.z, 0f);
             putAll(out, FRAME.lights);

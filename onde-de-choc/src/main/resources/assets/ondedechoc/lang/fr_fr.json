@@ -29,7 +29,7 @@
   "ondedechoc.qualite.haute": "Haute",
   "ondedechoc.qualite.ultra": "Ultra",
   "ondedechoc.commande.inconnu": "Effet inconnu. Au choix : %s",
-  "ondedechoc.commande.mesure": "%s effets, %s bouffées, %s ms par image dont %s de calcul",
+  "ondedechoc.commande.mesure": "%s effets, %s bouffées, %s ms par image dont %s de placement, %s images par seconde",
   "ondedechoc.sous_titre.explosion": "Explosion",
   "ondedechoc.sous_titre.loin": "Explosion au loin",
   "ondedechoc.sous_titre.souffle": "Souffle nucléaire",
