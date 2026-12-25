@@ -30,11 +30,6 @@ public final class Rng {
         return unit() * 2f - 1f;
     }
 
-    /** Une valeur centree sur 0, le plus souvent entre -1 et 1. */
-    public float bell() {
-        return (unit() + unit() + unit()) * 2f / 1.5f - 2f;
-    }
-
     public float angle() {
         return unit() * (float) (Math.PI * 2);
     }

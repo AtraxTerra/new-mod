@@ -8,11 +8,10 @@ version = "${mod_version}"
 displayName = "${mod_name}"
 authors = "${mod_authors}"
 iconFile = "ondedechoc.png"
-iconBlur = true
+iconBlur = false
 description = '''
-Addon non officiel pour NTM NEXT : il refait les effets de ses explosions, des charges aux bombes nucléaires.
-Fumée éclairée par le soleil et par le feu, onde de choc, lumière sur le terrain, champignon nucléaire, sons.
-Il ne change ni les dégâts ni le terrain, et ne se met que chez le joueur.
+Redessine en pixels les explosions de NTM NEXT, des grenades aux bombes nucléaires.
+Addon non officiel, à mettre chez le joueur seulement : les dégâts, les cratères et les sons restent ceux de NTM.
 '''
 
 [[mixins]]
