@@ -1,0 +1,60 @@
+license = "MIT"
+
+[[mods]]
+modId = "tracks"
+version = "${version}"
+displayName = "Create: Tracks+ (unofficial 26.2 port)"
+displayURL = "https://modrinth.com/mod/create-tracks-plus"
+iconFile = "tracks_icon.png"
+authors = "ChiyahaRe, qwxon"
+credits = "Create: Tracks+ by ChiyahaRe (https://github.com/ChiyahaRe/Create-Tracks-Plus), a fork of Create: Tracks by qwxon (https://modrinth.com/mod/create-tracks), code, models and textures under the MIT licence. The belts and the wrench are those of Create, the suspension the one of Create: Offroad by the Creators of Aeronautics: they are read from these mods. Idea: Trackwork by Endalion. Unofficial port to 26.2 for the Berskar server."
+description = '''
+Tank tracks for the vehicles of Create: Aeronautics: put wheels on track mounts in a row and turn a drive wheel. A key tunes the suspension of the tracks and of the wheels of Offroad.
+
+Unofficial port to Minecraft 26.2 for the Berskar server, for Create Fly: do not report its bugs to the original authors.
+'''
+
+[[mixins]]
+config = "tracks.mixins.json"
+
+[[dependencies.tracks]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.2.0.93,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.tracks]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.2,26.3)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.tracks]]
+modId = "create"
+type = "required"
+versionRange = "[6.0.9,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.tracks]]
+modId = "sable"
+type = "required"
+versionRange = "[2.0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.tracks]]
+modId = "simulated"
+type = "required"
+versionRange = "[1.3,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.tracks]]
+modId = "offroad"
+type = "required"
+versionRange = "[1.3.3,)"
+ordering = "AFTER"
+side = "BOTH"

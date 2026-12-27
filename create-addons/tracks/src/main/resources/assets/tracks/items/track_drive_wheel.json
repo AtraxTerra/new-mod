@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "tracks:item/track_drive_wheel"
+  }
+}

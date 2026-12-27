@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "create:belt_connector",
+    "M": "create:andesite_alloy"
+  },
+  "pattern": [
+    "B",
+    "M"
+  ],
+  "result": {
+    "count": 1,
+    "id": "tracks:small_suspension_track"
+  }
+}

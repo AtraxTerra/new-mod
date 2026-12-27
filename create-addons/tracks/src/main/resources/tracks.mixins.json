@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.qwxon.tracks.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "WheelMountBlockMixin",
+    "WheelMountOffsetMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

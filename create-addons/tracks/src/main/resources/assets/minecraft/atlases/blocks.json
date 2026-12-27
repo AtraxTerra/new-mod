@@ -1,0 +1,29 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:paletted_permutations",
+      "textures": [
+        "create:block/belt_scroll"
+      ],
+      "palette_key": "tracks:palettes/belt",
+      "permutations": {
+        "tracks_white": "tracks:palettes/belt_white",
+        "tracks_orange": "tracks:palettes/belt_orange",
+        "tracks_magenta": "tracks:palettes/belt_magenta",
+        "tracks_light_blue": "tracks:palettes/belt_light_blue",
+        "tracks_yellow": "tracks:palettes/belt_yellow",
+        "tracks_lime": "tracks:palettes/belt_lime",
+        "tracks_pink": "tracks:palettes/belt_pink",
+        "tracks_gray": "tracks:palettes/belt_gray",
+        "tracks_light_gray": "tracks:palettes/belt_light_gray",
+        "tracks_cyan": "tracks:palettes/belt_cyan",
+        "tracks_purple": "tracks:palettes/belt_purple",
+        "tracks_blue": "tracks:palettes/belt_blue",
+        "tracks_brown": "tracks:palettes/belt_brown",
+        "tracks_green": "tracks:palettes/belt_green",
+        "tracks_red": "tracks:palettes/belt_red",
+        "tracks_black": "tracks:palettes/belt_black"
+      }
+    }
+  ]
+}

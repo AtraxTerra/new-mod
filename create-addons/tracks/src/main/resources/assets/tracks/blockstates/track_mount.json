@@ -1,0 +1,78 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "offroad:block/wheel_mount/block"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "offroad:block/wheel_mount/block",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "offroad:block/wheel_mount/block",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "offroad:block/wheel_mount/block",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "suspension_model": "true"
+      },
+      "apply": {
+        "model": "tracks:block/suspension_mount"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "suspension_model": "true"
+      },
+      "apply": {
+        "model": "tracks:block/suspension_mount",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "suspension_model": "true"
+      },
+      "apply": {
+        "model": "tracks:block/suspension_mount",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "suspension_model": "true"
+      },
+      "apply": {
+        "model": "tracks:block/suspension_mount",
+        "y": 270
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+	"textures": {
+		"particle": "offroad:block/custom_break_particles/suspension_mount"
+	},
+	"elements": [
+		{
+			"from": [2, 2, 2],
+			"to": [14, 14, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [12, -2, 2]},
+			"faces": {
+				"south": {"uv": [2, 2, 14, 14], "texture": "#particle"}
+			}
+		}
+	]
+}
