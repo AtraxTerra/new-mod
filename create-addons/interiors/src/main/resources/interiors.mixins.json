@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.aesefficio.interiors.foundation.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "AbstractContraptionEntityMixin",
+    "SeatBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

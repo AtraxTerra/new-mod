@@ -1,0 +1,48 @@
+license = "GNU Affero General Public License v3.0, with the additional terms of Create: Connected (see LICENSE)"
+
+[[mods]]
+modId = "copycats"
+version = "${version}"
+displayName = "Copycats, version Berskar"
+authors = "Lysine (copycats of Create: Connected), AtraxTerra"
+credits = "Based on the copycats of Create: Connected by Lysine (https://github.com/hlysine/create_connected, commit 741c951, AGPL-3.0), for Create by the Creators of Create."
+description = '''
+Blocks of many shapes which take the look of any other block, like the copycats of Create.
+
+This is an independent rewrite for the Berskar server. It is not Create: Copycats+ and has nothing from it: it only uses the same names, so that the schematics made with that mod can be loaded. Remove it if an official build of Create: Copycats+ for Minecraft 26.2 comes out.
+'''
+
+[[mixins]]
+config = "copycats.mixins.json"
+
+[[mixins]]
+config = "copycats.sable.mixins.json"
+requiredMods = ["sable"]
+
+[[dependencies.copycats]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.2.0.93,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.copycats]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.2,26.3)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.copycats]]
+modId = "create"
+type = "required"
+versionRange = "[6.0.9,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.copycats]]
+modId = "sable"
+type = "optional"
+versionRange = "[2.0,)"
+ordering = "AFTER"
+side = "BOTH"

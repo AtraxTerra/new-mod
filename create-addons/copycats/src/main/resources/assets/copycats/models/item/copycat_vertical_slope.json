@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:obj",
+  "model": "copycats:models/item/vertical_slope.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "emissive_ambient": false,
+  "textures": {
+    "0": "create:block/copycat_base",
+    "particle": "create:block/copycat_base"
+  }
+}

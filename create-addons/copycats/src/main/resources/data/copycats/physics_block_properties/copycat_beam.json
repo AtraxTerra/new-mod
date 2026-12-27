@@ -1,0 +1,8 @@
+{
+  "priority": 1002,
+  "selector": "copycats:copycat_beam",
+  "properties": {
+    "sable:mass": 0.25,
+    "sable:volume": 0.25
+  }
+}

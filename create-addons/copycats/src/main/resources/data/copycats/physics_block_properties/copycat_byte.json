@@ -1,0 +1,1002 @@
+{
+  "priority": 1002,
+  "selector": "copycats:copycat_byte",
+  "properties": {
+    "sable:mass": 0.125,
+    "sable:volume": 0.125
+  },
+  "overrides": {
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.05,
+      "sable:volume": 0.0
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=false,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.875,
+      "sable:volume": 0.875
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=false,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.875,
+      "sable:volume": 0.875
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=false,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.875,
+      "sable:volume": 0.875
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=false,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.875,
+      "sable:volume": 0.875
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=false,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.875,
+      "sable:volume": 0.875
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=false,top_southwest=true,top_southeast=true": {
+      "sable:mass": 0.875,
+      "sable:volume": 0.875
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=false": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=false,top_southeast=true": {
+      "sable:mass": 0.875,
+      "sable:volume": 0.875
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=false": {
+      "sable:mass": 0.875,
+      "sable:volume": 0.875
+    },
+    "bottom_northwest=true,bottom_northeast=true,bottom_southwest=true,bottom_southeast=true,top_northwest=true,top_northeast=true,top_southwest=true,top_southeast=true": {
+      "sable:mass": 1.0,
+      "sable:volume": 1.0
+    }
+  }
+}

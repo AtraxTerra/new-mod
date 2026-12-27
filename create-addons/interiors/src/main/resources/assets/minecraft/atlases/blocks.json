@@ -1,0 +1,19 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:unstitch",
+      "resource": "create:block/belt_scroll",
+      "divisor_x": 16.0,
+      "divisor_y": 32.0,
+      "regions": [
+        {
+          "sprite": "interiors:block/chair/belt_offset",
+          "x": 0.0,
+          "y": 8.0,
+          "width": 16.0,
+          "height": 16.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,326 @@
+{
+  "priority": 1002,
+  "selector": "copycats:copycat_vertical_half_layer",
+  "properties": {
+    "sable:mass": 0.0625,
+    "sable:volume": 0.0625
+  },
+  "overrides": {
+    "negative_layers=0,positive_layers=0": {
+      "sable:mass": 0.05,
+      "sable:volume": 0.0
+    },
+    "negative_layers=0,positive_layers=2": {
+      "sable:mass": 0.125,
+      "sable:volume": 0.125
+    },
+    "negative_layers=0,positive_layers=3": {
+      "sable:mass": 0.1875,
+      "sable:volume": 0.1875
+    },
+    "negative_layers=0,positive_layers=4": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "negative_layers=0,positive_layers=5": {
+      "sable:mass": 0.3125,
+      "sable:volume": 0.3125
+    },
+    "negative_layers=0,positive_layers=6": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "negative_layers=0,positive_layers=7": {
+      "sable:mass": 0.4375,
+      "sable:volume": 0.4375
+    },
+    "negative_layers=0,positive_layers=8": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "negative_layers=1,positive_layers=1": {
+      "sable:mass": 0.125,
+      "sable:volume": 0.125
+    },
+    "negative_layers=1,positive_layers=2": {
+      "sable:mass": 0.1875,
+      "sable:volume": 0.1875
+    },
+    "negative_layers=1,positive_layers=3": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "negative_layers=1,positive_layers=4": {
+      "sable:mass": 0.3125,
+      "sable:volume": 0.3125
+    },
+    "negative_layers=1,positive_layers=5": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "negative_layers=1,positive_layers=6": {
+      "sable:mass": 0.4375,
+      "sable:volume": 0.4375
+    },
+    "negative_layers=1,positive_layers=7": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "negative_layers=1,positive_layers=8": {
+      "sable:mass": 0.5625,
+      "sable:volume": 0.5625
+    },
+    "negative_layers=2,positive_layers=0": {
+      "sable:mass": 0.125,
+      "sable:volume": 0.125
+    },
+    "negative_layers=2,positive_layers=1": {
+      "sable:mass": 0.1875,
+      "sable:volume": 0.1875
+    },
+    "negative_layers=2,positive_layers=2": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "negative_layers=2,positive_layers=3": {
+      "sable:mass": 0.3125,
+      "sable:volume": 0.3125
+    },
+    "negative_layers=2,positive_layers=4": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "negative_layers=2,positive_layers=5": {
+      "sable:mass": 0.4375,
+      "sable:volume": 0.4375
+    },
+    "negative_layers=2,positive_layers=6": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "negative_layers=2,positive_layers=7": {
+      "sable:mass": 0.5625,
+      "sable:volume": 0.5625
+    },
+    "negative_layers=2,positive_layers=8": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "negative_layers=3,positive_layers=0": {
+      "sable:mass": 0.1875,
+      "sable:volume": 0.1875
+    },
+    "negative_layers=3,positive_layers=1": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "negative_layers=3,positive_layers=2": {
+      "sable:mass": 0.3125,
+      "sable:volume": 0.3125
+    },
+    "negative_layers=3,positive_layers=3": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "negative_layers=3,positive_layers=4": {
+      "sable:mass": 0.4375,
+      "sable:volume": 0.4375
+    },
+    "negative_layers=3,positive_layers=5": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "negative_layers=3,positive_layers=6": {
+      "sable:mass": 0.5625,
+      "sable:volume": 0.5625
+    },
+    "negative_layers=3,positive_layers=7": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "negative_layers=3,positive_layers=8": {
+      "sable:mass": 0.6875,
+      "sable:volume": 0.6875
+    },
+    "negative_layers=4,positive_layers=0": {
+      "sable:mass": 0.25,
+      "sable:volume": 0.25
+    },
+    "negative_layers=4,positive_layers=1": {
+      "sable:mass": 0.3125,
+      "sable:volume": 0.3125
+    },
+    "negative_layers=4,positive_layers=2": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "negative_layers=4,positive_layers=3": {
+      "sable:mass": 0.4375,
+      "sable:volume": 0.4375
+    },
+    "negative_layers=4,positive_layers=4": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "negative_layers=4,positive_layers=5": {
+      "sable:mass": 0.5625,
+      "sable:volume": 0.5625
+    },
+    "negative_layers=4,positive_layers=6": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "negative_layers=4,positive_layers=7": {
+      "sable:mass": 0.6875,
+      "sable:volume": 0.6875
+    },
+    "negative_layers=4,positive_layers=8": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "negative_layers=5,positive_layers=0": {
+      "sable:mass": 0.3125,
+      "sable:volume": 0.3125
+    },
+    "negative_layers=5,positive_layers=1": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "negative_layers=5,positive_layers=2": {
+      "sable:mass": 0.4375,
+      "sable:volume": 0.4375
+    },
+    "negative_layers=5,positive_layers=3": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "negative_layers=5,positive_layers=4": {
+      "sable:mass": 0.5625,
+      "sable:volume": 0.5625
+    },
+    "negative_layers=5,positive_layers=5": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "negative_layers=5,positive_layers=6": {
+      "sable:mass": 0.6875,
+      "sable:volume": 0.6875
+    },
+    "negative_layers=5,positive_layers=7": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "negative_layers=5,positive_layers=8": {
+      "sable:mass": 0.8125,
+      "sable:volume": 0.8125
+    },
+    "negative_layers=6,positive_layers=0": {
+      "sable:mass": 0.375,
+      "sable:volume": 0.375
+    },
+    "negative_layers=6,positive_layers=1": {
+      "sable:mass": 0.4375,
+      "sable:volume": 0.4375
+    },
+    "negative_layers=6,positive_layers=2": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "negative_layers=6,positive_layers=3": {
+      "sable:mass": 0.5625,
+      "sable:volume": 0.5625
+    },
+    "negative_layers=6,positive_layers=4": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "negative_layers=6,positive_layers=5": {
+      "sable:mass": 0.6875,
+      "sable:volume": 0.6875
+    },
+    "negative_layers=6,positive_layers=6": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "negative_layers=6,positive_layers=7": {
+      "sable:mass": 0.8125,
+      "sable:volume": 0.8125
+    },
+    "negative_layers=6,positive_layers=8": {
+      "sable:mass": 0.875,
+      "sable:volume": 0.875
+    },
+    "negative_layers=7,positive_layers=0": {
+      "sable:mass": 0.4375,
+      "sable:volume": 0.4375
+    },
+    "negative_layers=7,positive_layers=1": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "negative_layers=7,positive_layers=2": {
+      "sable:mass": 0.5625,
+      "sable:volume": 0.5625
+    },
+    "negative_layers=7,positive_layers=3": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "negative_layers=7,positive_layers=4": {
+      "sable:mass": 0.6875,
+      "sable:volume": 0.6875
+    },
+    "negative_layers=7,positive_layers=5": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "negative_layers=7,positive_layers=6": {
+      "sable:mass": 0.8125,
+      "sable:volume": 0.8125
+    },
+    "negative_layers=7,positive_layers=7": {
+      "sable:mass": 0.875,
+      "sable:volume": 0.875
+    },
+    "negative_layers=7,positive_layers=8": {
+      "sable:mass": 0.9375,
+      "sable:volume": 0.9375
+    },
+    "negative_layers=8,positive_layers=0": {
+      "sable:mass": 0.5,
+      "sable:volume": 0.5
+    },
+    "negative_layers=8,positive_layers=1": {
+      "sable:mass": 0.5625,
+      "sable:volume": 0.5625
+    },
+    "negative_layers=8,positive_layers=2": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "negative_layers=8,positive_layers=3": {
+      "sable:mass": 0.6875,
+      "sable:volume": 0.6875
+    },
+    "negative_layers=8,positive_layers=4": {
+      "sable:mass": 0.75,
+      "sable:volume": 0.75
+    },
+    "negative_layers=8,positive_layers=5": {
+      "sable:mass": 0.8125,
+      "sable:volume": 0.8125
+    },
+    "negative_layers=8,positive_layers=6": {
+      "sable:mass": 0.875,
+      "sable:volume": 0.875
+    },
+    "negative_layers=8,positive_layers=7": {
+      "sable:mass": 0.9375,
+      "sable:volume": 0.9375
+    },
+    "negative_layers=8,positive_layers=8": {
+      "sable:mass": 1.0,
+      "sable:volume": 1.0
+    }
+  }
+}

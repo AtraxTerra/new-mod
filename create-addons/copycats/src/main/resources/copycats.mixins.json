@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "fr.atraxterra.copycats.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "minVersion": "0.8",
+  "mixins": [
+    "FenceBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

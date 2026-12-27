@@ -1,0 +1,38 @@
+{
+  "priority": 1002,
+  "selector": "copycats:copycat_corner_slice",
+  "properties": {
+    "sable:mass": 0.05,
+    "sable:volume": 0.002
+  },
+  "overrides": {
+    "layers=2": {
+      "sable:mass": 0.05,
+      "sable:volume": 0.0156
+    },
+    "layers=3": {
+      "sable:mass": 0.0527,
+      "sable:volume": 0.0527
+    },
+    "layers=4": {
+      "sable:mass": 0.125,
+      "sable:volume": 0.125
+    },
+    "layers=5": {
+      "sable:mass": 0.2441,
+      "sable:volume": 0.2441
+    },
+    "layers=6": {
+      "sable:mass": 0.4219,
+      "sable:volume": 0.4219
+    },
+    "layers=7": {
+      "sable:mass": 0.6699,
+      "sable:volume": 0.6699
+    },
+    "layers=8": {
+      "sable:mass": 1.0,
+      "sable:volume": 1.0
+    }
+  }
+}

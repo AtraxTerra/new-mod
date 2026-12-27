@@ -1,0 +1,54 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+group = 'fr.atraxterra'
+version = project.mod_version
+base.archivesName = 'copycats-berskar'
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    // the licence asks for the sources to be available to everyone who gets the mod
+    withSourcesJar()
+}
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+sourceSets {
+    // the few signatures of Sable which are used when it is there: there is no published build of it for this version
+    stubs
+}
+
+neoForge {
+    version = project.neo_version
+    addModdingDependenciesTo(sourceSets.stubs)
+    mods { copycats { sourceSet sourceSets.main } }
+}
+
+dependencies {
+    compileOnly project.create_jar ? files(project.create_jar) : 'maven.modrinth:create-fly:26.2-6.0.9-3'
+    compileOnly sourceSets.stubs.output
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('processResources') {
+    def props = [version: project.version.toString()]
+    inputs.properties(props)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(props) }
+}
+
+tasks.withType(Jar).configureEach { from('LICENSE') }
+
+tasks.withType(AbstractArchiveTask).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

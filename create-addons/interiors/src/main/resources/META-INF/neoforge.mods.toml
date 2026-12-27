@@ -1,0 +1,45 @@
+license = "MIT"
+
+[[mods]]
+modId = "interiors"
+version = "${version}"
+displayName = "Create: Interiors (unofficial 26.2 port)"
+displayURL = "https://github.com/aesefficio/CreateInteriorsMod"
+iconFile = "assets/interiors/icon.png"
+bannerFile = "mod_banner.png"
+authors = "sudolev, rdh, Aes Efficio"
+credits = "Create: Interiors by sudolev, rdh and Aes Efficio (github.com/aesefficio/CreateInteriorsMod, commit 1df2d53). Logo by Luna. Translations by AsseyGithub, rim4oo and other contributors. Unofficial port to 26.2 for the Berskar server."
+description = '''
+Create: Interiors is a new take on furniture, adding functional blocks that mesh seamlessly with the aesthetic and principles of the Create mod.
+
+Unofficial port to Minecraft 26.2 for the Berskar server, for Create Fly: do not report its bugs to the original authors.
+'''
+
+[[mixins]]
+config = "interiors.mixins.json"
+
+[[dependencies.interiors]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.2.0.93,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.interiors]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.2,26.3)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.interiors]]
+modId = "create"
+type = "required"
+versionRange = "[6.0.9,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[modproperties.interiors]
+catalogueImageIcon = "assets/interiors/icon.png"
+catalogueBackground = "mod_banner.png"
+configuredBackground = "create:textures/block/seat/top_red.png"

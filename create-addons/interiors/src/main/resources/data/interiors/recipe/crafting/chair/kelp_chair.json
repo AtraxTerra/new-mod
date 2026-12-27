@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:dried_kelp",
+    "#minecraft:wooden_slabs",
+    "#minecraft:planks"
+  ],
+  "result": {
+    "id": "interiors:kelp_chair",
+    "count": 1
+  }
+}

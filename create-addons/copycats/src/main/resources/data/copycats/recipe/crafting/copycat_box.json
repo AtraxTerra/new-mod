@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "copycats:copycat_board"
+  },
+  "pattern": [
+    "## ",
+    "# #",
+    " ##"
+  ],
+  "result": {
+    "id": "copycats:copycat_box",
+    "count": 1
+  }
+}

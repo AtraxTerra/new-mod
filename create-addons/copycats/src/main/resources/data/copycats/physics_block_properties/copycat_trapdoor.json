@@ -1,0 +1,8 @@
+{
+  "priority": 1002,
+  "selector": "copycats:copycat_trapdoor",
+  "properties": {
+    "sable:mass": 0.1875,
+    "sable:volume": 0.1875
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "priority": 1002,
+  "selector": "copycats:copycat_block",
+  "properties": {
+    "sable:mass": 1,
+    "sable:volume": 1
+  }
+}

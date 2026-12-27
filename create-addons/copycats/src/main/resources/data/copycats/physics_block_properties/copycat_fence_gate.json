@@ -1,0 +1,8 @@
+{
+  "priority": 1002,
+  "selector": "copycats:copycat_fence_gate",
+  "properties": {
+    "sable:mass": 0.12,
+    "sable:volume": 0.12
+  }
+}

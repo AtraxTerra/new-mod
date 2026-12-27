@@ -1,0 +1,26 @@
+{
+  "priority": 1002,
+  "selector": "copycats:copycat_stairs",
+  "properties": {
+    "sable:mass": 0.75,
+    "sable:volume": 0.75
+  },
+  "overrides": {
+    "shape=inner_left": {
+      "sable:mass": 0.875,
+      "sable:volume": 0.875
+    },
+    "shape=inner_right": {
+      "sable:mass": 0.875,
+      "sable:volume": 0.875
+    },
+    "shape=outer_left": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    },
+    "shape=outer_right": {
+      "sable:mass": 0.625,
+      "sable:volume": 0.625
+    }
+  }
+}
