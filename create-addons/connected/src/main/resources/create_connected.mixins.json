@@ -1,0 +1,43 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.hlysine.create_connected.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "plugin": "com.hlysine.create_connected.mixin.MixinPlugin",
+  "mixins": [
+    "KineticBlockAdvancementMixin",
+    "RotationPropagatorMixin",
+    "chaincogwheel.RotationPropagatorMixin",
+    "contraption.AbstractContainerMenuMixin",
+    "contraption.ContainerLevelAccessMixin",
+    "contraption.ContraptionMixin",
+    "contraption.ItemCombinerMenuMixin",
+    "deployer.DeployerBlockEntityMixin",
+    "featuretoggle.CreativeModeTabsAccessor",
+    "fluidvessel.BlazeBurnerBlockEntityMixin",
+    "fluidvessel.SteamEngineBlockEntityMixin",
+    "fluidvessel.SteamEngineBlockMixin",
+    "fluidvessel.WhistleBlockMixin",
+    "inventoryaccess.PackagerBlockEntityMixin",
+    "inventoryaccess.PackagerBlockMixin",
+    "kineticbattery.DeployerHandlerMixin",
+    "kineticbattery.KineticNetworkAccessor",
+    "linkedtransmitter.AnalogLeverBlockEntityAccessor",
+    "linkedtransmitter.AnalogLeverBlockMixin",
+    "nestedschematics.FilesHelperMixin",
+    "nestedschematics.SchematicExportMixin",
+    "nestedschematics.ServerSchematicLoaderMixin",
+    "redstonelinkwildcard.RedstoneLinkNetworkHandlerMixin",
+    "sequencedgearshift.InstructionMixin",
+    "sequencedgearshift.SequencedGearshiftBlockEntityMixin",
+    "sequencedgearshift.SequencerInstructionsMixin"
+  ],
+  "client": [
+    "client.ClientSchematicLoaderMixin",
+    "client.LinkBehaviourAccessor",
+    "client.SequencedGearshiftScreenMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

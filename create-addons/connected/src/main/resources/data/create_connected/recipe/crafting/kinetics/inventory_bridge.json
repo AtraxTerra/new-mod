@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "create_connected:feature_enabled",
+      "tag": "create_connected:inventory_bridge"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "create_connected:inventory_access_port",
+    "create_connected:inventory_access_port"
+  ],
+  "result": {
+    "id": "create_connected:inventory_bridge"
+  }
+}

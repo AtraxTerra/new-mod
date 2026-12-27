@@ -1,0 +1,129 @@
+package com.hlysine.create_connected.content.itemsilo;
+
+import com.hlysine.create_connected.registries.CCBlockEntityTypes;
+import com.zurrtum.create.api.connectivity.ConnectivityHandler;
+import com.zurrtum.create.catnip.math.VecHelper;
+import com.zurrtum.create.content.equipment.symmetryWand.SymmetryWandItem;
+import com.zurrtum.create.foundation.block.IBE;
+import com.zurrtum.create.foundation.item.ItemPlacementSoundContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.core.Direction.AxisDirection;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.TypedEntityData;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+public class ItemSiloItem extends BlockItem {
+
+    public ItemSiloItem(Block block, Properties properties) {
+        super(block, properties);
+    }
+
+    @Override
+    public InteractionResult place(BlockPlaceContext ctx) {
+        InteractionResult initialResult = super.place(ctx);
+        if (!initialResult.consumesAction())
+            return initialResult;
+        tryMultiPlace(ctx);
+        return initialResult;
+    }
+
+    @Override
+    protected boolean updateCustomBlockEntityTag(BlockPos blockPos, Level level, @Nullable Player player,
+                                                 ItemStack itemStack, BlockState blockState) {
+        if (level.getServer() == null)
+            return false;
+        TypedEntityData<BlockEntityType<?>> data = itemStack.get(DataComponents.BLOCK_ENTITY_DATA);
+        if (data != null) {
+            CompoundTag nbt = data.copyTagWithoutId();
+            nbt.remove("Length");
+            nbt.remove("Size");
+            nbt.remove("Controller");
+            nbt.remove("LastKnownPos");
+            itemStack.set(DataComponents.BLOCK_ENTITY_DATA,
+                    TypedEntityData.of(((IBE<?>) getBlock()).getBlockEntityType(), nbt));
+        }
+        return super.updateCustomBlockEntityTag(blockPos, level, player, itemStack, blockState);
+    }
+
+    private void tryMultiPlace(BlockPlaceContext ctx) {
+        Player player = ctx.getPlayer();
+        if (player == null)
+            return;
+        if (player.isShiftKeyDown())
+            return;
+        Direction face = ctx.getClickedFace();
+        ItemStack stack = ctx.getItemInHand();
+        Level world = ctx.getLevel();
+        BlockPos pos = ctx.getClickedPos();
+        BlockPos placedOnPos = pos.relative(face.getOpposite());
+        BlockState placedOnState = world.getBlockState(placedOnPos);
+
+        if (!ItemSiloBlock.isVault(placedOnState))
+            return;
+        if (SymmetryWandItem.presentInHotbar(player))
+            return;
+        ItemSiloBlockEntity tankAt = ConnectivityHandler.partAt(CCBlockEntityTypes.ITEM_SILO.get(), world, placedOnPos);
+        if (tankAt == null)
+            return;
+        ItemSiloBlockEntity controllerBE = tankAt.getControllerBE();
+        if (controllerBE == null)
+            return;
+
+        int width = controllerBE.radius;
+        if (width == 1)
+            return;
+
+        int tanksToPlace = 0;
+        Axis vaultBlockAxis = ItemSiloBlock.getVaultBlockAxis(placedOnState);
+        if (vaultBlockAxis == null)
+            return;
+        if (face.getAxis() != vaultBlockAxis)
+            return;
+
+        Direction vaultFacing = Direction.fromAxisAndDirection(vaultBlockAxis, AxisDirection.POSITIVE);
+        BlockPos startPos = face == vaultFacing.getOpposite()
+                ? controllerBE.getBlockPos().relative(vaultFacing.getOpposite())
+                : controllerBE.getBlockPos().relative(vaultFacing, controllerBE.length);
+
+        if (VecHelper.getCoordinate(startPos, vaultBlockAxis) != VecHelper.getCoordinate(pos, vaultBlockAxis))
+            return;
+
+        for (int xOffset = 0; xOffset < width; xOffset++) {
+            for (int zOffset = 0; zOffset < width; zOffset++) {
+                BlockState blockState = world.getBlockState(startPos.offset(xOffset, 0, zOffset));
+                if (ItemSiloBlock.isVault(blockState))
+                    continue;
+                if (!blockState.canBeReplaced())
+                    return;
+                tanksToPlace++;
+            }
+        }
+
+        if (!player.isCreative() && stack.getCount() < tanksToPlace)
+            return;
+
+        // less noisy when placed in batch
+        ItemPlacementSoundContext context = new ItemPlacementSoundContext(ctx, 0.1f, 1.5f, null);
+        for (int xOffset = 0; xOffset < width; xOffset++) {
+            for (int zOffset = 0; zOffset < width; zOffset++) {
+                BlockPos offsetPos = startPos.offset(xOffset, 0, zOffset);
+                if (ItemSiloBlock.isVault(world.getBlockState(offsetPos)))
+                    continue;
+                super.place(context.offset(offsetPos, face));
+            }
+        }
+    }
+
+}

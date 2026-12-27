@@ -1,0 +1,20 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "create_connected:feature_enabled",
+      "tag": "create_connected:six_way_gearbox"
+    },
+    {
+      "type": "create_connected:feature_enabled",
+      "tag": "create_connected:vertical_six_way_gearbox"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "create_connected:six_way_gearbox"
+  ],
+  "result": {
+    "id": "create_connected:vertical_six_way_gearbox"
+  }
+}

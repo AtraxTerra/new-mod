@@ -21,15 +21,21 @@ ou plus récent. Chacun se passe des deux autres.
 
 ## Compiler
 
-JDK 25. Create Fly et les autres mods qu'il faut pour compiler viennent de Modrinth.
+JDK 25. `interiors` et `copycats` prennent Create Fly sur Modrinth ; `connected` a besoin de sa version NeoForge, avec JEI, Simulated et Sable,
+dans un dossier de mods.
 
     cd copycats && ./gradlew build
+    cd connected && ./gradlew build -Pmods_dir=<un dossier de mods>
 
-Le jar est dans `build/libs/` du module. `copycats` fait aussi un jar de sources, à donner avec le mod à qui le demande : c'est sa licence.
+Le jar est dans `build/libs/` du module. `connected` et `copycats` font aussi un jar de sources, à donner avec le mod à qui le demande : c'est
+leur licence (AGPL).
 
 ## Vérifié
 
 - Serveur dédié et client avec les 79 mods du serveur : démarrage, entrée en jeu, aucune erreur venant de ces trois mods.
 - Chaque bloc et chaque objet regardé en jeu : modèles, textures connectées, pièces qui tournent, icônes.
+- Les 18 scènes d'explication (« ponder ») de Create: Connected, jouées jusqu'au bout, et ses écrans : décaleur et générateur d'impulsions
+  séquencés, lien d'affichage d'une batterie, lunettes d'ingénieur.
 - La construction *DUNE Ornithopter / Survival friendly* de Niko Beniko (createmod.com), posée en jeu : ses 113 blocs venant de ces mods sont là, à
   l'identique, avec les matières de leurs copycats.
+- La même construction, posée puis imprimée avec le schéma de Create.

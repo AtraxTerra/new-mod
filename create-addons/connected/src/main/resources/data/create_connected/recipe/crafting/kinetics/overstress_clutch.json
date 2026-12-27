@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "create_connected:feature_enabled",
+      "tag": "create_connected:overstress_clutch"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "create:andesite_casing",
+    "create:shaft",
+    "create:iron_sheet",
+    "create:electron_tube"
+  ],
+  "result": {
+    "id": "create_connected:overstress_clutch"
+  }
+}
