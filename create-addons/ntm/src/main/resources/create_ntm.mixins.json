@@ -6,12 +6,14 @@
   "mixins": [
     "BasinBlockEntityMixin",
     "BasinOperatingBlockEntityMixin",
+    "BlockHelperMixin",
     "BoilerDataMixin",
     "ContraptionMixin",
     "DisplaySourceMixin",
     "FactoryPanelMixin",
     "MovingItemEntityMixin",
-    "RecipeFinderMixin"
+    "RecipeFinderMixin",
+    "SchematicPrinterMixin"
   ],
   "client": [
     "client.JeiCategoriesMixin"

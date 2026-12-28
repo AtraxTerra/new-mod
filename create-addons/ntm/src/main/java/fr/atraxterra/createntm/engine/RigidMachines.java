@@ -14,6 +14,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -63,6 +64,34 @@ public final class RigidMachines {
         }
         BlockPos core = structure.rigidStructureCore(level, pos);
         return core != null && core.equals(other.rigidStructureCore(level, next)) ? CheckResult.SUCCESS : CheckResult.PASS;
+    }
+
+    /** The cells of a machine come with its core: a plan of Create does not place them one by one. */
+    public static boolean isLoose(BlockState state) {
+        return isCell(state);
+    }
+
+    /** Whether a plan may put this core here: all of its cells must be allowed to take their place. */
+    public static boolean hasRoom(Level level, BlockPos pos, BlockState state, BiPredicate<BlockPos, BlockState> mayReplace) {
+        if (!isCore(state)) {
+            return true;
+        }
+        MultiblockCoreBlock core = (MultiblockCoreBlock) state.getBlock();
+        boolean[] room = {true};
+        core.visitBulkCells(level, pos, MultiblockCoreBlock.coreFacing(state), cell -> {
+            BlockState there = level.getBlockState(cell);
+            room[0] &= !level.isOutsideBuildHeight(cell)
+                && (there.canBeReplaced() || there.getDestroySpeed(level, cell) >= 0 && mayReplace.test(cell, there));
+        });
+        return room[0];
+    }
+
+    /** A core was put down by a plan: the rest of the machine follows. */
+    public static void built(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (level instanceof ServerLevel server && isCore(state)) {
+            ((MultiblockCoreBlock) state.getBlock()).fillSpace(server, pos, MultiblockCoreBlock.coreFacing(state));
+        }
     }
 
     /**

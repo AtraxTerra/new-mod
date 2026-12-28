@@ -30,7 +30,7 @@ side = "BOTH"
 [[dependencies.create_ntm]]
 modId = "create"
 type = "required"
-versionRange = "[6.0.9,)"
+versionRange = "[6.0.9-2,)"
 ordering = "AFTER"
 side = "BOTH"
 

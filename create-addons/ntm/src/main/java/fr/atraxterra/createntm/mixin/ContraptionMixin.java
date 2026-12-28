@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.zurrtum.create.content.contraptions.Contraption;
 import com.zurrtum.create.content.contraptions.StructureTransform;
+import fr.atraxterra.createntm.engine.CarriedPipes;
 import fr.atraxterra.createntm.engine.RigidMachines;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -18,9 +19,12 @@ import org.spongepowered.asm.mixin.Shadow;
 public abstract class ContraptionMixin {
     @Shadow
     protected Map<BlockPos, StructureBlockInfo> blocks;
+    @Shadow
+    public BlockPos anchor;
 
     @WrapMethod(method = "removeBlocksFromWorld")
     private void createntm$takeWhole(Level world, BlockPos offset, Operation<Void> original) {
+        CarriedPipes.note(world, this.blocks, this.anchor.offset(offset));
         MultiblockCoreBlock.withoutTeardown(() -> original.call(world, offset));
     }
 
@@ -31,5 +35,6 @@ public abstract class ContraptionMixin {
             original.call(world, transform);
             RigidMachines.landed(world, this.blocks, transform);
         });
+        CarriedPipes.restore(world, this.blocks, transform);
     }
 }
