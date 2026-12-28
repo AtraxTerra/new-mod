@@ -1,0 +1,32 @@
+{
+  "values": [
+    {
+      "id": "hbm:barrel_plastic",
+      "required": false
+    },
+    {
+      "id": "hbm:barrel_steel",
+      "required": false
+    },
+    {
+      "id": "hbm:barrel_tcalloy",
+      "required": false
+    },
+    {
+      "id": "hbm:barrel_antimatter",
+      "required": false
+    },
+    {
+      "id": "hbm:machine_fluidtank",
+      "required": false
+    },
+    {
+      "id": "hbm:machine_bigasstank",
+      "required": false
+    },
+    {
+      "id": "hbm:machine_orbus",
+      "required": false
+    }
+  ]
+}

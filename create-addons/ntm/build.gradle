@@ -1,0 +1,45 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+version = mod_version
+group = 'fr.atraxterra.createntm'
+base.archivesName = 'create-ntm'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = neo_version
+    mods { "${mod_id}" { sourceSet sourceSets.main } }
+}
+
+// A mod to compile against: the jar given by a property, or the one of the folder mods_dir
+def modJar = { String property, String pattern ->
+    def given = findProperty(property)
+    if (given) return file(given)
+    def found = fileTree(mods_dir).matching { include pattern }.files
+    if (found.size() != 1) throw new GradleException("Expected one ${pattern} in ${mods_dir}, found ${found.size()}. Set mods_dir or ${property}, see README.md")
+    return found.first()
+}
+
+dependencies {
+    // Create Fly for NeoForge: the one on Modrinth is for Fabric
+    compileOnly files(modJar('create_jar', 'create-fly-26.2-neoforge-*.jar'))
+    compileOnly files(modJar('hbm_jar', 'hbm-neoforge-*.jar'))
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    def props = [version: project.version.toString()]
+    inputs.properties(props)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(props) }
+}
+
+jar {
+    from('LICENSE')
+    from('README.md')
+}

@@ -1,0 +1,20 @@
+{
+  "values": [
+    {
+      "id": "hbm:crate_iron",
+      "required": false
+    },
+    {
+      "id": "hbm:crate_steel",
+      "required": false
+    },
+    {
+      "id": "hbm:crate_desh",
+      "required": false
+    },
+    {
+      "id": "hbm:crate_tungsten",
+      "required": false
+    }
+  ]
+}
