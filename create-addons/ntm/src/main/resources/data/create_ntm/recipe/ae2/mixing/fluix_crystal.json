@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "type": "create:mixing",
+  "ingredients": [
+    "#c:dusts/redstone",
+    "ae2:charged_certus_quartz_crystal",
+    "#c:gems/quartz"
+  ],
+  "fluid_ingredients": [
+    {
+      "type": "fluid_stack",
+      "amount": 27000,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "results": [
+    {
+      "count": 2,
+      "id": "ae2:fluix_crystal"
+    }
+  ]
+}

@@ -34,6 +34,7 @@ dependencies {
     // Create Fly for NeoForge: the one on Modrinth is for Fabric
     compileOnly files(modJar('create_jar', 'create-fly-26.2-neoforge-*.jar'))
     compileOnly files(modJar('hbm_jar', 'hbm-neoforge-*.jar'))
+    compileOnly files(modJar('ae2_jar', 'appliedenergistics2-*.jar'))
 }
 
 tasks.withType(JavaCompile).configureEach {

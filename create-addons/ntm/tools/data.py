@@ -92,3 +92,40 @@ for simple in (False, True):
 write(DATA / 'create/tags/item/blaze_burner_fuel/special.json', {'values': [
     {'id': f'hbm:{fuel}', 'required': False} for fuel in ('rocket_fuel', 'solid_fuel_bf', 'solid_fuel_presto_bf', 'solid_fuel_presto_triplet_bf')
 ]})
+
+# Applied Energistics 2, when it is there. The dusts and the fluix crystal are the recipes Create has for it, which Create Fly leaves out.
+AE2 = {'neoforge:conditions': [{'type': 'neoforge:mod_loaded', 'modid': 'ae2'}]}
+
+
+def network(name, kind, **content):
+    recipe(f'ae2/{name}', {**AE2, 'type': kind, **content})
+
+
+for name, ingredient, dust, time in (
+    ('certus_quartz_dust', '#c:gems/certus_quartz', 'certus_quartz_dust', 200), ('ender_dust', '#c:ender_pearls', 'ender_dust', 100),
+    ('fluix_dust', 'ae2:fluix_crystal', 'fluix_dust', 200), ('sky_dust', 'ae2:sky_stone_block', 'sky_dust', 300),
+):
+    network(f'milling/{name}', 'create:milling', ingredient=ingredient, processing_time=time, results=[{'id': f'ae2:{dust}'}])
+    network(f'shredder/{name}', 'hbm:shredder', input_items=[{'ingredient': ingredient}], order=ORDER + 10, output_items=[f'ae2:{dust}'])
+network('mixing/fluix_crystal', 'create:mixing', ingredients=['#c:dusts/redstone', 'ae2:charged_certus_quartz_crystal', '#c:gems/quartz'],
+        fluid_ingredients=[{'type': 'fluid_stack', 'amount': 27000, 'fluid': 'minecraft:water'}], results=[{'count': 2, 'id': 'ae2:fluix_crystal'}])
+
+# The circuits: a deployer holds the press of AE2 and keeps it, or the circuit stamp of NTM does the four of them.
+PRINTS = {
+    'silicon': ('#c:silicon', 'silicon_press'), 'logic_processor': ('#c:ingots/gold', 'logic_processor_press'),
+    'calculation_processor': ('ae2:certus_quartz_crystal', 'calculation_processor_press'),
+    'engineering_processor': ('#c:gems/diamond', 'engineering_processor_press'),
+}
+for circuit, (material, press) in PRINTS.items():
+    network(f'deploying/printed_{circuit}', 'create:deploying', keep_held_item=True, target=material, ingredient=f'ae2:{press}',
+            results=[{'id': f'ae2:printed_{circuit}'}])
+    network(f'press/printed_{circuit}', 'hbm:press', input_items=[{'ingredient': material}], order=ORDER + 20, output_items=[f'ae2:printed_{circuit}'],
+            stamp='circuit')
+    if circuit != 'silicon':
+        network(f'compacting/{circuit}', 'create:compacting', ingredients=[f'ae2:printed_{circuit}', '#c:dusts/redstone', 'ae2:printed_silicon'],
+                results=[{'id': f'ae2:{circuit}'}])
+        network(f'soldering/{circuit}', 'hbm:soldering', duration=60, input_items=[{'ingredient': f'ae2:printed_{circuit}'}], order=ORDER + 30,
+                output_items=[f'ae2:{circuit}'], pcb=[{'ingredient': 'ae2:printed_silicon'}], power=100, solder=[{'ingredient': '#c:dusts/redstone'}])
+
+# The silicon of NTM is silicon.
+write(DATA / 'c/tags/item/silicon.json', {'values': [{'id': 'hbm:ingot_silicon', 'required': False}]})

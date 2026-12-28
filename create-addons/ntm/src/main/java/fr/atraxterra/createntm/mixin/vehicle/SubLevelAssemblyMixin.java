@@ -6,6 +6,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper.AssemblyTransform;
 import fr.atraxterra.createntm.engine.RigidMachines;
+import fr.atraxterra.createntm.network.NetworkTurns;
+import fr.atraxterra.createntm.network.Networks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,6 +20,9 @@ public abstract class SubLevelAssemblyMixin {
         MultiblockCoreBlock.withoutTeardown(() -> {
             original.call(level, transform, blocks);
             RigidMachines.moved(transform.getLevel(), blocks, transform::apply);
+            if (Networks.PRESENT) {
+                NetworkTurns.moved(transform.getLevel(), blocks, transform::apply, transform.getRotation());
+            }
         });
     }
 }

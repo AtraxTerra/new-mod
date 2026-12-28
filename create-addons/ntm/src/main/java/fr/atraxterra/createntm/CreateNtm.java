@@ -2,6 +2,7 @@ package fr.atraxterra.createntm;
 
 import fr.atraxterra.createntm.engine.RigidMachines;
 import fr.atraxterra.createntm.hazard.CarriedItems;
+import fr.atraxterra.createntm.network.Networks;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -19,6 +20,7 @@ public final class CreateNtm {
         bus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> {
             RigidMachines.register();
             CarriedItems.register();
+            Networks.register();
             NtmRegistry.setUp();
         }));
     }

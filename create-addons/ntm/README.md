@@ -4,7 +4,8 @@ Makes Create and NTM NEXT work together on Minecraft 26.2 (NeoForge). Written fo
 
 | | |
 |---|---|
-| Needs | NeoForge 26.2.0.93 or newer, NTM NEXT 1.0.5 or newer, and **build 6.0.9-2 or newer of the NeoForge version of Create Fly**: earlier builds counted fluids 81 times too much or too little between Create and other mods, and hid the item vault from them |
+| Needs | NeoForge 26.2.0.93 or newer, NTM NEXT 1.0.5 or newer, and **build 6.0.9-3 or newer of the NeoForge version of Create Fly**: earlier builds counted fluids 81 times too much or too little between Create and other mods, and a deployer which broke a block could take a server down |
+| Optional | Applied Energistics 2 (26.2.1-alpha) and the vehicles of Create: Aeronautics |
 | Where | on the server and on every client |
 | Licence | MIT for this code (`LICENSE`, also in the jar) |
 | Textures | none of its own: the two machines show textures of Create and of NTM NEXT, read from the mods the player has |
@@ -55,6 +56,19 @@ NTM's own rule stays: a tank or a barrel only takes the fluid it was set to with
   pipes is not in a schematic: set it again with an identifier.
 - The Soyuz launch pad is larger than what Create moves by default (`maxBlocksMoved`).
 
+## Applied Energistics 2
+
+Only when it is there.
+
+- The **circuits** are printed by a deployer which holds the press of AE2, and keeps it, or by the circuit stamp in the presses of NTM. The
+  **processors** come out of a mechanical press over a basin, or out of the soldering station of NTM: a printed circuit, printed silicon, redstone.
+- The **fluix crystal** is mixed in a basin with water. The dusts of certus quartz, fluix, sky stone and ender pearls come out of the
+  millstone of Create and the shredder of NTM. The silicon of NTM is silicon for AE2 too.
+- A network of AE2 can be carried by a contraption or a vehicle and put down turned: its machines, its cables and the parts on them turn with
+  it. AE2 leaves them as they were, and a storage bus let go of its chest.
+- The alternator feeds an energy acceptor right against it, and any other machine which takes FE. The mechanical arm takes the machines of
+  AE2, from the charger to the interface.
+
 ## Displays, recipes, radiation
 
 - A display link on a machine of NTM shows its readings, all of them or one: heat of a reactor, charge of a battery, content of a tank,
@@ -74,9 +88,9 @@ from nothing.
 
 ## Building
 
-With a JDK 25, and the two mods in a folder (`src/stubs` has the few signatures of Sable which are used, they are not in the jar):
+With a JDK 25, and the three mods (Create Fly, NTM NEXT, Applied Energistics 2) in a folder (`src/stubs` has the few signatures of Sable which are used, they are not in the jar):
 
     ./gradlew build -Pmods_dir=<a folder of mods>
 
-The jar is `build/libs/create-ntm-1.0.0+mc26.2.jar`. `python3 tools/models.py` writes the models again, `python3 tools/data.py` the recipes,
+The jar is `build/libs/create-ntm-1.1.0+mc26.2.jar`. `python3 tools/models.py` writes the models again, `python3 tools/data.py` the recipes,
 the loot tables and the tags.

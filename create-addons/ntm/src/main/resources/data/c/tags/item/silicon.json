@@ -1,0 +1,8 @@
+{
+  "values": [
+    {
+      "id": "hbm:ingot_silicon",
+      "required": false
+    }
+  ]
+}

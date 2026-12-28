@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "type": "hbm:soldering",
+  "duration": 60,
+  "input_items": [
+    {
+      "ingredient": "ae2:printed_engineering_processor"
+    }
+  ],
+  "order": 1000030,
+  "output_items": [
+    "ae2:engineering_processor"
+  ],
+  "pcb": [
+    {
+      "ingredient": "ae2:printed_silicon"
+    }
+  ],
+  "power": 100,
+  "solder": [
+    {
+      "ingredient": "#c:dusts/redstone"
+    }
+  ]
+}

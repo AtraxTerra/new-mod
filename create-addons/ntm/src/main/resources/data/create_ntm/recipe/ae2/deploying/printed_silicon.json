@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "type": "create:deploying",
+  "keep_held_item": true,
+  "target": "#c:silicon",
+  "ingredient": "ae2:silicon_press",
+  "results": [
+    {
+      "id": "ae2:printed_silicon"
+    }
+  ]
+}

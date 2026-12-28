@@ -1,0 +1,18 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "type": "hbm:shredder",
+  "input_items": [
+    {
+      "ingredient": "ae2:fluix_crystal"
+    }
+  ],
+  "order": 1000010,
+  "output_items": [
+    "ae2:fluix_dust"
+  ]
+}

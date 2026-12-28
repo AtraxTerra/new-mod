@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "fr.atraxterra.createntm.mixin.network",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "AEBaseBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

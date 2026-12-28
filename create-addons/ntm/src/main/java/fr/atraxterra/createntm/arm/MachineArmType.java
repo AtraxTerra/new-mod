@@ -4,14 +4,16 @@ import com.hbm.capability.CapabilityBlock;
 import com.hbm.interfaces.RigidPistonStructure;
 import com.zurrtum.create.content.kinetics.mechanicalArm.ArmInteractionPoint;
 import com.zurrtum.create.content.kinetics.mechanicalArm.ArmInteractionPointType;
+import fr.atraxterra.createntm.network.Networks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import org.jspecify.annotations.Nullable;
 
-/** The mechanical arm of Create on the machines of NTM: any block of the machine will do, the arm finds its door by itself. */
+/** The mechanical arm of Create on the machines of NTM and AE2: any block of the machine will do, the arm finds its door by itself. */
 public final class MachineArmType extends ArmInteractionPointType {
     @Override
     public boolean canCreatePoint(Level level, BlockPos pos, BlockState state) {
@@ -49,7 +51,8 @@ public final class MachineArmType extends ArmInteractionPointType {
             }
             return nearest;
         }
-        return state.getBlock() instanceof CapabilityBlock ? doorAt(level, pos) : null;
+        return state.getBlock() instanceof CapabilityBlock || Networks.AE2.equals(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace())
+            ? doorAt(level, pos) : null;
     }
 
     static @Nullable Door doorAt(Level level, BlockPos pos) {
