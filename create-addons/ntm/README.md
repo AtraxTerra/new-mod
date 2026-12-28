@@ -39,15 +39,17 @@ what they draw and make. The radio of NTM can read them, and set the speed of a 
 
 - Funnels, chutes, arms, pipes and pumps of Create work on the machines of NTM. The mechanical arm takes any block of a big machine.
 - A conveyor of NTM ends on a belt, a depot, a basin, a chute, a funnel... and items wait there while it is full. A belt ends on a conveyor.
-- The cranes and pipes of NTM see the vaults and tanks of Create.
+- The cranes and pipes of NTM see the vaults and tanks of Create, and the engines and tanks of its addons: the diesel of NTM runs the engines
+  of Create Diesel Generators through the pipes of NTM.
 - Canisters, tanks and barrels are filled by a spout and emptied by an item drain.
 
 NTM's own rule stays: a tank or a barrel only takes the fluid it was set to with an identifier.
 
-## Contraptions, trains and plans
+## Contraptions, trains, vehicles and plans
 
 - The big machines of NTM move with a contraption, turn with it and come back as they were, with what they hold. One face with glue is enough.
   Turned over by a bearing on a wall, they come off as items.
+- They also work on the vehicles of Create: Aeronautics, and come back to the ground whole.
 - Crates, barrels and tanks of NTM can be filled and emptied on the way, by a portable interface for instance. Pipes keep their fluid.
 - A schematic holds whole machines: the schematicannon asks for one item each, and puts it down where all of it has room. The fluid of the
   pipes is not in a schematic: set it again with an identifier.
@@ -62,7 +64,8 @@ NTM's own rule stays: a tank or a barrel only takes the fluid it was set to with
   the crafting table.
 - The press makes the plates of NTM, its briquettes, compressed biomass and graphite. Zinc goes through the shredder and the centrifuge, and brass
   through the press of NTM.
-- Uranium in a package or in a toolbox radiates as in the hands.
+- Uranium in a package or in a toolbox radiates as in the hands. Not with the Leafia addon, which has its own radiation and does not look into
+  containers, whatever they are.
 
 ## Settings
 
@@ -71,7 +74,7 @@ from nothing.
 
 ## Building
 
-With a JDK 25, and the two mods in a folder:
+With a JDK 25, and the two mods in a folder (`src/stubs` has the few signatures of Sable which are used, they are not in the jar):
 
     ./gradlew build -Pmods_dir=<a folder of mods>
 

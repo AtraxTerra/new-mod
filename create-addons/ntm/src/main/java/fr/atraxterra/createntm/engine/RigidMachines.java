@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiPredicate;
+import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -94,10 +95,7 @@ public final class RigidMachines {
         }
     }
 
-    /**
-     * The machines are back in the world. The index of their cells is written when the core arrives: once more, now that all of them are
-     * there. A few machines are not the same from every side, like the fracking tower: turned, they need other cells than the ones they had.
-     */
+    /** The machines of a contraption are back in the world. */
     public static void landed(Level level, Map<BlockPos, StructureBlockInfo> blocks, StructureTransform transform) {
         if (!(level instanceof ServerLevel server)) {
             return;
@@ -112,23 +110,47 @@ public final class RigidMachines {
                 cells.add(at);
             }
         }
+        settle(server, cores, cells);
+    }
+
+    /** The machines of a vehicle were moved, to its own place in the level or back to the ground. */
+    public static void moved(ServerLevel level, Iterable<BlockPos> blocks, UnaryOperator<BlockPos> transform) {
+        Set<BlockPos> cells = new HashSet<>();
+        Map<BlockPos, MultiblockCoreBlock> cores = new HashMap<>();
+        for (BlockPos block : blocks) {
+            BlockPos at = transform.apply(block);
+            BlockState state = level.getBlockState(at);
+            if (isCore(state)) {
+                cores.put(at, (MultiblockCoreBlock) state.getBlock());
+            } else if (isCell(state)) {
+                cells.add(at);
+            }
+        }
+        settle(level, cores, cells);
+    }
+
+    /**
+     * The index of the cells is written when their core arrives: once more, now that all of them are there. A few machines are not the same
+     * from every side, like the fracking tower: turned, they need other cells than the ones they had.
+     */
+    private static void settle(ServerLevel level, Map<BlockPos, MultiblockCoreBlock> cores, Set<BlockPos> cells) {
         cores.forEach((at, core) -> {
-            Direction facing = MultiblockCoreBlock.coreFacing(server.getBlockState(at));
+            Direction facing = MultiblockCoreBlock.coreFacing(level.getBlockState(at));
             List<BlockPos> missing = new ArrayList<>();
-            core.visitBulkCells(server, at, facing, cell -> {
-                if (!cells.remove(cell) || !core.isCellOf(server.getBlockState(cell))) {
+            core.visitBulkCells(level, at, facing, cell -> {
+                if (!cells.remove(cell) || !core.isCellOf(level.getBlockState(cell))) {
                     missing.add(cell);
                 }
             });
-            if (!missing.isEmpty() && missing.stream().allMatch(cell -> server.getBlockState(cell).canBeReplaced())) {
-                core.fillSpace(server, at, facing);
+            if (!missing.isEmpty() && missing.stream().allMatch(cell -> level.getBlockState(cell).canBeReplaced())) {
+                core.fillSpace(level, at, facing);
             } else {
-                core.reindexLoadedCells(server, at);
+                core.reindexLoadedCells(level, at);
             }
         });
         for (BlockPos left : cells) {
-            if (isCell(server.getBlockState(left))) {
-                server.setBlock(left, server.getFluidState(left).createLegacyBlock(), Block.UPDATE_ALL);
+            if (isCell(level.getBlockState(left))) {
+                level.setBlock(left, level.getFluidState(left).createLegacyBlock(), Block.UPDATE_ALL);
             }
         }
     }

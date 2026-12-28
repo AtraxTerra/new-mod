@@ -13,6 +13,10 @@ Makes Create and NTM NEXT work together: electricity and rotation, heat, contrap
 [[mixins]]
 config = "create_ntm.mixins.json"
 
+[[mixins]]
+config = "create_ntm.vehicle.mixins.json"
+requiredMods = ["sable"]
+
 [[dependencies.create_ntm]]
 modId = "neoforge"
 type = "required"
