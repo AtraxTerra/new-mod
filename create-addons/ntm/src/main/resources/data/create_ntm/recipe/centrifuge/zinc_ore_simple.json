@@ -1,0 +1,26 @@
+{
+  "type": "hbm:centrifuge",
+  "neoforge:conditions": [
+    {
+      "type": "hbm:flag",
+      "name": "lbsm_simple_centrifuge"
+    }
+  ],
+  "duration": 200,
+  "input_items": [
+    {
+      "ingredient": "#c:ores/zinc"
+    }
+  ],
+  "order": 1000002,
+  "output_items": [
+    {
+      "count": 2,
+      "id": "create:crushed_raw_zinc"
+    },
+    "create:crushed_raw_zinc",
+    "hbm:powder_lead",
+    "minecraft:gravel"
+  ],
+  "power": 200
+}

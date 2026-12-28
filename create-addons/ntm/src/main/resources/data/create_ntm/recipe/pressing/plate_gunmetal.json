@@ -1,0 +1,9 @@
+{
+  "type": "create:pressing",
+  "ingredient": "#c:ingots/gun_metal",
+  "results": [
+    {
+      "id": "hbm:plate_gunmetal"
+    }
+  ]
+}

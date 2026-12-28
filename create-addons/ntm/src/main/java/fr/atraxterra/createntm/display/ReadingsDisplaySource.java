@@ -1,12 +1,20 @@
 package fr.atraxterra.createntm.display;
 
+import com.hbm.api.energymk2.EnergyHandler;
 import com.hbm.api.redstoneoverradio.RadioValueProvider;
+import com.hbm.blockentity.machine.pile.PileLoaderBlockEntity;
+import com.hbm.blockentity.machine.storage.FluidBarrelBlockEntity;
+import com.hbm.blockentity.machine.storage.FluidTankBlockEntity;
+import com.hbm.blockentity.machine.storage.MassStorageBlockEntity;
+import com.hbm.blockentity.network.CableGaugeBlockEntity;
+import com.hbm.interfaces.RigidPistonStructure;
+import com.hbm.inventory.fluid.tank.FluidTankNTM;
 import com.zurrtum.create.api.behaviour.display.DisplaySource;
 import com.zurrtum.create.content.redstone.displayLink.DisplayLinkContext;
 import com.zurrtum.create.content.redstone.displayLink.target.DisplayTargetStats;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
+import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -15,7 +23,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.BlockCapability;
+import net.neoforged.neoforge.fluids.FluidStack;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -28,12 +39,20 @@ public final class ReadingsDisplaySource extends DisplaySource {
     /** Which reading: 0 for all of them, one line each. */
     public static final String CHOICE = "Reading";
     private static final String VALUE = "VAL:";
-    private static final Map<String, String> UNITS =
-        Map.of("fill", " mB", "maxfill", " mB", "fillpercent", "%", "turbinepercent", "%", "durabilitypercent", "%", "deppercent", "%", "rad", " RAD/s");
     private static final int LINES_OF_A_PAGE = 8;
 
+    /** The machine at this place. A machine of many blocks only answers from a few of them: its core does for the others. */
     public static @Nullable RadioValueProvider at(@Nullable LevelAccessor level, BlockPos pos) {
-        return level instanceof Level world && world.isLoaded(pos) ? READINGS.getCapability(world, pos, null, null, null) : null;
+        if (!(level instanceof Level world) || !world.isLoaded(pos)) {
+            return null;
+        }
+        BlockState state = world.getBlockState(pos);
+        RadioValueProvider here = READINGS.getCapability(world, pos, state, null, null);
+        if (here != null || !(state.getBlock() instanceof RigidPistonStructure structure)) {
+            return here;
+        }
+        BlockPos core = structure.rigidStructureCore(world, pos);
+        return core == null || !world.isLoaded(core) ? null : READINGS.getCapability(world, core, null, null, null);
     }
 
     /** The names of the values, without the orders that the machine takes. */
@@ -53,7 +72,7 @@ public final class ReadingsDisplaySource extends DisplaySource {
         if (Character.isDigit(last) && !name.equals("co2")) {
             return title(name.substring(0, name.length() - 1)).append(" " + last);
         }
-        return Component.translatableWithFallback("create_ntm.reading." + name.toLowerCase(java.util.Locale.ROOT), name);
+        return Component.translatableWithFallback("create_ntm.reading." + name.toLowerCase(Locale.ROOT), name);
     }
 
     @Override
@@ -84,8 +103,31 @@ public final class ReadingsDisplaySource extends DisplaySource {
     }
 
     private static MutableComponent value(RadioValueProvider machine, String name) {
+        FluidTankNTM tank = !name.equals("type") ? null : machine instanceof FluidBarrelBlockEntity barrel ? barrel.tank
+            : machine instanceof FluidTankBlockEntity large ? large.tank : null;
+        if (tank != null && tank.getTankType() != null && tank.getTankType() != Fluids.EMPTY) {
+            return new FluidStack(tank.getTankType(), 1).getHoverName().copy();
+        }
         String value = machine.getRadioValue(VALUE + name);
-        return Component.literal(value == null || value.isEmpty() ? "-" : value + UNITS.getOrDefault(name, ""));
+        if (value == null) {
+            // The oil burner tells of its burnRate and answers to burnrate
+            value = machine.getRadioValue(VALUE + name.toLowerCase(Locale.ROOT));
+        }
+        return Component.literal(value == null || value.isEmpty() ? "-" : value + unit(machine, name));
+    }
+
+    private static String unit(RadioValueProvider machine, String name) {
+        boolean energy = machine instanceof EnergyHandler || machine instanceof CableGaugeBlockEntity;
+        return switch (name) {
+            case "fill", "maxfill" -> machine instanceof MassStorageBlockEntity ? "" : energy ? " HE" : " mB";
+            case "delta", "deltatick" -> energy ? " HE/t" : " mB/t";
+            case "deltasecond" -> energy ? " HE/s" : " mB/s";
+            case "fillpercent", "turbinepercent", "durabilitypercent", "deppercent", "extraction" -> "%";
+            case "depletion" -> machine instanceof PileLoaderBlockEntity ? "" : "%";
+            case "columnheat", "rodheat" -> " \u00b0C";
+            case "rad" -> " RAD/s";
+            default -> "";
+        };
     }
 
     @Override

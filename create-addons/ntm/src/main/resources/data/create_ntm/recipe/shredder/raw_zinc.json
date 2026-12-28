@@ -1,0 +1,26 @@
+{
+  "type": "hbm:shredder",
+  "input_items": [
+    {
+      "ingredient": "#c:raw_materials/zinc"
+    }
+  ],
+  "order": 1000001,
+  "output_items": [
+    [
+      {
+        "data": {
+          "id": "create:crushed_raw_zinc"
+        },
+        "weight": 2
+      },
+      {
+        "data": {
+          "count": 2,
+          "id": "create:crushed_raw_zinc"
+        },
+        "weight": 1
+      }
+    ]
+  ]
+}

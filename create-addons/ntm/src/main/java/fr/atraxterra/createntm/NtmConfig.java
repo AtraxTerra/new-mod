@@ -3,7 +3,7 @@ package fr.atraxterra.createntm;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
- * The rates between the two mods, in {@code serverconfig/create_ntm-server.toml}.
+ * The rates between the two mods, in {@code config/create_ntm-server.toml}.
  *
  * <p>One level of a boiler of Create is 16 384 SU, and what a coal burning in a Blaze Burner gives. In NTM the same coal burns a little
  * longer in a firebox and gives 200 TU a tick, and the best turbines make 200 HE of them. The three are taken as the same power, so that a coal is worth

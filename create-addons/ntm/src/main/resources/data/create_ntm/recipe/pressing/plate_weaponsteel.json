@@ -1,0 +1,9 @@
+{
+  "type": "create:pressing",
+  "ingredient": "#c:ingots/weapon_steel",
+  "results": [
+    {
+      "id": "hbm:plate_weaponsteel"
+    }
+  ]
+}

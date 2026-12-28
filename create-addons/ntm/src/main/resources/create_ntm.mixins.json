@@ -9,7 +9,12 @@
     "BoilerDataMixin",
     "ContraptionMixin",
     "DisplaySourceMixin",
-    "MovingItemEntityMixin"
+    "FactoryPanelMixin",
+    "MovingItemEntityMixin",
+    "RecipeFinderMixin"
+  ],
+  "client": [
+    "client.JeiCategoriesMixin"
   ],
   "injectors": {
     "defaultRequire": 1
