@@ -55,8 +55,8 @@ leur licence (AGPL).
   arrêté et relancé pendant qu'ils roulent. Les seize teintures, le lavage, la clé de suspension sur les chenilles et sur les roues d'Offroad,
   les supports cachés, les recettes et la section créative.
 - Create x NTM NEXT, mesuré en jeu : 198 machines de NTM sur 199 emportées par un engin, tournées, reposées et identiques à une machine qui n'a
-  pas bougé (la 199e, le pas de tir Soyouz, dépasse la taille que Create déplace) ; les mêmes machines sur un véhicule d'Aeronautics, à
-  l'aller et au retour ; 16 000 mB partis et 16 000 mB arrivés, par les tuyaux de l'un ou de l'autre ; 250 HE pris par un moteur et
+  pas bougé (la 199e, le pas de tir Soyouz, dépasse la taille que Create déplace) ; six machines, leur contenu et leurs tuyaux sur un
+  véhicule d'Aeronautics, à l'aller et au retour ; 16 000 mB partis et 16 000 mB arrivés, par les tuyaux de l'un ou de l'autre ; 250 HE pris par un moteur et
   160 rendus par un alternateur à pleine charge ; du charbon au courant par un foyer de NTM, une chaudière et une machine à vapeur de Create ;
   20 objets sur 20 d'un coffre-fort à l'autre par grues, convoyeurs et tapis ; 668 recettes de NTM lues par le mélangeur ; les écrans, les
   lunettes, l'afficheur, le bras et JEI, regardés avec un vrai client.
