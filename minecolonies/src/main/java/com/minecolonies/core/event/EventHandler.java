@@ -198,6 +198,11 @@ public class EventHandler
         if (event.getEntity() instanceof ServerPlayer && !event.isCanceled())
         {
             final ServerPlayer player = (ServerPlayer) event.getEntity();
+            if (!WorldUtil.isChunkLoaded(player.level(), player.chunkPosition()))
+            {
+                return;
+            }
+
             final LevelChunk oldChunk = player.level().getChunk(player.chunkPosition().x(), player.chunkPosition().z());
             final int owningColony = ColonyUtils.getOwningColony(oldChunk);
 
@@ -226,6 +231,13 @@ public class EventHandler
         {
             final ServerPlayer player = (ServerPlayer) event.getEntity();
 
+            if (!WorldUtil.isChunkLoaded(player.level(), player.chunkPosition()))
+            {
+                // Still on its way in 26.2, reading it would stop the server until it is there: onEnteringChunk does this once it is
+                playerPositions.remove(player.getUUID());
+                return;
+            }
+
             final LevelChunk newChunk = player.level().getChunk(player.chunkPosition().x(), player.chunkPosition().z());
 
             // Add visiting/subscriber to new colony
@@ -252,7 +264,7 @@ public class EventHandler
         final ChunkPos chunkPos = event.getEntity().chunkPosition();
 
         final ChunkPos oldPos = playerPositions.get(event.getEntity().getUUID());
-        if (oldPos != null && oldPos.equals(chunkPos))
+        if (oldPos != null && oldPos.equals(chunkPos) || !WorldUtil.isChunkLoaded(world, chunkPos))
         {
             return;
         }
