@@ -63,6 +63,13 @@ tasks.register('modAssets') {
             f.setText(JsonOutput.prettyPrint(JsonOutput.toJson(value)), 'UTF-8')
         }
 
+        /* The analog transmission takes its display settings from a model of Create which is not in Create Fly */
+        if (mod == 'simulated') {
+            new File(assets, 'simulated/models/block/analog_transmission').listFiles().findAll { it.name.endsWith('.json') }.each { f ->
+                f.setText(f.getText('UTF-8').replace('"create:block/brass_encased_cogwheel_top_bottom"', '"minecraft:block/block"'), 'UTF-8')
+            }
+        }
+
         /* every item needs a definition which names its model */
         new File(assets, "${mod}/models/item").listFiles().findAll { it.name.endsWith('.json') }.each { f ->
             def name = f.name - '.json'
