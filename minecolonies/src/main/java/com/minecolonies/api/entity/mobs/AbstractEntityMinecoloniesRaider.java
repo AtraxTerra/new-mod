@@ -361,12 +361,21 @@ public abstract class AbstractEntityMinecoloniesRaider extends AbstractEntityMin
      */
     private void onEnterChunk(final ChunkPos newChunkPos)
     {
+        if (colony == null)
+        {
+            // from a spawn egg, it is discarded when it tries to register
+            return;
+        }
+
         final LevelChunk chunk = colony.getWorld().getChunk(newChunkPos.x(), newChunkPos.z());
         final int owningColonyId = ColonyUtils.getOwningColony(chunk);
         if (owningColonyId != NO_COLONY_ID && colony.getID() != owningColonyId)
         {
             final IColony tempColony = IColonyManager.getInstance().getColonyByWorld(owningColonyId, level());
-            tempColony.getRaiderManager().setPassThroughRaid();
+            if (tempColony != null)
+            {
+                tempColony.getRaiderManager().setPassThroughRaid();
+            }
         }
     }
 

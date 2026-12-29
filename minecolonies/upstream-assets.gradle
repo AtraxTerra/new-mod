@@ -85,6 +85,16 @@ abstract class FetchUpstream extends DefaultTask
         lang.putAll(new JsonSlurper().parse(project.file('src/main/lang/en_us.json')) as Map)
         new File(assets, 'lang/en_us.json').text = JsonOutput.prettyPrint(JsonOutput.toJson(lang.sort()))
 
+        // The two newest guards have sound events and no sounds, they take the voices of those they stem from
+        final soundFile = new File(assets, 'sounds.json')
+        final sounds = new JsonSlurper().parse(soundFile) as Map
+        [huscarl: 'knight', marksman: 'ranger'].each { job, voice ->
+            sounds.keySet().findAll { it.startsWith("citizen.${voice}.") }.toList().each {
+                sounds.putIfAbsent(it.replace("citizen.${voice}.", "citizen.${job}."), sounds[it])
+            }
+        }
+        soundFile.text = JsonOutput.toJson(sounds.sort())
+
         // Armor textures are sorted by equipment layer
         new File(assets, 'textures/models/armor').listFiles().each {
             final layer = it.name.endsWith('_layer_2.png') ? 'humanoid_leggings' : 'humanoid'
@@ -105,6 +115,10 @@ abstract class FetchUpstream extends DefaultTask
             if (model.parent in ['builtin/generated', 'item/template_spawn_egg'])
             {
                 model.parent = 'minecraft:item/generated'
+            }
+            if (model.elements && model.parent == 'block/cube_all' && model.textures && !model.textures.all)
+            {
+                model.textures.all = model.textures.particle
             }
             if (file.name.startsWith('spear_'))
             {

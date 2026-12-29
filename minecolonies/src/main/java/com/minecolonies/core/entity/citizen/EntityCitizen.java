@@ -1330,7 +1330,7 @@ public class EntityCitizen extends AbstractEntityCitizen implements IThreatTable
 
         if (sourceEntity instanceof Player)
         {
-            if (sourceEntity instanceof ServerPlayer)
+            if (sourceEntity instanceof ServerPlayer && citizenColonyHandler.getColonyOrRegister() != null)
             {
                 if (citizenColonyHandler.getColonyOrRegister().getRaiderManager().isRaided())
                 {

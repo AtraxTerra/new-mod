@@ -15,7 +15,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -190,8 +189,8 @@ public class DynamicTimberFrameBlockEntity extends AbstractMateriallyTexturedBlo
     {
         super.saveAdditional(output);
 
-        var blockRegistryCodec = getLevel().registryAccess().lookupOrThrow(Registries.BLOCK)
-                .byNameCodec();
+        // also saved while it is in no level, by what moves blocks
+        final var blockRegistryCodec = BuiltInRegistries.BLOCK.byNameCodec();
 
         output.store(BLOCK_ENTITY_TEXTURE_DATA, MaterialTextureData.CODEC, originalTextureData);
         output.store(PRIMARY_BLOCK, blockRegistryCodec, centerBlock);
@@ -208,7 +207,7 @@ public class DynamicTimberFrameBlockEntity extends AbstractMateriallyTexturedBlo
     {
         super.loadAdditional(input);
 
-        input.read(BLOCK_ENTITY_TEXTURE_DATA, MaterialTextureData.CODEC);
+        this.originalTextureData = input.read(BLOCK_ENTITY_TEXTURE_DATA, MaterialTextureData.CODEC).orElse(MaterialTextureData.EMPTY);
         this.centerBlock = input.read(PRIMARY_BLOCK, BuiltInRegistries.BLOCK.byNameCodec()).orElse(Blocks.AIR);
         this.frameBlock = input.read(SECONDARY_BLOCK, BuiltInRegistries.BLOCK.byNameCodec()).orElse(Blocks.AIR);
 
@@ -244,8 +243,8 @@ public class DynamicTimberFrameBlockEntity extends AbstractMateriallyTexturedBlo
     @Override
     public void updateTextureDataWith(final MaterialTextureData materialTextureData)
     {
-        centerBlock = materialTextureData.components().get(Identifier.withDefaultNamespace("block/dark_oak_planks"));
-        frameBlock = materialTextureData.components().get(Identifier.withDefaultNamespace("block/oak_planks"));
+        centerBlock = materialTextureData.components().getOrDefault(Identifier.withDefaultNamespace("block/dark_oak_planks"), Blocks.OAK_PLANKS);
+        frameBlock = materialTextureData.components().getOrDefault(Identifier.withDefaultNamespace("block/oak_planks"), Blocks.DARK_OAK_PLANKS);
         handleTextureMapping();
         originalTextureData = materialTextureData;
     }

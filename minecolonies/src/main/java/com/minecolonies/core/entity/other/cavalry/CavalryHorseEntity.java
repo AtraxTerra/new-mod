@@ -870,7 +870,9 @@ public class CavalryHorseEntity extends Horse implements IManagedAnimal<CavalryH
             damageAmount *= CAVALRY_RANGED_DAMAGE_VULNERABILITY;
         }
 
-        final float mountArmorBonus = (float) animalColonyHandler.getColony().getResearchManager()
+        // no colony: a horse summoned by hand, or one whose colony is gone
+        final IColony hurtColony = animalColonyHandler.getColony();
+        final float mountArmorBonus = hurtColony == null ? 0.0f : (float) hurtColony.getResearchManager()
             .getResearchEffects()
             .getEffectStrength(ResearchConstants.MOUNT_ARMOR);
 
