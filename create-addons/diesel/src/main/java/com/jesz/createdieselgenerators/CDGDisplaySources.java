@@ -1,0 +1,22 @@
+// Adapted from chaevsfe / Create Fly: Diesel Generators (https://github.com/chaevsfe/Create-Diesel-Generators)
+// Based on original work from Create: Diesel Generators by George VI (https://github.com/george8188625/Create-Diesel-Generators)
+// Licensed under MIT — extracted/adapted with AI assistance.
+package com.jesz.createdieselgenerators;
+
+import com.jesz.createdieselgenerators.content.pumpjack.PumpjackOilAmountDisplaySource;
+import com.zurrtum.create.api.behaviour.display.DisplaySource;
+import com.jesz.createdieselgenerators.registrate.entry.RegistryEntry;
+
+import java.util.function.Supplier;
+import static com.jesz.createdieselgenerators.CreateDieselGenerators.REGISTRATE;
+
+public class CDGDisplaySources {
+    public static final RegistryEntry<DisplaySource, PumpjackOilAmountDisplaySource> PUMPJACK_OIL_AMOUNT = simple("pumpjack_oil_amount", PumpjackOilAmountDisplaySource::new);
+
+    private static <T extends DisplaySource> RegistryEntry<DisplaySource, T> simple(String name, Supplier<T> supplier) {
+        return REGISTRATE.displaySource(name, supplier).register();
+    }
+
+    public static void register() {
+    }
+}

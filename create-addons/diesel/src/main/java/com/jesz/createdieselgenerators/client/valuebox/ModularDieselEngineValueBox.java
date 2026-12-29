@@ -1,0 +1,32 @@
+// Adapted from chaevsfe / Create Fly: Diesel Generators (https://github.com/chaevsfe/Create-Diesel-Generators)
+// Based on original work from Create: Diesel Generators by George VI (https://github.com/george8188625/Create-Diesel-Generators)
+// Licensed under MIT — extracted/adapted with AI assistance.
+package com.jesz.createdieselgenerators.client.valuebox;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import com.zurrtum.create.catnip.math.VecHelper;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+public class ModularDieselEngineValueBox extends ValueBoxTransform.Sided {
+
+    @Override
+    protected boolean isSideActive(BlockState state, Direction side) {
+        return side == Direction.UP;
+    }
+
+    @Override
+    public Vec3 getLocalOffset(BlockState state) {
+        Vec3 local = VecHelper.voxelSpace(8, 16, 8);
+
+        return local;
+    }
+    @Override
+    protected Vec3 getSouthLocation() {
+        return Vec3.ZERO;
+    }
+}

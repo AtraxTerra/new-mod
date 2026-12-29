@@ -1,0 +1,187 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import javax.imageio.ImageIO
+
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.151'
+}
+
+version = mod_version
+group = 'com.jesz.createdieselgenerators'
+base.archivesName = 'create-diesel-generators'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = neo_version
+    validateAccessTransformers = true
+    mods { "${mod_id}" { sourceSet sourceSets.main } }
+}
+
+// A mod to compile against: the jar given by a property, or the one of the folder mods_dir
+def modJar = { String property, String pattern ->
+    def given = findProperty(property)
+    if (given) return file(given)
+    def found = fileTree(mods_dir).matching { include pattern }.files
+    if (found.size() != 1) throw new GradleException("Expected one ${pattern} in ${mods_dir}, found ${found.size()}. Set mods_dir or ${property}, see README.md")
+    return found.first()
+}
+
+dependencies {
+    // Create Fly for NeoForge: the one on Modrinth is for Fabric
+    compileOnly files(modJar('create_jar', 'create-fly-26.2-neoforge-*.jar'))
+    compileOnly files(modJar('jei_jar', 'jei-26.2-neoforge-*.jar'))
+    // Sable, and the library in it which tells where its vehicles are
+    compileOnly files(modJar('sable_jar', 'sable-26.2-*.jar'))
+    compileOnly zipTree(modJar('sable_jar', 'sable-26.2-*.jar')).matching { include 'META-INF/jarjar/sable-companion-*.jar' }
+    compileOnly 'maven.modrinth:cc-tweaked:1U0YeDMe'
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+}
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xmaxerrs' << '10000'
+}
+
+// -- The files of the official mod --------------------------------------------------------------------------
+
+// Its checkout, at the commit this port was made from
+def upstreamDir = findProperty('upstream') ? file(findProperty('upstream')) : layout.buildDirectory.dir('upstream').get().asFile
+def fetchUpstream = tasks.register('fetchUpstream') {
+    onlyIf { !new File(upstreamDir, 'src/main/resources').directory }
+    doLast {
+        def git = { List<String> args, File dir ->
+            def run = new ProcessBuilder(['git'] + args).directory(dir).redirectErrorStream(true).start()
+            def said = run.inputStream.text
+            if (run.waitFor() != 0) throw new GradleException("git ${args.join(' ')} : $said")
+            return said.trim()
+        }
+        upstreamDir.mkdirs()
+        git(['init', '-q'], upstreamDir)
+        git(['fetch', '-q', '--depth', '1', upstream_url, upstream_commit], upstreamDir)
+        git(['checkout', '-q', 'FETCH_HEAD'], upstreamDir)
+    }
+}
+
+// What a merge patch (RFC 7386) of src/main/patches changes in a JSON file of the official mod
+def merge
+merge = { target, patch ->
+    if (!(patch instanceof Map)) return patch
+    def out = target instanceof Map ? new LinkedHashMap(target) : new LinkedHashMap()
+    patch.each { key, value ->
+        if (value == null) out.remove(key) else out[key] = merge(out[key], value)
+    }
+    return out
+}
+
+def upstreamResources = layout.buildDirectory.dir('generated/upstream-resources')
+def importUpstream = tasks.register('importUpstream') {
+    description = 'Takes the textures, models, sounds, scenes and texts of the official mod, and the changes 26.2 asks for.'
+    dependsOn fetchUpstream
+    def patches = file('src/main/patches')
+    def ours = file('src/main/resources')
+    inputs.dir(patches)
+    inputs.property('commit', upstream_commit)
+    inputs.files(fileTree(ours)).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(upstreamResources)
+    doLast {
+        def out = upstreamResources.get().asFile
+        project.delete(out)
+        def left = [
+            // written anew for this version, or for tools this port does not have
+            'createdieselgenerators.mixins.json', 'pack.mcmeta', 'META-INF/',
+            // moved by Minecraft: the folder is "block" now
+            'data/railways/tags/blocks/',
+            // names a class for KubeJS, which has no version for 26.2: the api package stands for it
+            'kubejs.plugins.txt',
+        ]
+        ['src/generated/resources', 'src/main/resources'].each { root ->
+            def base = new File(upstreamDir, root)
+            fileTree(base) { exclude '.cache/**' }.each { source ->
+                def path = base.toPath().relativize(source.toPath()).toString().replace(File.separator, '/')
+                if (left.any { path == it || path.startsWith(it) }) return
+                // a language file is only found in lower case
+                path = path.replace('/lang/de_DE.json', '/lang/de_de.json')
+                if (new File(ours, path).file) return
+                def target = new File(out, path)
+                target.parentFile.mkdirs()
+                def patch = new File(patches, path)
+                if (patch.file) {
+                    target.setText(JsonOutput.prettyPrint(JsonOutput.toJson(merge(new JsonSlurper().parse(source, 'UTF-8'), new JsonSlurper().parse(patch, 'UTF-8')))), 'UTF-8')
+                } else {
+                    target.bytes = source.bytes
+                }
+            }
+        }
+        fileTree(patches).each { patch ->
+            def path = patches.toPath().relativize(patch.toPath()).toString()
+            if (!new File(out, path).file) throw new GradleException("Nothing to patch: $path")
+        }
+        // a block model cannot read the textures of the items any more
+        def items = new File(out, 'assets/createdieselgenerators/textures/item/chemical_sprayer.png')
+        new File(out, 'assets/createdieselgenerators/textures/block/chemical_sprayer.png').bytes = items.bytes
+    }
+}
+
+// -- Connected textures: one sprite for each tile, cut from the sheets of the official mod ---------------------------
+
+def crossTiles = (1..15).toList()
+def rectangleTiles = (0..11).toList() + (13..15).toList()
+def sheets = [
+    'assets/createdieselgenerators/textures/block/diesel_engine_big_connected.png'    : crossTiles,
+    'assets/createdieselgenerators/textures/block/bulk_fermenter/*_connected.png'     : rectangleTiles,
+    'assets/createdieselgenerators/textures/block/distillation_tower/*_connected.png' : rectangleTiles,
+    'assets/createdieselgenerators/textures/block/oil_barrel/**/*_connected.png'      : rectangleTiles,
+]
+def sheetsOfModels = [
+    'assets/createdieselgenerators/textures/block/bulk_fermenter/*_connected.png',
+    'assets/createdieselgenerators/textures/block/distillation_tower/*_connected.png',
+]
+def connectedSprites = layout.buildDirectory.dir('generated/connected-textures')
+def cutConnectedTextures = tasks.register('cutConnectedTextures') {
+    dependsOn importUpstream
+    inputs.dir(upstreamResources)
+    outputs.dir(connectedSprites)
+    doLast {
+        def root = upstreamResources.get().asFile
+        def out = connectedSprites.get().asFile
+        project.delete(out)
+        sheets.each { pattern, tiles ->
+            fileTree(root) { include pattern }.files.sort { it.path }.each { sheetFile ->
+                def sheet = ImageIO.read(sheetFile)
+                if (sheet.width != sheet.height || sheet.width % 4 != 0) throw new GradleException("$sheetFile must be a square of 4 x 4 tiles")
+                int size = sheet.width.intdiv(4)
+                def path = root.toPath().relativize(sheetFile.toPath()).toString()
+                def folder = new File(out, path.substring(0, path.length() - '.png'.length()))
+                folder.mkdirs()
+                tiles.eachWithIndex { int tile, int index ->
+                    ImageIO.write(sheet.getSubimage((tile % 4) * size, tile.intdiv(4) * size, size, size), 'png', new File(folder, "${index + 1}.png"))
+                }
+            }
+        }
+    }
+}
+
+processResources {
+    dependsOn importUpstream, cutConnectedTextures
+    from upstreamResources
+    from connectedSprites
+    exclude(sheets.keySet() - sheetsOfModels.toSet())
+    def props = [version: project.version.toString()]
+    inputs.properties(props)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(props) }
+}
+
+jar {
+    from('LICENSE')
+    from('NOTICE')
+    from('README.md')
+}

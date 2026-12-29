@@ -1,0 +1,96 @@
+// Adapted from chaevsfe / Create Fly: Diesel Generators (https://github.com/chaevsfe/Create-Diesel-Generators)
+// Based on original work from Create: Diesel Generators by George VI (https://github.com/george8188625/Create-Diesel-Generators)
+// Licensed under MIT — extracted/adapted with AI assistance.
+package com.jesz.createdieselgenerators.content.tools;
+
+import com.jesz.createdieselgenerators.CDGConfig;
+import com.jesz.createdieselgenerators.CDGDataComponents;
+import com.jesz.createdieselgenerators.CDGItems;
+import com.jesz.createdieselgenerators.CreateDieselGenerators;
+import com.jesz.createdieselgenerators.world.OilChunksSavedData;
+import com.zurrtum.create.AllSoundEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import com.jesz.createdieselgenerators.foundation.CDGInv;
+
+public class OilScannerItem extends Item {
+    public OilScannerItem(Properties properties) {
+        super(properties.stacksTo(1));
+    }
+
+    @Override
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+
+        if (player.getY() < CDGConfig.MAX_OIL_SCANNER_LEVEL.get()) {
+            stack.set(CDGDataComponents.OIL_SCANNER_PROGRESS, 20);
+            stack.set(CDGDataComponents.OIL_SCANNER_STATE, 0);
+            if (level.isClientSide())
+                CDGInv.actionBar(player, CreateDieselGenerators.lang("actionbar.oil_scanner.searching"), true);
+
+        } else {
+            level.playLocalSound(player.getX(), player.getY(), player.getZ(), AllSoundEvents.DENY.getMainEvent(), SoundSource.PLAYERS, 1.2f, 1, true);
+            if (level.isClientSide())
+                CDGInv.actionBar(player, CreateDieselGenerators.lang("actionbar.oil_scanner.too_high_up"), true);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, net.minecraft.world.entity.EquipmentSlot slot) {
+        if (!stack.has(CDGDataComponents.OIL_SCANNER_PROGRESS))
+            return;
+        if (stack.getOrDefault(CDGDataComponents.OIL_SCANNER_STATE, 1) != 0)
+            return;
+
+        if (level instanceof ServerLevel sl) {
+            if (stack.get(CDGDataComponents.OIL_SCANNER_PROGRESS) == 0) {
+                stack.set(CDGDataComponents.OIL_SCANNER_PROGRESS, 20);
+
+                ChunkPos chunk = new ChunkPos(entity.getBlockX() >> 4, entity.getBlockZ() >> 4);
+
+                int amount = OilChunksSavedData.getChunkOilAmount(sl, chunk);
+
+                if (amount <= 0)
+                    stack.set(CDGDataComponents.OIL_SCANNER_STATE, 1);
+                else if (amount >= (CDGConfig.OIL_CHUNK_THRESHOLD.get() + CDGConfig.OIL_CHUNK_INFINITE_THRESHOLD.get()) / 2)
+                    stack.set(CDGDataComponents.OIL_SCANNER_STATE, 3);
+                else
+                    stack.set(CDGDataComponents.OIL_SCANNER_STATE, 2);
+                if (entity instanceof ServerPlayer sp) {
+                    if (amount <= 0)
+                        sp.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("createdieselgenerators.actionbar.oil_scanner.oil_none", progressBar(0)).withStyle(ChatFormatting.GRAY)));
+                    else if (amount == Integer.MAX_VALUE)
+                        sp.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("createdieselgenerators.actionbar.oil_scanner.oil_bottomless", progressBar(3)).withStyle(ChatFormatting.GOLD)));
+                    else if (amount >= (CDGConfig.OIL_CHUNK_THRESHOLD.get() + CDGConfig.OIL_CHUNK_INFINITE_THRESHOLD.get()) / 2)
+                        sp.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("createdieselgenerators.actionbar.oil_scanner.oil_high", progressBar(2)).withStyle(ChatFormatting.YELLOW)));
+                    else
+                        sp.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("createdieselgenerators.actionbar.oil_scanner.oil_low", progressBar(1)).withStyle(ChatFormatting.GREEN)));
+
+                }
+
+            }
+            stack.set(CDGDataComponents.OIL_SCANNER_PROGRESS, stack.getOrDefault(CDGDataComponents.OIL_SCANNER_PROGRESS, 20) - 1);
+        }
+
+        super.inventoryTick(stack, level, entity, slot);
+    }
+
+
+    private static String progressBar(int filled) {
+        return " " + "█".repeat(filled) + "▒".repeat(3 - filled) + " ";
+    }
+}

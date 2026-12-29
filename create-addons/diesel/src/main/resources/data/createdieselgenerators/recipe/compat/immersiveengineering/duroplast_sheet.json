@@ -1,0 +1,22 @@
+{
+  "type": "createdieselgenerators:casting",
+  "mold": "createdieselgenerators:bar",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "immersiveengineering"
+    }
+  ],
+  "fluid_ingredients": [
+    {
+      "type": "fluid_tag",
+      "fluid_tag": "#c:phenolic_resin",
+      "amount": 20250
+    }
+  ],
+  "results": [
+    {
+      "id": "immersiveengineering:plate_duroplast"
+    }
+  ]
+}

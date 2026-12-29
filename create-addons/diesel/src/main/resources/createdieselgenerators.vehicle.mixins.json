@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.jesz.createdieselgenerators.mixins.vehicle",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "SubLevelAssemblyMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "textures": {
+    "0": "createdieselgenerators:block/chemical_sprayer",
+    "particle": "createdieselgenerators:block/chemical_sprayer"
+  }
+}

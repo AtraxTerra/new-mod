@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "struts"
+    }
+  ],
+  "category": "misc",
+  "pattern": [
+    "A  ",
+    "GGG",
+    "  A"
+  ],
+  "key": {
+    "A": "create:andesite_alloy",
+    "G": "createdieselgenerators:andesite_girder"
+  },
+  "result": {
+    "id": "createdieselgenerators:andesite_girder_strut",
+    "count": 6
+  }
+}

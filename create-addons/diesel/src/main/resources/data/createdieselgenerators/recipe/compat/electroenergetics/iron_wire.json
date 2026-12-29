@@ -1,0 +1,16 @@
+{
+  "type": "createdieselgenerators:wire_cutting",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "electroenergetics"
+    }
+  ],
+  "ingredient": "#c:plates/iron",
+  "results": [
+    {
+      "id": "electroenergetics:iron_wire",
+      "count": 3
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+Create: Diesel Generators on NeoForge 26.2 (unofficial port)
+============================================================
+
+This is an unofficial port of Create: Diesel Generators 1.3.16 to Minecraft
+26.2, for NeoForge and Create Fly. It is not produced, endorsed or supported by
+the authors of the mods named below. Do not report its problems to them.
+
+The mod
+-------
+Create: Diesel Generators
+Copyright (c) 2023 George VI
+https://github.com/george8188625/Create-Diesel-Generators (commit 150ff6e)
+https://modrinth.com/mod/create-diesel-generators
+MIT License: see LICENSE.
+
+The port it started from
+------------------------
+Create Fly: Diesel Generators, by chaevsfe, 2026
+https://github.com/chaevsfe/Create-Diesel-Generators (branch fabric-26.2)
+The port of the mod to Create Fly on Fabric, under the same MIT License. Every
+source file which comes from it says so in its first lines. Its registration
+helpers, in com/jesz/createdieselgenerators/registrate, are its own work: their
+names follow Registrate's so that the code of the mod changes less, and they
+hold no code of Registrate.
+
+This port
+---------
+AtraxTerra, 2026, for the Berskar server, with AI assistance.
+https://github.com/AtraxTerra/new-mod (create-addons/diesel)
+Same MIT License.
+
+Assets
+------
+The textures, models, sounds, scenes and texts are those of the mod. They are
+not in the source repository of this port: the build reads them in the
+repository of the mod, at the commit above, and puts them in the jar.
+
+Some of them are the same as, or edited from, assets of Create
+(https://github.com/Creators-of-Create/Create) or of Minecraft, and the MIT
+License of the mod does not cover those parts; the jar holds them as part of the
+assets of the mod. Create's assets are All Rights Reserved by The Create Team /
+The Creators of Create (Create's licence is shipped in Create Fly as
+licenses/Create-LICENSE). Minecraft's assets remain the property of Mojang
+Studios. The list below was made by chaevsfe. Paths are under
+assets/createdieselgenerators/.
+
+From Create, under Create's terms (All Rights Reserved): the models
+models/block/powered_engine_shaft.json and
+models/block/pumpjack_hole/block_flat.json and block_open.json, the same as
+Create's powered_shaft and encased_fluid_pipe models; the andesite girder
+models in models/block/andesite_girder/ and andesite_girder_encased_shaft/ and
+the girder strut models andesite_girder.json and andesite_girder_item.json in
+models/block/girder_strut/, built on Create's metal girder models; the
+distillation tank models in models/block/distillation_tank/, built on Create's
+fluid tank models; the gauge models models/block/bulk_fermenter_gauge.json and
+distillation_tank/gauge.json, made of the elements of Create's steam engine
+gauge model; the cog of the chemical turret's models in
+models/block/chemical_turret/, made of elements of Create's millstone cog
+model; the huge diesel engine's piston, linkage, shaft connector and
+item models in models/block/huge_diesel_engine/, which hold boxes of
+Create's steam engine and powered shaft models; the vertical diesel
+engine model models/block/diesel_engine/block_vertical.json, which holds
+boxes of Create's fluid pipe models; the item models of the diesel
+engine, modular diesel engine, burner, fluid coupling and pumpjack
+crank, which hold the box of Create's shaft model; and the textures
+textures/block/pumpjack_bearing_top.png and
+pumpjack_hole_pipe.png, the same images as Create's bearing_top and
+encased_pipe textures. Edited from Create's textures, and the parts that come
+from Create stay under Create's terms: pumpjack_hole_base.png and
+pumpjack_bearing_side.png in textures/block/, from Create's encased_pipe and
+bearing side textures; the andesite girder textures, from Create's girder
+textures; the gauge textures bulk_fermenter_gauge.png and
+distillation_tower/gauge.png, from Create's boiler_gauge texture;
+gas_burner.png, from Create's blaze_heater_brazier and encased_pipe textures;
+the distillation tank textures in textures/block/distillation_tower/, from
+Create's fluid tank textures (apart from the gauge, named above, and the tank
+top, named under Minecraft below); chemical_sprayer_turret.png, which holds
+parts of Create's copper_underside and encased_pipe textures;
+diesel_engine_big.png and its connected textures, which hold parts of Create's
+smart_observer_top texture; diesel_engine.png, which holds parts of Create's
+brass tunnel top and smart_observer_top textures; diesel_engine_base.png, which
+holds part of Create's encased_pipe texture; diesel_engine_big_pipe.png, which
+holds parts of Create's encased_pipe and smart_observer_top textures;
+engine_piston_block.png, which holds parts of Create's brass_block texture;
+fluid_coupling.png, which holds parts of Create's hose_pulley and
+andesite_block textures; pumpjack_crank.png, which holds parts of Create's
+chute and andesite_casing_piston textures; the oil barrel textures in
+textures/block/oil_barrel/, from Create's item vault textures; the biodiesel,
+crude oil, diesel, ethanol and gasoline fluids (<name>_still.png and
+<name>_flow.png in textures/block/) and the cement fluids in
+textures/block/cement/, recoloured from Create's milk fluid textures; the
+ethanol and plant oil fluids in textures/block/fluid/, recoloured from Create's
+honey fluid textures, whose still texture is Minecraft's honey_block_top
+recoloured; the crude oil and cement bucket items, from Create's honey_bucket
+texture; the entity filter's screen and item textures,
+textures/gui/entity_filter.png and textures/item/entity_filter.png, from
+Create's filter screen and attribute_filter textures; and
+textures/item/turret_operator_hat.png, from Create's train_hat texture. Some of
+the entity filter's texts in lang/ are Create's own texts, most of them from
+its attribute filter.
+
+From Minecraft, the property of Mojang Studios: the concrete textures in
+textures/block/concrete/, the same images as Minecraft's concrete textures, and
+textures/block/distillation_tower/distillation_tank_top.png, the same image as
+Minecraft's chiseled_copper texture, which Create also uses as its fluid tank
+top. Edited from Minecraft's textures, and the parts that come from Minecraft
+remain the property of Mojang Studios: every bucket item, drawn on Minecraft's
+bucket texture (the crude oil and cement buckets by way of Create's honey
+bucket); textures/block/chip_wood_beam_top.png, from Minecraft's oak_log_top
+texture; and the track layers bag textures in textures/item/, recoloured from
+Minecraft's bundle textures.
+
+Other mods
+----------
+Create Fly, by ZurrTum: https://github.com/ZurrTum/Create-Fly. Needed to run,
+not bundled. Create itself is by the Creators of Create.
+Compiled against, none of them bundled: JEI (mezz), CC: Tweaked (SquidDev and
+contributors), Sable (its authors in the jar of Sable).

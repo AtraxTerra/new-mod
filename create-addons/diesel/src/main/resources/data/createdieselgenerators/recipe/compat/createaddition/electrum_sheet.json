@@ -1,0 +1,15 @@
+{
+  "type": "createdieselgenerators:hammering",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createaddition"
+    }
+  ],
+  "ingredient": "#c:ingots/electrum",
+  "results": [
+    {
+      "id": "createaddition:electrum_sheet"
+    }
+  ]
+}

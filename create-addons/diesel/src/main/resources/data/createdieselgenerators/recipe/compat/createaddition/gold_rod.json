@@ -1,0 +1,16 @@
+{
+  "type": "createdieselgenerators:wire_cutting",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createaddition"
+    }
+  ],
+  "ingredient": "#c:ingots/gold",
+  "results": [
+    {
+      "id": "createaddition:gold_rod",
+      "count": 2
+    }
+  ]
+}
