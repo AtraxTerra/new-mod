@@ -70,6 +70,9 @@ seconds in a diesel engine.
 - The big machines of NTM move with a contraption, turn with it and come back as they were, with what they hold. One face with glue is enough.
   Turned over by a bearing on a wall, they come off as items.
 - They also work on the vehicles of Create: Aeronautics, and come back to the ground whole.
+- A bomb or a charge of NTM on a vehicle goes off where the vehicle is. Any blast of NTM breaks the vehicles it reaches, and a nuclear
+  fireball leaves nothing of them. Charges and mines do not go off any more when a contraption or a vehicle takes them or puts them down.
+- A reactor put together out of single blocks (PWR, ICF, Chicago Pile) comes apart when a vehicle takes it: put it together again there.
 - Crates, barrels and tanks of NTM can be filled and emptied on the way, by a portable interface for instance. Pipes keep their fluid.
 - A schematic holds whole machines: the schematicannon asks for one item each, and puts it down where all of it has room. The fluid of the
   pipes is not in a schematic: set it again with an identifier.

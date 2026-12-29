@@ -1,12 +1,18 @@
 package fr.atraxterra.createntm.engine;
 
 import com.hbm.blockentity.MachineBlockEntity;
+import com.hbm.blockentity.machine.ICFControllerBlockEntity;
+import com.hbm.blockentity.machine.PWRControllerBlockEntity;
+import com.hbm.blockentity.machine.pile.PileCoreBlockEntity;
+import com.hbm.blocks.multiblock.AssembledMembers;
 import com.hbm.blocks.multiblock.MultiblockCellBlock;
 import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.hbm.interfaces.RigidPistonStructure;
 import com.zurrtum.create.api.contraption.BlockMovementChecks;
 import com.zurrtum.create.api.contraption.BlockMovementChecks.CheckResult;
 import com.zurrtum.create.content.contraptions.StructureTransform;
+import fr.atraxterra.createntm.mixin.BaseChargeBlockAccessor;
+import fr.atraxterra.createntm.mixin.LandmineBlockAccessor;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -44,6 +50,49 @@ public final class RigidMachines {
         BlockMovementChecks.registerMovementNecessaryCheck((state, level, pos) ->
             state.getBlock() instanceof RigidPistonStructure ? CheckResult.SUCCESS : CheckResult.PASS);
         BlockMovementChecks.registerAttachedCheck(RigidMachines::attached);
+    }
+
+    /** Blocks of NTM are moved together, not broken: no machine is torn down, no charge and no mine goes off. */
+    public static void whileMoving(Runnable move) {
+        ThreadLocal<Boolean> charges = BaseChargeBlockAccessor.createntm$safe();
+        ThreadLocal<Boolean> mines = LandmineBlockAccessor.createntm$safe();
+        boolean safeCharges = charges.get();
+        boolean safeMines = mines.get();
+        charges.set(true);
+        mines.set(true);
+        try {
+            MultiblockCoreBlock.withoutTeardown(move);
+        } finally {
+            charges.set(safeCharges);
+            mines.set(safeMines);
+        }
+    }
+
+    /**
+     * A reactor which was put together out of single blocks belongs to the place where it stands. Before one of its blocks moves, all of them
+     * turn back into what they were; it can be put together again where they arrive. NTM would leave a second set of them behind otherwise.
+     */
+    public static void takeApart(Level level, BlockPos pos) {
+        if (!(level instanceof ServerLevel server)) {
+            return;
+        }
+        if (server.getBlockState(pos).getBlock() instanceof AssembledMembers.Member) {
+            BlockPos owner = AssembledMembers.owner(server, pos);
+            if (owner != null && !owner.equals(pos)) {
+                takeApart(server.getBlockEntity(owner));
+            }
+        }
+        takeApart(server.getBlockEntity(pos));
+    }
+
+    private static void takeApart(BlockEntity owner) {
+        if (owner instanceof PWRControllerBlockEntity reactor) {
+            reactor.disassemble();
+        } else if (owner instanceof ICFControllerBlockEntity reactor) {
+            reactor.disassemble();
+        } else if (owner instanceof PileCoreBlockEntity reactor) {
+            reactor.destroy();
+        }
     }
 
     private static boolean isCore(BlockState state) {

@@ -1,6 +1,5 @@
 package fr.atraxterra.createntm.mixin.vehicle;
 
-import com.hbm.blocks.multiblock.MultiblockCoreBlock;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
@@ -17,7 +16,8 @@ import org.spongepowered.asm.mixin.Mixin;
 public abstract class SubLevelAssemblyMixin {
     @WrapMethod(method = "moveBlocks")
     private static void createntm$moveWhole(ServerLevel level, AssemblyTransform transform, Iterable<BlockPos> blocks, Operation<Void> original) {
-        MultiblockCoreBlock.withoutTeardown(() -> {
+        blocks.forEach(block -> RigidMachines.takeApart(level, block));
+        RigidMachines.whileMoving(() -> {
             original.call(level, transform, blocks);
             RigidMachines.moved(transform.getLevel(), blocks, transform::apply);
             if (Networks.PRESENT) {

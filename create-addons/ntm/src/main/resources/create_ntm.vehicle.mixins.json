@@ -4,6 +4,20 @@
   "package": "fr.atraxterra.createntm.mixin.vehicle",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "BlastSmokeMixin",
+    "ComposableExplosionMixin",
+    "CompositeExplosionMixin",
+    "ElectromagneticPulseMixin",
+    "ExplosionChaosMixin",
+    "ExplosionCreatorMixin",
+    "ExplosionNukeCustomMixin",
+    "ExplosionSmallCreatorMixin",
+    "ExplosionThermoMixin",
+    "MiniNukeAftermathMixin",
+    "MiniNukeExplosionMixin",
+    "NuclearShockwaveMixin",
+    "NukeExplosionMK3EntityMixin",
+    "NukeExplosionMK5EntityMixin",
     "SubLevelAssemblyMixin"
   ],
   "injectors": {
