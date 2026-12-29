@@ -198,7 +198,9 @@ public class SubLevelHoldingChunkMap implements AutoCloseable {
      * Saves the whole holding chunk map to disk.
      */
     public void saveAll() {
-        if (SableConfig.SUB_LEVEL_SAVING_LOG_MESSAGE.get()) {
+        // a level without any vehicle has nothing to say: this used to log one line per dimension at every autosave
+        if (SableConfig.SUB_LEVEL_SAVING_LOG_MESSAGE.get()
+                && !(this.container.getAllSubLevels().isEmpty() && this.queuedDeletion.isEmpty())) {
             Sable.LOGGER.info("Saving sub-levels for level '{}'/{}", this.level, this.level.dimension().identifier());
         }
 
