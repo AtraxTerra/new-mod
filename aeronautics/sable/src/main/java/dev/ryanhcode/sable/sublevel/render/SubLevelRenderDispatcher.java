@@ -52,6 +52,7 @@ import org.joml.Vector3dc;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
@@ -78,6 +79,7 @@ public final class SubLevelRenderDispatcher {
     private @Nullable PreparedTerrain prepared;
     private int visibleSections;
     private int totalSections;
+    private boolean globalBlockEntitiesExtracted;
 
     private SubLevelRenderDispatcher() {
     }
@@ -156,8 +158,48 @@ public final class SubLevelRenderDispatcher {
                 }
             }
         }
+
+        if (!this.globalBlockEntitiesExtracted) {
+            this.extractGlobalBlockEntities(level, frustum, output, partialTick);
+        }
+        this.globalBlockEntitiesExtracted = false;
         profiler.pop();
         profiler.pop();
+    }
+
+    /**
+     * Told when the level goes through the block entities that render off-screen, those of the plots included.
+     */
+    public void onGlobalBlockEntitiesExtracted() {
+        this.globalBlockEntitiesExtracted = true;
+    }
+
+    /**
+     * Block entities that render off-screen are in no section, the level keeps them in a list of its own. Sodium does not
+     * use that list: it finds them in its sections, and the plots have none there.
+     */
+    private void extractGlobalBlockEntities(final ClientLevel level, final Frustum frustum, final LevelRenderState output, final float partialTick) {
+        final BlockEntityRenderDispatcher dispatcher = Minecraft.getInstance().getBlockEntityRenderDispatcher();
+        final Iterator<BlockEntity> iterator = level.getGloballyRenderedBlockEntities().iterator();
+
+        while (iterator.hasNext()) {
+            final BlockEntity blockEntity = iterator.next();
+
+            if (blockEntity.isRemoved()) {
+                iterator.remove();
+                continue;
+            }
+
+            if (Sable.HELPER.getContainingClient(blockEntity) == null) {
+                continue;
+            }
+
+            final BlockEntityRenderState renderState = dispatcher.tryExtractRenderState(blockEntity, partialTick, null, true, frustum);
+
+            if (renderState != null) {
+                output.blockEntityRenderStates.add(renderState);
+            }
+        }
     }
 
     private @Nullable BlockEntityRenderState extractBlockEntity(final ClientLevel level, final BlockEntity blockEntity, final SubLevelRenderState state, final Frustum frustum, final float partialTick) {
