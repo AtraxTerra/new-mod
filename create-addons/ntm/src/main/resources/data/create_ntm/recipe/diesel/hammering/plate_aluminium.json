@@ -1,0 +1,15 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createdieselgenerators"
+    }
+  ],
+  "type": "createdieselgenerators:hammering",
+  "ingredient": "#c:ingots/aluminum",
+  "results": [
+    {
+      "id": "hbm:plate_aluminium"
+    }
+  ]
+}

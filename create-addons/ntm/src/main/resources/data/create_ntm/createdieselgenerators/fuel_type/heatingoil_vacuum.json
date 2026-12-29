@@ -1,0 +1,20 @@
+{
+  "fluid": "hbm:heatingoil_vacuum",
+  "normal": {
+    "speed": 0,
+    "strength": 0,
+    "burn_rate": 0
+  },
+  "modular": {
+    "speed": 0,
+    "strength": 0,
+    "burn_rate": 0
+  },
+  "huge": {
+    "speed": 0,
+    "strength": 0,
+    "burn_rate": 0
+  },
+  "sound_pitch": 1,
+  "burner_multiplier": 1.3
+}

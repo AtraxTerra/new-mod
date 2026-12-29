@@ -130,7 +130,7 @@ public class LighterItem extends Item implements FueledToolItem {
                     return InteractionResult.FAIL;
                 }
 
-                boolean flammable = FuelType.getTypeFor(registry, fStack.getFluid()).normal().speed() != 0;
+                boolean flammable = FuelType.getTypeFor(registry, fStack.getFluid()).isFlammable();
                 if (flammable && stack.get(CDGDataComponents.LIGHTER_STATE) == LighterState.OPEN_IGNITED) {
                     fStack.setAmount(Math.max(0, fStack.getAmount() - CDGFluids.MB));
                     writeFluid(stack, fStack);
@@ -151,7 +151,7 @@ public class LighterItem extends Item implements FueledToolItem {
                 return InteractionResult.FAIL;
             }
 
-            boolean flammable = FuelType.getTypeFor(registry, fStack.getFluid()).normal().speed() != 0;
+            boolean flammable = FuelType.getTypeFor(registry, fStack.getFluid()).isFlammable();
 
             if (flammable && stack.get(CDGDataComponents.LIGHTER_STATE) == LighterState.OPEN_IGNITED) {
                 fStack.setAmount(Math.max(0, fStack.getAmount() - CDGFluids.MB));
@@ -185,7 +185,7 @@ public class LighterItem extends Item implements FueledToolItem {
             item.set(CDGDataComponents.LIGHTER_STATE, LighterState.OPEN);
             itemEntity.level().playLocalSound(entityPos.x, entityPos.y, entityPos.z, SoundEvents.CANDLE_EXTINGUISH, SoundSource.BLOCKS, 1f, 1f, false);
         } else {
-            boolean flammable = FuelType.getTypeFor(itemEntity.level().registryAccess().lookupOrThrow(CDGRegistries.FUEL_TYPE), fState.getType()).normal().speed() != 0;
+            boolean flammable = FuelType.getTypeFor(itemEntity.level().registryAccess().lookupOrThrow(CDGRegistries.FUEL_TYPE), fState.getType()).isFlammable();
             if (flammable)
                 itemEntity.level().explode(null, null, null, entityPos.x, entityPos.y, entityPos.z, 1, true, Level.ExplosionInteraction.BLOCK);
         }

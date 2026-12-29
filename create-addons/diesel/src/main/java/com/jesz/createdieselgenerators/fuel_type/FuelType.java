@@ -66,8 +66,9 @@ public record FuelType(HolderSet<Fluid> fluid, PerEngineProperties normal, PerEn
         return normal;
     }
 
+    /** A fuel for an engine, or only for the burner. */
     public boolean isFlammable() {
-        return normal().speed() != 0;
+        return normal().speed() != 0 || burnerStrength > 0;
     }
 
     public record PerEngineProperties(float speed, float strength, float burn) {

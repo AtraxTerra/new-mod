@@ -1,0 +1,127 @@
+{
+  "values": [
+    "hbm:ore_oil",
+    "hbm:ore_oil_empty",
+    "hbm:ore_bedrock_oil",
+    {
+      "id": "hbmspace:ore_oil_dres",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_duna",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_eve",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_ike",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_kerbin",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_laythe",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_minmus",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_moho",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_mun",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_tekto",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_empty_dres",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_empty_duna",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_empty_eve",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_empty_ike",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_empty_kerbin",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_empty_laythe",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_empty_minmus",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_empty_moho",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_empty_mun",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_oil_empty_tekto",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_bedrock_oil_dres",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_bedrock_oil_duna",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_bedrock_oil_eve",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_bedrock_oil_ike",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_bedrock_oil_kerbin",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_bedrock_oil_laythe",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_bedrock_oil_minmus",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_bedrock_oil_moho",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_bedrock_oil_mun",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_bedrock_oil_tekto",
+      "required": false
+    }
+  ]
+}

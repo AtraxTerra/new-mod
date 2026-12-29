@@ -1,0 +1,20 @@
+{
+  "fluid": "hbm:gasoline_leaded",
+  "normal": {
+    "speed": 96,
+    "strength": 7936,
+    "burn_rate": 0.0389
+  },
+  "modular": {
+    "speed": 96,
+    "strength": 10496,
+    "burn_rate": 0.0389
+  },
+  "huge": {
+    "speed": 224,
+    "strength": 20992,
+    "burn_rate": 0.0389
+  },
+  "sound_pitch": 1,
+  "burner_multiplier": 0.8
+}

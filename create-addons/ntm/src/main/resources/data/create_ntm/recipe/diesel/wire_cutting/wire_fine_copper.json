@@ -1,0 +1,16 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createdieselgenerators"
+    }
+  ],
+  "type": "createdieselgenerators:wire_cutting",
+  "ingredient": "#c:plates/copper",
+  "results": [
+    {
+      "id": "hbm:wire_fine_copper",
+      "count": 8
+    }
+  ]
+}

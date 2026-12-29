@@ -7,7 +7,7 @@ displayName = "Create x NTM NEXT"
 authors = "AtraxTerra"
 credits = "NTM NEXT by movblock, a port of HBM's Nuclear Tech Mod by The Bobcat and its contributors (LGPL-3.0). Create by the Creators of Create, ported by ZurrTum (Create Fly). This addon only holds its own code: the textures of both mods are read from the mods the player has."
 description = '''
-Makes Create and NTM NEXT work together: electricity and rotation, heat, contraptions, display links and recipes. With Applied Energistics 2, its networks and its circuits too.
+Makes Create and NTM NEXT work together: electricity and rotation, heat, contraptions, display links and recipes. With Create: Diesel Generators, its fuels, its oil and its heat; with Applied Energistics 2, its networks and its circuits.
 '''
 
 [[mixins]]
@@ -20,6 +20,10 @@ requiredMods = ["sable"]
 [[mixins]]
 config = "create_ntm.network.mixins.json"
 requiredMods = ["ae2"]
+
+[[mixins]]
+config = "create_ntm.diesel.mixins.json"
+requiredMods = ["createdieselgenerators"]
 
 [[dependencies.create_ntm]]
 modId = "neoforge"
@@ -53,5 +57,12 @@ side = "BOTH"
 modId = "ae2"
 type = "optional"
 versionRange = "[26.2.1-alpha,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.create_ntm]]
+modId = "createdieselgenerators"
+type = "optional"
+versionRange = "[1.3.16,)"
 ordering = "AFTER"
 side = "BOTH"

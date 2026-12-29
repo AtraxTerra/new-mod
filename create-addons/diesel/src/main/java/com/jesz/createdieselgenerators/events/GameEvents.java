@@ -97,7 +97,7 @@ public class GameEvents {
                     if (Math.abs(Math.sqrt(x * x + y * y + z * z)) >= 2)
                         continue;
                     FluidState fluidState = level.getFluidState(pos);
-                    boolean flammable = FuelType.getTypeFor(level.registryAccess().lookupOrThrow(CDGRegistries.FUEL_TYPE), fluidState.getType()).normal().speed() != 0;
+                    boolean flammable = FuelType.getTypeFor(level.registryAccess().lookupOrThrow(CDGRegistries.FUEL_TYPE), fluidState.getType()).isFlammable();
                     if (!flammable)
                         continue;
                     level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());

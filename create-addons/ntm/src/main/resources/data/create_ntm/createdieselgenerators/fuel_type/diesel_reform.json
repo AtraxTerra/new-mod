@@ -1,0 +1,20 @@
+{
+  "fluid": "hbm:diesel_reform",
+  "normal": {
+    "speed": 96,
+    "strength": 9728,
+    "burn_rate": 0.0316
+  },
+  "modular": {
+    "speed": 96,
+    "strength": 12928,
+    "burn_rate": 0.0316
+  },
+  "huge": {
+    "speed": 224,
+    "strength": 25984,
+    "burn_rate": 0.0316
+  },
+  "sound_pitch": 1,
+  "burner_multiplier": 0.8
+}

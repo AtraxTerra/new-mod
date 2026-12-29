@@ -79,11 +79,21 @@ public final class HeatPorts {
         return stored >= SEETHING_FROM ? HeatLevel.SEETHING : stored >= KINDLED_FROM ? HeatLevel.KINDLED : HeatLevel.NONE;
     }
 
-    /** A heated recipe was made in a basin: its heat is spent. */
+    private static int price(HeatCondition needed) {
+        return NtmConfig.get(NtmConfig.HEAT_PER_LEVEL) * RECIPE_TICKS * needed.ordinal();
+    }
+
+    /** How many recipes the heat of a heater is enough for, at least the one it was lit for. */
+    public static int recipesIn(Level level, BlockPos under, HeatCondition needed) {
+        HeatHandler heater = needed == HeatCondition.NONE ? null : heater(level, under);
+        return heater == null ? 0 : Math.max(1, heater.getHeatStored() / price(needed));
+    }
+
+    /** A heated recipe was made: its heat is spent. */
     public static void spend(Level level, BlockPos under, HeatCondition needed) {
         HeatHandler heater = needed == HeatCondition.NONE ? null : heater(level, under);
         if (heater != null) {
-            heater.drainHeat(NtmConfig.get(NtmConfig.HEAT_PER_LEVEL) * RECIPE_TICKS * needed.ordinal());
+            heater.drainHeat(price(needed));
         }
     }
 }

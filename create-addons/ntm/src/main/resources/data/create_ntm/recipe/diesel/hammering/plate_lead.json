@@ -1,0 +1,15 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "createdieselgenerators"
+    }
+  ],
+  "type": "createdieselgenerators:hammering",
+  "ingredient": "#c:ingots/lead",
+  "results": [
+    {
+      "id": "hbm:plate_lead"
+    }
+  ]
+}

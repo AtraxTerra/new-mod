@@ -3,6 +3,9 @@
 // Licensed under MIT — extracted/adapted with AI assistance.
 package com.jesz.createdieselgenerators.client;
 
+import net.minecraft.world.level.material.Fluids;
+import com.zurrtum.create.infrastructure.fluids.FluidItemInventory;
+import com.zurrtum.create.foundation.fluid.FluidHelper;
 import com.jesz.createdieselgenerators.CDGBlocks;
 import com.jesz.createdieselgenerators.CDGConfig;
 import com.jesz.createdieselgenerators.CDGRegistries;
@@ -47,8 +50,8 @@ public final class CDGItemTooltips {
             return;
 
         Item item = stack.getItem();
-        if (item instanceof BucketItem bucket && CDGConfig.FUEL_TOOLTIPS.get())
-            addFuelStats(bucket, tooltip, minecraft);
+        if (CDGConfig.FUEL_TOOLTIPS.get())
+            addFuelStats(fluidIn(stack), tooltip, minecraft);
 
         if (!(item instanceof BlockItem blockItem) || !IRotate.StressImpact.isEnabled())
             return;
@@ -59,10 +62,22 @@ public final class CDGItemTooltips {
         addEngineCapacity(block, tooltip, minecraft);
     }
 
-    private static void addFuelStats(BucketItem bucket, List<Component> tooltip, Minecraft minecraft) {
-        Fluid fluid = bucket.content;
+    /** The fluid of a bucket, or of any other thing which holds one: a canister, the containers of the other mods. */
+    private static Fluid fluidIn(ItemStack stack) {
+        if (stack.getItem() instanceof BucketItem bucket)
+            return bucket.content;
+        if (stack.isEmpty() || !FluidHelper.hasFluidInventory(stack))
+            return Fluids.EMPTY;
+        try (FluidItemInventory held = FluidHelper.getFluidInventory(stack.copyWithCount(1))) {
+            return held.getStack(0).getFluid();
+        }
+    }
+
+    private static void addFuelStats(Fluid fluid, List<Component> tooltip, Minecraft minecraft) {
+        if (fluid == Fluids.EMPTY)
+            return;
         FuelType type = FuelType.getTypeFor(minecraft.level.registryAccess().lookupOrThrow(CDGRegistries.FUEL_TYPE), fluid);
-        if (type.normal().speed() == 0)
+        if (!type.isFlammable())
             return;
 
         if (!minecraft.hasAltDown()) {
@@ -77,9 +92,12 @@ public final class CDGItemTooltips {
                 .withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(2, Component.empty());
 
-        List<EngineTypes> enabledEngines = Arrays.stream(EngineTypes.values()).filter(EngineTypes::enabled).toList();
-        if (enabledEngines.isEmpty())
+        List<EngineTypes> enabledEngines = Arrays.stream(EngineTypes.values()).filter(EngineTypes::enabled)
+                .filter(engine -> type.getGenerated(engine).speed() != 0).toList();
+        if (enabledEngines.isEmpty()) {
+            addBurnerStrength(type, tooltip, 3);
             return;
+        }
         int enginesEnabled = enabledEngines.size();
         EngineTypes currentEngine = enabledEngines.get((AnimationTickHolder.getTicks() % 120) / 20 % enginesEnabled);
         FuelType.PerEngineProperties generated = type.getGenerated(currentEngine);
@@ -99,6 +117,10 @@ public final class CDGItemTooltips {
                 CreateLang.number(generated.burn() * 20).component().withStyle(FontHelper.Palette.STANDARD_CREATE.primary()))
                 .withStyle(ChatFormatting.DARK_GRAY));
         tooltip.add(line++, Component.empty());
+        addBurnerStrength(type, tooltip, line);
+    }
+
+    private static void addBurnerStrength(FuelType type, List<Component> tooltip, int line) {
         tooltip.add(line++, Component.translatable("createdieselgenerators.tooltip.burnerStrength",
                 CreateLang.number(type.burnerStrength() * 100).text(" %").component()
                         .withStyle(FontHelper.Palette.STANDARD_CREATE.primary()))

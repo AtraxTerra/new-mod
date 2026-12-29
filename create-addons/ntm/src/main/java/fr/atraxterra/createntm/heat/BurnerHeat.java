@@ -1,26 +1,30 @@
 package fr.atraxterra.createntm.heat;
 
 import com.hbm.api.tile.HeatHandler;
+import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock.HeatLevel;
-import com.zurrtum.create.content.processing.burner.BlazeBurnerBlockEntity;
 import fr.atraxterra.createntm.NtmConfig;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.attachment.AttachmentType;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.attachment.IAttachmentSerializer;
 
-/** A Blaze Burner of Create under a machine of NTM: it heats like a firebox, and twice as much with a Blaze Cake. */
+/**
+ * A Blaze Burner of Create under a machine of NTM: it heats like a firebox, and twice as much with a Blaze Cake. The burner of
+ * Diesel Generators shows its heat in the same way.
+ */
 public final class BurnerHeat implements HeatHandler {
     /** What a firebox can hold. */
     private static final int CAPACITY = 100_000;
     private static final int LONGEST = 20;
 
-    public static final AttachmentType<BurnerHeat> TYPE = AttachmentType.builder(holder -> new BurnerHeat((BlazeBurnerBlockEntity) holder, 0))
+    public static final AttachmentType<BurnerHeat> TYPE = AttachmentType.builder(holder -> new BurnerHeat((BlockEntity) holder, 0))
         .serialize(new IAttachmentSerializer<BurnerHeat>() {
             @Override
             public BurnerHeat read(IAttachmentHolder holder, ValueInput input) {
-                return new BurnerHeat((BlazeBurnerBlockEntity) holder, input.getIntOr("heat", 0));
+                return new BurnerHeat((BlockEntity) holder, input.getIntOr("heat", 0));
             }
 
             @Override
@@ -30,11 +34,11 @@ public final class BurnerHeat implements HeatHandler {
             }
         }).build();
 
-    private final BlazeBurnerBlockEntity burner;
+    private final BlockEntity burner;
     private int stored;
     private long seen = Long.MIN_VALUE;
 
-    private BurnerHeat(BlazeBurnerBlockEntity burner, int stored) {
+    private BurnerHeat(BlockEntity burner, int stored) {
         this.burner = burner;
         this.stored = stored;
     }
@@ -61,7 +65,7 @@ public final class BurnerHeat implements HeatHandler {
         long now = this.burner.getLevel().getGameTime();
         int ticks = this.seen == Long.MIN_VALUE ? 0 : (int) Math.clamp(now - this.seen, 0, LONGEST);
         this.seen = now;
-        HeatLevel fire = this.burner.getHeatLevelFromBlock();
+        HeatLevel fire = BasinBlockEntity.getHeatLevelOf(this.burner.getBlockState());
         int strength = fire == HeatLevel.SEETHING ? 2 : fire.isAtLeast(HeatLevel.FADING) ? 1 : 0;
         for (int i = 0; i < ticks; i++) {
             this.stored = strength > 0 ? Math.min(CAPACITY * strength, Math.max(this.stored, this.stored + NtmConfig.get(NtmConfig.BURNER_HEAT) * strength))

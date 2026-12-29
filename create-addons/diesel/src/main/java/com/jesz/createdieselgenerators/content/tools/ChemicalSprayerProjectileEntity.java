@@ -187,7 +187,7 @@ public class ChemicalSprayerProjectileEntity extends AbstractHurtingProjectile {
 
         if (fire) {
             Fluid fluid = level().getFluidState(BlockPos.containing(position())).getType();
-            boolean flammable = FuelType.getTypeFor(level().registryAccess().lookupOrThrow(CDGRegistries.FUEL_TYPE), fluid).normal().speed() != 0;
+            boolean flammable = FuelType.getTypeFor(level().registryAccess().lookupOrThrow(CDGRegistries.FUEL_TYPE), fluid).isFlammable();
 
             if (flammable) {
                 if (level() instanceof ServerLevel server && CDGConfig.COMBUSTIBLES_BLOW_UP.get() && mayInteract(server, blockPosition()))

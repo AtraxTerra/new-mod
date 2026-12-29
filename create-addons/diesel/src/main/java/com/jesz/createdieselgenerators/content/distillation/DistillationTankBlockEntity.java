@@ -3,6 +3,7 @@
 // Licensed under MIT — extracted/adapted with AI assistance.
 package com.jesz.createdieselgenerators.content.distillation;
 
+import com.jesz.createdieselgenerators.api.HeatSources;
 import com.jesz.createdieselgenerators.CDGBlockEntityTypes;
 import com.jesz.createdieselgenerators.CDGRecipes;
 import com.jesz.createdieselgenerators.CreateDieselGenerators;
@@ -91,36 +92,20 @@ public class DistillationTankBlockEntity extends SmartBlockEntity implements IMu
 
     protected CDGFluidTank createInventory() {return new CDGFluidTank(getCapacityMultiplier(), this::onFluidStackChanged);}
     public BlazeBurnerBlock.HeatLevel getHeat() {
-        int width = getControllerBE().width;
-        BlazeBurnerBlock.HeatLevel highestHeat = BlazeBurnerBlock.HeatLevel.NONE;
-
-        for (int xOffset = 0; xOffset < width; xOffset++) {
-            for (int zOffset = 0; zOffset < width; zOffset++) {
-                BlockPos pos = getController().offset(xOffset, -1, zOffset);
-                BlockState blockState = level.getBlockState(pos);
-                BlazeBurnerBlock.HeatLevel heat = BasinBlockEntity.getHeatLevelOf(blockState);
-                if(!highestHeat.isAtLeast(heat))
-                    highestHeat = heat;
-            }
-        }
-        return highestHeat;
+        return HeatSources.highest(level, getController().below(), getControllerBE().width);
     }
 
     // counts the number of burners if an EXACT heat level
     public int getNumberOfHeat(BlazeBurnerBlock.HeatLevel heatTest) {
-        int width = getControllerBE().width;
-        int heatCount = 0;
+        return HeatSources.count(level, getController().below(), getControllerBE().width, heatTest);
+    }
 
-        for (int xOffset = 0; xOffset < width; xOffset++) {
-            for (int zOffset = 0; zOffset < width; zOffset++) {
-                BlockPos pos = getController().offset(xOffset, -1, zOffset);
-                BlockState blockState = level.getBlockState(pos);
-                BlazeBurnerBlock.HeatLevel heat = BasinBlockEntity.getHeatLevelOf(blockState);
-                if(heatTest == heat)
-                    heatCount++;
-            }
-        }
-        return heatCount;
+    @Override
+    public void lazyTick() {
+        super.lazyTick();
+        // The heaters of the other mods do not tell their neighbours that they got warm
+        if (!level.isClientSide() && HeatSources.mayDrift() && isController() && isBottom() && getHeat() != highestHeatLevel)
+            updateTemperature();
     }
 
     public void updateConnectivity() {
@@ -202,10 +187,13 @@ public class DistillationTankBlockEntity extends SmartBlockEntity implements IMu
                         SoundSource.BLOCKS, 0.05f, 0.5f);
 
                 if (currentRecipe.getRequiredHeat().testBlazeBurner(highestHeatLevel)) {
+                    if (HeatSources.mayDrift())
+                        numberOfHighestHeat = getNumberOfHeat(highestHeatLevel);
                     for (int j = 0; j < numberOfHighestHeat && hasRoomForResults(currentRecipe); j++)
                     {
                         if (tankInventory.getFluid().getAmount() >= currentRecipe.getFluidIngredients().get(0).amount()) {
                             CDGInv.drain(tankInventory, currentRecipe.getFluidIngredients().get(0).amount(), false);
+                            HeatSources.spend(level, worldPosition.below(), width, currentRecipe.getRequiredHeat());
                             if (currentRecipe != null)
                                 for (int i = 0; i < currentRecipe.getFluidResults().size(); i++) {
                                     if (!(level.getBlockEntity(getBlockPos().above(i + 1)) instanceof DistillationTankBlockEntity be))

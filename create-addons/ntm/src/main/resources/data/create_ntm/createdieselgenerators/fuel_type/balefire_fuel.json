@@ -1,0 +1,20 @@
+{
+  "fluid": "hbm:balefire_fuel",
+  "normal": {
+    "speed": 96,
+    "strength": 18432,
+    "burn_rate": 0.000321
+  },
+  "modular": {
+    "speed": 96,
+    "strength": 24576,
+    "burn_rate": 0.000321
+  },
+  "huge": {
+    "speed": 224,
+    "strength": 49152,
+    "burn_rate": 0.000321
+  },
+  "sound_pitch": 1,
+  "burner_multiplier": 2
+}

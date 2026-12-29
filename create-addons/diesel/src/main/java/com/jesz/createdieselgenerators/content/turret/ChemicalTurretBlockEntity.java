@@ -133,7 +133,7 @@ public class ChemicalTurretBlockEntity extends TurretBlockEntity implements IHav
             AllSoundEvents.MIXING.playOnServer(level, worldPosition, .75f, 1);
             FluidStack fluidStack = tank.getPrimaryHandler().getFluid().copy();
 
-            boolean flammable = FuelType.getTypeFor(level.registryAccess().lookupOrThrow(CDGRegistries.FUEL_TYPE), fluidStack.getFluid()).normal().speed() != 0;
+            boolean flammable = FuelType.getTypeFor(level.registryAccess().lookupOrThrow(CDGRegistries.FUEL_TYPE), fluidStack.getFluid()).isFlammable();
             ChemicalSprayerProjectileEntity projectile = ChemicalSprayerProjectileEntity.spray(level, fluidStack, (flammable && lighterUpgrade) || fluidStack.getFluid().isSame(Fluids.LAVA), fluidStack.getFluid().isSame(Fluids.WATER));
 
             Vec3 directionVector = new Vec3(

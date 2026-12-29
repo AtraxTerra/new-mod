@@ -1,0 +1,20 @@
+{
+  "fluid": "hbm:reformate",
+  "normal": {
+    "speed": 96,
+    "strength": 12288,
+    "burn_rate": 0.0228
+  },
+  "modular": {
+    "speed": 96,
+    "strength": 16384,
+    "burn_rate": 0.0228
+  },
+  "huge": {
+    "speed": 224,
+    "strength": 32768,
+    "burn_rate": 0.0228
+  },
+  "sound_pitch": 1,
+  "burner_multiplier": 0.8
+}

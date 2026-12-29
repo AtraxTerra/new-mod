@@ -1,0 +1,20 @@
+{
+  "fluid": "hbm:lpg",
+  "normal": {
+    "speed": 96,
+    "strength": 11136,
+    "burn_rate": 0.0275
+  },
+  "modular": {
+    "speed": 96,
+    "strength": 14848,
+    "burn_rate": 0.0275
+  },
+  "huge": {
+    "speed": 224,
+    "strength": 29824,
+    "burn_rate": 0.0275
+  },
+  "sound_pitch": 1,
+  "burner_multiplier": 1.4
+}

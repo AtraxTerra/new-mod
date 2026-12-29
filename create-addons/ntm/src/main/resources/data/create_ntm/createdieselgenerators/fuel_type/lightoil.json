@@ -1,0 +1,20 @@
+{
+  "fluid": "hbm:lightoil",
+  "normal": {
+    "speed": 96,
+    "strength": 6400,
+    "burn_rate": 0.0483
+  },
+  "modular": {
+    "speed": 96,
+    "strength": 8448,
+    "burn_rate": 0.0483
+  },
+  "huge": {
+    "speed": 224,
+    "strength": 16896,
+    "burn_rate": 0.0483
+  },
+  "sound_pitch": 1,
+  "burner_multiplier": 0.9
+}

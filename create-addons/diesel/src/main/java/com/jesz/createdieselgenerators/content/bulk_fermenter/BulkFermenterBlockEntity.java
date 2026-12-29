@@ -3,6 +3,7 @@
 // Licensed under MIT — extracted/adapted with AI assistance.
 package com.jesz.createdieselgenerators.content.bulk_fermenter;
 
+import com.jesz.createdieselgenerators.api.HeatSources;
 import com.jesz.createdieselgenerators.CDGBlockEntityTypes;
 import com.jesz.createdieselgenerators.CDGRecipes;
 import com.zurrtum.create.api.connectivity.ConnectivityHandler;
@@ -157,7 +158,8 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
                        for (int i = 0; i < width * width; i++) {
                             if (!currentRecipe.apply(this, true))
                                 break;
-                           currentRecipe.apply(this, false);
+                           if (currentRecipe.apply(this, false))
+                               HeatSources.spend(level, worldPosition.below(), width, currentRecipe.getRequiredHeat());
                        }
 
                        processingTime = -1;
@@ -631,6 +633,14 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
         return true;
     }
 
+    @Override
+    public void lazyTick() {
+        super.lazyTick();
+        // The heaters of the other mods do not tell their neighbours that they got warm
+        if (!level.isClientSide() && HeatSources.mayDrift() && isController() && HeatSources.highest(level, worldPosition.below(), width) != highestHeatLevel)
+            updateHeat();
+    }
+
     public void updateHeat() {
         assert level != null;
         BulkFermenterBlockEntity controller = getControllerBE();
@@ -645,18 +655,7 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
             width = controller.width;
         }
 
-        BlazeBurnerBlock.HeatLevel highestHeat = BlazeBurnerBlock.HeatLevel.NONE;
-
-        for (int xOffset = 0; xOffset < width; xOffset++) {
-            for (int zOffset = 0; zOffset < width; zOffset++) {
-                BlockPos pos = getController().offset(xOffset, -1, zOffset);
-                BlockState blockState = level.getBlockState(pos);
-                BlazeBurnerBlock.HeatLevel heat = BasinBlockEntity.getHeatLevelOf(blockState);
-                if(!highestHeat.isAtLeast(heat))
-                    highestHeat = heat;
-            }
-        }
-        highestHeatLevel = highestHeat;
+        highestHeatLevel = HeatSources.highest(level, getController().below(), width);
 
         refreshRecipe();
 

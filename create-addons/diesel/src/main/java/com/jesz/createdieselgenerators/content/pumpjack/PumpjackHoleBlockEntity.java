@@ -3,6 +3,8 @@
 // Licensed under MIT — extracted/adapted with AI assistance.
 package com.jesz.createdieselgenerators.content.pumpjack;
 
+import com.jesz.createdieselgenerators.api.PumpjackStrokeEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import com.jesz.createdieselgenerators.CDGTags;
 import com.jesz.createdieselgenerators.CreateDieselGenerators;
 import com.jesz.createdieselgenerators.content.concrete.ConcreteEncasedFluidPipeBlock;
@@ -166,10 +168,19 @@ public class PumpjackHoleBlockEntity extends SmartBlockEntity implements IHaveGo
 
         if (!level.isClientSide() && valid) {
             ChunkPos chunkPos = ChunkPos.containing(getBlockPos());
-            oilAmount = OilChunksSavedData.getChunkOilAmount((ServerLevel) level, chunkPos);
             started = true;
 
-            int subtractedAmount = Mth.clamp((int) (1000 * Math.abs((float) headPos / (float) bearingPos)) * (isCrankLarge ? 2 : 1), 0, oilAmount);
+            int stroke = (int) (1000 * Math.abs((float) headPos / (float) bearingPos)) * (isCrankLarge ? 2 : 1);
+            int room = CDGInv.fill(tank.getPrimaryHandler(), new FluidStack(stackList.get(0), CDGFluids.mb(stroke)), true) / CDGFluids.MB;
+            PumpjackStrokeEvent event = NeoForge.EVENT_BUS.post(new PumpjackStrokeEvent((ServerLevel) level, worldPosition, worldPosition.below(pipeLength), room));
+            if (event.isHandled()) {
+                oilAmount = event.getLeft();
+                CDGInv.fill(tank.getPrimaryHandler(), new FluidStack(stackList.get(0), CDGFluids.mb(Math.min(room, event.getPumped()))), false);
+                return;
+            }
+
+            oilAmount = OilChunksSavedData.getChunkOilAmount((ServerLevel) level, chunkPos);
+            int subtractedAmount = Mth.clamp(stroke, 0, oilAmount);
 
             FluidStack oilStack = new FluidStack(stackList.get(0), CDGFluids.mb(subtractedAmount));
 

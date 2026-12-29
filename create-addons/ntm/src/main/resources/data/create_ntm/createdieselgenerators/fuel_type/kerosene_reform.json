@@ -1,0 +1,20 @@
+{
+  "fluid": "hbm:kerosene_reform",
+  "normal": {
+    "speed": 96,
+    "strength": 5888,
+    "burn_rate": 0.0517
+  },
+  "modular": {
+    "speed": 96,
+    "strength": 7936,
+    "burn_rate": 0.0517
+  },
+  "huge": {
+    "speed": 224,
+    "strength": 15872,
+    "burn_rate": 0.0517
+  },
+  "sound_pitch": 1,
+  "burner_multiplier": 1.1
+}

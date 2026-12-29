@@ -67,7 +67,8 @@ public interface IEngine {
 
     default boolean validFS() {
         if (fs().isEmpty()) return false;
-        return getFuelType() != FuelType.EMPTY;
+        // A fuel which only burns in a burner has no speed
+        return getFuelType() != FuelType.EMPTY && getCachedFuelSpeed() != 0;
     }
 
     default FluidStack fs() {
