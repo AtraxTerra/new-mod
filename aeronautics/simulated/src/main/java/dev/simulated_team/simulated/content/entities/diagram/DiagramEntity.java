@@ -66,7 +66,7 @@ public class DiagramEntity extends HangingEntity implements IInteractionChecker,
     private static final Map<ResourceKey<Level>, Map<ServerSubLevel, DiagramRecordingTicket>> queuedDiagramRecordings = new WeakHashMap<>();
 
     protected int size;
-    protected Direction verticalOrientation;
+    protected Direction verticalOrientation = Direction.DOWN;
     protected DiagramConfig config;
 
     public static DiagramEntity create(final EntityType<? extends HangingEntity> entityType, final Level world) {
@@ -228,6 +228,15 @@ public class DiagramEntity extends HangingEntity implements IInteractionChecker,
 
         super.readAdditionalSaveData(input);
         this.updateFacingWithBoundingBox(this.getDirection(), this.verticalOrientation);
+    }
+
+    /**
+     * Called whenever the synced direction changes. The one of {@link HangingEntity} only takes walls: a diagram on the floor or the
+     * ceiling took the game down as soon as it was placed.
+     */
+    @Override
+    protected void setDirection(final Direction direction) {
+        this.updateFacingWithBoundingBox(direction, this.verticalOrientation);
     }
 
     protected void updateFacingWithBoundingBox(final Direction facing, final Direction verticalOrientation) {
