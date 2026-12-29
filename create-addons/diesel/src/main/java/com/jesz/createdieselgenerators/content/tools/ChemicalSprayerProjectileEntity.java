@@ -3,6 +3,8 @@
 // Licensed under MIT — extracted/adapted with AI assistance.
 package com.jesz.createdieselgenerators.content.tools;
 
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.EventHooks;
 import net.minecraft.core.particles.ParticleOptions;
 import com.jesz.createdieselgenerators.CDGConfig;
 import com.jesz.createdieselgenerators.CDGEntityTypes;
@@ -227,12 +229,21 @@ public class ChemicalSprayerProjectileEntity extends AbstractHurtingProjectile {
     }
 
     @Override
+    public boolean mayInteract(ServerLevel level, BlockPos pos) {
+        // Nobody answers for the jet of a turret: whoever protects a place is asked about where it lands
+        return super.mayInteract(level, pos) && (getOwner() instanceof Player || EventHooks.canEntityGrief(level, this));
+    }
+
+    @Override
     protected void onHitBlock(BlockHitResult hit) {
-        super.onHitBlock(hit);
-        if (level().isClientSide())
+        if (level().isClientSide()) {
+            super.onHitBlock(hit);
             return;
+        }
 
         BlockPos facePos = hit.getBlockPos().relative(hit.getDirection());
+        setPos(Vec3.atCenterOf(facePos));
+        super.onHitBlock(hit);
 
         if (cooling) {
             if (level().getBlockState(facePos).getBlock() instanceof FireBlock)
