@@ -231,7 +231,8 @@ public class ServerSubLevel extends SubLevel implements PhysicsPipelineBody {
             return;
         }
 
-        if (SableConfig.SUB_LEVEL_SPLITTING.getAsBoolean()) {
+        // A sub-level can be removed and lose blocks in the same tick, to an explosion for instance: there is nothing to split off it anymore
+        if (SableConfig.SUB_LEVEL_SPLITTING.getAsBoolean() && !this.isRemoved()) {
             this.heatMapManager.tick();
         }
     }

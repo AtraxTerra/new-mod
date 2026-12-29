@@ -233,6 +233,10 @@ public class SubLevelHeatMapManager {
         final Level level = this.subLevel.getLevel();
 
         for (final List<BlockPos> blocks : newSubLevelBlocks.values()) {
+            if (this.subLevel.isRemoved()) {
+                return;
+            }
+
             final BoundingBox3i bounds = Objects.requireNonNull(BoundingBox3i.from(blocks)).expand(1, 1, 1);
 
             for (final SplitListener listener : LISTENERS) {
