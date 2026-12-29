@@ -3,6 +3,13 @@
     {
       "type": "create_connected:feature_enabled",
       "tag": "create_connected:item_silo"
+    },
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "createdieselgenerators"
+      }
     }
   ],
   "parent": "minecraft:recipes/root",
