@@ -70,6 +70,27 @@ public class ColonyIdArgument extends MultipleOptionsArgument<Integer>
     }
 
     /**
+     * The colony of an argument for suggestions: while the command is still being typed, a colony which is not there is no error. Reporting
+     * it threw in the middle of the request of the client, which was disconnected.
+     *
+     * @param context the command context.
+     * @param name    the argument name.
+     * @return the colony, or null if there is no such colony.
+     */
+    @Nullable
+    public static IColony peekColony(@NotNull final CommandContext<CommandSourceStack> context, @NotNull final String name)
+    {
+        try
+        {
+            return IColonyManager.getInstance().getColonyByWorld(getValue(context, name), context.getSource().getLevel());
+        }
+        catch (final CommandSyntaxException e)
+        {
+            return null;
+        }
+    }
+
+    /**
      * Resolve the actual argument value into a colony id.
      *
      * @param context the command context.

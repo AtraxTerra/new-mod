@@ -178,6 +178,12 @@ public record ScanToolData(List<Slot> slots, int currentSlotId,
      */
     public record Slot(@NotNull String name, @NotNull BoxPreviewData box)
     {
+        public Slot
+        {
+            // a scan command does not have to give a name
+            name = name == null ? "" : name;
+        }
+
         public static final Slot EMPTY = new Slot("", new BoxPreviewData(BlockPos.ZERO, BlockPos.ZERO, Optional.empty()));
         
         public static final Codec<Slot> CODEC = RecordCodecBuilder.create(builder -> builder

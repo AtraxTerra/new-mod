@@ -95,7 +95,11 @@ public class CommandSetRank implements IMCOPCommand
             .then(IMCCommand.newArgument(PLAYERNAME_ARG, GameProfileArgument.gameProfile())
               .then(IMCCommand.newArgument("rank", StringArgumentType.greedyString())
                 .suggests((context, builder) -> {
-                    final IColony colony = ColonyIdArgument.getColony(context, COLONYID_ARG);
+                    final IColony colony = ColonyIdArgument.peekColony(context, COLONYID_ARG);
+                    if (colony == null)
+                    {
+                        return builder.buildFuture();
+                    }
 
                     for (final Rank rank : colony.getPermissions().getRanks().values())
                     {
