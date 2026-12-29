@@ -1,0 +1,6 @@
+{
+  "fluids": [
+    "hbm:petroil"
+  ],
+  "fuel_ticks": 120
+}

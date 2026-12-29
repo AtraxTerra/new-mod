@@ -1,0 +1,6 @@
+{
+  "fluids": [
+    "hbm:gasoline_leaded"
+  ],
+  "fuel_ticks": 2000
+}

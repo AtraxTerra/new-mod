@@ -4,8 +4,6 @@
 package com.jesz.createdieselgenerators.client;
 
 import net.minecraft.world.level.material.Fluids;
-import com.zurrtum.create.infrastructure.fluids.FluidItemInventory;
-import com.zurrtum.create.foundation.fluid.FluidHelper;
 import com.jesz.createdieselgenerators.CDGBlocks;
 import com.jesz.createdieselgenerators.CDGConfig;
 import com.jesz.createdieselgenerators.CDGRegistries;
@@ -20,8 +18,12 @@ import com.zurrtum.create.client.foundation.utility.CreateLang;
 import com.zurrtum.create.content.equipment.goggles.GogglesItem;
 import com.zurrtum.create.content.kinetics.base.IRotate;
 import com.zurrtum.create.infrastructure.config.CKinetics;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -66,11 +68,12 @@ public final class CDGItemTooltips {
     private static Fluid fluidIn(ItemStack stack) {
         if (stack.getItem() instanceof BucketItem bucket)
             return bucket.content;
-        if (stack.isEmpty() || !FluidHelper.hasFluidInventory(stack))
+        if (stack.isEmpty())
             return Fluids.EMPTY;
-        try (FluidItemInventory held = FluidHelper.getFluidInventory(stack.copyWithCount(1))) {
-            return held.getStack(0).getFluid();
-        }
+        // Asked of NeoForge itself: the game also builds tooltips on its worker threads, for the search of the creative
+        // menu, and the readers of Create are recycled from one use to the next.
+        ResourceHandler<FluidResource> held = ItemAccess.forStack(stack.copyWithCount(1)).getCapability(Capabilities.Fluid.ITEM);
+        return held == null || held.size() == 0 ? Fluids.EMPTY : held.getResource(0).getFluid();
     }
 
     private static void addFuelStats(Fluid fluid, List<Component> tooltip, Minecraft minecraft) {

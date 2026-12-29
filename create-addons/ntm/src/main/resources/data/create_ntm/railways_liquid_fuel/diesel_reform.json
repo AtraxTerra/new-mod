@@ -1,0 +1,6 @@
+{
+  "fluids": [
+    "hbm:diesel_reform"
+  ],
+  "fuel_ticks": 3000
+}

@@ -1,0 +1,6 @@
+{
+  "fluids": [
+    "hbm:naphtha_coker"
+  ],
+  "fuel_ticks": 100
+}

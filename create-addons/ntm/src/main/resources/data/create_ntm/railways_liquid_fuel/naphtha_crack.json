@@ -1,0 +1,6 @@
+{
+  "fluids": [
+    "hbm:naphtha_crack"
+  ],
+  "fuel_ticks": 80
+}

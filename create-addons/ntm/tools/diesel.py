@@ -13,6 +13,7 @@ DATA = pathlib.Path(__file__).resolve().parent.parent / 'src/main/resources/data
 OWN = DATA / 'create_ntm'
 FUELS = OWN / 'createdieselgenerators/fuel_type'
 RECIPES = OWN / 'recipe/diesel'
+TRAINS = OWN / 'railways_liquid_fuel'
 WITH_DIESEL = [{'type': 'neoforge:mod_loaded', 'modid': 'createdieselgenerators'}]
 
 # What the diesel generator of NTM makes of a grade (machine_config/dieselgen.json), diesel being of the high one
@@ -51,17 +52,29 @@ def fuel(name, trait, tag):
     return {'fluid': f'#{tag}' if tag else f'hbm:{name}', **engines, 'sound_pitch': 1, 'burner_multiplier': burner}
 
 
+def train(fuel):
+    """What a tenth of a bucket is worth in the fuel tank of a train of Steam 'n' Rails: 1 200 ticks for diesel, the others by the energy
+    they give in an engine, as Diesel Generators does for its own."""
+    engine = fuel['normal']
+    worth = engine['burn_rate'] and engine['strength'] / engine['burn_rate'] / (DIESEL['normal'][1] / BURN)
+    return worth and {'fluids': [fuel['fluid']], 'fuel_ticks': max(20, round(1200 * worth / 20) * 20)}
+
+
 with zipfile.ZipFile(sys.argv[1]) as jar:
     properties = {pathlib.PurePath(n).stem: json.loads(jar.read(n)) for n in jar.namelist() if n.startswith('data/hbm/fluid_property/') and n.endswith('.json')}
 DIESEL_ENERGY = properties['diesel']['traits']['combustible']['energy']
 
 shutil.rmtree(FUELS, ignore_errors=True)
 shutil.rmtree(RECIPES, ignore_errors=True)
+shutil.rmtree(TRAINS, ignore_errors=True)
 for name, content in sorted(properties.items()):
     trait = content.get('traits', {}).get('combustible')
     if trait and name not in SKIPPED:
         shared = content.get('shares')
-        write(FUELS / f'{name}.json', fuel(name, trait, shared[1:] if isinstance(shared, str) else None))
+        made = fuel(name, trait, shared[1:] if isinstance(shared, str) else None)
+        write(FUELS / f'{name}.json', made)
+        if train(made):
+            write(TRAINS / f'{name}.json', train(made))
 
 # The fluids which are the same thing: both ways, one through the tags, the other through the patches of NTM
 for tag, name in (('biodiesel', 'biofuel'), ('plantoil', 'sunfloweroil')):
@@ -91,4 +104,4 @@ recipe('mixing/asphalt_block', {
     'type': 'create:mixing', 'ingredients': ['minecraft:gravel', 'minecraft:gravel', 'minecraft:sand', 'minecraft:sand'],
     'fluid_ingredients': [{'type': 'fluid_stack', 'fluid': 'hbm:bitumen', 'amount': 250 * 81}],
     'results': [{'id': 'createdieselgenerators:asphalt_block', 'count': 4}]})
-print(len(list(FUELS.iterdir())), 'fuels')
+print(len(list(FUELS.iterdir())), 'fuels,', len(list(TRAINS.iterdir())), 'of them for trains')

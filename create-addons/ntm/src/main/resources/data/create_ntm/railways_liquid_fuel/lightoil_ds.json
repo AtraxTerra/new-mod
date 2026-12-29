@@ -1,0 +1,6 @@
+{
+  "fluids": [
+    "hbm:lightoil_ds"
+  ],
+  "fuel_ticks": 2560
+}
