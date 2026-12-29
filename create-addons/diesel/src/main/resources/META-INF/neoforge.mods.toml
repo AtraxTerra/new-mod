@@ -8,7 +8,7 @@ displayName = "Create: Diesel Generators"
 authors = "George VI"
 credits = "Create: Diesel Generators by George VI (MIT); the port to Create Fly by chaevsfe (MIT), which this one started from. Unofficial port to NeoForge 26.2 for the Berskar server: do not report its problems to them."
 displayURL = "https://github.com/george8188625/Create-Diesel-Generators"
-logoFile = "logo.png"
+iconFile = "logo.png"
 description = '''
 Oil prospecting and pumpjacks, distillation and fermentation, diesel engines, chemical sprayers, fueled tools, cement and asphalt.
 The official 1.3.16 on Minecraft 26.2, for Create Fly.

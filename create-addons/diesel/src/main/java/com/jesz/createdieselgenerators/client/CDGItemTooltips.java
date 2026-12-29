@@ -17,8 +17,6 @@ import com.zurrtum.create.client.foundation.utility.CreateLang;
 import com.zurrtum.create.content.equipment.goggles.GogglesItem;
 import com.zurrtum.create.content.kinetics.base.IRotate;
 import com.zurrtum.create.infrastructure.config.CKinetics;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.minecraft.ChatFormatting;

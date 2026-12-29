@@ -3,8 +3,6 @@
 // Licensed under MIT — extracted/adapted with AI assistance.
 package com.jesz.createdieselgenerators.content.track_layers_bag;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;

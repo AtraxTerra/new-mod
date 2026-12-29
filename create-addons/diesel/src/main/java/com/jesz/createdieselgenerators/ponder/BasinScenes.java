@@ -15,10 +15,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
-import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 
 import static com.jesz.createdieselgenerators.content.basin_lid.BasinLidBlock.OPEN;
-import com.jesz.createdieselgenerators.foundation.CDGInv;
 
 public class BasinScenes {
     public static void basin_lid(SceneBuilder builder, SceneBuildingUtil util) {

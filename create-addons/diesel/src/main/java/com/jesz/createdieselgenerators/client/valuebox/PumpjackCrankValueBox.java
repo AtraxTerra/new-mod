@@ -4,8 +4,6 @@
 package com.jesz.createdieselgenerators.client.valuebox;
 
 import com.zurrtum.create.client.foundation.blockEntity.behaviour.ValueBoxTransform;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import com.zurrtum.create.catnip.math.AngleHelper;
 import com.zurrtum.create.catnip.math.VecHelper;
 import net.minecraft.core.Direction;

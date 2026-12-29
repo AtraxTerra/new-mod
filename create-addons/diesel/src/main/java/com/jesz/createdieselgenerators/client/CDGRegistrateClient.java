@@ -9,8 +9,6 @@ import com.jesz.createdieselgenerators.registrate.fn.BlockEntityVisualFactory;
 import com.jesz.createdieselgenerators.registrate.fn.NonNullFunction;
 import com.zurrtum.create.client.AllBlockEntityRenders;
 import com.zurrtum.create.client.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;

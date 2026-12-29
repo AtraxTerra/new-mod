@@ -44,7 +44,6 @@ import net.minecraft.util.RandomSource;
 import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 import com.zurrtum.create.infrastructure.fluids.FluidInventoryProvider;
 import com.jesz.createdieselgenerators.content.fluids.SimpleFluidContent;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 public class CanisterBlock extends Block implements IBE<CanisterBlockEntity>, ProperWaterloggedBlock, IWrenchable, FluidInventoryProvider<CanisterBlockEntity> {

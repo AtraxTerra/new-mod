@@ -18,7 +18,6 @@ import com.jesz.createdieselgenerators.registrate.builders.SimpleBuilder;
 import com.jesz.createdieselgenerators.registrate.entry.BlockEntityEntry;
 import com.jesz.createdieselgenerators.registrate.entry.RegistryEntry;
 import com.jesz.createdieselgenerators.registrate.fn.BlockEntityVisualFactory;
-import com.jesz.createdieselgenerators.registrate.fn.NonNullConsumer;
 import com.jesz.createdieselgenerators.registrate.fn.NonNullSupplier;
 import com.zurrtum.create.api.behaviour.display.DisplaySource;
 import com.zurrtum.create.api.registry.CreateRegistries;

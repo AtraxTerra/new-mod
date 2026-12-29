@@ -28,7 +28,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.material.Fluid;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
-import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 
 import java.util.function.Supplier;
 

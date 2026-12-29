@@ -18,8 +18,6 @@ import com.zurrtum.create.client.foundation.virtualWorld.VirtualRenderWorld;
 import com.zurrtum.create.content.contraptions.ControlledContraptionEntity;
 import com.zurrtum.create.content.contraptions.bearing.BearingContraption;
 import com.zurrtum.create.content.contraptions.behaviour.MovementContext;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.gui.Font;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -51,6 +49,7 @@ public class PumpjackHeadRenderBehaviour implements MovementRenderBehaviour {
             float distanceFromHole = (float) Math.sqrt(zDst * zDst + yDst * yDst);
             double angle = -contraptionAngle - (180 * Math.atan2(yDst, zDst) / Math.PI) + 90;
             cover.transform(modelPose)
+                    .translate(context.localPos)
                     .translate(0.5, 0.5, 0.5)
                     .rotateXDegrees((float) angle)
                     .scale(1, distanceFromHole, 1);
@@ -59,6 +58,7 @@ public class PumpjackHeadRenderBehaviour implements MovementRenderBehaviour {
             float distanceFromHole = (float) Math.sqrt(xDst * xDst + yDst * yDst);
             double angle = -contraptionAngle + (180 * Math.atan2(yDst, xDst) / Math.PI) - 90;
             cover.transform(modelPose)
+                    .translate(context.localPos)
                     .translate(0.5, 0.5, 0.5)
                     .rotateZDegrees((float) angle)
                     .scale(1, distanceFromHole, 1);

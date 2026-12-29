@@ -5,7 +5,6 @@ package com.jesz.createdieselgenerators.content.turret;
 
 import com.jesz.createdieselgenerators.CDGBlockEntityTypes;
 import com.jesz.createdieselgenerators.CDGItems;
-import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.content.kinetics.base.KineticBlock;
 import com.zurrtum.create.content.kinetics.simpleRelays.ICogWheel;
@@ -32,7 +31,6 @@ import net.minecraft.world.level.redstone.Orientation;
 import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 import com.zurrtum.create.infrastructure.fluids.FluidInventoryProvider;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.entity.EntityTypes;
 
 public class ChemicalTurretBlock extends KineticBlock implements IBE<ChemicalTurretBlockEntity>, ICogWheel, FluidInventoryProvider<ChemicalTurretBlockEntity> {
 

@@ -5,7 +5,6 @@ package com.jesz.createdieselgenerators;
 
 import com.jesz.createdieselgenerators.client.CDGClient;
 import com.zurrtum.create.platform.AddonEntrypoint;
-import com.zurrtum.create.platform.LegacyBlockEntityData;
 
 /**
  * The Fabric {@code main} and {@code client} entrypoints (CreateDieselGeneratorsFabric and

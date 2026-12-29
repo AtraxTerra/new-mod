@@ -6,7 +6,6 @@ package com.jesz.createdieselgenerators.content.fluids;
 import com.zurrtum.create.infrastructure.fluids.FlowableFluid;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.LevelAccessor;

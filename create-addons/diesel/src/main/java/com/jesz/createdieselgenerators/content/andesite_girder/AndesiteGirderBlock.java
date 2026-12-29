@@ -8,7 +8,6 @@ import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.content.decoration.girder.GirderBlock;
 import com.zurrtum.create.content.decoration.girder.GirderEncasedShaftBlock;
-import com.zurrtum.create.content.decoration.girder.GirderWrenchBehavior;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.catnip.placement.IPlacementHelper;
 import com.zurrtum.create.catnip.placement.PlacementHelpers;

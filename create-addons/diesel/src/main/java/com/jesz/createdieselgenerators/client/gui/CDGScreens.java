@@ -7,8 +7,6 @@ import com.jesz.createdieselgenerators.CDGMenuTypes;
 import com.jesz.createdieselgenerators.content.entity_filter.EntityFilterMenu;
 import com.jesz.createdieselgenerators.content.entity_filter.EntityFilterScreen;
 import com.zurrtum.create.client.AllMenuScreens;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.world.item.ItemStack;
 
 public final class CDGScreens {

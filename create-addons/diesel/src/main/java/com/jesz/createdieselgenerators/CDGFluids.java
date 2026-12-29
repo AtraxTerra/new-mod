@@ -13,13 +13,10 @@ import net.minecraft.core.dispenser.DispenseItemBehavior;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
-import net.minecraft.world.level.material.FlowingFluid;
 import com.jesz.createdieselgenerators.content.fluids.CDGFluid;
 import org.apache.commons.lang3.StringUtils;
 import org.jspecify.annotations.NonNull;
 
-import java.util.HashMap;
-import java.util.Map;
 
 import static com.jesz.createdieselgenerators.CreateDieselGenerators.REGISTRATE;
 import com.zurrtum.create.infrastructure.fluids.FlowableFluid;

@@ -31,7 +31,6 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.function.Predicate;
-import net.minecraft.world.entity.EntityTypes;
 
 public class PumpjackCrankBlock extends HorizontalKineticBlock implements IBE<PumpjackCrankBlockEntity> {
     private static final int placementHelperId = PlacementHelpers.register(new PlacementHelper());

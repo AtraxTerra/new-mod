@@ -8,8 +8,6 @@ import com.jesz.createdieselgenerators.content.fluids.CDGFluidHolder;
 import com.jesz.createdieselgenerators.registrate.entry.FluidEntry;
 import com.zurrtum.create.client.AllFluidConfigs;
 import com.zurrtum.create.infrastructure.fluids.FlowableFluid;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.resources.model.sprite.Material;
 

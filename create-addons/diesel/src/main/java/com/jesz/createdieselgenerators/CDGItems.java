@@ -13,10 +13,7 @@ import com.jesz.createdieselgenerators.content.tools.hammer.HammerItem;
 import com.jesz.createdieselgenerators.content.tools.lighter.LighterItem;
 import com.jesz.createdieselgenerators.content.tools.wire_cutters.WireCuttersItem;
 import com.jesz.createdieselgenerators.content.track_layers_bag.TrackLayersBagItem;
-import com.zurrtum.create.AllBlockTags;
-import com.zurrtum.create.AllItemTags;
 import com.jesz.createdieselgenerators.registrate.entry.ItemEntry;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
 
 import static com.jesz.createdieselgenerators.CreateDieselGenerators.REGISTRATE;

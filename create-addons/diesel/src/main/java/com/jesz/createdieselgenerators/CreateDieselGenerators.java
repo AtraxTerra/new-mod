@@ -3,18 +3,15 @@
 // Licensed under MIT — extracted/adapted with AI assistance.
 package com.jesz.createdieselgenerators;
 
-import com.zurrtum.create.platform.Platform;
 import com.jesz.createdieselgenerators.compat.CDGRecipeSync;
 import com.jesz.createdieselgenerators.content.molds.MoldType;
 import com.jesz.createdieselgenerators.events.GameEvents;
 import com.jesz.createdieselgenerators.packets.CDGPackets;
 import com.jesz.createdieselgenerators.registrate.CDGRegistrate;
-import com.zurrtum.create.compat.Mods;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import net.minecraft.world.entity.EntityTypes;
 
 public class CreateDieselGenerators {
     public static final String ID = "createdieselgenerators";

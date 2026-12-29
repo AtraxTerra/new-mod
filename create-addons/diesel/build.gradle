@@ -126,8 +126,9 @@ def importUpstream = tasks.register('importUpstream') {
             if (!new File(out, path).file) throw new GradleException("Nothing to patch: $path")
         }
         // a block model cannot read the textures of the items any more
-        def items = new File(out, 'assets/createdieselgenerators/textures/item/chemical_sprayer.png')
-        new File(out, 'assets/createdieselgenerators/textures/block/chemical_sprayer.png').bytes = items.bytes
+        ['chemical_sprayer', 'turret_operator_hat'].each { name ->
+            new File(out, "assets/createdieselgenerators/textures/block/${name}.png").bytes = new File(out, "assets/createdieselgenerators/textures/item/${name}.png").bytes
+        }
     }
 }
 
@@ -162,9 +163,12 @@ def cutConnectedTextures = tasks.register('cutConnectedTextures') {
                 def path = root.toPath().relativize(sheetFile.toPath()).toString()
                 def folder = new File(out, path.substring(0, path.length() - '.png'.length()))
                 folder.mkdirs()
-                tiles.eachWithIndex { int tile, int index ->
-                    ImageIO.write(sheet.getSubimage((tile % 4) * size, tile.intdiv(4) * size, size, size), 'png', new File(folder, "${index + 1}.png"))
+                def cut = { int tile, int index ->
+                    ImageIO.write(sheet.getSubimage((tile % 4) * size, tile.intdiv(4) * size, size, size), 'png', new File(folder, "${index}.png"))
                 }
+                tiles.eachWithIndex { int tile, int index -> cut(tile, index + 1) }
+                // a dyed barrel has no texture of its own for a block which stands alone: it is the tile left over
+                if (path.contains('/oil_barrel/')) cut(12, 0)
             }
         }
     }

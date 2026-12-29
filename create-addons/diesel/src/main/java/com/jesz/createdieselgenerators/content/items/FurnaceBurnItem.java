@@ -4,8 +4,6 @@
 package com.jesz.createdieselgenerators.content.items;
 
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeType;
 
 public class FurnaceBurnItem extends Item {
     int burnTime;

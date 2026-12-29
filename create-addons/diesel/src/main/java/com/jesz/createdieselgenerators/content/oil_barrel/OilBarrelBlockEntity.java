@@ -3,12 +3,7 @@
 // Licensed under MIT — extracted/adapted with AI assistance.
 package com.jesz.createdieselgenerators.content.oil_barrel;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import com.jesz.createdieselgenerators.CDGBlockEntityTypes;
 import com.jesz.createdieselgenerators.CDGConfig;
-import com.jesz.createdieselgenerators.content.distillation.DistillationTankBlockEntity;
-import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.api.connectivity.ConnectivityHandler;
 import com.zurrtum.create.api.contraption.transformable.TransformableBlockEntity;
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
@@ -19,14 +14,10 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.jesz.createdieselgenerators.content.fluids.CDGFluidTank;
 import com.jesz.createdieselgenerators.content.fluids.MultiblockFluidInventory;
 import com.zurrtum.create.infrastructure.config.AllConfigs;
-import com.zurrtum.create.catnip.nbt.NBTHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Rotation;

@@ -12,8 +12,6 @@ import com.jesz.createdieselgenerators.content.sheetmetal.SheetMetalPanelModel;
 import com.zurrtum.create.client.AllModels;
 import com.zurrtum.create.api.behaviour.movement.MovementBehaviour;
 import com.zurrtum.create.client.infrastructure.model.CTModel;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public final class CDGModels {
     private CDGModels() {

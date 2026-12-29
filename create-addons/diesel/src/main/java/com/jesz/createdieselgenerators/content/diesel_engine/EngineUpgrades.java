@@ -4,21 +4,15 @@
 package com.jesz.createdieselgenerators.content.diesel_engine;
 
 import com.jesz.createdieselgenerators.*;
-import com.jesz.createdieselgenerators.content.diesel_engine.huge.HugeDieselEngineBlock;
-import com.jesz.createdieselgenerators.content.diesel_engine.huge.HugeDieselEngineBlockEntity;
-import com.jesz.createdieselgenerators.content.diesel_engine.modular.ModularDieselEngineBlock;
 import com.jesz.createdieselgenerators.content.diesel_engine.modular.ModularDieselEngineBlockEntity;
 import com.jesz.createdieselgenerators.content.diesel_engine.normal.DieselEngineBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.jesz.createdieselgenerators.content.diesel_engine.normal.DieselEngineBlock.FACING;
 
 public interface EngineUpgrades {
     List<EngineUpgrades> allUpgrades = new ArrayList<>();

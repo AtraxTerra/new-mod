@@ -3,8 +3,6 @@
 // Licensed under MIT — extracted/adapted with AI assistance.
 package com.jesz.createdieselgenerators.content.bulk_fermenter;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import com.jesz.createdieselgenerators.CDGBlockEntityTypes;
 import com.jesz.createdieselgenerators.CDGRecipes;
 import com.zurrtum.create.api.connectivity.ConnectivityHandler;
@@ -13,7 +11,6 @@ import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
-import com.jesz.createdieselgenerators.content.fluids.CDGFluidTank;
 import com.jesz.createdieselgenerators.content.fluids.MultiblockFluidInventory;
 import com.zurrtum.create.foundation.recipe.RecipeFinder;
 import com.zurrtum.create.client.foundation.utility.CreateLang;
@@ -30,7 +27,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
@@ -51,7 +47,6 @@ import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.IntFunction;
 import java.util.stream.Collectors;
-import net.minecraft.world.entity.EntityTypes;
 import com.jesz.createdieselgenerators.CDGFluids;
 import com.jesz.createdieselgenerators.foundation.CDGInv;
 

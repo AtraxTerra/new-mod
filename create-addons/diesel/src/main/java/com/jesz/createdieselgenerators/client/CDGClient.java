@@ -3,7 +3,6 @@
 // Licensed under MIT — extracted/adapted with AI assistance.
 package com.jesz.createdieselgenerators.client;
 
-import com.zurrtum.create.platform.Platform;
 import com.jesz.createdieselgenerators.CreateDieselGenerators;
 import com.jesz.createdieselgenerators.foundation.CDGAnimationTicks;
 import com.zurrtum.create.client.AllDisplaySourceRenders;
@@ -27,8 +26,6 @@ import com.jesz.createdieselgenerators.client.valuebox.CDGValueBoxes;
 import com.jesz.createdieselgenerators.ponder.CDGPonderPlugin;
 import com.zurrtum.create.client.ponder.foundation.PonderIndex;
 import com.jesz.createdieselgenerators.client.model.CDGItemProperties;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public final class CDGClient {
     private CDGClient() {

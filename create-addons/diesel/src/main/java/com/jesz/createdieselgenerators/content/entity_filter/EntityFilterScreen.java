@@ -29,7 +29,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 
-@net.neoforged.api.distmarker.OnlyIn(net.neoforged.api.distmarker.Dist.CLIENT)
 public class EntityFilterScreen extends AbstractFilterScreen<EntityFilterMenu> {
     IconButton whitelistCon, whitelistDis, blacklist, add, addInverted;
     Indicator whitelistConIndicator, whitelistDisIndicator, blacklistIndicator;

@@ -8,7 +8,6 @@ import com.jesz.createdieselgenerators.CDGBlocks;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.content.kinetics.simpleRelays.ShaftBlock;
 import com.zurrtum.create.content.kinetics.steamEngine.PoweredShaftBlock;
-import com.zurrtum.create.content.kinetics.steamEngine.SteamEngineBlock;
 import com.zurrtum.create.catnip.data.Iterate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,7 +16,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.entity.EntityTypes;
 
 public class PoweredEngineShaftBlock extends PoweredShaftBlock {
     public PoweredEngineShaftBlock(Properties properties) {

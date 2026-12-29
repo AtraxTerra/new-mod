@@ -8,8 +8,6 @@ import com.jesz.createdieselgenerators.content.molds.MoldItem;
 import com.jesz.createdieselgenerators.content.molds.MoldType;
 import com.mojang.serialization.MapCodec;
 import com.zurrtum.create.client.flywheel.lib.model.baked.ItemModelRenderHelper;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.ItemModelResolver;

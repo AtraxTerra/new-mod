@@ -12,8 +12,6 @@ import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.foundation.gui.render.GuiBlockRenderer;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.level.block.state.BlockState;
 

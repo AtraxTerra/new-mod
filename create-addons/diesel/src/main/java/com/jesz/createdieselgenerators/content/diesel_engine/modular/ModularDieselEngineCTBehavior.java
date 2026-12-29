@@ -15,7 +15,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
-import static com.jesz.createdieselgenerators.content.diesel_engine.modular.ModularDieselEngineBlock.FACING;
 
 public class ModularDieselEngineCTBehavior extends ConnectedTextureBehaviour {
     @Override

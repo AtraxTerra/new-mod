@@ -6,8 +6,6 @@ package com.jesz.createdieselgenerators.content.sheetmetal;
 import com.jesz.createdieselgenerators.CDGBlocks;
 import com.zurrtum.create.catnip.data.Iterate;
 import com.zurrtum.create.client.infrastructure.model.WrapperBlockStateModel;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;

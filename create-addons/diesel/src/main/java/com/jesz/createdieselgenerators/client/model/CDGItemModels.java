@@ -4,8 +4,6 @@
 package com.jesz.createdieselgenerators.client.model;
 
 import com.zurrtum.create.client.AllModels;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
 public final class CDGItemModels {
     private CDGItemModels() {
