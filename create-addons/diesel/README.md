@@ -42,6 +42,8 @@ Stuff is the only block which is missing.
 - **Plant oil** also comes out of the mixer, and not only of the press.
 - The fuel statistics (Alt) are shown on **everything which holds a fuel**, the containers of other mods too, and not only on buckets.
 - The sprayers, the lighter and the canister can be filled and emptied by other mods.
+- `/cdg oil locate` looks around, the nearest chunk first, and without stopping the server. The official one looks at 441 chunks due
+  north, never at the one you stand in, and the server waits for it (6 seconds measured).
 - The French translation is complete.
 
 Everything else is meant to be the same: if something is not, it is a defect of this port.

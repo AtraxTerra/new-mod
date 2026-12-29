@@ -34,6 +34,8 @@ is the one for Fabric and is not enough. Players only need Create Fly, the other
   in the formats of 26.2. The structures of the ponder scenes went through Create Fly's converter for old data.
 - What the original kept on both sides is split between common and client classes, as in Create Fly.
 - Vessels, silos, access ports, bridges and brass chutes are seen by other mods through the item and fluid capabilities of 26.2.
+- With Create: Diesel Generators, the silo has no recipe in the crafting grid: it is the one of the oil barrel. It is made from an item
+  vault, as before.
 - The config screen is the one of NeoForge. The files keep their names and values.
 - New: the pale oak button can be linked.
 - Corrected on the way: a battery without a network, or a disc taken out of a jukebox on a contraption, no longer stops the

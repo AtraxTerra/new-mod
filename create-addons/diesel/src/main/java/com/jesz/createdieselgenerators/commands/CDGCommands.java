@@ -15,7 +15,12 @@ import net.minecraft.server.permissions.Permissions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.ChunkPos;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 
 public class CDGCommands {
@@ -88,47 +93,68 @@ public class CDGCommands {
         if (!source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
             return 0;
 
-        BlockPos sourcePos = BlockPos.containing(source.getPosition());
-        ChunkPos centerChunk = ChunkPos.containing(sourcePos);
+        new OilSearch(source).run();
+        return 1;
+    }
 
-        int radius = 10;
-        int dx = 0, dz = -1;
+    /**
+     * Port: the original walks 441 chunks due north instead of a spiral, never looking at the chunk one stands in, and does it
+     * in one go: reading the biomes of chunks that do not exist yet takes the server several seconds. The chunks around are
+     * looked at here, the nearest first, a few at a time in the spare time of the ticks.
+     */
+    private static class OilSearch implements Runnable {
+        private static final int RADIUS = 10;
+        private static final long STEP_NANOS = 5_000_000L;
 
-        for (int i = 0; i < (radius * 2 + 1) * (radius * 2 + 1); i++) {
-            int cx = centerChunk.x() + dx;
-            int cz = centerChunk.z() + dz;
-            ChunkPos currentChunk = new ChunkPos(cx, cz);
+        private final CommandSourceStack source;
+        private final List<ChunkPos> chunks = new ArrayList<>();
+        private int next;
 
-            int amount = OilChunksSavedData.getChunkOilAmount(source.getLevel(), currentChunk);
-
-            if (amount != 0) {
-                int blockX = cx * 16 + 8;
-                int blockZ = cz * 16 + 8;
-                source.sendSuccess(() -> Component.literal("There is oil in chunk ")
-                        .withStyle(ChatFormatting.GRAY)
-                        .append(Component.literal(cx + " " + cz)
-                                .withStyle(ChatFormatting.GOLD)
-                                .withStyle(style -> style.withClickEvent(new ClickEvent.SuggestCommand(
-                                        "/tp @s " + blockX + " ~ " + blockZ))))
-                        .append(" with ").withStyle(ChatFormatting.GRAY)
-                        .append(Component.literal(String.format("%,1d", amount) + "mB ")
-                                .withStyle(ChatFormatting.GOLD))
-                        .append(Component.literal("of oil.").withStyle(ChatFormatting.GRAY)), false);
-                return 1;
-            }
-
-            // Spiral coordinate step logic
-            if (dx == dz || (dx < 0 && dx == -dz) || (dx > 0 && dx == 1 - dz)) {
-                int temp = dx;
-                dx = -dz;
-                dz = temp;
-            }
-
-            dx += Integer.signum(dx);
-            dz += Integer.signum(dz);
+        private OilSearch(CommandSourceStack source) {
+            this.source = source;
+            ChunkPos center = ChunkPos.containing(BlockPos.containing(source.getPosition()));
+            for (int dx = -RADIUS; dx <= RADIUS; dx++)
+                for (int dz = -RADIUS; dz <= RADIUS; dz++)
+                    chunks.add(new ChunkPos(center.x() + dx, center.z() + dz));
+            chunks.sort(Comparator.comparingInt(chunk -> {
+                int dx = chunk.x() - center.x();
+                int dz = chunk.z() - center.z();
+                return dx * dx + dz * dz;
+            }));
         }
 
-        source.sendFailure(Component.literal("There is no oil chunk nearby").withStyle(ChatFormatting.RED));
-        return 1;
+        @Override
+        public void run() {
+            long end = System.nanoTime() + STEP_NANOS;
+            while (next < chunks.size()) {
+                ChunkPos chunk = chunks.get(next++);
+                int amount = OilChunksSavedData.getChunkOilAmount(source.getLevel(), chunk);
+                if (amount != 0) {
+                    found(chunk, amount);
+                    return;
+                }
+                if (System.nanoTime() > end) {
+                    MinecraftServer server = source.getServer();
+                    server.schedule(server.wrapRunnable(this));
+                    return;
+                }
+            }
+            source.sendFailure(Component.literal("There is no oil chunk nearby").withStyle(ChatFormatting.RED));
+        }
+
+        private void found(ChunkPos chunk, int amount) {
+            int blockX = chunk.getMiddleBlockX();
+            int blockZ = chunk.getMiddleBlockZ();
+            source.sendSuccess(() -> Component.literal("There is oil in chunk ")
+                    .withStyle(ChatFormatting.GRAY)
+                    .append(Component.literal(chunk.x() + " " + chunk.z())
+                            .withStyle(ChatFormatting.GOLD)
+                            .withStyle(style -> style.withClickEvent(new ClickEvent.SuggestCommand(
+                                    "/tp @s " + blockX + " ~ " + blockZ))))
+                    .append(" with ").withStyle(ChatFormatting.GRAY)
+                    .append(Component.literal(String.format("%,1d", amount) + "mB ")
+                            .withStyle(ChatFormatting.GOLD))
+                    .append(Component.literal("of oil.").withStyle(ChatFormatting.GRAY)), false);
+        }
     }
 }
