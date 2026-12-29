@@ -42,7 +42,7 @@ public class ShingleBlockItem extends SelfUpgradingBlockItem implements IDoItem
         final Block centerBlock = textureData.components().getOrDefault(coverComponent.getId(), coverComponent.getDefault());
         final Component centerBlockName = BlockUtils.getHoverName(centerBlock);
 
-        return Component.translatable(Constants.MOD_ID + ".shingle.name.format." + stack.getItem().getDescriptionId(), centerBlockName);
+        return Component.translatable(Constants.MOD_ID + ".shingle.name.format." + shingleBlock.getDescriptionId(), centerBlockName);
     }
 
     @SuppressWarnings("deprecation")
