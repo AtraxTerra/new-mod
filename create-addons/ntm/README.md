@@ -5,7 +5,7 @@ Makes Create and NTM NEXT work together on Minecraft 26.2 (NeoForge). Written fo
 | | |
 |---|---|
 | Needs | NeoForge 26.2.0.93 or newer, NTM NEXT 1.0.5 or newer, and **build 6.0.9-3 or newer of the NeoForge version of Create Fly**: earlier builds counted fluids 81 times too much or too little between Create and other mods, and a deployer which broke a block could take a server down |
-| Optional | Applied Energistics 2 (26.2.1-alpha) and the vehicles of Create: Aeronautics |
+| Optional | [Create: Diesel Generators](../diesel/README.md) 1.3.16 or newer, Applied Energistics 2 (26.2.1-alpha), Steam 'n' Rails and the vehicles of Create: Aeronautics |
 | Where | on the server and on every client |
 | Licence | MIT for this code (`LICENSE`, also in the jar) |
 | Textures | none of its own: the two machines show textures of Create and of NTM NEXT, read from the mods the player has |
@@ -40,11 +40,30 @@ what they draw and make. The radio of NTM can read them, and set the speed of a 
 
 - Funnels, chutes, arms, pipes and pumps of Create work on the machines of NTM. The mechanical arm takes any block of a big machine.
 - A conveyor of NTM ends on a belt, a depot, a basin, a chute, a funnel... and items wait there while it is full. A belt ends on a conveyor.
-- The cranes and pipes of NTM see the vaults and tanks of Create, and the engines and tanks of its addons: the diesel of NTM runs the engines
-  of Create Diesel Generators through the pipes of NTM.
+- The cranes and pipes of NTM see the vaults and tanks of Create, and the engines and tanks of its addons.
 - Canisters, tanks and barrels are filled by a spout and emptied by an item drain.
 
 NTM's own rule stays: a tank or a barrel only takes the fluid it was set to with an identifier.
+
+## Create: Diesel Generators
+
+Only when it is there. A bucket of diesel is worth the same in both mods: 1.37 million HE in a diesel generator of NTM, 6 144 SU for a thousand
+seconds in a diesel engine.
+
+- **Fuels.** The engines run on 28 fluids of NTM, from petroil to balefire fuel, each by the energy NTM gives it and by what its own diesel
+  generator makes of its grade: kerosene is worth 3 712 SU in the small engine and 9 984 in the huge one, nitan 18 432 and 49 152. The gases and the
+  heating oils only feed the burner, as in NTM. Alt shows the figures on any canister, tank or barrel.
+- **The same fluids.** Diesel, gasoline, ethanol, crude oil, biodiesel (biofuel) and plant oil (sunflower oil) of one mod are those of the other, in
+  the machines, the pipes and the recipes of both. A tank of NTM set by hand to one exact fluid stays strict.
+- **Oil.** A pumpjack stands on an oil bubble, on the Earth or on the planets of NTM Space, and pumps about 33 000 mB a block of it, as a
+  derrick would; its pipe may be the one a derrick left. The bubble dries up block by block, in its own chunk.
+- **Heat.** Distillation towers and bulk fermenters work on the heaters of NTM (firebox, oven, fluid burner, electric heater...) as a basin
+  does: heated from 10 000 TU in store, superheated from 200 000, and as many recipes at once as the store pays for, up to one for each block
+  of their base. The burner of Diesel Generators heats the machines of NTM.
+- **Chemicals.** The turret and the sprayer throw the fluids of NTM with the effects of its own chemical thrower. The fuels have to be lit.
+- **By hand.** The hammer makes the plates of NTM out of ingots, the wire cutters eight fine wires out of a plate. Bitumen makes asphalt, and
+  biomass ferments.
+- **Trains.** The locomotives of Steam 'n' Rails burn the same 28 fluids.
 
 ## Contraptions, trains, vehicles and plans
 
@@ -88,9 +107,10 @@ from nothing.
 
 ## Building
 
-With a JDK 25, and the three mods (Create Fly, NTM NEXT, Applied Energistics 2) in a folder (`src/stubs` has the few signatures of Sable which are used, they are not in the jar):
+With a JDK 25, and the four mods (Create Fly, NTM NEXT, Applied Energistics 2, Create: Diesel Generators) in a folder (`src/stubs` has the few
+signatures of Sable which are used, they are not in the jar):
 
     ./gradlew build -Pmods_dir=<a folder of mods>
 
-The jar is `build/libs/create-ntm-1.1.0+mc26.2.jar`. `python3 tools/models.py` writes the models again, `python3 tools/data.py` the recipes,
-the loot tables and the tags.
+The jar is `build/libs/create-ntm-1.2.0+mc26.2.jar`. `python3 tools/models.py` writes the models again, `python3 tools/data.py` the recipes,
+the loot tables and the tags, `python3 tools/diesel.py <jar of NTM NEXT>` what joins it to Diesel Generators.
