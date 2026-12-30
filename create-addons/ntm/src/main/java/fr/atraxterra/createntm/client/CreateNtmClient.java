@@ -13,8 +13,10 @@ import fr.atraxterra.createntm.NtmRegistry;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -37,5 +39,9 @@ public final class CreateNtmClient {
             AllItemTooltips.register(NtmRegistry.ALTERNATOR_ITEM.get());
             AllDisplaySourceRenders.register(NtmRegistry.READINGS.get(), ReadingsDisplaySourceRender::new);
         }));
+        if (ModList.get().isLoaded("crankshaft")) {
+            // once NTM has registered its own visuals
+            bus.addListener(FMLLoadCompleteEvent.class, event -> event.enqueueWork(() -> AddonBombers.register()));
+        }
     }
 }

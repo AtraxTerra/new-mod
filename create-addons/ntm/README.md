@@ -73,6 +73,8 @@ seconds in a diesel engine.
 - A bomb or a charge of NTM on a vehicle goes off where the vehicle is. Any blast of NTM breaks the vehicles it reaches, and a nuclear
   fireball leaves nothing of them. Charges and mines do not go off any more when a contraption or a vehicle takes them or puts them down.
 - A reactor put together out of single blocks (PWR, ICF, Chicago Pile) comes apart when a vehicle takes it: put it together again there.
+- The airliner HBM Space can call down no longer takes the game of everybody around down when CrankShaft is there: NTM's own renderer draws
+  the planes of its addons.
 - Crates, barrels and tanks of NTM can be filled and emptied on the way, by a portable interface for instance. Pipes keep their fluid.
 - A schematic holds whole machines: the schematicannon asks for one item each, and puts it down where all of it has room. The fluid of the
   pipes is not in a schematic: set it again with an identifier.
@@ -110,7 +112,7 @@ from nothing.
 
 ## Building
 
-With a JDK 25, and the four mods (Create Fly, NTM NEXT, Applied Energistics 2, Create: Diesel Generators) in a folder (`src/stubs` has the few
+With a JDK 25, and the five mods (Create Fly, NTM NEXT, Applied Energistics 2, Create: Diesel Generators, CrankShaft) in a folder (`src/stubs` has the few
 signatures of Sable which are used, they are not in the jar):
 
     ./gradlew build -Pmods_dir=<a folder of mods>
