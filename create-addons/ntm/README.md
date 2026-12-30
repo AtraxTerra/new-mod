@@ -115,5 +115,5 @@ signatures of Sable which are used, they are not in the jar):
 
     ./gradlew build -Pmods_dir=<a folder of mods>
 
-The jar is `build/libs/create-ntm-1.2.0+mc26.2.jar`. `python3 tools/models.py` writes the models again, `python3 tools/data.py` the recipes,
+The jar is `build/libs/create-ntm-1.2.1+mc26.2.jar`. `python3 tools/models.py` writes the models again, `python3 tools/data.py` the recipes,
 the loot tables and the tags, `python3 tools/diesel.py <jar of NTM NEXT>` what joins it to Diesel Generators.

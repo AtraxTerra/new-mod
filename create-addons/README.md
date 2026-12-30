@@ -11,7 +11,7 @@ ensemble. Ne signalez pas leurs défauts aux auteurs d'origine.
 | `interiors/` | **Create: Interiors** 0.6.1, de sudolev, rdh et Aes Efficio | [aesefficio/CreateInteriorsMod](https://github.com/aesefficio/CreateInteriorsMod), commit `1df2d53` | MIT |
 | `tracks/` | **Create: Tracks+** 1.0.6b7, de ChiyahaRe, d'après **Create: Tracks** de qwxon | [Modrinth](https://modrinth.com/mod/create-tracks-plus) ; [ChiyahaRe/Create-Tracks-Plus](https://github.com/ChiyahaRe/Create-Tracks-Plus), commit `4e9d179` | MIT |
 | `copycats/` | un module de copycats **écrit ici**, à partir des anciens copycats de Create: Connected | le même dépôt de Lysine, commit `741c951` | AGPL-3.0 |
-| `ntm/` | **Create x NTM NEXT** 1.2.0, **écrit ici** : courant et rotation, chaleur, engins, convoyeurs, afficheurs, recettes ; et Diesel Generators et AE2, s'ils sont là | ce dépôt | MIT |
+| `ntm/` | **Create x NTM NEXT** 1.2.1, **écrit ici** : courant et rotation, chaleur, engins, convoyeurs, afficheurs, recettes ; et Diesel Generators et AE2, s'ils sont là | ce dépôt | MIT |
 
 *Create: Copycats+* (Lysine, Bennyboy1695, Redcat_XVIII) est sous droits réservés : il n'est ni porté ni repris. `copycats/` n'en a que les
 noms des blocs et de leurs données, pour que les schémas faits avec lui se chargent. Retirez ce module si un Copycats+ officiel sort pour la 26.2.
