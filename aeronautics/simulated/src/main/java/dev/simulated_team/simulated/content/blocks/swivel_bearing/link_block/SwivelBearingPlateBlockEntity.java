@@ -157,6 +157,10 @@ public class SwivelBearingPlateBlockEntity extends KineticBlockEntity implements
 
 
     public void setParentAssembleNextTick() {
+        if (this.parent == null) {
+            return;
+        }
+
         final BlockEntity be = this.level.getBlockEntity(this.parent);
         if (be instanceof final SwivelBearingBlockEntity sbe) {
             sbe.assembleNextTick = true;

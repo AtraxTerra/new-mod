@@ -7,10 +7,10 @@ import net.minecraft.core.Direction;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-// todo: wait on create to fix this
+// Fixed in Create Fly since its build 6.0.9-5: only an older one still has the second loop.
 @Mixin(NixieTubeBlock.class)
 public class NixieTubeBlockMixin {
-    @WrapOperation(method = "getPower", at = @At(value = "FIELD", ordinal = 1, target = "Lcom/zurrtum/create/catnip/data/Iterate;directions:[Lnet/minecraft/core/Direction;"))
+    @WrapOperation(method = "getPower", at = @At(value = "FIELD", ordinal = 1, target = "Lcom/zurrtum/create/catnip/data/Iterate;directions:[Lnet/minecraft/core/Direction;"), require = 0)
     private static Direction[] fixReadPower(final Operation<Direction[]> original) {
         return new Direction[0]; // do not read the signal sent downwards for all adjacent blocks!!!
     }
