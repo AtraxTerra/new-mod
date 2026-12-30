@@ -171,11 +171,14 @@ public class PumpjackHoleBlockEntity extends SmartBlockEntity implements IHaveGo
             started = true;
 
             int stroke = (int) (1000 * Math.abs((float) headPos / (float) bearingPos)) * (isCrankLarge ? 2 : 1);
-            int room = CDGInv.fill(tank.getPrimaryHandler(), new FluidStack(stackList.get(0), CDGFluids.mb(stroke)), true) / CDGFluids.MB;
+            Fluid crude = stackList.get(0);
+            FluidStack held = tank.getPrimaryHandler().getFluid();
+            int room = CDGInv.fill(tank.getPrimaryHandler(), new FluidStack(held.isEmpty() ? crude : held.getFluid(), CDGFluids.mb(stroke)), true) / CDGFluids.MB;
             PumpjackStrokeEvent event = NeoForge.EVENT_BUS.post(new PumpjackStrokeEvent((ServerLevel) level, worldPosition, worldPosition.below(pipeLength), room));
             if (event.isHandled()) {
                 oilAmount = event.getLeft();
-                CDGInv.fill(tank.getPrimaryHandler(), new FluidStack(stackList.get(0), CDGFluids.mb(Math.min(room, event.getPumped()))), false);
+                Fluid lifted = event.getFluid() == null ? crude : event.getFluid();
+                CDGInv.fill(tank.getPrimaryHandler(), new FluidStack(lifted, CDGFluids.mb(Math.min(room, event.getPumped()))), false);
                 return;
             }
 
@@ -195,8 +198,10 @@ public class PumpjackHoleBlockEntity extends SmartBlockEntity implements IHaveGo
             OilChunksSavedData.setChunkOilAmount((ServerLevel) level, chunkPos, oilAmount);
         }
 
-        if (level.isClientSide() && oilAmount > 0)
-            spawnOilParticles(new FluidStack(stackList.get(0), 1000));
+        if (level.isClientSide() && oilAmount > 0) {
+            FluidStack held = tank.getPrimaryHandler().getFluid();
+            spawnOilParticles(new FluidStack(held.isEmpty() ? stackList.get(0) : held.getFluid(), 1000));
+        }
     }
 
     private void spawnOilParticles(FluidStack stack) {

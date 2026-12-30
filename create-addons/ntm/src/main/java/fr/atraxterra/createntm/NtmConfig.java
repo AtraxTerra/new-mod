@@ -17,6 +17,8 @@ public final class NtmConfig {
     public static final ModConfigSpec.IntValue ALTERNATOR_HE;
     public static final ModConfigSpec.IntValue HEAT_PER_LEVEL;
     public static final ModConfigSpec.IntValue BURNER_HEAT;
+    /** The hardness of a vein of NTM in the bedrock for a drill of Create: 512 is 100 seconds at 256 RPM. */
+    public static final ModConfigSpec.DoubleValue VEIN_HARDNESS;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -32,6 +34,10 @@ public final class NtmConfig {
             .defineInRange("heat_per_level", 200, 1, 1_000_000);
         BURNER_HEAT = builder.comment("TU a tick from a burning Blaze Burner to the machine of NTM above it, twice as much when it is seething")
             .defineInRange("blaze_burner_heat", 200, 0, 1_000_000);
+        builder.pop().push("mining");
+        VEIN_HARDNESS = builder.comment("Hardness of a bedrock vein of the first tier for the drills of Create: 512 is one extraction in 100 seconds at 256 RPM.",
+                "Half as much again for each tier, and three times as much where NTM asks for a drilling fluid")
+            .defineInRange("bedrock_vein_hardness", 512.0, 1.0, 1_000_000.0);
         builder.pop();
         SPEC = builder.build();
     }

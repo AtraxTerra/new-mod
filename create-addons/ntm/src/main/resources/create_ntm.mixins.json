@@ -7,6 +7,8 @@
     "BaseChargeBlockAccessor",
     "BasinBlockEntityMixin",
     "BasinOperatingBlockEntityMixin",
+    "BlockBreakingBlockEntityMixin",
+    "BlockBreakingMovementMixin",
     "BlockHelperMixin",
     "BoilerDataMixin",
     "ContraptionMixin",

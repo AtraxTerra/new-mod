@@ -81,10 +81,12 @@ for tag, name in (('biodiesel', 'biofuel'), ('plantoil', 'sunfloweroil')):
     write(DATA / f'c/tags/fluid/{tag}.json', {'values': [f'hbm:{name}']})
     write(OWN / f'fluid_property_patch/hbm/{name}.json', {'shares': f'#c:{tag}'})
 
-# A pumpjack stands on an oil bubble, on this planet or on another, and its pipe may be the one a derrick left there
+# A pumpjack stands on a bubble of oil, gas or brine, on this planet or on another, and its pipe may be the one a derrick left there
 PLANETS = ['dres', 'duna', 'eve', 'ike', 'kerbin', 'laythe', 'minmus', 'moho', 'mun', 'tekto']
 write(DATA / 'createdieselgenerators/tags/block/oil_deposit.json', {'values': ['hbm:ore_oil', 'hbm:ore_oil_empty', 'hbm:ore_bedrock_oil'] + [
-    {'id': f'hbmspace:{ore}_{planet}', 'required': False} for ore in ('ore_oil', 'ore_oil_empty', 'ore_bedrock_oil') for planet in PLANETS]})
+    {'id': f'hbmspace:{ore}_{planet}', 'required': False} for ore in (
+        'ore_oil', 'ore_oil_empty', 'ore_bedrock_oil', 'ore_gas', 'ore_gas_empty', 'ore_brine', 'ore_brine_empty', 'ore_tekto', 'ore_tekto_empty')
+    for planet in PLANETS]})
 write(DATA / 'createdieselgenerators/tags/block/pumpjack_pipe.json', {'values': ['hbm:oil_pipe']})
 write(DATA / 'createdieselgenerators/tags/item/fermentable.json', {'values': ['hbm:biomass']})
 

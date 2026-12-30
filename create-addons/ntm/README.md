@@ -4,8 +4,8 @@ Makes Create and NTM NEXT work together on Minecraft 26.2 (NeoForge). Written fo
 
 | | |
 |---|---|
-| Needs | NeoForge 26.2.0.93 or newer, NTM NEXT 1.0.5 or newer, and **build 6.0.9-3 or newer of the NeoForge version of Create Fly**: earlier builds counted fluids 81 times too much or too little between Create and other mods, and a deployer which broke a block could take a server down |
-| Optional | [Create: Diesel Generators](../diesel/README.md) 1.3.16 or newer, Applied Energistics 2 (26.2.1-alpha), Steam 'n' Rails and the vehicles of Create: Aeronautics |
+| Needs | NeoForge 26.2.0.93 or newer, NTM NEXT 1.0.5 or newer, and **build 6.0.9-3 or newer of the NeoForge version of Create Fly** (6.0.9-6 is better: a drill on a contraption could duplicate what did not fit in its chest): earlier builds counted fluids 81 times too much or too little between Create and other mods, and a deployer which broke a block could take a server down |
+| Optional | [Create: Diesel Generators](../diesel/README.md) 1.3.16.1 or newer, Applied Energistics 2 (26.2.1-alpha), Steam 'n' Rails, the vehicles of Create: Aeronautics and the borehead of Create: Offroad |
 | Where | on the server and on every client |
 | Licence | MIT for this code (`LICENSE`, also in the jar) |
 | Textures | none of its own: the two machines show textures of Create and of NTM NEXT, read from the mods the player has |
@@ -45,6 +45,18 @@ what they draw and make. The radio of NTM can read them, and set the speed of a 
 
 NTM's own rule stays: a tank or a barrel only takes the fluid it was set to with an identifier.
 
+## Mining
+
+NTM hides veins in the bedrock, which its large mining drill works for ever. The drills of Create work them too: the block stays, and each
+extraction gives what the vein holds, bedrock ore included.
+
+- **Which drills.** A mechanical drill set on the vein, or on a contraption, a train or a vehicle of Aeronautics which stands over it; and the
+  borehead of Create: Offroad.
+- **How fast.** 100 seconds for one extraction at 256 RPM on a vein of the first tier, half as long again for each tier above, and three
+  times longer where NTM would ask for a drilling fluid. No bit is needed. A drill on a contraption at rest goes at the pace of 100 RPM.
+- **Where it goes.** Into the inventory, the funnel or the belt against the drill, or against another drill of the same bank (up to 25); it waits
+  there while it is full. Without any, it lies on the vein. On a contraption, into its storage.
+
 ## Create: Diesel Generators
 
 Only when it is there. A bucket of diesel is worth the same in both mods: 1.37 million HE in a diesel generator of NTM, 6 144 SU for a thousand
@@ -56,7 +68,8 @@ seconds in a diesel engine.
 - **The same fluids.** Diesel, gasoline, ethanol, crude oil, biodiesel (biofuel) and plant oil (sunflower oil) of one mod are those of the other, in
   the machines, the pipes and the recipes of both. A tank of NTM set by hand to one exact fluid stays strict.
 - **Oil.** A pumpjack stands on an oil bubble, on the Earth or on the planets of NTM Space, and pumps about 33 000 mB a block of it, as a
-  derrick would; its pipe may be the one a derrick left. The bubble dries up block by block, in its own chunk.
+  derrick would; its pipe may be the one a derrick left. The bubble dries up block by block, in its own chunk. The deposits of natural
+  gas and of brine of NTM Space give their own fluid, and the oil of the bedrock never ends.
 - **Heat.** Distillation towers and bulk fermenters work on the heaters of NTM (firebox, oven, fluid burner, electric heater...) as a basin
   does: heated from 10 000 TU in store, superheated from 200 000, and as many recipes at once as the store pays for, up to one for each block
   of their base. The burner of Diesel Generators heats the machines of NTM.
@@ -107,8 +120,8 @@ Only when it is there.
 
 ## Settings
 
-`config/create_ntm-server.toml`: the four rates above and the stress of the two machines. Keep the motor above the alternator, or energy comes
-from nothing.
+`config/create_ntm-server.toml`: the four rates above, the stress of the two machines and `bedrock_vein_hardness`, the pace of the drills on the veins of the
+bedrock. Keep the motor above the alternator, or energy comes from nothing.
 
 ## Building
 
@@ -117,5 +130,5 @@ signatures of Sable which are used, they are not in the jar):
 
     ./gradlew build -Pmods_dir=<a folder of mods>
 
-The jar is `build/libs/create-ntm-1.2.1+mc26.2.jar`. `python3 tools/models.py` writes the models again, `python3 tools/data.py` the recipes,
+The jar is `build/libs/create-ntm-1.3.0+mc26.2.jar`. `python3 tools/models.py` writes the models again, `python3 tools/data.py` the recipes,
 the loot tables and the tags, `python3 tools/diesel.py <jar of NTM NEXT>` what joins it to Diesel Generators.

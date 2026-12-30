@@ -122,6 +122,246 @@
     {
       "id": "hbmspace:ore_bedrock_oil_tekto",
       "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_dres",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_duna",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_eve",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_ike",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_kerbin",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_laythe",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_minmus",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_moho",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_mun",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_tekto",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_empty_dres",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_empty_duna",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_empty_eve",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_empty_ike",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_empty_kerbin",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_empty_laythe",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_empty_minmus",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_empty_moho",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_empty_mun",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_gas_empty_tekto",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_dres",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_duna",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_eve",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_ike",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_kerbin",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_laythe",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_minmus",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_moho",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_mun",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_tekto",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_empty_dres",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_empty_duna",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_empty_eve",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_empty_ike",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_empty_kerbin",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_empty_laythe",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_empty_minmus",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_empty_moho",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_empty_mun",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_brine_empty_tekto",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_dres",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_duna",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_eve",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_ike",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_kerbin",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_laythe",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_minmus",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_moho",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_mun",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_tekto",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_empty_dres",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_empty_duna",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_empty_eve",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_empty_ike",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_empty_kerbin",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_empty_laythe",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_empty_minmus",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_empty_moho",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_empty_mun",
+      "required": false
+    },
+    {
+      "id": "hbmspace:ore_tekto_empty_tekto",
+      "required": false
     }
   ]
 }

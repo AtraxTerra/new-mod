@@ -33,7 +33,7 @@ Nothing to set up; each only matters when the mod is there.
 
 KubeJS, Strut Your Stuff and Every Compat, which the official mod works with, have no version for NeoForge 26.2. What KubeJS scripts could
 change is open to mods instead, in `com.jesz.createdieselgenerators.api`: `OilAmountEvent` (the oil of a chunk), `PumpjackStrokeEvent` (a
-pumpjack over something else than its own oil) and `HeatSources` (another heater than the blaze burner). The truss strut of Strut Your
+pumpjack over something else than its own oil, and the fluid it lifts then: natural gas, brine...) and `HeatSources` (another heater than the blaze burner). The truss strut of Strut Your
 Stuff is the only block which is missing.
 
 ## What differs from the official mod
@@ -52,7 +52,7 @@ Everything else is meant to be the same: if something is not, it is a defect of 
 
     ./gradlew build -Pmods_dir=<a mods folder>
 
-with a JDK 25 and git. The jar is `build/libs/create-diesel-generators-1.3.16+mc26.2.jar`, for the clients and the server.
+with a JDK 25 and git. The jar is `build/libs/create-diesel-generators-1.3.16.1+mc26.2.jar`, for the clients and the server.
 
 The textures, models, sounds, scenes and texts are not in this repository: the build takes them from the official one, at the commit
 above, then applies the changes of `src/main/patches`. `-Pupstream=<a checkout>` avoids the download.

@@ -3,7 +3,9 @@ package com.jesz.createdieselgenerators.api;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.neoforged.bus.api.Event;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A pumpjack goes down once, and its pipe stands on a block of the tag {@code createdieselgenerators:oil_deposit}. The oil comes
@@ -17,6 +19,7 @@ public class PumpjackStrokeEvent extends Event {
     private final int wanted;
     private int pumped = -1;
     private int left;
+    private @Nullable Fluid fluid;
 
     public PumpjackStrokeEvent(ServerLevel level, BlockPos hole, BlockPos deposit, int wanted) {
         this.level = level;
@@ -57,6 +60,16 @@ public class PumpjackStrokeEvent extends Event {
     public void setPumped(int pumped, int left) {
         this.pumped = Math.max(0, pumped);
         this.left = Math.max(0, left);
+    }
+
+    /** What the block holds, if it is not crude oil: natural gas, brine... The pumpjack holds one fluid at a time. */
+    public void setFluid(@Nullable Fluid fluid) {
+        this.fluid = fluid;
+    }
+
+    /** The fluid of the deposit; null for the crude oil of this mod. */
+    public @Nullable Fluid getFluid() {
+        return fluid;
     }
 
     public boolean isHandled() {
