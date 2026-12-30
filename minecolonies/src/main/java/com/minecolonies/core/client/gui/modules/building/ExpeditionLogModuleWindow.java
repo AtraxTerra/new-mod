@@ -1,10 +1,10 @@
 package com.minecolonies.core.client.gui.modules.building;
 
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.client.Minecraft;
 import com.ldtteam.blockui.controls.*;
 import com.ldtteam.blockui.views.View;
+import com.ldtteam.common.compat.EntityIO;
 import com.minecolonies.api.crafting.ItemStorage;
 import com.minecolonies.api.util.Tuple;
 import com.minecolonies.api.util.constant.Constants;
@@ -133,7 +133,7 @@ public class ExpeditionLogModuleWindow extends AbstractModuleWindow<ExpeditionLo
 
     private static void setMob(final EntityIcon icon, final EntityType<?> type)
     {
-        final Entity entity = type.create(Minecraft.getInstance().level, EntitySpawnReason.LOAD);
+        final Entity entity = EntityIO.create(type, Minecraft.getInstance().level);
         icon.setEntityState(entity == null ? null : new EntityIcon.DynamicState<>(entity, null));
     }
 

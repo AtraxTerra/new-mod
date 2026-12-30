@@ -1,5 +1,6 @@
 package com.ldtteam.common.fakelevel;
 
+import com.ldtteam.common.compat.EntityIO;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
@@ -26,6 +27,8 @@ import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.crafting.RecipeAccess;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.PalettedContainerRO;
+import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
@@ -102,6 +105,10 @@ public class FakeLevel<SOURCE extends IFakeLevelBlockGetter> extends Level
     protected Level realLevel;
     protected final Scoreboard scoreboard;
     protected final boolean overrideBeLevel;
+    @Nullable
+    private PalettedContainer<BlockState> emptyStates;
+    @Nullable
+    private PalettedContainerRO<Holder<Biome>> emptyBiomes;
 
     protected final FakeChunkSource chunkSource;
     protected final FakeLevelLightEngine lightEngine;
@@ -239,6 +246,36 @@ public class FakeLevel<SOURCE extends IFakeLevelBlockGetter> extends Level
     // ======= CTOR REAL LEVEL REDIRECTS ======
     // ========================================
     // Note: must have null check because super ctor
+
+    /**
+     * @return container with air only, shared by the sections of all fake chunks
+     */
+    PalettedContainer<BlockState> emptyStates()
+    {
+        if (emptyStates == null)
+        {
+            emptyStates = palettedContainerFactory().createForBlockStates();
+        }
+        return emptyStates;
+    }
+
+    /**
+     * @return container with default biome only, shared by the sections of all fake chunks
+     */
+    PalettedContainerRO<Holder<Biome>> emptyBiomes()
+    {
+        if (emptyBiomes == null)
+        {
+            emptyBiomes = palettedContainerFactory().createForBiomes();
+        }
+        return emptyBiomes;
+    }
+
+    @Override
+    public int getNextEntityId()
+    {
+        return EntityIO.nextDisplayId();
+    }
 
     @Override
     public ResourceKey<Level> dimension()

@@ -10,8 +10,6 @@ import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.Climate.Sampler;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunkSection;
-import net.minecraft.world.level.chunk.PalettedContainer;
-import net.minecraft.world.level.chunk.PalettedContainerRO;
 import net.minecraft.world.level.material.FluidState;
 import java.util.function.Predicate;
 
@@ -30,7 +28,8 @@ public class FakeLevelChunkSection extends LevelChunkSection
      */
     public FakeLevelChunkSection(final FakeLevel<?> fakeLevel, final int yIdx, final ChunkPos chunkPos)
     {
-        super(null, null);
+        // nothing of its own, but not null: mods look into the containers of every section (HBM counts its climbable blocks in there)
+        super(fakeLevel.emptyStates(), fakeLevel.emptyBiomes());
         this.fakeLevel = fakeLevel;
         this.yIdx = yIdx;
         this.chunkPos = chunkPos;
@@ -64,20 +63,6 @@ public class FakeLevelChunkSection extends LevelChunkSection
     public Holder<Biome> getNoiseBiome(int x, int y, int z)
     {
         return fakeLevel.getNoiseBiome(chunkPos.x(), yIdx * SectionPos.SECTION_SIZE, chunkPos.z());
-    }
-
-    @Override
-    public PalettedContainerRO<Holder<Biome>> getBiomes()
-    {
-        // TODO: need our own? use clientLevel?
-        return null;
-    }
-
-    @Override
-    public PalettedContainer<BlockState> getStates()
-    {
-        // TODO: need our own
-        return null;
     }
 
     @Override

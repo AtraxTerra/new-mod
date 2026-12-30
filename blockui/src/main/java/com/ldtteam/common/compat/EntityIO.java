@@ -9,12 +9,15 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Entities to and from plain tags.
  */
 public final class EntityIO
 {
+    private static final AtomicInteger DISPLAY_IDS = new AtomicInteger(Integer.MIN_VALUE / 2);
+
     private EntityIO()
     {
     }
@@ -26,7 +29,22 @@ public final class EntityIO
 
     public static <T extends Entity> @Nullable T create(final EntityType<T> type, final Level level)
     {
-        return type.create(level, EntitySpawnReason.LOAD);
+        final T entity = type.create(level, EntitySpawnReason.LOAD);
+        if (entity != null && level.isClientSide())
+        {
+            entity.setId(nextDisplayId());
+        }
+        return entity;
+    }
+
+    /**
+     * Since 26.2 an entity without an id cannot be drawn, and the levels of the client give none.
+     *
+     * @return an id for an entity made on the client only to be shown, out of the range of the server
+     */
+    public static int nextDisplayId()
+    {
+        return DISPLAY_IDS.decrementAndGet();
     }
 
     public static void load(final Entity entity, final CompoundTag tag)
