@@ -9,8 +9,17 @@ screen.S_EAU=Eau
 screen.S_LUMIERE=Lumière
 screen.S_IMAGE=Image
 
+option.STYLE=Allure
+value.STYLE.0=Naturelle
+value.STYLE.1=Vibrante
+option.STYLE.comment=Vibrante : soleil doré, ombres bleutées, ciel pastel, couleurs vives, comme sur Bedrock. Naturelle : les couleurs de la version 1.0. Même coût.
+option.MATIERES=Métaux et pierres polies
+option.MATIERES.comment=Le fer, l'or, le laiton, le quartz, les gemmes… reflètent le ciel, le soleil et les torches, pixel par pixel.
+
 option.OMBRES=Ombres du soleil
 option.OMBRES.comment=Le poste le plus cher. Les couper rend le plus d'images par seconde.
+option.OMBRES_PIXELS=Ombres en pixels
+option.OMBRES_PIXELS.comment=Les ombres suivent les pixels des textures. Coupé : un bord continu.
 option.OMBRES_DOUCES=Bord des ombres
 value.OMBRES_DOUCES.0=Net
 value.OMBRES_DOUCES.1=Lisse
@@ -29,6 +38,11 @@ value.REFLETS.0=Aucun
 value.REFLETS.1=Le ciel
 value.REFLETS.2=Le ciel et le décor
 option.REFLETS.comment=Le décor coûte une copie de l'image et une recherche par pixel d'eau.
+option.REFLETS_PAS=Précision des reflets
+suffix.REFLETS_PAS=\ pas
+option.REFLETS_PAS.comment=Combien de fois l'eau cherche le décor dans l'image.
+option.CAUSTIQUES=Lumière au fond de l'eau
+option.CAUSTIQUES.comment=Les motifs que le soleil dessine sur le fond, et les faisceaux quand tu plonges.
 
 option.FEUILLAGE=Le vent dans les plantes
 option.BRUME=Brume
@@ -41,11 +55,18 @@ option.TORCHE_MAIN.comment=Ce que tu tiens éclaire autour de toi.
 option.EMISSION=Blocs lumineux
 option.EMISSION.comment=Les blocs qui éclairent brillent eux-mêmes, ceux des mods aussi.
 
+option.RAYONS=Rayons du soleil
+value.RAYONS.0=Aucun
+value.RAYONS.1=Autour du soleil
+value.RAYONS.2=Dans l'air
+option.RAYONS.comment=Dans l'air : la lumière passe entre les arbres et par les fenêtres (il faut les ombres). Autour du soleil : une traînée à l'écran, presque gratuite (il faut le halo).
+option.RAYONS_PAS=Finesse des rayons
+suffix.RAYONS_PAS=\ pas
+option.RAYONS_FORCE=Force des rayons
+
 option.HALO=Halo
 option.HALO.comment=La lueur autour de ce qui éblouit. Calculée au quart de l'image.
 option.HALO_FORCE=Force du halo
-option.RAYONS=Rayons du soleil
-option.RAYONS.comment=Compris dans le halo : presque gratuits.
 option.LISSAGE=Lissage des bords
 option.EXPOSITION=Exposition
 option.SATURATION=Saturation

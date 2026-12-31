@@ -53,7 +53,7 @@ void main() {
     // le mod dessine ses astres par-dessus, aux couleurs de l'ecran : voute.glsl rend tout a la lumiere d'un coup
     c = sqrt(c);
 #endif
-    sortie = vec4(c + (grain(gl_FragCoord.xy) - 0.5) * 0.0015, 1.0);
+    sortie = vec4(fondu(c, gl_FragCoord.xy), 1.0);
 #elif MONDE == FIN
     // voute.glsl le fait, d'un coup
     discard;

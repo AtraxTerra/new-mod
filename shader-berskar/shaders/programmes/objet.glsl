@@ -9,7 +9,7 @@ out vec4 teinte;
 out vec2 lum;
 out vec3 pos;
 out vec3 normale;
-#ifdef OMBRES_PORTEES
+#if defined(OMBRES_PORTEES) && !defined(OMBRES_PIXELS)
 #include "/lib/ombre.glsl"
 out vec3 ombreEn;
 #endif
@@ -25,7 +25,7 @@ void main() {
 #endif
     vec4 vue = gl_ModelViewMatrix * gl_Vertex;
     pos = monde(vue.xyz);
-#ifdef OMBRES_PORTEES
+#if defined(OMBRES_PORTEES) && !defined(OMBRES_PIXELS)
     ombreEn = dansOmbre(pos, normale);
 #endif
     gl_Position = gl_ProjectionMatrix * vue;
@@ -36,7 +36,6 @@ void main() {
 uniform sampler2D gtexture;
 uniform vec4 entityColor;
 #ifdef SOLEIL
-uniform mat4 gbufferModelView;
 uniform vec3 dirLumiere;
 #include "/lib/ciel.glsl"
 #endif
@@ -50,7 +49,11 @@ in vec3 pos;
 in vec3 normale;
 #ifdef OMBRES_PORTEES
 #include "/lib/ombre.glsl"
+#ifdef OMBRES_PIXELS
+#include "/lib/pixel.glsl"
+#else
 in vec3 ombreEn;
+#endif
 #endif
 
 /* RENDERTARGETS: 0 */
@@ -75,9 +78,16 @@ void main() {
 #endif
     direct *= smoothstep(0.02, 0.22, lum.y);
 #ifdef OMBRES_PORTEES
+#ifdef OMBRES_PIXELS
+    vec3 ici = auPixel(pos, uv);
+    if (direct > 0.004) {
+        direct *= ombre(dansOmbre(ici, n));
+    }
+#else
     if (direct > 0.004) {
         direct *= ombre(ombreEn);
     }
+#endif
 #endif
 #endif
     vec3 l = eclaire(lum, n, 1.0, direct, pos);

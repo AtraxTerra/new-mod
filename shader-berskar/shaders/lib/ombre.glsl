@@ -2,7 +2,8 @@
 
 #include "/lib/ombre_torsion.glsl"
 
-#ifdef SOMMET
+// calee sur les pixels des textures, l'ombre se situe fragment par fragment ; sinon, sommet par sommet
+#if defined(SOMMET) || defined(OMBRES_PIXELS)
 uniform mat4 shadowModelView;
 uniform mat4 shadowProjection;
 

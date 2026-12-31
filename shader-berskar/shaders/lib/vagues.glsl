@@ -1,6 +1,9 @@
 // Les vagues : une houle longue, puis trois rides prises dans l'image de bruit, chacune a son echelle et a son pas. Trois
 // lectures, aucune derivee : le bruit donne la pente directement.
+#ifndef BRUIT_LU
+#define BRUIT_LU
 uniform sampler2D noisetex;
+#endif
 
 vec3 vagues(vec2 p, float loin) {
     float t = frameTimeCounter;

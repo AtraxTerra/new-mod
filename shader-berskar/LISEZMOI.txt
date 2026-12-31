@@ -1,22 +1,31 @@
-BERSKAR LÉGER : un shader léger pour Minecraft 26.2, avec Iris
+BERSKAR VIBRANT : un shader léger pour Minecraft 26.2, avec Iris
+L'allure des « Vibrant Visuals » de Bedrock, pour la version Java.
 
 INSTALLER
   1. Le jar d'Iris pour Minecraft 26.2 (1.11.4 ou plus récent) va dans le dossier « mods », avec Sodium.
   2. Ce fichier zip va dans le dossier « shaderpacks », sans le décompresser.
-  3. En jeu : Options > Options vidéo > Packs de shaders, choisir « Berskar-Leger », puis Appliquer.
+  3. En jeu : Options > Options vidéo > Packs de shaders, choisir « Berskar-Vibrant-2.0 », puis Appliquer.
      La touche K l'allume et l'éteint.
+  L'ancien « Berskar-Leger-1.0.zip » peut être supprimé : celui-ci le remplace.
+
+CE QU'IL FAIT
+  Des ombres calées sur les pixels des textures. La lumière du soleil visible dans l'air, entre les arbres et par les fenêtres.
+  Une eau claire qui plie le fond et reflète le décor, des motifs de lumière sous la surface, des faisceaux quand tu plonges.
+  Des métaux, des gemmes et des pierres polies qui brillent, ceux des mods aussi. Des couleurs vives, des ombres fraîches,
+  des nuits bleues.
 
 RÉGLER
   Dans le même écran, bouton « Shader Pack Settings... ». Le premier réglage (« Profile ») est le niveau de détail :
-    Ultra léger : sans ombres. Il coûte à peine plus que le jeu sans shader.
-    Léger       : ombres, halo, eau, vent dans les plantes. C'est le réglage d'origine.
-    Moyen       : des ombres plus fines, qui portent plus loin.
-    Beau        : l'eau reflète aussi le décor, et les machines animées ont leur ombre.
+    Ultra léger : sans ombres ni rayons. Il ne coûte pas plus que le jeu sans shader.
+    Léger       : tout ce qui est décrit plus haut. C'est le réglage d'origine.
+    Moyen       : des ombres plus fines, qui portent plus loin ; des reflets et des rayons plus précis.
+    Beau        : plus fin encore, et les machines animées ont leur ombre.
+  « Allure » passe de Vibrante à Naturelle (les couleurs de la version 1.0), sans changer le coût.
   Si le jeu peine encore : baisser d'abord « Portée des ombres », puis la distance d'affichage du jeu.
 
 AVEC LES AUTRES MODS
   Essayé avec Distant Horizons, Create, NTM et NTM Space, Applied Energistics 2, Book of Dragons et Twilight Forest.
   Pour voir sous un shader les machines de Create, les véhicules d'Aeronautics et les cristaux de Berskar, il faut
-  Create Fly 6.0.9-7, et les jars de Sable et de Berskar livrés avec ce pack ou après lui.
+  Create Fly 6.0.9-7, et les jars de Sable et de Berskar livrés le 31 décembre 2026 ou après.
 
 Licence MIT : voir LICENSE.

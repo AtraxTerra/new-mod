@@ -6,7 +6,8 @@
 #ifdef FRAGMENT
 #include "/lib/bruit.glsl"
 uniform sampler2D colortex0;
-#ifdef HALO
+#if defined(HALO) || defined(RAYONS_AIR)
+#define QUART
 uniform sampler2D colortex3;
 #endif
 uniform float viewWidth;
@@ -79,19 +80,29 @@ vec3 lisse(ivec2 p) {
 
 void main() {
     vec3 c = lisse(ivec2(gl_FragCoord.xy));
-#ifdef HALO
+#ifdef QUART
     // quatre prises a cheval sur les pixels du quart d'image : son grain se fond, ses marches aussi
     vec2 q = 4.0 / vec2(viewWidth, viewHeight);
     c += (textureLod(colortex3, uv + q * vec2(-0.5, -1.0), 0.0).rgb + textureLod(colortex3, uv + q * vec2(1.0, -0.5), 0.0).rgb
             + textureLod(colortex3, uv + q * vec2(0.5, 1.0), 0.0).rgb + textureLod(colortex3, uv + q * vec2(-1.0, 0.5), 0.0).rgb)
-            * (0.25 * HALO_FORCE);
+            * 0.25;
 #endif
     c *= regard * EXPOSITION;
     // une courbe de film : les ombres gardent leur couleur, les hautes lumieres se tassent sans bruler
+#if STYLE == 1
+    c = c * (c * 1.62 + 0.078) / (c * (c * 1.46 + 0.74) + 0.118);
+#else
     c = c * (c * 1.55 + 0.075) / (c * (c * 1.42 + 0.72) + 0.115);
+#endif
     c = sqrt(clamp(c, 0.0, 1.0));
     float g = dot(c, vec3(0.25, 0.60, 0.15));
+#if STYLE == 1
+    // des couleurs vives : les plus ternes gagnent le plus, les plus vives ne debordent pas
+    float vif = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+    c = mix(vec3(g), c, SATURATION + 0.20 * (1.0 - vif));
+#else
     c = mix(vec3(g), c, SATURATION);
+#endif
 #ifdef CONTRASTE
     c = (c - 0.45) * CONTRASTE + 0.45;
 #endif
