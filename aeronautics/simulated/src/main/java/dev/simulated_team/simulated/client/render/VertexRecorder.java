@@ -130,6 +130,9 @@ public class VertexRecorder implements VertexConsumer, SubmitNodeCollector.Custo
             if ((elements & NORMAL) != 0) {
                 pose.transformNormal(this.floats[f + 5], this.floats[f + 6], this.floats[f + 7], vector);
                 buffer.setNormal(vector.x, vector.y, vector.z);
+            } else {
+                // With a shader pack, Iris adds a normal to the formats without one, and it has to be given. It is ignored otherwise
+                buffer.setNormal(0.0f, 1.0f, 0.0f);
             }
 
             if ((elements & LINE_WIDTH) != 0) {

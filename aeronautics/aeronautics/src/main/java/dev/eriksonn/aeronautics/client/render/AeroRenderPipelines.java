@@ -1,5 +1,6 @@
 package dev.eriksonn.aeronautics.client.render;
 
+import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.pipeline.BindGroupLayout;
 import com.mojang.blaze3d.pipeline.BlendFunction;
@@ -9,6 +10,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.CompareOp;
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.eriksonn.aeronautics.Aeronautics;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -20,11 +22,23 @@ import java.util.Optional;
 
 public final class AeroRenderPipelines {
 
+    /**
+     * What the effects write for a vertex. The one of the blocks in another order: with a shader pack, Iris replaces that one
+     * by its own, which has more to fill and does not fit the shaders of this mod
+     */
+    static final VertexFormat EFFECT_FORMAT = VertexFormat.builder(0)
+            .addAttribute(DefaultVertexFormat.POSITION_SEMANTIC_NAME, GpuFormat.RGB32_FLOAT)
+            .addAttribute(DefaultVertexFormat.UV0_SEMANTIC_NAME, GpuFormat.RG32_FLOAT)
+            .addAttribute(DefaultVertexFormat.COLOR_SEMANTIC_NAME, GpuFormat.RGBA8_UNORM)
+            .addAttribute(DefaultVertexFormat.UV2_SEMANTIC_NAME, GpuFormat.RG16_SINT)
+            .build();
+
     private static final RenderPipeline.Snippet LEVITITE_SNIPPET = RenderPipeline.builder(RenderPipelines.GENERIC_BLOCKS_SNIPPET)
             .withBindGroupLayout(BindGroupLayouts.PROJECTION)
             .withBindGroupLayout(BindGroupLayout.builder().withSampler("NoiseSampler").withUniform("Levitite", UniformType.UNIFORM_BUFFER).build())
             .withVertexShader(Aeronautics.path("core/levitite"))
             .withFragmentShader(Aeronautics.path("core/levitite"))
+            .withVertexBinding(0, EFFECT_FORMAT)
             .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
             .buildSnippet();
 
@@ -70,7 +84,7 @@ public final class AeroRenderPipelines {
             .withVertexShader(Aeronautics.path("core/burner_flame"))
             .withFragmentShader(Aeronautics.path("core/burner_flame"))
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP)
+            .withVertexBinding(0, EFFECT_FORMAT)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withDepthStencilState(DepthStencilState.DEFAULT)
             .withCull(false)

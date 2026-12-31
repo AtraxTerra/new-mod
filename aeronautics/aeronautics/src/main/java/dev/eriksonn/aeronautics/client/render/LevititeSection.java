@@ -5,7 +5,6 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.QuadInstance;
 import dev.eriksonn.aeronautics.index.AeroTags;
@@ -65,7 +64,7 @@ final class LevititeSection implements AutoCloseable {
         final BlockPos origin = pos.origin();
 
         try (final ByteBufferBuilder memory = new ByteBufferBuilder(16384)) {
-            final BufferBuilder builder = new BufferBuilder(memory, PrimitiveTopology.QUADS, DefaultVertexFormat.BLOCK);
+            final BufferBuilder builder = new BufferBuilder(memory, PrimitiveTopology.QUADS, AeroRenderPipelines.EFFECT_FORMAT);
             BlockModelLighter.enableCaching();
             ((FlatLightingExtension) region).sable$setFlatLighting(dynamicShading);
 
