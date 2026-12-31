@@ -26,7 +26,10 @@ repository when building. The jars contain them, so do not publish the jars with
 
 - Blocks drawn by CrankShaft (HBM's Nuclear Tech Mod for instance) follow the moving structures; EntityCulling works.
 - Left out, as they had no 26.2 version or were tied to the old renderer: ComputerCraft, JEI pages of these mods,
-  compass mods, Sodium and Iris specific rendering, the sky light shadow option of Sable.
+  compass mods, Sodium specific rendering, the sky light shadow option of Sable.
+- Iris (1.11.4 for 26.2): with a shader pack, moving structures are lit by the pack and cast their shadow. Their blocks are built
+  in the vertex format of the packs and drawn with the pipelines of the moving blocks (`compatibility/iris`). The levitite overlay
+  and the hot air of balloons keep their own shader, which a pack may cover.
 - HBM's Nuclear Tech Mod works on moving structures: cables, pipes, foundry channels and pneumatic tubes join their
   networks, pipes keep their fluid, and machines that look for players or animals find them where they are.
 - Book of Dragons and its library FAUNA Engine: creatures touch the ground again (with Sable none ever did, and a ridden

@@ -1,7 +1,9 @@
 // Ce que tous les sommets calculent : la place dans le monde, la lumiere recue, l'ombre.
 uniform mat4 gbufferModelView;
 uniform mat4 gbufferModelViewInverse;
-uniform vec3 shadowLightPosition;
+#ifdef SOLEIL
+uniform vec3 dirLumiere;
+#endif
 
 vec3 monde(vec3 vue) {
     return mat3(gbufferModelViewInverse) * vue + gbufferModelViewInverse[3].xyz;
@@ -17,5 +19,9 @@ vec2 lumieres() {
 
 // La part du soleil (ou de la lune) que recoit une face, avant l'ombre.
 float face(vec3 n) {
-    return max(dot(mat3(gbufferModelView) * n, shadowLightPosition) * 0.01, 0.0);
+#ifdef SOLEIL
+    return max(dot(n, dirLumiere), 0.0);
+#else
+    return 0.0;
+#endif
 }

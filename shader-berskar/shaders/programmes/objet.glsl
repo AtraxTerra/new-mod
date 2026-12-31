@@ -37,7 +37,7 @@ uniform sampler2D gtexture;
 uniform vec4 entityColor;
 #ifdef SOLEIL
 uniform mat4 gbufferModelView;
-uniform vec3 shadowLightPosition;
+uniform vec3 dirLumiere;
 #include "/lib/ciel.glsl"
 #endif
 #include "/lib/lumiere.glsl"
@@ -71,7 +71,7 @@ void main() {
 #ifdef SANS_NORMALE
     direct = 0.55;
 #else
-    direct = max(dot(mat3(gbufferModelView) * n, shadowLightPosition) * 0.01, 0.0);
+    direct = max(dot(n, dirLumiere), 0.0);
 #endif
     direct *= smoothstep(0.02, 0.22, lum.y);
 #ifdef OMBRES_PORTEES

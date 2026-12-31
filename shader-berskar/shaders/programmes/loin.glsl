@@ -4,10 +4,9 @@
 
 #ifdef SOMMET
 uniform mat4 gbufferModelViewInverse;
-uniform mat4 gbufferModelView;
-uniform vec3 shadowLightPosition;
-uniform vec3 cameraPosition;
-out vec3 lieu;
+#ifdef SOLEIL
+uniform vec3 dirLumiere;
+#endif
 out vec4 teinte;
 out vec2 lum;
 out vec3 pos;
@@ -19,10 +18,13 @@ void main() {
     lum = clamp((gl_TextureMatrix[1] * gl_MultiTexCoord1).xy * 1.0666667 - 0.0333333, 0.0, 1.0);
     vec4 vue = gl_ModelViewMatrix * gl_Vertex;
     pos = mat3(gbufferModelViewInverse) * vue.xyz + gbufferModelViewInverse[3].xyz;
-    normale = normalize(mat3(gbufferModelViewInverse) * (gl_NormalMatrix * gl_Normal));
-    // la place dans le monde, un rien sous la surface : elle choisit le grain de la texture
-    lieu = pos + cameraPosition - normale * 0.05;
-    recoit.x = max(dot(mat3(gbufferModelView) * normale, shadowLightPosition) * 0.01, 0.0);
+    // il y a la des centaines de milliers de sommets, et leurs faces suivent toujours les axes du monde
+    normale = gl_Normal;
+#ifdef SOLEIL
+    recoit.x = max(dot(gl_Normal, dirLumiere), 0.0);
+#else
+    recoit.x = 0.0;
+#endif
     recoit.y = float(dhMaterialId == DH_BLOCK_ILLUMINATED) + 2.0 * float(dhMaterialId == DH_BLOCK_WATER)
             + 4.0 * float(dhMaterialId == DH_BLOCK_LEAVES);
     gl_Position = gl_ProjectionMatrix * vue;
@@ -36,7 +38,9 @@ uniform sampler2D depthtex0;
 uniform sampler2D dhDepthTex1;
 uniform float dhNearPlane;
 uniform float dhFarPlane;
+#ifdef SOLEIL
 uniform vec3 dirLumiere;
+#endif
 #include "/lib/eau.glsl"
 
 float profond(float z) {
@@ -48,7 +52,7 @@ float profond(float z) {
 #endif
 #include "/lib/lumiere.glsl"
 #include "/lib/brume.glsl"
-in vec3 lieu;
+uniform vec3 cameraPosition;
 in vec4 teinte;
 in vec2 lum;
 in vec3 pos;
@@ -107,7 +111,8 @@ void main() {
         l += 1.2;
     }
     // la-bas une couleur par bloc, ici une texture : un grain qui s'efface avec la distance fait le raccord
-    vec3 q = floor(lieu * 5.0);
+    // (la place dans le monde, prise un rien sous la surface, choisit le grain)
+    vec3 q = floor((pos + cameraPosition - normale * 0.05) * 5.0);
     float g = fract(sin(dot(mod(q, 289.0), vec3(12.9898, 78.233, 37.719))) * 43758.547) - 0.5;
     c *= 1.0 + g * 0.55 * clamp(1.0 - d * 0.0028, 0.0, 1.0);
     sortie = vec4(brume(c * l, pos), teinte.a);

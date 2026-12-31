@@ -60,9 +60,9 @@ def ecrit(chemin, texte):
 def programmes():
     for dossier, monde in MONDES.items():
         os.makedirs(os.path.join(S, dossier), exist_ok=True)
-        liste = dict(PROGRAMMES)
+        # les ombres partout, meme ou rien ne les lit : sans elles, Crankshaft renonce a son moteur pour toute la partie
+        liste = dict(PROGRAMMES, **OMBRES)
         if dossier in SOLEIL:
-            liste.update(OMBRES)
             liste['deferred1'] = ('copie', [])
         if dossier in VOUTE:
             liste['deferred'] = ('voute', [])

@@ -1,0 +1,22 @@
+BERSKAR LÉGER : un shader léger pour Minecraft 26.2, avec Iris
+
+INSTALLER
+  1. Le jar d'Iris pour Minecraft 26.2 (1.11.4 ou plus récent) va dans le dossier « mods », avec Sodium.
+  2. Ce fichier zip va dans le dossier « shaderpacks », sans le décompresser.
+  3. En jeu : Options > Options vidéo > Packs de shaders, choisir « Berskar-Leger », puis Appliquer.
+     La touche K l'allume et l'éteint.
+
+RÉGLER
+  Dans le même écran, les options du pack. Le premier réglage est le niveau de détail :
+    Ultra léger : sans ombres. Il coûte à peine plus que le jeu sans shader.
+    Léger       : ombres, halo, eau, vent dans les plantes. C'est le réglage d'origine.
+    Moyen       : des ombres plus fines, qui portent plus loin.
+    Beau        : l'eau reflète aussi le décor, et les machines animées ont leur ombre.
+  Si le jeu peine encore : baisser d'abord « Portée des ombres », puis la distance d'affichage du jeu.
+
+AVEC LES AUTRES MODS
+  Essayé avec Distant Horizons, Create, NTM et NTM Space, Applied Energistics 2, Book of Dragons et Twilight Forest.
+  Pour voir sous un shader les machines de Create, les véhicules d'Aeronautics et les cristaux de Berskar, il faut
+  Create Fly 6.0.9-7, et les jars de Sable et de Berskar livrés avec ce pack ou après lui.
+
+Licence MIT : voir LICENSE.

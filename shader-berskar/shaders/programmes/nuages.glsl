@@ -38,6 +38,9 @@ uniform vec3 lumCiel;
 uniform vec3 lumDirecte;
 uniform vec3 dirLumiere;
 #endif
+#ifdef LOINTAIN
+uniform float far;
+#endif
 in vec4 teinte;
 in vec3 pos;
 flat in float faisceau;
@@ -49,6 +52,12 @@ void main() {
     vec3 c = teinte.rgb * teinte.rgb;
     float a = teinte.a;
 #ifdef SOLEIL
+#ifdef LOINTAIN
+    // une balise proche a deja son vrai faisceau
+    if (faisceau > 0.5 && dot(pos.xz, pos.xz) < far * far) {
+        discard;
+    }
+#endif
     if (faisceau < 0.5) {
         float d = length(pos);
         vec3 v = pos / d;
