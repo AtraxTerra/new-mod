@@ -16,6 +16,7 @@ import dev.ryanhcode.sable.api.sublevel.ClientSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
+import dev.ryanhcode.sable.compatibility.iris.SableIris;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.water_occlusion.WaterOcclusionContainer;
 import dev.ryanhcode.sable.sublevel.water_occlusion.WaterOcclusionRegion;
@@ -70,6 +71,7 @@ public final class SubLevelRenderDispatcher {
     private static final SubLevelRenderDispatcher INSTANCE = new SubLevelRenderDispatcher();
     private static final double SECTION_RADIUS = Math.sqrt(3.0) * 8.0;
     private static final int MAX_RESORTS_PER_FRAME = 8;
+    private static final double SHADOW_DISTANCE = 192.0;
 
     private final Queue<Runnable> uploads = new ConcurrentLinkedQueue<>();
     private @Nullable SubLevelSectionCompiler compiler;
@@ -235,6 +237,10 @@ public final class SubLevelRenderDispatcher {
         final List<SubLevelRenderState> states = new ArrayList<>();
         int resorts = 0;
 
+        if (this.compiler != null && this.compiler.isExtended() != SableIris.isPackInUse()) {
+            this.rebuild(minecraft.level);
+        }
+
         if (this.compiler == null) {
             this.compiler = new SubLevelSectionCompiler(minecraft);
         }
@@ -308,6 +314,32 @@ public final class SubLevelRenderDispatcher {
     }
 
     /**
+     * The sub-levels that a shader pack draws in its shadow map: those around, even behind the camera.
+     */
+    public List<SubLevelRenderState> extractShadows(final Vec3 camera) {
+        final ClientLevel level = Minecraft.getInstance().level;
+
+        if (level == null || !(SubLevelContainer.getContainer(level) instanceof final ClientSubLevelContainer container)) {
+            return List.of();
+        }
+
+        final int visible = this.visibleSections;
+        final int total = this.totalSections;
+        final List<ClientSubLevel> around = new ArrayList<>();
+
+        for (final ClientSubLevel subLevel : container.getAllSubLevels()) {
+            if (subLevel.renderPose().position().distanceSquared(camera.x, camera.y, camera.z) < SHADOW_DISTANCE * SHADOW_DISTANCE) {
+                around.add(subLevel);
+            }
+        }
+
+        final List<SubLevelRenderState> result = around.isEmpty() ? List.of() : this.extract(around, camera, null, false);
+        this.visibleSections = visible;
+        this.totalSections = total;
+        return result;
+    }
+
+    /**
      * Inside an occluded hull the camera has the fog of the water around it, which must not apply to the hull itself.
      */
     private static boolean isCameraInHull(final ClientSubLevel subLevel, final Vec3 camera) {
@@ -366,11 +398,17 @@ public final class SubLevelRenderDispatcher {
             return;
         }
 
+        final RenderTarget target = group.outputTarget();
+
+        if (SableIris.isPackInUse()) {
+            SableIris.render(this.states, group, view, target.getColorTextureView(), target.getDepthTextureView(), Minecraft.getInstance().levelRenderer.chunkLayerSampler);
+            return;
+        }
+
         if (this.prepared == null) {
             this.prepared = this.prepare(this.states, view);
         }
 
-        final RenderTarget target = group.outputTarget();
         this.prepared.render(group, target.getColorTextureView(), target.getDepthTextureView(), Minecraft.getInstance().levelRenderer.chunkLayerSampler);
     }
 
@@ -402,8 +440,10 @@ public final class SubLevelRenderDispatcher {
 
             try (final RenderPass pass = RenderSystem.getDevice().createCommandEncoder()
                     .createRenderPass(() -> "Sub-levels " + group.label(), color, Optional.empty(), depth, OptionalDouble.empty())) {
+                final boolean extended = SableIris.isPackInUse();
+
                 for (final ChunkSectionLayer layer : group.layers()) {
-                    pass.setPipeline(SubLevelRenderPipelines.get(layer));
+                    pass.setPipeline(extended ? SableIris.getPipeline(layer) : SubLevelRenderPipelines.get(layer));
                     RenderSystem.bindDefaultUniforms(pass);
                     pass.bindTexture("Sampler0", this.atlas, sampler);
                     pass.bindTexture("Sampler2", Minecraft.getInstance().gameRenderer.lightmap(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
@@ -418,7 +458,7 @@ public final class SubLevelRenderDispatcher {
                             final int index = layer.translucent() ? sections.size() - 1 - j : j;
                             final SubLevelSectionMesh.Layer geometry = sections.get(index).mesh().getLayer(layer);
 
-                            if (geometry == null) {
+                            if (geometry == null || sections.get(index).mesh().isExtended() != extended) {
                                 continue;
                             }
 

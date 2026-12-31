@@ -34,7 +34,6 @@ void main() {
 
 #ifdef FRAGMENT
 uniform sampler2D gtexture;
-uniform float alphaTestRef;
 uniform vec4 entityColor;
 #ifdef SOLEIL
 uniform mat4 gbufferModelView;
@@ -59,7 +58,7 @@ layout(location = 0) out vec4 sortie;
 
 void main() {
     vec4 t = texture(gtexture, uv) * teinte;
-    if (t.a < alphaTestRef) {
+    if (t.a < 0.1) {
         discard;
     }
 #ifdef ENTITE

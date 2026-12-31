@@ -26,6 +26,7 @@ public final class SubLevelSection {
     private boolean dirtyFromPlayer;
     private int requestedVersion;
     private int uploadedVersion;
+    private int skyLightScale = 15;
 
     SubLevelSection(final SubLevelRenderData renderer, final SectionPos pos) {
         this.renderer = renderer;
@@ -58,6 +59,18 @@ public final class SubLevelSection {
     }
 
     /**
+     * The shaders of a pack cannot scale the sky light of a sub-level, it is in the vertices: they are built again when it
+     * goes under a roof or leaves it.
+     */
+    void checkSkyLight(final int skyLightScale) {
+        final int difference = Math.abs(skyLightScale - this.skyLightScale);
+
+        if (difference > 2 || difference > 0 && (skyLightScale == 0 || skyLightScale == 15)) {
+            this.setDirty(false);
+        }
+    }
+
+    /**
      * @param localCamera the camera in sub-level coordinates
      */
     void compile(final SubLevelSectionCompiler compiler, final RenderRegionCache cache, final Vector3dc localCamera, final boolean sync) {
@@ -70,12 +83,14 @@ public final class SubLevelSection {
 
         this.dirty = false;
         this.dirtyFromPlayer = false;
+        this.skyLightScale = this.renderer.getSubLevel().getLatestSkyLightScale();
+        final float skyLight = this.skyLightScale / 15.0f;
 
         if (sync) {
-            this.upload(version, compiler.compile(this.pos, region, sorting, additionalRenderers), camera);
+            this.upload(version, compiler.compile(this.pos, region, sorting, additionalRenderers, skyLight), camera);
         } else {
             SubLevelRenderDispatcher.get().compileAsync(
-                    () -> compiler.compile(this.pos, region, sorting, additionalRenderers),
+                    () -> compiler.compile(this.pos, region, sorting, additionalRenderers, skyLight),
                     result -> this.upload(version, result, camera));
         }
     }

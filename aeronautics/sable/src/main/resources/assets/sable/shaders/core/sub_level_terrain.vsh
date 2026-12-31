@@ -13,6 +13,9 @@ in vec3 Position;
 in vec4 Color;
 in vec2 UV0;
 in ivec2 UV2;
+#ifdef EXTENDED_VERTICES
+in vec3 Normal; // the vertex format of the shader packs has the normals, and no direction in the light
+#endif
 
 uniform sampler2D Sampler2;
 
@@ -36,15 +39,15 @@ const vec3 FACE_NORMALS[6] = vec3[](
     vec3(-1.0, 0.0, 0.0), vec3(1.0, 0.0, 0.0)
 );
 
-float face_brightness(int face) {
-    if (face < 1 || face > 6) {
-        return 1.0;
-    }
-
-    vec3 normal = normalize(mat3(SubLevelMat) * FACE_NORMALS[face - 1]);
+float normal_brightness(vec3 face) {
+    vec3 normal = normalize(mat3(SubLevelMat) * face);
     vec3 weight = vec3(normal.x * normal.x, abs(normal.y * normal.y * normal.y), normal.z * normal.z);
     vec3 brightness = mix(NegativeFaces.xyz, PositiveFaces.xyz, step(0.0, normal));
     return dot(weight, brightness);
+}
+
+float face_brightness(int face) {
+    return face < 1 || face > 6 ? 1.0 : normal_brightness(FACE_NORMALS[face - 1]);
 }
 
 void main() {
@@ -61,7 +64,11 @@ void main() {
 
     ivec2 light = ivec2(UV2.x & 0xFF, int(float(UV2.y & 0xFF) * SubLevelParams.x));
     vertexColor = Color * sample_lightmap(Sampler2, light);
+#ifdef EXTENDED_VERTICES
+    vertexColor.rgb *= normal_brightness(Normal);
+#else
     vertexColor.rgb *= face_brightness(UV2.x >> 8);
+#endif
     vertexColor.rgb = mix(vertexColor.rgb, DepthTint.rgb, clamp((SubLevelParams.z - pos.y) * DepthTint.a, 0.0, 1.0));
     texCoord0 = UV0;
 }

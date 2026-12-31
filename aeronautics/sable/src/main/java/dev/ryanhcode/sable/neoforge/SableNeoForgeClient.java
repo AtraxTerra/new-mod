@@ -16,6 +16,7 @@ import net.minecraft.client.gui.components.debug.DebugScreenDisplayer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.ChatFormatting;
 import dev.ryanhcode.sable.sublevel.render.SubLevelRenderPipelines;
+import dev.ryanhcode.sable.compatibility.iris.SableIris;
 import dev.ryanhcode.sable.sublevel.render.SubLevelRenderDispatcher;
 import dev.ryanhcode.sable.debug.SubLevelDebugRenderer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
@@ -45,6 +46,7 @@ public final class SableNeoForgeClient {
         final IEventBus neoBus = NeoForge.EVENT_BUS;
 
         SableClient.init();
+        SableIris.init();
 
         modContainer.registerConfig(ModConfig.Type.CLIENT, SableClientConfig.SPEC);
         modBus.<ModConfigEvent.Loading>addListener(event -> SableClientConfig.onUpdate(false));

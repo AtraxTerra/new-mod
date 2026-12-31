@@ -17,7 +17,6 @@ void main() {
 
 #ifdef FRAGMENT
 uniform sampler2D gtexture;
-uniform float alphaTestRef;
 #ifdef SOLEIL
 uniform vec3 lumCiel;
 uniform vec3 lumDirecte;
@@ -31,7 +30,7 @@ layout(location = 0) out vec4 sortie;
 
 void main() {
     vec4 c = texture(gtexture, uv) * teinte;
-    if (c.a < alphaTestRef) {
+    if (c.a < 0.01) {
         discard;
     }
     c.rgb *= c.rgb;

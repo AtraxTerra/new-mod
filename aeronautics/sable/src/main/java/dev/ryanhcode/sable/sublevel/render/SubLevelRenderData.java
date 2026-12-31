@@ -104,8 +104,13 @@ public final class SubLevelRenderData implements AutoCloseable {
      */
     void compileSections(final SubLevelSectionCompiler compiler, final PrioritizeChunkUpdates updates, final RenderRegionCache cache, final Vector3dc localCamera) {
         final long start = System.nanoTime();
+        final int skyLightScale = compiler.isExtended() ? this.subLevel.getLatestSkyLightScale() : 15;
 
         for (final SubLevelSection section : this.sections.values()) {
+            if (compiler.isExtended()) {
+                section.checkSkyLight(skyLightScale);
+            }
+
             if (!section.isDirty()) {
                 continue;
             }

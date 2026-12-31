@@ -46,7 +46,6 @@ void main() {
 #ifdef FRAGMENT
 uniform sampler2D gtexture;
 uniform sampler2D depthtex1;
-uniform float alphaTestRef;
 uniform float frameTimeCounter;
 uniform float near;
 uniform float far;
@@ -94,7 +93,7 @@ void main() {
 #endif
     if (estEau < 0.5) {
         t *= teinte;
-        if (t.a < alphaTestRef) {
+        if (t.a < 0.02) {
             discard;
         }
         vec3 c = t.rgb * t.rgb;

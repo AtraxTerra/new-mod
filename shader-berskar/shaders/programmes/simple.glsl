@@ -18,7 +18,6 @@ void main() {
 
 #ifdef FRAGMENT
 uniform sampler2D gtexture;
-uniform float alphaTestRef;
 #ifdef SOLEIL
 #include "/lib/ciel.glsl"
 #endif
@@ -36,7 +35,7 @@ void main() {
 #else
     vec4 c = texture(gtexture, uv) * teinte;
 #endif
-    if (c.a < alphaTestRef) {
+    if (c.a < 0.004) {
         discard;
     }
 #ifdef MULTIPLIE

@@ -20,24 +20,26 @@ import java.util.Map;
  */
 public final class SubLevelSectionMesh implements AutoCloseable {
 
-    public static final SubLevelSectionMesh EMPTY = new SubLevelSectionMesh(List.of(), null);
+    public static final SubLevelSectionMesh EMPTY = new SubLevelSectionMesh(List.of(), null, false);
 
     private final Map<ChunkSectionLayer, Layer> layers = new EnumMap<>(ChunkSectionLayer.class);
     private final List<BlockEntity> blockEntities;
     private final MeshData.@Nullable SortState sortState;
+    private final boolean extended;
 
-    private SubLevelSectionMesh(final List<BlockEntity> blockEntities, final MeshData.@Nullable SortState sortState) {
+    private SubLevelSectionMesh(final List<BlockEntity> blockEntities, final MeshData.@Nullable SortState sortState, final boolean extended) {
         this.blockEntities = blockEntities;
         this.sortState = sortState;
+        this.extended = extended;
     }
 
     static SubLevelSectionMesh upload(final SubLevelSectionCompiler.Result result) {
-        final SubLevelSectionMesh mesh = new SubLevelSectionMesh(result.blockEntities, result.sortState);
+        final SubLevelSectionMesh mesh = new SubLevelSectionMesh(result.blockEntities, result.sortState, result.extended);
 
         for (final Map.Entry<ChunkSectionLayer, MeshData> entry : result.meshes.entrySet()) {
             final ChunkSectionLayer layer = entry.getKey();
             final MeshData data = entry.getValue();
-            final GpuBuffer vertices = createBuffer(layer, "vertices", GpuBuffer.USAGE_VERTEX, data.vertexBuffer());
+            final GpuBuffer vertices = createBuffer(layer, "vertices", GpuBuffer.USAGE_VERTEX, result.vertices(layer));
             final ByteBuffer indices = data.indexBuffer();
 
             mesh.layers.put(layer, new Layer(vertices,
@@ -82,6 +84,13 @@ public final class SubLevelSectionMesh implements AutoCloseable {
 
     public boolean isEmpty() {
         return this.layers.isEmpty();
+    }
+
+    /**
+     * @return if the vertices have the format of the shader packs
+     */
+    public boolean isExtended() {
+        return this.extended;
     }
 
     public List<BlockEntity> getBlockEntities() {

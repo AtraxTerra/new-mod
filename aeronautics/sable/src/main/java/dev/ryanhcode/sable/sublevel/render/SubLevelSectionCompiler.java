@@ -3,9 +3,11 @@ package dev.ryanhcode.sable.sublevel.render;
 import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import dev.ryanhcode.sable.mixinterface.sublevel_render.FlatLightingExtension;
+import dev.ryanhcode.sable.compatibility.iris.SableIris;
 import dev.ryanhcode.sable.render.dynamic_shade.SableDynamicDirectionalShading;
 import dev.ryanhcode.sable.render.dynamic_shade.ShadeDirectionVertexConsumer;
 import net.minecraft.CrashReport;
@@ -31,6 +33,9 @@ import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.AddSectionGeometryEvent;
 import org.jetbrains.annotations.Nullable;
 
+import org.lwjgl.system.MemoryUtil;
+
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -46,6 +51,7 @@ public final class SubLevelSectionCompiler {
     private final boolean ambientOcclusion;
     private final boolean cutoutLeaves;
     private final boolean dynamicShading;
+    private final boolean extended;
     private final BlockStateModelSet blockModels;
     private final FluidStateModelSet fluidModels;
     private final BlockColors blockColors;
@@ -53,25 +59,42 @@ public final class SubLevelSectionCompiler {
     public SubLevelSectionCompiler(final Minecraft minecraft) {
         this.ambientOcclusion = minecraft.options.ambientOcclusion().get();
         this.cutoutLeaves = minecraft.options.cutoutLeaves().get();
-        this.dynamicShading = SableDynamicDirectionalShading.isEnabled();
+        this.extended = SableIris.isPackInUse();
+        // A shader pack shades the faces itself, from their normals
+        this.dynamicShading = this.extended || SableDynamicDirectionalShading.isEnabled();
         this.blockModels = minecraft.getModelManager().getBlockStateModelSet();
         this.fluidModels = minecraft.getModelManager().getFluidStateModelSet();
         this.blockColors = minecraft.getBlockColors();
     }
 
     /**
+     * @return if the sections are built for a shader pack
+     */
+    public boolean isExtended() {
+        return this.extended;
+    }
+
+    /**
      * Compiles a section. Can run on any thread.
      *
-     * @param sorting the point of view for the translucent quads, in section coordinates
+     * @param sorting  the point of view for the translucent quads, in section coordinates
+     * @param skyLight how much of its own sky light the sub-level gets, from 0 to 1, which only a shader pack needs here
      */
-    public Result compile(final SectionPos section, final RenderSectionRegion region, final VertexSorting sorting, final List<AddSectionGeometryEvent.AdditionalSectionRenderer> additionalRenderers) {
+    public Result compile(final SectionPos section, final RenderSectionRegion region, final VertexSorting sorting, final List<AddSectionGeometryEvent.AdditionalSectionRenderer> additionalRenderers, final float skyLight) {
         final Result result = new Result();
+        SableIris.setPlainVertices(true);
 
         try {
             this.compile(section, region, sorting, additionalRenderers, result);
+
+            if (this.extended) {
+                result.extend(region, section.origin(), skyLight);
+            }
         } catch (final Throwable t) {
             result.close();
             throw t;
+        } finally {
+            SableIris.setPlainVertices(false);
         }
 
         return result;
@@ -171,6 +194,8 @@ public final class SubLevelSectionCompiler {
 
         final Map<ChunkSectionLayer, MeshData> meshes = new EnumMap<>(ChunkSectionLayer.class);
         final List<BlockEntity> blockEntities = new ArrayList<>();
+        final Map<ChunkSectionLayer, ByteBuffer> extendedVertices = new EnumMap<>(ChunkSectionLayer.class);
+        boolean extended;
         MeshData.@Nullable SortState sortState;
 
         private final Map<ChunkSectionLayer, ByteBufferBuilder> buffers = new EnumMap<>(ChunkSectionLayer.class);
@@ -182,7 +207,8 @@ public final class SubLevelSectionCompiler {
             if (builder == null) {
                 final ByteBufferBuilder buffer = new ByteBufferBuilder(INITIAL_BUFFER_SIZE);
                 this.buffers.put(layer, buffer);
-                builder = new BufferBuilder(buffer, PrimitiveTopology.QUADS, layer.vertexFormat());
+                // Not the format of the layer: Iris changes it while the level renders, on any thread
+                builder = new BufferBuilder(buffer, PrimitiveTopology.QUADS, DefaultVertexFormat.BLOCK);
                 this.builders.put(layer, builder);
             }
 
@@ -206,8 +232,23 @@ public final class SubLevelSectionCompiler {
             this.builders.clear();
         }
 
+        private void extend(final RenderSectionRegion region, final BlockPos origin, final float skyLight) {
+            this.extended = true;
+            this.meshes.forEach((layer, mesh) -> this.extendedVertices.put(layer,
+                    SableIris.extend(mesh.vertexBuffer(), mesh.drawState().vertexCount(), region, origin, skyLight)));
+        }
+
+        /**
+         * @return the vertices to upload, in the format of the shader packs if the mesh is extended
+         */
+        ByteBuffer vertices(final ChunkSectionLayer layer) {
+            return this.extended ? this.extendedVertices.get(layer) : this.meshes.get(layer).vertexBuffer();
+        }
+
         @Override
         public void close() {
+            this.extendedVertices.values().forEach(MemoryUtil::memFree);
+            this.extendedVertices.clear();
             this.meshes.values().forEach(MeshData::close);
             this.meshes.clear();
             this.buffers.values().forEach(ByteBufferBuilder::close);
