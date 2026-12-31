@@ -32,10 +32,6 @@ vec3 eclaire(vec2 l, vec3 n, float ao, float direct, vec3 pos) {
 #ifdef SOLEIL
     float c = l.y * l.y;
     vec3 total = lumCiel * (c * (0.80 + 0.20 * n.y)) * ao + lumDirecte * direct;
-#if STYLE == 1
-    // a l'interieur, le jour a rebondi sur les murs : il y perd son bleu
-    total *= mix(vec3(1.30, 1.04, 0.80), vec3(1.0), min(c + direct, 1.0));
-#endif
 #if MONDE == PLANETE
     total *= 0.70 + 0.30 * air();
 #endif

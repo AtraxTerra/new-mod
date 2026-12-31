@@ -1,17 +1,10 @@
-# Berskar Vibrant
+# Berskar Léger
 
-Un pack de shaders léger pour Minecraft 26.2, écrit de zéro pour le serveur Berskar : l'allure des « Vibrant Visuals » de Bedrock, sur la
-version Java. Il se charge avec [Iris](https://modrinth.com/mod/iris) 1.11.4 ou plus récent. Essayé sur NeoForge 26.2.0.93.
+Un pack de shaders léger pour Minecraft 26.2, écrit de zéro pour le serveur Berskar. Il se charge avec
+[Iris](https://modrinth.com/mod/iris) 1.11.4 ou plus récent. Essayé sur NeoForge 26.2.0.93.
 
-- **Ombres en pixels** : le soleil et la lune éclairent chaque pixel de texture d'un seul tenant, sur les blocs, les créatures, les machines et
-  les véhicules, quelle que soit la taille de la texture.
-- **Lumière dans l'air** : les rayons passent entre les arbres et par les fenêtres, coupés par les vraies ombres ; faisceaux sous l'eau.
-- **Eau** : fond plié par les vagues, turquoise près du bord et bleu nuit au large, reflets du ciel et du décor, motifs de lumière au fond.
-- **Matières** : métaux, pierres polies et gemmes du jeu et des mods reflètent le ciel, le soleil et les torches, pixel par pixel.
-- **Couleurs** : soleil doré, ombres fraîches, ciel pastel, nuits bleues. Le réglage « Allure » revient aux couleurs de la version 1.0.
-- Et comme avant : ciel et brume accordés au biome et à l'heure, halo, vent dans les plantes, blocs lumineux, torche en main, lissage.
-
-Installation et réglages : [LISEZMOI.txt](LISEZMOI.txt).
+Ombres du soleil et de la lune, ciel et brume accordés au biome et à l'heure, eau, halo, rayons du soleil, vent dans les plantes,
+blocs lumineux, torche en main, lissage des bords. Installation et réglages : [LISEZMOI.txt](LISEZMOI.txt).
 
 ## Pourquoi il est léger
 
@@ -19,28 +12,22 @@ Installation et réglages : [LISEZMOI.txt](LISEZMOI.txt).
   puis une seule passe finale qui fait à la fois le lissage, le halo, l'exposition et les couleurs.
 - Tout ce qui ne change pas d'un pixel à l'autre (couleurs du ciel, de la lumière, de la brume) se calcule une fois par image, dans
   `shaders/shaders.properties`.
-- Une ombre en pixels se lit en une seule fois : pas de flou à calculer. C'est ce qui paie l'eau et les matières.
-- La carte d'ombres est plus fine près du joueur, ne contient que ce qui peut porter une ombre visible, et n'existe pas dans les mondes
-  sans soleil.
-- Le halo et la lumière dans l'air se calculent au quart de l'image : six prises par rayon.
-- Les matières se reconnaissent au numéro du bloc : rien à lire en plus, et les autres blocs ne paient rien.
+- Une ombre se lit en une fois, adoucie par la carte graphique. La carte d'ombres est plus fine près du joueur, ne contient que ce qui
+  peut porter une ombre visible, et n'existe pas dans les mondes sans soleil.
+- Le halo et les rayons du soleil se calculent au quart de l'image.
 
-Temps de calcul des pixels, sur la même scène (un village au bord d'une rivière, 1280 × 720), comparé au jeu sans shader (= 1). La mesure vient d'un
-banc d'essai **sans carte graphique** (rendu logiciel llvmpipe) : elle compare les packs entre eux, elle ne dit pas combien d'images par
-seconde donnera une vraie carte.
+Temps de calcul des pixels, sur la même scène en 1920 × 1080, comparé au jeu sans shader (= 1). La mesure vient d'un banc d'essai **sans
+carte graphique** (rendu logiciel llvmpipe) : elle compare les packs entre eux, elle ne dit pas combien d'images par seconde donnera une vraie carte.
 
-| | Pixels |
-|---|---|
-| Sans shader | 1 |
-| Berskar Vibrant, Ultra léger | 0,8 |
-| **Berskar Vibrant, Léger** (d'origine) | **2,4** |
-| Berskar Vibrant, Moyen | 2,9 |
-| Berskar Vibrant, Beau | 3,4 |
-| Berskar Léger 1.0, la version d'avant | 2,9 |
-| MakeUp Ultra Fast 9.6c, réglages d'origine | 8,6 |
-| Complementary Reimagined r5.9.3, réglages d'origine | 9,3 |
-
-La mesure varie d'environ 10 % d'une fois à l'autre. L'allure (Vibrante ou Naturelle) ne change pas le coût.
+| | Pixels | Sommets et jeu |
+|---|---|---|
+| Sans shader | 1 | 1 |
+| Berskar, Ultra léger | 0,9 | 1,1 |
+| **Berskar, Léger** | **2,0** | **1,8** |
+| Berskar, Moyen | 2,3 | 1,9 |
+| Berskar, Beau | 3,0 | 2,2 |
+| MakeUp Ultra Fast 9.6c, réglages d'origine | 4,8 | 3,0 |
+| Complementary Reimagined r5.9.3, réglages d'origine | 9,0 | 2,7 |
 
 (Les deux autres packs n'ont été que lancés, comme repères : aucune ligne n'en vient.)
 
@@ -72,7 +59,6 @@ Limite connue : le voile coloré de la lévitite d'Aeronautics ne s'affiche pas 
 - `shaders/programmes/` : le code, une seule fois ; `shaders/lib/` : ce qu'il partage.
 - `shaders/world*/`, `planete/`, `espace/`, `ailleurs/` : écrits par `outils/genere.py`, ne pas les modifier à la main.
 - `./construit.sh [dossier shaderpacks]` : range le pack dans `build/`.
-- `python3 outils/genere.py <dossier de mods> <jar du client>` relève aussi les plantes (elles bougent au vent) et les blocs de métal ou de
-  pierre polie (ils brillent), du jeu et des mods, d'après leur nom.
+- `python3 outils/genere.py <dossier de mods>` relève aussi les herbes et les fleurs des mods, pour qu'elles bougent au vent.
 
 Licence MIT.

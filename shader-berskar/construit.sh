@@ -1,7 +1,7 @@
 #!/bin/bash
 # construit.sh [dossier shaderpacks] : range le pack dans build/, et le copie dans ce dossier
 set -e
-cd "$(dirname "$0")"; V=$(cat VERSION); mkdir -p build; Z=build/Berskar-Vibrant-$V.zip; rm -f "$Z"
+cd "$(dirname "$0")"; V=$(cat VERSION); mkdir -p build; Z=build/Berskar-Leger-$V.zip; rm -f "$Z"
 python3 outils/genere.py
 find shaders -type f | LC_ALL=C sort | python3 -c "
 import sys,zipfile

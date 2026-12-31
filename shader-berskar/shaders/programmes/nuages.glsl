@@ -68,12 +68,7 @@ void main() {
 #if MONDE != PLANETE
         c = vec3(max(c.r, max(c.g, c.b)));
 #endif
-#if STYLE == 1
-        // plus blancs que le ciel qui les eclaire
-        c *= mix(lumCiel, vec3(dot(lumCiel, vec3(0.3, 0.5, 0.2))), 0.55) * 1.45 + lumDirecte * (0.30 + 0.60 * s * s);
-#else
         c *= lumCiel * 1.05 + lumDirecte * (0.28 + 0.60 * s * s);
-#endif
 #ifdef AIR
         c = mix(c, ciel(vec3(v.x, max(v.y, 0.0), v.z)), 1.0 - exp(-d * d * 0.0000012));
 #endif

@@ -1,0 +1,73 @@
+profile.comment=Level of detail. Light suits a laptop GPU; Ultra light turns shadows off.
+profile.ULTRA_LEGER=Ultra light
+profile.LEGER=Light
+profile.MOYEN=Medium
+profile.BEAU=High
+
+screen.S_OMBRES=Shadows
+screen.S_EAU=Water
+screen.S_LUMIERE=Lighting
+screen.S_IMAGE=Image
+
+option.STYLE=Look
+value.STYLE.0=Natural
+value.STYLE.1=Vibrant
+option.STYLE.comment=Vibrant: golden sun, cool shadows, pastel sky, vivid colours, as on Bedrock. Natural: quieter colours. Same cost.
+option.MATIERES=Metals and polished stones
+option.MATIERES.comment=Iron, gold, brass, quartz, gems… mirror the sky, the sun and torches, pixel by pixel.
+
+option.OMBRES=Sun shadows
+option.OMBRES.comment=The most expensive feature. Turning it off gives back the most frames.
+option.OMBRES_PIXELS=Pixel shadows
+option.OMBRES_PIXELS.comment=Shadows follow the pixels of the textures. Off: a continuous edge.
+option.OMBRES_DOUCES=Shadow edges
+value.OMBRES_DOUCES.0=Hard
+value.OMBRES_DOUCES.1=Smooth
+value.OMBRES_DOUCES.2=Soft
+option.OMBRES_ENTITES=Entity shadows
+option.OMBRES_ENTITES.comment=Creatures, players and dropped items cast shadows. Expensive near a farm.
+option.OMBRES_MACHINES=Block entity shadows
+option.OMBRES_MACHINES.comment=Chests, machines and animated blocks. Expensive in a large factory.
+option.shadowMapResolution=Shadow resolution
+option.shadowDistance=Shadow distance
+suffix.shadowDistance=\ blocks
+
+option.VAGUES=Waves
+option.REFLETS=Reflections
+value.REFLETS.0=None
+value.REFLETS.1=Sky
+value.REFLETS.2=Sky and scenery
+option.REFLETS.comment=Scenery costs a copy of the image and a search per water pixel.
+option.REFLETS_PAS=Reflection precision
+suffix.REFLETS_PAS=\ steps
+option.REFLETS_PAS.comment=How many times water looks for the scenery on screen.
+option.CAUSTIQUES=Light under water
+option.CAUSTIQUES.comment=The patterns the sun draws on the bed, and the beams when you dive.
+
+option.FEUILLAGE=Wind in plants
+option.BRUME=Haze
+option.BRUME.comment=Distant air haze. The fade at the edge of loaded chunks stays.
+
+option.TORCHES=Torch strength
+option.NUITS=Night brightness
+option.TORCHE_MAIN=Held light
+option.TORCHE_MAIN.comment=What you hold lights up your surroundings.
+option.EMISSION=Glowing blocks
+option.EMISSION.comment=Light-emitting blocks glow, modded ones included.
+
+option.RAYONS=Sun rays
+value.RAYONS.0=None
+value.RAYONS.1=Around the sun
+value.RAYONS.2=In the air
+option.RAYONS.comment=In the air: light falls between trees and through windows (needs shadows). Around the sun: a streak on screen, almost free (needs the glow).
+option.RAYONS_PAS=Ray precision
+suffix.RAYONS_PAS=\ steps
+option.RAYONS_FORCE=Ray strength
+
+option.HALO=Bloom
+option.HALO.comment=Glow around bright areas. Computed at a quarter of the resolution.
+option.HALO_FORCE=Bloom strength
+option.LISSAGE=Edge smoothing
+option.EXPOSITION=Exposure
+option.SATURATION=Saturation
+option.CONTRASTE=Contrast

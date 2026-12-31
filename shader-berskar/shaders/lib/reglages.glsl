@@ -1,23 +1,16 @@
 // Les reglages du menu. Entre crochets, les choix proposes.
 
-// -- Allure --
-#define STYLE 1 // [0 1]
-#define MATIERES
-
 // -- Ombres --
 #define OMBRES
-#define OMBRES_PIXELS
-#define OMBRES_DOUCES 0 // [0 1 2]
+#define OMBRES_DOUCES 1 // [0 1 2]
 #define OMBRES_ENTITES
 //#define OMBRES_MACHINES
-const int shadowMapResolution = 1024; // [512 768 1024 1536 2048 3072 4096]
+const int shadowMapResolution = 1536; // [512 768 1024 1536 2048 3072 4096]
 const float shadowDistance = 96.0; // [48.0 64.0 80.0 96.0 128.0 160.0 192.0 256.0]
 
 // -- Eau --
 #define VAGUES
-#define REFLETS 2 // [0 1 2]
-#define REFLETS_PAS 10 // [6 8 10 14 20]
-#define CAUSTIQUES
+#define REFLETS 1 // [0 1 2]
 
 // -- Vegetation --
 #define FEUILLAGE
@@ -34,9 +27,7 @@ const float shadowDistance = 96.0; // [48.0 64.0 80.0 96.0 128.0 160.0 192.0 256
 // -- Image --
 #define HALO
 #define HALO_FORCE 1.0 // [0.3 0.5 0.75 1.0 1.5 2.0]
-#define RAYONS 2 // [0 1 2]
-#define RAYONS_PAS 6 // [4 6 8 12 16]
-#define RAYONS_FORCE 1.0 // [0.4 0.6 0.8 1.0 1.3 1.7 2.2 3.0]
+#define RAYONS
 #define LISSAGE
 #define EXPOSITION 1.0 // [0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.35 1.5]
 #define SATURATION 1.08 // [0.7 0.85 1.0 1.08 1.15 1.25 1.4]
@@ -58,11 +49,9 @@ const int colortex0Format = R11F_G11F_B10F;
 const int colortex2Format = R11F_G11F_B10F;
 const int colortex3Format = R11F_G11F_B10F;
 const int colortex4Format = R11F_G11F_B10F;
-const int colortex5Format = R16F;
 const bool colortex2Clear = false;
 const bool colortex3Clear = false;
 const bool colortex4Clear = false;
-const bool colortex5Clear = false;
 */
 
 // Les mondes : la surface et son ciel, le Nether, l'End, les autres (leur propre lumiere), l'espace (sans air),
@@ -99,19 +88,7 @@ const float sunPathRotation = 0.0;
 #define OMBRES_PORTEES
 #endif
 #endif
-// L'eau voit une copie du decor : elle le reflete, et laisse voir un fond plie par les vagues
-#if REFLETS == 2 && (defined(SOLEIL) || MONDE == AILLEURS)
-#define DECOR
-#endif
-// Les rayons du soleil : 2, la lumiere dans l'air, coupee par les ombres ; 1, une trainee autour du soleil a l'ecran
-#ifdef AIR
-#if RAYONS == 2 && defined(OMBRES_PORTEES)
-#define RAYONS_AIR
-#elif RAYONS > 0
-#define RAYONS_IMAGE
-#endif
-#endif
-// ceux-la ne servent que dans shaders.properties, mais Iris ne montre que les options qu'un programme lit
+// ces deux-la ne servent que dans shaders.properties, mais Iris ne montre que les options qu'un programme lit
 #ifdef OMBRES_ENTITES
 #endif
 #ifdef OMBRES_MACHINES
@@ -122,5 +99,3 @@ const float sunPathRotation = 0.0;
 #define HERBE 11.0
 #define HERBE_HAUTE 12.0
 #define EAU 20.0
-#define METAL 30.0
-#define POLI 31.0
