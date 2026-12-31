@@ -6,7 +6,12 @@ uniform int heldBlockLightValue;
 uniform int heldBlockLightValue2;
 #endif
 #ifdef SOLEIL
+#if MONDE == PLANETE
+uniform float lumCielAir;
+#define lumCiel (lumCielAir * (0.30 + 0.70 * air()))
+#else
 uniform vec3 lumCiel;
+#endif
 uniform vec3 lumDirecte;
 #endif
 #if MONDE == AILLEURS
@@ -27,6 +32,9 @@ vec3 eclaire(vec2 l, vec3 n, float ao, float direct, vec3 pos) {
 #ifdef SOLEIL
     float c = l.y * l.y;
     vec3 total = lumCiel * (c * (0.80 + 0.20 * n.y)) * ao + lumDirecte * direct;
+#if MONDE == PLANETE
+    total *= 0.70 + 0.30 * air();
+#endif
     // en plein jour, une torche se voit a peine
     total += bloc * ao / (1.0 + dot(total, vec3(0.9)));
     total += vec3(0.0065, 0.0070, 0.0085) * ao;

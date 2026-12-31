@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ecrit les programmes de chaque monde (shaders/world0, world-1, world1, ailleurs, espace) et block.properties.
+"""Ecrit les programmes de chaque monde (shaders/world0, world-1, world1, ailleurs, espace, planete) et block.properties.
 
 Un programme n'est qu'une liste de reglages et un renvoi vers shaders/programmes : le code n'existe qu'une fois.
 genere.py [dossier de mods]   avec un dossier de mods, releve aussi leurs herbes, leurs fleurs et leurs hautes plantes.
@@ -8,9 +8,11 @@ import os, re, sys, zipfile
 
 ICI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S = os.path.join(ICI, 'shaders')
-MONDES = {'world0': 'TERRE', 'world-1': 'NETHER', 'world1': 'FIN', 'ailleurs': 'AILLEURS', 'espace': 'ESPACE'}
-NUMEROS = {'TERRE': 0, 'NETHER': 1, 'FIN': 2, 'AILLEURS': 3, 'ESPACE': 4}
-SOLEIL = ('world0', 'espace')
+MONDES = {'world0': 'TERRE', 'world-1': 'NETHER', 'world1': 'FIN', 'ailleurs': 'AILLEURS', 'espace': 'ESPACE',
+          'planete': 'PLANETE'}
+NUMEROS = {'TERRE': 0, 'NETHER': 1, 'FIN': 2, 'AILLEURS': 3, 'ESPACE': 4, 'PLANETE': 5}
+SOLEIL = ('world0', 'espace', 'planete')
+VOUTE = ('espace', 'planete', 'world1')
 
 # nom du programme : (code, reglages)
 PROGRAMMES = {
@@ -61,7 +63,9 @@ def programmes():
         liste = dict(PROGRAMMES)
         if dossier in SOLEIL:
             liste.update(OMBRES)
-            liste['deferred'] = ('copie', [])
+            liste['deferred1'] = ('copie', [])
+        if dossier in VOUTE:
+            liste['deferred'] = ('voute', [])
         voulus = set()
         for nom, (code, reglages) in liste.items():
             for suite, etape in (('vsh', 'SOMMET'), ('fsh', 'FRAGMENT')):

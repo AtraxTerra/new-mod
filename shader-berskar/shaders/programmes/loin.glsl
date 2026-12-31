@@ -87,7 +87,7 @@ void main() {
         vec3 corps = couleurEau(min(teinte.rgb * 1.35, 1.0)) * l;
         float ici = profond(gl_FragCoord.z);
         float opaque = opaciteEau(max(profond(texelFetch(dhDepthTex1, ivec2(gl_FragCoord.xy), 0).r) - ici, 0.0) * length(pos) / ici * 1.6 + 1.2);
-#if MONDE == TERRE && REFLETS > 0
+#if defined(AIR) && REFLETS > 0
         vec3 r = vec3(v.x, abs(v.y) + 0.02, v.z);
         float e = max(dot(normalize(r), dirLumiere), 0.0);
         e *= e;

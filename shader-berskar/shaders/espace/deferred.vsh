@@ -1,4 +1,4 @@
 #version 430 compatibility
 #define MONDE 4
 #define SOMMET
-#include "/programmes/copie.glsl"
+#include "/programmes/voute.glsl"

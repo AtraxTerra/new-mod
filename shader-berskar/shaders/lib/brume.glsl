@@ -3,11 +3,14 @@ uniform int isEyeInWater;
 uniform float blindness;
 uniform float darknessFactor;
 uniform float dehors;
-#if MONDE == TERRE
+#ifdef AIR
 uniform float brumeAir;
 uniform float brumeBord;
-#else
+#endif
+#if MONDE != TERRE && MONDE != ESPACE
+#if MONDE != PLANETE
 uniform vec3 fogColor;
+#endif
 uniform float fogStart;
 uniform float fogEnd;
 #endif
@@ -22,12 +25,17 @@ vec3 brume(vec3 c, vec3 pos) {
     } else if (isEyeInWater == 3) {
         c = mix(c, vec3(0.62, 0.74, 0.85), clamp(d * 0.35, 0.0, 1.0));
     } else {
-#if MONDE == TERRE
+#ifdef AIR
         // un voile leger partout, et le bord du monde charge qui se fond dans le ciel derriere lui
         float b = d * brumeBord;
         b *= b;
         b *= b;
         float f = 1.0 - exp(-d * brumeAir - b * b * 3.0);
+#if MONDE == PLANETE
+        // les tempetes de sable et les brouillards du mod
+        float g = clamp((d - fogStart) / max(fogEnd - fogStart, 0.01), 0.0, 1.0);
+        f = max(f, g * g);
+#endif
         vec3 v = pos / max(d, 0.001);
         c = mix(c, ciel(vec3(v.x, max(v.y, 0.0), v.z)) * dehors, f);
 #elif MONDE != ESPACE

@@ -18,7 +18,12 @@ void main() {
 #ifdef FRAGMENT
 uniform sampler2D gtexture;
 #ifdef SOLEIL
+#if MONDE == PLANETE
+uniform float lumCielAir;
+#define lumCiel vec3(lumCielAir)
+#else
 uniform vec3 lumCiel;
+#endif
 uniform vec3 lumDirecte;
 #endif
 in vec2 uv;

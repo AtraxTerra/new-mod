@@ -34,7 +34,6 @@ const float shadowDistance = 96.0; // [48.0 64.0 80.0 96.0 128.0 160.0 192.0 256
 #define CONTRASTE 1.0 // [0.8 0.9 1.0 1.1 1.2]
 
 // -- Ce qui ne se regle pas --
-const float sunPathRotation = -28.0;
 const bool shadowHardwareFiltering = true;
 const float shadowDistanceRenderMul = 1.0;
 // les creatures ne projettent leur ombre que de pres : c'est la que se voit qu'elles touchent le sol
@@ -55,15 +54,34 @@ const bool colortex3Clear = false;
 const bool colortex4Clear = false;
 */
 
-// Les mondes : la surface et son ciel, le Nether, l'End, les autres (leur propre lumiere), l'espace (sans air)
+// Les mondes : la surface et son ciel, le Nether, l'End, les autres (leur propre lumiere), l'espace (sans air),
+// les planetes (leur air a la couleur que leur mod lui donne)
 #define TERRE 0
 #define NETHER 1
 #define FIN 2
 #define AILLEURS 3
 #define ESPACE 4
+#define PLANETE 5
 
-#if MONDE == TERRE || MONDE == ESPACE
+#if MONDE == TERRE || MONDE == ESPACE || MONDE == PLANETE
 #define SOLEIL
+#endif
+#if MONDE == TERRE || MONDE == PLANETE
+#define AIR
+#endif
+// Sur Terre, la course du soleil penche ; ailleurs elle suit celle que le mod dessine, et la lumiere change de teinte
+#if MONDE == TERRE
+const float sunPathRotation = -28.0;
+#else
+const float sunPathRotation = 0.0;
+#define dirSoleil dirSoleilDroit
+#define dirLumiere dirLumiereDroite
+#endif
+#if MONDE == ESPACE
+#define lumCiel lumCielVide
+#define lumDirecte lumDirecteVide
+#elif MONDE == PLANETE
+#define lumDirecte lumDirecteAir
 #endif
 #ifdef OMBRES
 #ifdef SOLEIL

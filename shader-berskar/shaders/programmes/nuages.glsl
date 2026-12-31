@@ -29,7 +29,12 @@ void main() {
 #ifdef FRAGMENT
 #ifdef SOLEIL
 #include "/lib/ciel.glsl"
+#if MONDE == PLANETE
+uniform float lumCielAir;
+#define lumCiel vec3(lumCielAir)
+#else
 uniform vec3 lumCiel;
+#endif
 uniform vec3 lumDirecte;
 uniform vec3 dirLumiere;
 #endif
@@ -51,8 +56,11 @@ void main() {
         s *= s;
         s *= s;
         // la teinte du jeu ne donne que les faces : la couleur vient du soleil et du ciel
-        c = vec3(max(c.r, max(c.g, c.b))) * (lumCiel * 1.05 + lumDirecte * (0.28 + 0.60 * s * s));
-#if MONDE == TERRE
+#if MONDE != PLANETE
+        c = vec3(max(c.r, max(c.g, c.b)));
+#endif
+        c *= lumCiel * 1.05 + lumDirecte * (0.28 + 0.60 * s * s);
+#ifdef AIR
         c = mix(c, ciel(vec3(v.x, max(v.y, 0.0), v.z)), 1.0 - exp(-d * d * 0.0000012));
 #endif
         a = min(a * 1.08, 0.90);

@@ -127,7 +127,7 @@ void main() {
     vec3 r = reflect(v, n);
     r.y = abs(r.y);
 #if defined(SOLEIL) && REFLETS > 0
-#if MONDE == TERRE
+#ifdef AIR
     vec3 miroir = ciel(r) * lum.y * lum.y;
 #else
     vec3 miroir = lumCiel * 0.35 * lum.y;
