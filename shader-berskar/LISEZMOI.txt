@@ -7,7 +7,7 @@ INSTALLER
      La touche K l'allume et l'éteint.
 
 RÉGLER
-  Dans le même écran, les options du pack. Le premier réglage est le niveau de détail :
+  Dans le même écran, bouton « Shader Pack Settings... ». Le premier réglage (« Profile ») est le niveau de détail :
     Ultra léger : sans ombres. Il coûte à peine plus que le jeu sans shader.
     Léger       : ombres, halo, eau, vent dans les plantes. C'est le réglage d'origine.
     Moyen       : des ombres plus fines, qui portent plus loin.

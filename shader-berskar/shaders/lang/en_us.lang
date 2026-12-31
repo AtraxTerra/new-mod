@@ -21,7 +21,7 @@ option.OMBRES_MACHINES=Block entity shadows
 option.OMBRES_MACHINES.comment=Chests, machines and animated blocks. Expensive in a large factory.
 option.shadowMapResolution=Shadow resolution
 option.shadowDistance=Shadow distance
-suffix.shadowDistance= blocks
+suffix.shadowDistance=\ blocks
 
 option.VAGUES=Waves
 option.REFLETS=Reflections

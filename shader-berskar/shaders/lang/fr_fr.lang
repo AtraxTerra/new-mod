@@ -21,7 +21,7 @@ option.OMBRES_MACHINES=Ombres des machines animées
 option.OMBRES_MACHINES.comment=Coffres, machines et blocs animés. Coûte cher dans une grande usine.
 option.shadowMapResolution=Finesse des ombres
 option.shadowDistance=Portée des ombres
-suffix.shadowDistance= blocs
+suffix.shadowDistance=\ blocs
 
 option.VAGUES=Vagues
 option.REFLETS=Reflets
