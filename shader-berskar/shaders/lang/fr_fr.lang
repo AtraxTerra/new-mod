@@ -1,0 +1,52 @@
+profile.comment=Le niveau de détail. Léger convient à une carte de portable ; Ultra léger coupe les ombres.
+profile.ULTRA_LEGER=Ultra léger
+profile.LEGER=Léger
+profile.MOYEN=Moyen
+profile.BEAU=Beau
+
+screen.S_OMBRES=Ombres
+screen.S_EAU=Eau
+screen.S_LUMIERE=Lumière
+screen.S_IMAGE=Image
+
+option.OMBRES=Ombres du soleil
+option.OMBRES.comment=Le poste le plus cher. Les couper rend le plus d'images par seconde.
+option.OMBRES_DOUCES=Bord des ombres
+value.OMBRES_DOUCES.0=Net
+value.OMBRES_DOUCES.1=Lisse
+value.OMBRES_DOUCES.2=Doux
+option.OMBRES_ENTITES=Ombres des créatures
+option.OMBRES_ENTITES.comment=Les créatures, les joueurs et les objets posés projettent la leur. Coûte cher près d'un élevage.
+option.OMBRES_MACHINES=Ombres des machines animées
+option.OMBRES_MACHINES.comment=Coffres, machines et blocs animés. Coûte cher dans une grande usine.
+option.shadowMapResolution=Finesse des ombres
+option.shadowDistance=Portée des ombres
+suffix.shadowDistance= blocs
+
+option.VAGUES=Vagues
+option.REFLETS=Reflets
+value.REFLETS.0=Aucun
+value.REFLETS.1=Le ciel
+value.REFLETS.2=Le ciel et le décor
+option.REFLETS.comment=Le décor coûte une copie de l'image et une recherche par pixel d'eau.
+
+option.FEUILLAGE=Le vent dans les plantes
+option.BRUME=Brume
+option.BRUME.comment=Le voile de l'air au loin. Le fondu au bord des chunks reste.
+
+option.TORCHES=Force des torches
+option.NUITS=Clarté des nuits
+option.TORCHE_MAIN=Torche en main
+option.TORCHE_MAIN.comment=Ce que tu tiens éclaire autour de toi.
+option.EMISSION=Blocs lumineux
+option.EMISSION.comment=Les blocs qui éclairent brillent eux-mêmes, ceux des mods aussi.
+
+option.HALO=Halo
+option.HALO.comment=La lueur autour de ce qui éblouit. Calculée au quart de l'image.
+option.HALO_FORCE=Force du halo
+option.RAYONS=Rayons du soleil
+option.RAYONS.comment=Compris dans le halo : presque gratuits.
+option.LISSAGE=Lissage des bords
+option.EXPOSITION=Exposition
+option.SATURATION=Saturation
+option.CONTRASTE=Contraste
